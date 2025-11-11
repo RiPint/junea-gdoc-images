@@ -5,10 +5,8 @@ const nextConfig: NextConfig = {
   typedRoutes: true,
   transpilePackages: ["@junea/database"],
   
-  experimental: {
-    // Enable Partial Prerendering (PPR)
-    ppr: true,
-  },
+  // Enable Partial Prerendering (PPR) via cacheComponents
+  cacheComponents: true,
 };
 
 export default nextConfig;

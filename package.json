@@ -5,7 +5,7 @@
   "description": "Junea monorepo",
   "scripts": {
     "build": "pnpm -r build",
-    "dev": "pnpm db:up && pnpm -r --parallel dev",
+    "dev": "pnpm db:up && pnpm --filter \"!@junea/infra\" --parallel dev",
     "dev:sst": "pnpm db:up && pnpm --filter @junea/infra dev",
     "lint": "pnpm -r --parallel lint",
     "test": "pnpm -r --parallel test",
