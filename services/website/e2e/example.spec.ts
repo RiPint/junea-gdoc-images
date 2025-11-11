@@ -10,6 +10,9 @@ test.describe('Homepage', () => {
     // Check that we're on the French version (no /en prefix)
     expect(page.url()).not.toContain('/en');
     
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/bienvenue/i);
+    await expect(page.getByTestId('current-locale')).toHaveText('fr');
+
     // Add more assertions based on your actual homepage content
     // await expect(page).toHaveTitle(/expected title/i);
   });
@@ -21,7 +24,9 @@ test.describe('Homepage', () => {
     await page.waitForLoadState('networkidle');
     
     // Check that we're on the English version
-    expect(page.url()).toContain('/en');
+    await expect(page).toHaveURL(/\/en\/?$/i);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/welcome/i);
+    await expect(page.getByTestId('current-locale')).toHaveText('en');
   });
 
   test('should switch between locales', async ({ page }) => {
@@ -30,19 +35,19 @@ test.describe('Homepage', () => {
     
     // Look for locale switcher and switch to English
     // Note: Adjust selector based on your actual LocaleSwitcher implementation
-    const localeSwitcher = page.locator('[data-testid="locale-switcher"]').or(
-      page.locator('button:has-text("EN")'),
-    );
-    
-    if (await localeSwitcher.isVisible()) {
-      await localeSwitcher.click();
-      
-      // Wait for navigation
-      await page.waitForLoadState('networkidle');
-      
-      // Verify we switched to English
-      expect(page.url()).toContain('/en');
-    }
+    const englishButton = page.locator('[data-testid="locale-button-en"]:visible');
+    await expect(englishButton).toBeVisible();
+
+    await englishButton.click();
+    await page.waitForURL(/\/en(\/)?$/i);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/welcome/i);
+    await expect(page.locator('[data-testid="current-locale"]:visible')).toHaveText('en');
+
+    const frenchButton = page.locator('[data-testid="locale-button-fr"]:visible');
+    await frenchButton.click();
+    await page.waitForURL((url) => url.pathname === '/' || url.pathname === '/fr');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/bienvenue/i);
+    await expect(page.locator('[data-testid="current-locale"]:visible')).toHaveText('fr');
   });
 });
 
