@@ -16,5 +16,5 @@ None – pulls auth state via `useAuth`.
 
 - Uses `useAuth` to detect the signed-in user without forcing redirects.
 - Submits the `signOut` server action when the user clicks the sign-out button.
-- Shows a dashed placeholder with `signIn` copy when unauthenticated.
+- Renders a styled `Link` to `/login` with the default locale so the WorkOS flow works from every language variant.
 

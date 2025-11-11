@@ -2,6 +2,7 @@
 
 import { useAuth } from '@workos-inc/authkit-nextjs/components';
 import { useTranslations } from 'next-intl';
+import { Link, routing } from '@/i18n/routing';
 import { signOut } from '../../../actions/auth';
 
 export function AuthControls() {
@@ -19,12 +20,13 @@ export function AuthControls() {
 
   if (!user) {
     return (
-      <div
-        className="rounded-lg border border-dashed border-slate-300 px-4 py-2 text-sm font-medium text-slate-500"
-        aria-live="polite"
+      <Link
+        href="/login"
+        locale={routing.defaultLocale}
+        className="inline-flex items-center justify-center rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 focus-visible:ring-offset-2"
       >
         {t('signIn')}
-      </div>
+      </Link>
     );
   }
 
