@@ -156,6 +156,107 @@ function MyComponent() {
 - **See `ENVIRONMENT.md`** for comprehensive guide on managing environment variables across local and deployed environments.
 - Never commit `.env.local` or files containing real secrets. Always use `.env.example` as templates.
 
+## Internationalization (i18n)
+
+### Overview
+
+- The public website (`services/website`) uses **next-intl** for internationalization.
+- French is the default language and has **no prefix** in URLs (e.g., `/about`).
+- English requires the `/en` prefix (e.g., `/en/about`).
+- All routes are nested under the `[locale]` directory in the App Router.
+
+### Configuration
+
+- **Locales**: Defined in `src/i18n/config.ts` - currently supports `fr` (default) and `en`.
+- **Routing**: Configured in `src/i18n/routing.ts` with `localePrefix: 'as-needed'` strategy and `localeDetection: false` to prevent auto-redirects based on browser language.
+- **Middleware**: `middleware.ts` handles locale routing based on URL path (not browser preferences).
+- **Messages**: Translation files live in `messages/{locale}.json` (e.g., `messages/fr.json`, `messages/en.json`).
+
+### URL Structure
+
+- `/` → French homepage (default)
+- `/about` → French about page
+- `/en` → English homepage
+- `/en/about` → English about page
+
+### Using Translations
+
+#### Server Components
+
+```typescript
+import { useTranslations } from 'next-intl';
+
+export default function MyPage() {
+  const t = useTranslations('common');
+  
+  return <h1>{t('welcome')}</h1>;
+}
+```
+
+#### Client Components
+
+```typescript
+'use client';
+import { useTranslations } from 'next-intl';
+
+export function MyComponent() {
+  const t = useTranslations('navigation');
+  
+  return <nav>{t('home')}</nav>;
+}
+```
+
+#### Navigation
+
+Always use the i18n-aware navigation utilities from `@/i18n/routing`:
+
+```typescript
+import { Link, redirect, useRouter } from '@/i18n/routing';
+
+// Use Link instead of Next.js Link
+<Link href="/dashboard">Dashboard</Link>
+
+// Server-side redirects
+redirect('/login');
+
+// Client-side navigation
+const router = useRouter();
+router.push('/profile');
+```
+
+### Adding New Translations
+
+1. Add translation keys to both `messages/fr.json` and `messages/en.json`
+2. Use nested structure for organization (e.g., `common`, `navigation`, `auth`)
+3. Use `snake_case` for multi-word keys
+4. Keep messages concise and context-appropriate
+
+### Locale Switcher
+
+A `LocaleSwitcher` component is available at `@/components/locale-switcher/locale-switcher`:
+
+```typescript
+import { LocaleSwitcher } from '@/components/locale-switcher/locale-switcher';
+
+<LocaleSwitcher />
+```
+
+This component allows users to switch between French and English while preserving their current page.
+
+### Type Safety
+
+- All translation keys are type-checked at compile time
+- Navigation APIs are type-safe and locale-aware
+- Invalid locale codes will trigger TypeScript errors
+
+### Best Practices
+
+- Always use `Link` from `@/i18n/routing`, not from `next/link`
+- Keep translation keys organized by feature/domain
+- Test both locales when adding new features
+- Use the `useTranslations` hook with namespace for better organization
+- Server components are preferred - only use client components when necessary
+
 ## Additional Notes
 
 - Aurora Serverless backs production—keep SQL and migrations compatible with standard Postgres features.

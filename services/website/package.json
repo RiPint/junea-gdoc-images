@@ -18,6 +18,7 @@
     "@workos-inc/authkit-nextjs": "^2.11.0",
     "@workos-inc/node": "^7.72.2",
     "next": "^16.0.0",
+    "next-intl": "^4.5.1",
     "posthog-js": "^1.290.0",
     "posthog-node": "^5.11.2",
     "react": "^19.0.0",
