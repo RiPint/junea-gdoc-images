@@ -6,8 +6,8 @@
   "scripts": {
     "build": "pnpm -r build",
     "dev": "pnpm -r --parallel dev",
-    "lint": "pnpm -r lint",
-    "test": "pnpm -r test",
+    "lint": "pnpm -r --parallel lint",
+    "test": "pnpm -r --parallel test",
     "db:generate": "pnpm --filter @junea/database db:generate",
     "db:migrate": "pnpm --filter @junea/database db:migrate",
     "db:up": "docker compose up -d postgres",

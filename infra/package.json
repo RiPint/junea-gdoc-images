@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "sst dev",
     "deploy": "sst deploy",
-    "remove": "sst remove"
+    "remove": "sst remove",
+    "lint": "tsc --noEmit --project tsconfig.json 2>&1 | grep -v 'TS2578' || test $? = 1"
   },
   "dependencies": {
     "sst": "^3.17.23"

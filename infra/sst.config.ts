@@ -1,16 +1,30 @@
-import type { SSTConfig } from "sst";
-import { CoreStack } from "./stacks/CoreStack";
+/// <reference path="./.sst/platform/config.d.ts" />
 
-const config: SSTConfig = {
-  config(_input) {
+export default $config({
+  app(input) {
     return {
       name: "junea",
-      region: "us-east-1"
+      home: "aws",
+      removal: input?.stage === "production" ? "retain" : "remove"
     };
   },
-  stacks(app) {
-    app.stack(CoreStack);
-  }
-};
+  async run() {
+    // Import the database configuration
+    const database = await import("./stacks/database");
+    const db = database.setupDatabase();
 
-export default config;
+    // Import Next.js apps
+    const website = await import("./stacks/website");
+    const adminWebsite = await import("./stacks/admin-website");
+
+    // Setup the Next.js applications
+    const publicSite = website.setupWebsite(db);
+    const adminSite = adminWebsite.setupAdminWebsite(db);
+
+    return {
+      database: db.id,
+      website: publicSite.url,
+      adminWebsite: adminSite.url
+    };
+  }
+});
