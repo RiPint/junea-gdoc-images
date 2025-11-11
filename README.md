@@ -56,3 +56,14 @@ The container exposes port `5432`, creates a `junea` database with `postgres` / 
 - [Next.js](https://nextjs.org/) v16 and [React](https://react.dev/) v19 power the web applications.
 - [Drizzle ORM](https://orm.drizzle.team/) defines shared database schema and migrations.
 - [SST](https://sst.dev/) provisions and deploys infrastructure.
+
+## Testing
+
+Integration tests validate that each package can reach the shared Postgres database via the common Drizzle client.
+
+- Ensure `DATABASE_URL` is configured and the local Postgres instance is running (e.g. `pnpm db:up` followed by `pnpm db:migrate`).
+- Run `pnpm --filter @junea/database test` to exercise the shared database layer.
+- Run `pnpm --filter @junea/website test` to check the marketing site integration.
+- Run `pnpm --filter @junea/admin-website test` to check the admin dashboard integration.
+
+All tests share the same connection helper and will report a clear error if the database can't be reached.
