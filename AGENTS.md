@@ -308,8 +308,10 @@ You are an expert in TypeScript, Node.js, Next.js App Router, React, Shadcn UI, 
 
 #### Navigation
 
-- For navigating, use "next/navigation"
-- NEVER use `<a>`, instead use `<Link>` from "next/navigation" so it can leverage pre-fetching
+- **For internationalized apps (services/website)**: ALWAYS use navigation from `@/i18n/routing` (see "Using Translations in Pages" section)
+- **For non-internationalized apps (services/admin-website)**: Use `next/navigation`
+- NEVER use `<a>` tags for internal navigation, always use `<Link>` to leverage pre-fetching
+- For apps with i18n, importing from `next/link` or `next/navigation` directly is FORBIDDEN
 
 #### Images and Assets
 
@@ -356,8 +358,10 @@ For larger applications, group components related to specific features or domain
 
 Components are organized in two main locations:
 
-- **Generic components**: `/components/{component_name}/`
-- **Page-specific components**: `/app/{page}/_components/{component_name}/`
+- **Generic components**: `/src/components/{component_name}/`
+- **Page-specific components**: 
+  - With i18n: `/app/[locale]/{page}/_components/{component_name}/`
+  - Without i18n: `/app/{page}/_components/{component_name}/`
 
 All component folders MUST include a `README.md` at their root level.
 
@@ -367,8 +371,9 @@ All component folders MUST include a `README.md` at their root level.
 
 - **ALWAYS** create `README.md` when creating a new component folder
 - **Complex sub-components** may have separate `README.md` in sub-folders:
-  - `/app/{page}/_components/{component_name}/{sub_component_name}/README.md`
-  - `/components/{component_name}/{sub_component_name}/README.md`
+  - With i18n: `/app/[locale]/{page}/_components/{component_name}/{sub_component_name}/README.md`
+  - Without i18n: `/app/{page}/_components/{component_name}/{sub_component_name}/README.md`
+  - Shared components: `/src/components/{component_name}/{sub_component_name}/README.md`
 
 ##### When to Update README
 
@@ -813,29 +818,73 @@ This organization offers several benefits:
 
 #### CRITICAL: Folder Structure for Both Services
 
-Each service (`services/website` and `services/admin-website`) has the following EXACT structure:
+Each service has a specific structure based on whether it uses internationalization:
+
+**For `services/website` (with i18n):**
 
 ```
-services/website/                    (or services/admin-website/)
-├── app/                            ← Pages and routes (Next.js App Router)
+services/website/
+├── app/
+│   ├── [locale]/                  ← Internationalized pages (fr default, en with /en prefix)
+│   │   ├── page.tsx              ← Homepage
+│   │   ├── layout.tsx
+│   │   ├── dashboard/
+│   │   │   ├── page.tsx
+│   │   │   └── _components/      ← Page-specific components for dashboard
+│   │   │       └── stats-card/
+│   │   │           └── stats-card.tsx
+│   │   └── users/
+│   │       ├── page.tsx
+│   │       └── _components/      ← Page-specific components for users
+│   │           └── user-table/
+│   │               └── user-table.tsx
+│   ├── api/                       ← API routes grouped under /api
+│   │   ├── login/
+│   │   │   └── route.ts
+│   │   └── callback/
+│   │       └── route.ts
+│   ├── actions/                   ← Server actions
+│   │   └── auth.ts
+│   ├── layout.tsx                 ← Root layout (wraps [locale])
+│   └── globals.css
+├── src/
+│   ├── components/                ← Shared/reusable components
+│   │   ├── navigation-bar/
+│   │   │   └── navigation-bar.tsx
+│   │   └── locale-switcher/
+│   │       └── locale-switcher.tsx
+│   └── i18n/                      ← i18n configuration
+│       ├── config.ts
+│       ├── routing.ts
+│       └── request.ts
+├── messages/                      ← Translation files
+│   ├── fr.json
+│   └── en.json
+├── middleware.ts
+├── package.json
+└── next.config.ts
+```
+
+**For `services/admin-website` (without i18n):**
+
+```
+services/admin-website/
+├── app/
 │   ├── page.tsx
 │   ├── layout.tsx
 │   ├── dashboard/
 │   │   ├── page.tsx
-│   │   └── _components/           ← Page-specific components for dashboard
+│   │   └── _components/
 │   │       └── stats-card/
 │   │           └── stats-card.tsx
-│   └── users/
-│       └── _components/           ← Page-specific components for users
-│           └── user-table/
-│               └── user-table.tsx
-├── src/                           ← Source code directory
-│   └── components/                ← Shared/reusable components
-│       ├── navigation-bar/
-│       │   └── navigation-bar.tsx
-│       └── button/
-│           └── button.tsx
-├── middleware.ts
+│   ├── api/                       ← API routes grouped under /api
+│   │   └── users/
+│   │       └── route.ts
+│   └── globals.css
+├── src/
+│   └── components/
+│       └── data-table/
+│           └── data-table.tsx
 ├── package.json
 └── next.config.ts
 ```
@@ -851,21 +900,87 @@ services/website/                    (or services/admin-website/)
    - ❌ WRONG: `services/website/components/`
    - ❌ WRONG: `services/website/app/components/`
 
-3. **Shared/reusable components** go in `/src/components/`
+3. **For internationalized apps (services/website):**
+   - ALL pages MUST be under `/app/[locale]/pagename/`
+   - ✅ CORRECT: `services/website/app/[locale]/dashboard/page.tsx`
+   - ❌ WRONG: `services/website/app/dashboard/page.tsx`
+   - Root layout at `/app/layout.tsx` wraps the `[locale]` layout
+   - Locale-specific layout at `/app/[locale]/layout.tsx`
+
+4. **API routes MUST be grouped under `/app/api/`**
+   - ✅ CORRECT: `services/website/app/api/login/route.ts`
+   - ✅ CORRECT: `services/website/app/api/callback/route.ts`
+   - ❌ WRONG: `services/website/app/login/route.ts`
+   - ❌ WRONG: `services/website/app/callback/route.ts`
+   - This keeps API routes organized and separate from pages
+
+5. **Shared/reusable components** go in `/src/components/`
    - Example: `services/website/src/components/navigation-bar/navigation-bar.tsx`
    - Example: `services/admin-website/src/components/data-table/data-table.tsx`
 
-4. **Page-specific components** go in `/app/{page}/_components/`
-   - Example: `services/website/app/dashboard/_components/stats-card/stats-card.tsx`
-   - Example: `services/admin-website/app/users/_components/user-form/user-form.tsx`
+6. **Page-specific components** go in `/app/[locale]/{page}/_components/` (for i18n) or `/app/{page}/_components/` (without i18n)
+   - With i18n: `services/website/app/[locale]/dashboard/_components/stats-card/stats-card.tsx`
+   - Without i18n: `services/admin-website/app/users/_components/user-form/user-form.tsx`
 
 #### Key Points for AI Understanding
 
 - `/app` and `/src` are **siblings** - they exist at the same directory level
-- `/app` contains Next.js pages and routes - it follows Next.js App Router conventions
+- For internationalized apps, pages go under `/app/[locale]/` to leverage next-intl
+- API routes are ALWAYS grouped under `/app/api/` for better organization
 - `/src/components` contains shared UI components that can be used across multiple pages
-- `/app/{page}/_components/` contains components that are ONLY used by that specific page
+- `/app/[locale]/{page}/_components/` contains components that are ONLY used by that specific page
 - This structure provides clear separation: routing logic in `/app`, shared UI in `/src/components`
+
+### Using Translations in Pages (Internationalized Apps)
+
+#### CRITICAL: Translation Rules for services/website
+
+**Page components:**
+```typescript
+import { setRequestLocale } from 'next-intl/server';
+
+type PageProps = { params: Promise<{ locale: string }> };
+
+export default async function MyPage({ params }: PageProps) {
+  const { locale } = await params;
+  setRequestLocale(locale);  // REQUIRED
+  return <main>{/* content */}</main>;
+}
+```
+
+**Server components:**
+```typescript
+import { getTranslations } from 'next-intl/server';
+
+async function MyComponent() {
+  const t = await getTranslations('namespace');
+  return <h1>{t('key')}</h1>;
+}
+```
+
+**Client components:**
+```typescript
+'use client';
+import { useTranslations } from 'next-intl';
+
+export function MyComponent() {
+  const t = useTranslations('namespace');
+  return <nav>{t('key')}</nav>;
+}
+```
+
+**Navigation:**
+```typescript
+import { Link, useRouter, redirect } from '@/i18n/routing';
+// NEVER import from 'next/link' or 'next/navigation' in i18n apps
+```
+
+**Translation files** (`messages/{locale}.json`):
+```json
+{ "namespace": { "key": "value" } }
+```
+- Use `snake_case` for keys
+- Both `fr.json` and `en.json` MUST have identical structure
 
 ---
 
