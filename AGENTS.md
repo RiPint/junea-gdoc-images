@@ -65,7 +65,89 @@
 - **Wrap auth calls in Suspense**: wrap components calling `withAuth` in `<Suspense>` to avoid blocking page render.
 - **Client components**: import `useAuth` from `@workos-inc/authkit-nextjs/components`, destructure `{ user, loading }` from `useAuth({ ensureSignedIn: true })`.
 - Users without valid sessions are automatically redirected to AuthKit.
-- **Sign out**: import `signOut`, create a form with server action `action={async () => { "use server"; await signOut(); }}`.
+- **Sign out**: import `signOut` from `app/actions/auth` (not directly from WorkOS) to ensure proper PostHog event tracking.
+
+## Analytics (PostHog)
+
+### Overview
+
+- Services (especially `services/website`) use PostHog for analytics and user behavior tracking.
+- **Best practice**: Track important user actions as events to understand user behavior and improve the product.
+- User identification is handled automatically on sign-in/sign-out via `PostHogIdentifier` component.
+
+### When to Track Events
+
+Track events for important user actions such as:
+- User interactions (button clicks, form submissions, feature usage)
+- Navigation events (page views are auto-tracked, but track specific navigation intents)
+- Content interactions (downloads, shares, favorites)
+- Business-critical actions (purchases, subscriptions, conversions)
+- Error states and edge cases that matter for product understanding
+
+### Server-Side Event Tracking
+
+```typescript
+import PostHogClient from '@/app/posthog';
+
+// In a server action or API route
+export async function myServerAction() {
+  const { user } = await withAuth();
+  
+  const posthog = PostHogClient();
+  
+  posthog.capture({
+    distinctId: user.id,
+    event: 'descriptive_event_name',
+    properties: {
+      // Add relevant context
+      key: 'value',
+    },
+  });
+  
+  // Ensure event is sent before function completes
+  await posthog.shutdown();
+}
+```
+
+### Client-Side Event Tracking
+
+```typescript
+'use client';
+import posthog from 'posthog-js';
+
+function MyComponent() {
+  const handleAction = () => {
+    posthog.capture('descriptive_event_name', {
+      // Add relevant context
+      key: 'value',
+    });
+  };
+  
+  return <button onClick={handleAction}>Do Something</button>;
+}
+```
+
+### Event Naming Conventions
+
+- Use `snake_case` for event names (e.g., `user_signed_up`, `project_created`, `file_downloaded`)
+- Be descriptive but concise (e.g., `form_submitted` not `button_clicked`)
+- Group related events with common prefixes (e.g., `project_created`, `project_updated`, `project_deleted`)
+- Avoid overly generic names (e.g., use `checkout_completed` not `done`)
+
+### User Identification
+
+- User identification happens automatically via `PostHogIdentifier` component in the root layout
+- Sign-in: Users are identified with their WorkOS user ID and properties (email, name)
+- Sign-out: PostHog session is reset via `posthog.reset()` to clear user identity
+- Do NOT manually call `posthog.identify()` or `posthog.reset()` unless you have a specific reason
+
+### Best Practices
+
+- Always call `await posthog.shutdown()` in server actions after capturing events to ensure delivery
+- Include relevant context in event properties to make analysis easier
+- Track both success and failure states for important actions
+- Avoid tracking PII (Personally Identifiable Information) beyond what's already in user properties
+- Test events in development mode (PostHog debug mode is enabled in `instrumentation-client.ts`)
 
 ## Environment Variables
 
