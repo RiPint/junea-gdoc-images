@@ -1,0 +1,50 @@
+import { eq } from "drizzle-orm";
+import type { Database } from "../client";
+import * as schema from "../schemas";
+
+export const findWeddingsByOrganizer = async (db: Database, organizerId: string) => {
+  return db.query.weddings.findMany({
+    where: (weddings, { eq, isNull, and }) => and(
+      eq(weddings.organizerId, organizerId),
+      isNull(weddings.deletedAt)
+    ),
+    orderBy: (weddings, { desc }) => [desc(weddings.createdAt)],
+  });
+};
+
+export const createWedding = async (
+  db: Database,
+  input: typeof schema.weddings.$inferInsert
+) => {
+  const [wedding] = await db
+    .insert(schema.weddings)
+    .values(input)
+    .returning();
+
+  return wedding;
+};
+
+export const updateWedding = async (
+  db: Database,
+  id: number,
+  input: Partial<Omit<typeof schema.weddings.$inferInsert, "id" | "createdAt">>
+) => {
+  const [wedding] = await db
+    .update(schema.weddings)
+    .set(input)
+    .where(eq(schema.weddings.id, id))
+    .returning();
+
+  return wedding;
+};
+
+export const softDeleteWedding = async (db: Database, id: number) => {
+  const [wedding] = await db
+    .update(schema.weddings)
+    .set({ deletedAt: new Date() })
+    .where(eq(schema.weddings.id, id))
+    .returning();
+
+  return wedding;
+};
+
