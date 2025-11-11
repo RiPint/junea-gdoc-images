@@ -15,7 +15,7 @@ export function LocaleSwitcher() {
   }
 
   return (
-    <div className="flex items-center gap-2">
+    <div className="flex items-center gap-2" data-testid="locale-switcher">
       {Object.entries(localeNames).map(([locale, name]) => (
         <button
           key={locale}
@@ -26,6 +26,7 @@ export function LocaleSwitcher() {
               : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
           }`}
           title={`Switch to ${name}`}
+          data-testid={`locale-button-${locale}`}
         >
           {name}
         </button>
