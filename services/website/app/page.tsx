@@ -1,17 +1,13 @@
 import { Suspense } from "react";
-import { withAuth, signOut } from "@workos-inc/authkit-nextjs";
+import { withAuth } from "@workos-inc/authkit-nextjs";
+import { signOut } from "./actions/auth";
 
 async function SignOutButton() {
   // If the user isn't signed in, they will be automatically redirected to AuthKit
   await withAuth({ ensureSignedIn: true });
 
   return (
-    <form
-      action={async () => {
-        "use server";
-        await signOut();
-      }}
-    >
+    <form action={signOut}>
       <button
         type="submit"
         className="rounded-lg border border-slate-200 px-4 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50"
