@@ -1,0 +1,33 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Build outputs
+.next/
+dist/
+build/
+.out/
+
+# Logs
+logs/
+*.log
+
+# Env files
+.env*
+
+# SST
+.sst/
+.cache/
+
+# Vercel / Next
+.vercel/
+.turbo/
+
+# IDE
+.idea/
+.vscode/
+.DS_Store
+
+# Nix
+.direnv/
+.envrc

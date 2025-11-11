@@ -1,0 +1,25 @@
+{
+  "compilerOptions": {
+    "target": "ES2020",
+    "module": "ESNext",
+    "moduleResolution": "NodeNext",
+    "esModuleInterop": true,
+    "forceConsistentCasingInFileNames": true,
+    "skipLibCheck": true,
+    "strict": true,
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "baseUrl": ".",
+    "paths": {
+      "@config/*": [
+        "shared/config/src/*"
+      ],
+      "@utils/*": [
+        "shared/utils/src/*"
+      ],
+      "@database/*": [
+        "shared/database/src/*"
+      ]
+    }
+  }
+}
