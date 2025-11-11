@@ -67,9 +67,16 @@
 - Users without valid sessions are automatically redirected to AuthKit.
 - **Sign out**: import `signOut`, create a form with server action `action={async () => { "use server"; await signOut(); }}`.
 
+## Environment Variables
+
+- **Local development:** Copy `.env.example` files to `.env.local` in the root and each service directory. The `.env.local` files are gitignored and should contain your local secrets.
+- **Production deployment:** Use SST Resource linking for infrastructure (database, etc.) and SST Secrets (`sst secret set`) for API keys and sensitive data.
+- **See `ENVIRONMENT.md`** for comprehensive guide on managing environment variables across local and deployed environments.
+- Never commit `.env.local` or files containing real secrets. Always use `.env.example` as templates.
+
 ## Additional Notes
 
-- Environment variables come from the runtime (check `DRIZZLE` configs and Next.js conventions); avoid hard-coding secrets.
 - Aurora Serverless backs production—keep SQL and migrations compatible with standard Postgres features.
 - Coordinate any infrastructure changes through the SST app in `infra`; tests in app packages should not assume infrastructure modifications unless explicitly wired.
+- Both Next.js apps are configured with Turbopack (fast dev builds), Cache Components (PPR), and streaming support via OpenNext.
 
