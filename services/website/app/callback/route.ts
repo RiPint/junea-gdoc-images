@@ -14,18 +14,20 @@ async function handleAuthWithPostHog(request: NextRequest) {
     if (user) {
       const posthog = PostHogClient();
       
-      posthog.identify({
-        distinctId: user.id,
-        properties: {
-          email: user.email,
-          firstName: user.firstName,
-          lastName: user.lastName,
-          name: `${user.firstName || ''} ${user.lastName || ''}`.trim() || undefined,
-        },
-      });
-      
-      // Ensure the event is sent before continuing
-      await posthog.shutdown();
+      if (posthog) {
+        posthog.identify({
+          distinctId: user.id,
+          properties: {
+            email: user.email,
+            firstName: user.firstName,
+            lastName: user.lastName,
+            name: `${user.firstName || ''} ${user.lastName || ''}`.trim() || undefined,
+          },
+        });
+        
+        // Ensure the event is sent before continuing
+        await posthog.shutdown();
+      }
     }
   } catch (error) {
     // User might not be authenticated yet, that's okay

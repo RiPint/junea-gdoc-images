@@ -12,16 +12,18 @@ export async function signOut() {
       // Capture the sign-out event in PostHog
       const posthog = PostHogClient();
       
-      posthog.capture({
-        distinctId: user.id,
-        event: 'user_signed_out',
-        properties: {
-          email: user.email,
-        },
-      });
-      
-      // Ensure the event is sent before signing out
-      await posthog.shutdown();
+      if (posthog) {
+        posthog.capture({
+          distinctId: user.id,
+          event: 'user_signed_out',
+          properties: {
+            email: user.email,
+          },
+        });
+        
+        // Ensure the event is sent before signing out
+        await posthog.shutdown();
+      }
     }
   } catch (error) {
     // If we can't get the user or track the event, still proceed with sign out

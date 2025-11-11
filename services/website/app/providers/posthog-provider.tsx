@@ -8,6 +8,11 @@ export function PostHogIdentifier() {
   const { user } = useAuth();
 
   useEffect(() => {
+    // Skip PostHog in development
+    if (process.env.NODE_ENV === 'development') {
+      return;
+    }
+
     if (user) {
       // Identify the user with PostHog on the client side
       posthog.identify(user.id, {
