@@ -7,7 +7,10 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint",
+    "lint": "pnpm run lint:eslint && pnpm run lint:types",
+    "lint2": "next lint",
+    "lint:eslint": "eslint .",
+    "lint:types": "tsc --noEmit --project tsconfig.json",
     "test": "jest --config jest.config.cjs"
   },
   "dependencies": {
