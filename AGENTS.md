@@ -58,6 +58,15 @@
 - When creating migrations, work within `shared/database`. Run `pnpm db:generate -- --name=<descriptive_change>` after schema updates; follow with `pnpm db:migrate` to verify the migration.
 - Commit generated migration files alongside the schema changes.
 
+## Authentication (WorkOS)
+
+- Use `ensureSignedIn: true` for routes requiring authenticated users.
+- **Server components**: import `withAuth` from `@workos-inc/authkit-nextjs`, call `await withAuth({ ensureSignedIn: true })` to get `user`.
+- **Wrap auth calls in Suspense**: wrap components calling `withAuth` in `<Suspense>` to avoid blocking page render.
+- **Client components**: import `useAuth` from `@workos-inc/authkit-nextjs/components`, destructure `{ user, loading }` from `useAuth({ ensureSignedIn: true })`.
+- Users without valid sessions are automatically redirected to AuthKit.
+- **Sign out**: import `signOut`, create a form with server action `action={async () => { "use server"; await signOut(); }}`.
+
 ## Additional Notes
 
 - Environment variables come from the runtime (check `DRIZZLE` configs and Next.js conventions); avoid hard-coding secrets.
