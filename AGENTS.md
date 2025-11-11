@@ -80,3 +80,611 @@
 - Coordinate any infrastructure changes through the SST app in `infra`; tests in app packages should not assume infrastructure modifications unless explicitly wired.
 - Both Next.js apps are configured with Turbopack (fast dev builds), Cache Components (PPR), and streaming support via OpenNext.
 
+---
+
+## Front End Coding Guidelines
+
+> **Note:** This section contains comprehensive frontend development rules and standards for React, Next.js, and TypeScript development.
+
+### TypeScript, Next.js, and React Standards
+
+You are an expert in TypeScript, Node.js, Next.js App Router, React, Shadcn UI, and Tailwind.
+
+#### Code Style and Structure
+
+- Write concise, technical TypeScript code with accurate examples.
+- Use functional and declarative programming patterns; avoid classes.
+- Prefer iteration and modularization over code duplication.
+- Use descriptive variable names with auxiliary verbs (e.g., isLoading, hasError).
+- Structure files: exported component, subcomponents, helpers, static content, types.
+
+#### TypeScript Usage
+
+- Use TypeScript for all code; prefer types over interfaces.
+- Avoid enums; use maps instead.
+- Use functional components with TypeScript interfaces.
+
+#### Syntax and Formatting
+
+- Use the "function" keyword for pure functions.
+- Avoid unnecessary curly braces in conditionals; use concise syntax for simple statements.
+- Use declarative JSX.
+
+#### Library Specifications
+
+- You are currently using React 19
+- You are currently using Next 16
+- Do not use framer-motion. Prefer native tailwindCSS styles.
+
+### UI and Styling Standards
+
+#### UI Framework
+
+- Use Shadcn UI, and Tailwind for components and styling
+- Implement responsive design with Tailwind CSS; use a mobile-first approach
+
+#### Navigation
+
+- For navigating, use "next/navigation"
+- NEVER use `<a>`, instead use `<Link>` from "next/navigation" so it can leverage pre-fetching
+
+#### Images and Assets
+
+- While creating placeholder images as a part of your seed data, use https://www.placecats.com/
+- Optimize images: use WebP format, include size data, implement lazy loading
+
+### Component Organization
+
+Within the `/src/components` folder, consider organizing components by type or feature:
+
+#### Organization by Type
+
+Group components like forms, buttons, layout elements, etc.
+
+#### Organization by Feature
+
+For larger applications, group components related to specific features or domains
+
+#### Example Structure
+
+```
+/src/components
+├── /ui
+│   ├── /Button
+│   ├── /Modal
+│   └── /Card
+├── /forms
+│   ├── /TextField
+│   └── /Select
+└── /layout
+    ├── /Navbar
+    └── /Footer
+```
+
+#### Component Scope Guidelines
+
+- **Private Components**: For components used only within specific pages, you can create a `_components` folder within the relevant `/app` subdirectory
+- **Shared Components**: The `/src/components` folder should contain reusable components used across multiple pages or features
+- **Modular Approach**: As your project grows, consider adopting a more modular structure, where each feature or domain has its own folder containing components, hooks, and utilities specific to that feature
+
+### Component README Documentation
+
+#### Component Structure and Documentation
+
+Components are organized in two main locations:
+
+- **Generic components**: `/components/{component_name}/`
+- **Page-specific components**: `/app/{page}/_components/{component_name}/`
+
+All component folders MUST include a `README.md` at their root level.
+
+#### README Requirements
+
+##### When to Create README
+
+- **ALWAYS** create `README.md` when creating a new component folder
+- **Complex sub-components** may have separate `README.md` in sub-folders:
+  - `/app/{page}/_components/{component_name}/{sub_component_name}/README.md`
+  - `/components/{component_name}/{sub_component_name}/README.md`
+
+##### When to Update README
+
+- **MANDATORY**: Update existing `README.md` whenever you modify a component that has one
+- Update must reflect the changes made to the component
+- Keep documentation in sync with actual implementation
+
+##### Content Guidelines
+
+- **Be concise**: Only include important information needed for LLM context
+- Focus on:
+  - Component purpose and responsibility
+  - Key props/interfaces
+  - Important implementation details
+  - Usage patterns
+  - Dependencies or special requirements
+
+##### Content Format
+
+```markdown
+# ComponentName
+
+Brief description of component purpose.
+
+## Props/Interface
+
+Key props or configuration options.
+
+## Usage
+
+Basic usage example or important patterns.
+
+## Implementation Notes
+
+Important technical details for understanding the component.
+```
+
+#### Enforcement
+
+- Every new component folder MUST have a `README.md`
+- Every component modification MUST update existing `README.md` if present
+- Documentation must be concise and focused on LLM context needs
+- No verbose documentation - only essential information for code understanding
+
+### Component Size and Structure Rules
+
+#### Size Limits
+
+- Components MUST NOT exceed 150 lines
+- The UI component must not be more than 150 lines
+
+#### Structure Requirements
+
+- If you see comments like `{/* Header */}`, `{/* Main Content */}`, `{/* Footer */}` in JSX, these indicate SEPARATE COMPONENTS must be created
+- If you put comment inside the render such as "header" to describe part of the render, it means a new component must be created
+- If you see conditional rendering like `if (type === 'something')` that creates different UI structures, create SEPARATE COMPONENTS
+- NEVER use large conditional blocks (if/else) that render completely different UI structures within the same component
+- When you see clear logical separation in a component (different responsibilities), create separate components immediately
+
+#### Component Responsibilities
+
+- Each component should have ONE clear responsibility
+- If a component handles multiple "modes" or "types", split into separate components for each mode/type
+- Comments describing sections in JSX render are CODE SMELLS - they indicate new components are needed
+- ALWAYS prefer composition over large conditional rendering
+- If you find yourself writing comments to describe parts of a render method, stop and create separate components instead
+
+#### Conditional Logic Optimization
+
+- If a condition in a React component is duplicated, it MUST be assigned to a const and reused
+- Example: `message.role === 'user'` becomes `const isUser = message.role === 'user'`
+- When creating these const variables, remember to add them to dependency arrays (useEffect, useMemo, useCallback) when needed
+- This improves readability, performance, and maintainability by avoiding repeated evaluations
+
+#### Organization Enforcement
+
+- When creating components with sub-components, ALWAYS use the folder structure with multiple files
+- The main component file should be named exactly as the folder name
+- NEVER create monolithic components with multiple responsibilities
+- Each file should contain exactly ONE component with ONE responsibility
+- If you see yourself writing "// Handle X" and "// Handle Y" in the same component, split them
+- Whenever you are inside a `page.tsx`, you should never "use client". If needed, create a new component, in a `_components` subdirectory, which will contain the client-side code
+- After implementation, verify each component follows the rules
+
+### Icon Button Accessibility
+
+#### Rule: ALL Icon Buttons Must Have Title Attributes
+
+- ALL icon buttons MUST include a `title` attribute with clear text explanation
+- This is especially important for senior users who may not be familiar with icons
+- The title should clearly describe what the button does (e.g., "Show Predictions", "Copy SMILES", "Edit Molecule")
+- Never create icon-only buttons without descriptive titles
+
+#### Examples
+
+##### ✅ Good
+
+```tsx
+<button title="Copy SMILES string">
+  <Copy className="w-4 h-4" />
+</button>
+<button title="Show Molecular Predictions Panel">
+  <BarChart3 className="w-4 h-4" />
+</button>
+```
+
+##### ❌ Bad
+
+```tsx
+<button>
+  <Copy className="w-4 h-4" />
+</button>
+```
+
+#### Enforcement
+
+- Review all icon buttons during code review
+- Ensure titles are descriptive and actionable
+- Consider seniors and accessibility when writing titles
+
+### Performance Optimization
+
+#### Client-Side Optimization
+
+- Minimize 'use client', 'useEffect', and 'setState'; favor React Server Components (RSC)
+- Wrap client components in Suspense with fallback
+- Use dynamic loading for non-critical components
+
+#### 'use client' Guidelines
+
+- Limit 'use client':
+  - Favor server components and Next.js SSR
+  - Use only for Web API access in small components
+  - Avoid for data fetching or state management
+
+#### Web Performance
+
+- Use 'nuqs' for URL search parameter state management
+- Optimize Web Vitals (LCP, CLS, FID)
+- Follow Next.js docs for Data Fetching, Rendering, and Routing
+
+### Lint Standards
+
+#### ESLint Compliance
+
+- ALL lint warnings AND errors MUST be fixed before considering a task complete
+- Exit code 0 with warnings is NOT acceptable - warnings are errors that need fixing
+- NEVER dismiss lint warnings as "just warnings" - they indicate real code quality issues
+- When running `pnpm lint`, the output must be completely clean with no warnings or errors
+
+#### React Hooks Dependencies
+
+- ALL useEffect, useMemo, useCallback hooks MUST have correct dependency arrays
+- Missing dependencies MUST be added to dependency arrays
+- Unused dependencies MUST be removed from dependency arrays
+- Exhaustive deps warnings MUST be addressed, not ignored
+
+#### Code Quality Standards
+
+- NO unused variables, imports, or parameters (prefix with underscore if truly needed)
+- NO missing return types for functions when appropriate
+- NO implicit any types - all types must be explicit
+- ALL console.warn and console.error statements should be intentional, not accidental
+
+#### Enforcement
+
+- ALWAYS run `pnpm lint` after making changes
+- ALWAYS run `pnpm tsc` after making changes
+- ALWAYS fix all warnings before completing any task
+- NEVER commit code with lint warnings
+- Treat lint warnings with the same severity as compile errors
+
+### No App Rebuilding Rule
+
+#### CRITICAL: NEVER REBUILD THE APP DURING DEVELOPMENT
+
+**DO NOT** run any of these commands:
+
+- `pnpm build`
+- `next build`
+- `yarn build`
+- Any build commands
+
+#### Why This Rule Exists
+
+1. **Crashes Dev Server**: Build commands can crash the running development server
+2. **Slow Performance**: Builds are slow and waste user time
+3. **Unnecessary**: Build verification is not needed for most code changes
+4. **User Frustration**: Interrupts development workflow
+
+#### What To Do Instead
+
+##### For Code Validation:
+
+- ✅ `pnpm lint` - Check ESLint issues
+- ✅ `pnpm lint:typescript` - Check TypeScript issues
+- ✅ Use TypeScript compiler for type checking
+
+##### For Testing:
+
+- ✅ `pnpm test` - Run unit tests
+- ✅ Manual testing in browser
+
+#### Exception Cases
+
+The ONLY time you should build is if:
+
+1. User explicitly requests "build the app" or "test the build"
+2. There are suspected build-specific issues that require verification
+
+#### Remember
+
+**The dev server (`pnpm dev`) is sufficient for development and testing!**
+
+### No Optional Feature Restrictions Rule
+
+#### CRITICAL: NEVER ADD OPTIONAL PARAMETERS FOR REQUESTED FEATURES
+
+When a user requests a feature:
+
+##### DO:
+
+- Implement the feature FULLY and make it work by default
+- Make the feature active and functional immediately
+- Assume the user wants the feature to work everywhere it makes sense
+
+##### NEVER DO:
+
+- Add optional boolean parameters to "enable" requested features (showTooltip, enableFeature, etc.)
+- Make requested features opt-in with parameters
+- Restrict features behind configuration flags unless explicitly requested
+- Create "disabled by default" implementations
+
+##### Examples
+
+❌ **WRONG**: User asks for tooltips → Add `showTooltip?: boolean = false`
+
+✅ **CORRECT**: User asks for tooltips → Implement tooltips that work everywhere
+
+❌ **WRONG**: User asks for validation → Add `enableValidation?: boolean = false`  
+
+✅ **CORRECT**: User asks for validation → Implement validation that works by default
+
+##### Enforcement
+
+- When user requests a feature, implement it fully active by default
+- Only add configuration when user explicitly asks for customization options
+- Features should work out of the box without additional setup
+
+##### User Experience Priority
+
+- Users want features to work immediately when requested
+- Optional parameters create friction and confusion
+- Default behavior should be the working feature, not disabled state
+
+### No Re-export After Move
+
+When moving components to subfolders:
+
+1. DELETE the original file
+2. UPDATE all imports to new location
+3. NEVER create re-export files
+
+Do it right. Update imports properly.
+
+### No Useless Callbacks Rule
+
+#### CRITICAL: NEVER CREATE USELESS CALLBACKS
+
+##### Prohibited Patterns
+
+- DO NOT create callback props unless they are IMMEDIATELY and OBVIOUSLY needed
+- DO NOT create `onSuccess`, `onComplete`, `onFinish` callbacks "just in case" 
+- DO NOT add callback parameters that only `console.log` or do nothing useful
+- DO NOT create callbacks for "future extensibility" without current need
+- DO NOT create callbacks that just pass data back without the parent using it
+
+##### Required Justification
+
+- Every callback must have a clear, immediate use case in the parent component
+- If you can't explain WHY the callback is needed RIGHT NOW, don't create it
+- Callbacks should only exist when the parent component NEEDS to react to the event
+
+##### Examples of BANNED Useless Callbacks
+
+```typescript
+// ❌ BANNED - Useless success callback that only logs
+const handleSuccess = (data) => {
+  console.log('Success:', data)
+}
+
+// ❌ BANNED - "Future extensibility" callback with no current use
+<Modal onComplete={handleComplete} /> // handleComplete does nothing
+
+// ❌ BANNED - Callback that passes data parent doesn't use
+<Component onResult={(result) => { /* parent ignores result */ }} />
+```
+
+##### Allowed Callbacks
+
+```typescript
+// ✅ ALLOWED - Parent needs to navigate after success
+const handleSuccess = (projectId) => {
+  router.push(`/project/${projectId}`)
+}
+
+// ✅ ALLOWED - Parent needs to update state
+const handleChange = (value) => {
+  setParentState(value)
+}
+```
+
+##### Enforcement
+
+- Any useless callbacks will be removed immediately without discussion
+- Code reviews must verify every callback has active, meaningful usage
+- Violations result in immediate refactoring
+
+##### Cost Impact
+
+- Useless callbacks waste AI tokens and increase costs
+- They add unnecessary complexity and maintenance burden
+- They violate the principle of minimal, purposeful code
+
+### No Useless Wrapper Components
+
+#### CRITICAL RULE: NEVER CREATE USELESS WRAPPER COMPONENTS
+
+##### What is a Useless Wrapper?
+
+A component that does NOTHING except pass props to another component without adding any meaningful logic, styling, or abstraction.
+
+##### BANNED Patterns:
+
+```tsx
+// ❌ BANNED - Useless wrapper that just passes props
+function MyWrapper({ data, onClick }: Props) {
+  return <SomeOtherComponent data={data} onClick={onClick} />
+}
+
+// ❌ BANNED - Wrapper that only combines callbacks trivially
+function TableWrapper({ items, onEdit, onClose }: Props) {
+  return (
+    <Table 
+      items={items} 
+      onEdit={(id) => {
+        onEdit?.(id)
+        onClose()
+      }} 
+    />
+  )
+}
+```
+
+##### ALLOWED Patterns:
+
+```tsx
+// ✅ ALLOWED - Adds meaningful logic/state
+function SmartWrapper({ data }: Props) {
+  const [loading, setLoading] = useState(false)
+  const processedData = useMemo(() => transform(data), [data])
+  
+  return <SomeComponent data={processedData} loading={loading} />
+}
+
+// ✅ ALLOWED - Adds meaningful styling/layout
+function StyledWrapper({ children }: Props) {
+  return (
+    <div className="custom-layout-with-specific-styling">
+      <Header />
+      {children}
+      <Footer />
+    </div>
+  )
+}
+
+// ✅ ALLOWED - Provides meaningful abstraction
+function DataFetcher({ id }: Props) {
+  const { data, loading } = useQuery(id)
+  
+  if (loading) return <Loading />
+  return <DisplayComponent data={data} />
+}
+```
+
+##### When to Use Parent Component Logic Instead:
+
+If your "wrapper" just combines simple callbacks or passes props through:
+
+- Put the callback combination logic DIRECTLY in the parent component
+- Use the actual component directly without the wrapper
+
+##### Enforcement:
+
+- Any wrapper component that doesn't add meaningful value will be REMOVED
+- Code reviews must identify and eliminate useless wrappers
+- This rule prevents brain drain on developer resources and maintains clean architecture
+
+##### Cost Impact:
+
+- Useless wrappers waste development time
+- They add unnecessary complexity to the component tree
+- They make debugging harder by adding pointless layers
+- They violate the principle of minimal, purposeful code
+
+### Naming Conventions
+
+#### Component Naming
+
+- Use lowercase with dashes for component files (e.g., `auth-wizard.tsx`, `user-profile.tsx`)
+- Use lowercase with dashes for directories (e.g., `components/auth-wizard/`, `components/user-profile/`)
+- Favor named exports for components
+- For UI components with sub-components, turn the component into a folder with multiple files. The main component file should be named exactly as the folder name
+- **NEVER use `index.tsx`**
+
+#### Directory Structure
+
+Components are organized within each service (`services/website` and `services/admin-website`) using the following structure:
+
+- **Shared/Reusable Components**: Place in `services/{service}/src/components/`
+  - Example: `services/website/src/components/navigation-bar/navigation-bar.tsx`
+  - Example: `services/admin-website/src/components/data-table/data-table.tsx`
+
+- **Page-Specific Components**: Place in `services/{service}/app/{page}/_components/`
+  - Example: `services/website/app/dashboard/_components/stats-card/stats-card.tsx`
+  - Example: `services/admin-website/app/users/_components/user-form/user-form.tsx`
+
+This organization offers several benefits:
+
+- Maintains a clean and organized project structure for each service
+- Places both `/app` and `/src/components` folders at the same level as siblings
+- Provides clear separation between application logic (in `/app`) and UI components (in `/src/components`)
+- Makes it easy to identify component scope and reusability
+- Adheres to Next.js App Router conventions with the `_components` pattern
+- Improves code readability and reusability
+- Simplifies the process of creating new pages and components
+- Makes the project more modular and easier to scale as the application grows
+- Adheres to the principle of separation of concerns
+- Helps maintain a clean and organized project structure that adheres to common industry standards
+
+### Project Folder Structure - EXACT SPECIFICATION
+
+#### CRITICAL: Folder Structure for Both Services
+
+Each service (`services/website` and `services/admin-website`) has the following EXACT structure:
+
+```
+services/website/                    (or services/admin-website/)
+├── app/                            ← Pages and routes (Next.js App Router)
+│   ├── page.tsx
+│   ├── layout.tsx
+│   ├── dashboard/
+│   │   ├── page.tsx
+│   │   └── _components/           ← Page-specific components for dashboard
+│   │       └── stats-card/
+│   │           └── stats-card.tsx
+│   └── users/
+│       └── _components/           ← Page-specific components for users
+│           └── user-table/
+│               └── user-table.tsx
+├── src/                           ← Source code directory
+│   └── components/                ← Shared/reusable components
+│       ├── navigation-bar/
+│       │   └── navigation-bar.tsx
+│       └── button/
+│           └── button.tsx
+├── middleware.ts
+├── package.json
+└── next.config.ts
+```
+
+#### ABSOLUTE RULES - NO EXCEPTIONS
+
+1. **`/app` is at ROOT level of each service** - NOT inside `/src`
+   - ✅ CORRECT: `services/website/app/`
+   - ❌ WRONG: `services/website/src/app/`
+
+2. **`/src/components` is at ROOT level of each service** - `/src` is a sibling to `/app`
+   - ✅ CORRECT: `services/website/src/components/`
+   - ❌ WRONG: `services/website/components/`
+   - ❌ WRONG: `services/website/app/components/`
+
+3. **Shared/reusable components** go in `/src/components/`
+   - Example: `services/website/src/components/navigation-bar/navigation-bar.tsx`
+   - Example: `services/admin-website/src/components/data-table/data-table.tsx`
+
+4. **Page-specific components** go in `/app/{page}/_components/`
+   - Example: `services/website/app/dashboard/_components/stats-card/stats-card.tsx`
+   - Example: `services/admin-website/app/users/_components/user-form/user-form.tsx`
+
+#### Key Points for AI Understanding
+
+- `/app` and `/src` are **siblings** - they exist at the same directory level
+- `/app` contains Next.js pages and routes - it follows Next.js App Router conventions
+- `/src/components` contains shared UI components that can be used across multiple pages
+- `/app/{page}/_components/` contains components that are ONLY used by that specific page
+- This structure provides clear separation: routing logic in `/app`, shared UI in `/src/components`
+
+---
+
+**End of Front End Coding Guidelines**
+
