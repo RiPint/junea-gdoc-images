@@ -15,8 +15,6 @@ export default async function middleware(request: NextRequest) {
     pathname.startsWith('/api') ||
     pathname.startsWith('/_vercel') ||
     pathname.startsWith('/ingest') || // PostHog proxy
-    pathname.startsWith('/login') ||  // Auth routes
-    pathname.startsWith('/callback') || // Auth callback
     pathname.includes('.')
   ) {
     return NextResponse.next();
@@ -95,6 +93,6 @@ export const config = {
     // - … if they start with `/api`, `/_next`, `/_vercel`, `/ingest`
     // - … auth routes `/login`, `/callback`
     // - … the ones containing a dot (e.g. `favicon.ico`)
-    '/((?!api|_next|_vercel|ingest|login|callback|.*\\..*).*)',
+    '/((?!api|_next|_vercel|ingest|.*\\..*).*)',
   ],
 };

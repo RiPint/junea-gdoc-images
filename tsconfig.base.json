@@ -19,6 +19,9 @@
       ],
       "@database/*": [
         "shared/database/src/*"
+      ],
+      "@shared/*": [
+        "shared/*"
       ]
     }
   }

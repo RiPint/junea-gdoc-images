@@ -1,7 +1,7 @@
 'use server';
 
 import { signOut as workosSignOut, withAuth } from '@workos-inc/authkit-nextjs';
-import PostHogClient from '../posthog';
+import PostHogClient from '@/lib/posthog';
 
 export async function signOut() {
   try {
