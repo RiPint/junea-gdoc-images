@@ -17,7 +17,7 @@ test.describe('Authentication', () => {
 
   test('login route should redirect to WorkOS', async ({ page }) => {
     // Navigate to login
-    await page.goto('/login');
+    await page.goto('/api/login');
     
     // Should redirect to WorkOS AuthKit
     // The actual behavior depends on your WorkOS configuration

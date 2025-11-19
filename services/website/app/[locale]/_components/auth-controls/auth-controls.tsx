@@ -21,7 +21,7 @@ export function AuthControls() {
   if (!user) {
     return (
       <Link
-        href="/login"
+        href="/api/login"
         locale={routing.defaultLocale}
         className="inline-flex items-center justify-center rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 focus-visible:ring-offset-2"
       >
