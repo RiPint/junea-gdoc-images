@@ -11,3 +11,6 @@ export const attendanceStatusEnum = pgEnum("attendance_status", [
   "admin_cancelled",
 ]);
 
+// Export type for attendance status
+export type AttendanceStatus = typeof attendanceStatusEnum.enumValues[number];
+

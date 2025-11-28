@@ -20,6 +20,7 @@
   },
   "dependencies": {
     "@junea/database": "workspace:*",
+    "@tanstack/react-query": "^5.62.11",
     "@workos-inc/authkit-nextjs": "^2.11.0",
     "@workos-inc/node": "^7.72.2",
     "next": "^16.0.0",
