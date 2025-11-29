@@ -21,9 +21,7 @@ export default async function middleware(request: NextRequest) {
     session,
     headers: authkitHeaders,
     authorizationUrl,
-  } = await authkit(request, {
-    debug: true,
-  });
+  } = await authkit(request);
 
   // Control of what to do when there's no session on a protected route
   // is left to the developer

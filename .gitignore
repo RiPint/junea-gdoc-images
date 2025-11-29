@@ -34,3 +34,6 @@ logs/
 # Nix
 .direnv/
 .envrc
+
+.claude
+.cursor

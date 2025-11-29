@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { AuthKitProvider } from '@workos-inc/authkit-nextjs/components';
 import { PostHogIdentifier } from '../providers/posthog-provider';
 import { NextIntlClientProvider } from 'next-intl';
-import { getMessages, setRequestLocale } from 'next-intl/server';
+import { getMessages, getTranslations, setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { routing } from '@/i18n/routing';
 import "../globals.css";
@@ -14,16 +14,11 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
-  
-  // You can fetch translations here if needed
-  const title = locale === 'fr' ? 'Junea' : 'Junea';
-  const description = locale === 'fr' 
-    ? 'Le site public de Junea' 
-    : 'The public website for Junea';
-  
+  const t = await getTranslations({ locale, namespace: 'metadata' });
+
   return {
-    title,
-    description,
+    title: t('title'),
+    description: t('description'),
   };
 }
 
