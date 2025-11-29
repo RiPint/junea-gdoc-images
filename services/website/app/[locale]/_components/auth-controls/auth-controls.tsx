@@ -12,7 +12,7 @@ export function AuthControls() {
   if (loading) {
     return (
       <div
-        className="h-10 w-24 animate-pulse rounded-lg bg-slate-100"
+        className="h-10 w-24 animate-pulse rounded-lg bg-slate-200 dark:bg-slate-700"
         aria-hidden="true"
       />
     );
@@ -23,7 +23,7 @@ export function AuthControls() {
       <Link
         href="/api/login"
         locale={routing.defaultLocale}
-        className="inline-flex items-center justify-center rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 focus-visible:ring-offset-2"
+        className="inline-flex items-center justify-center rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 focus-visible:ring-offset-2 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700 dark:focus-visible:ring-slate-500"
       >
         {t('signIn')}
       </Link>
@@ -34,7 +34,7 @@ export function AuthControls() {
     <form action={signOut}>
       <button
         type="submit"
-        className="rounded-lg border border-slate-200 px-4 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50"
+        className="rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
       >
         {t('signOut')}
       </button>

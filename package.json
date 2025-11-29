@@ -7,6 +7,7 @@
     "build": "pnpm -r build",
     "dev": "pnpm db:up && pnpm --filter \"!@junea/infra\" --parallel dev",
     "dev:sst": "pnpm db:up && pnpm --filter @junea/infra dev",
+    "start": "pnpm db:up && pnpm --filter \"!@junea/infra\" --parallel start",
     "lint": "pnpm -r --parallel lint",
     "test": "pnpm -r --parallel test",
     "test:e2e": "pnpm -r --parallel test:e2e",
