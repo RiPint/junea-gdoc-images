@@ -79,23 +79,21 @@ function setCookie(name: string, value: string, maxAge: number) {
 
 type ThemeProviderProps = {
   children: ReactNode;
-  initialPreference?: ThemePreference;
-  initialTheme?: Theme;
 };
 
-export function ThemeProvider({ children, initialPreference = 'system', initialTheme = 'light' }: ThemeProviderProps) {
+export function ThemeProvider({ children }: ThemeProviderProps) {
   // Subscribe to preference using useSyncExternalStore - reads from cookie on client
   const preference = useSyncExternalStore(
     subscribeToPreference,
     getPreferenceSnapshot,
-    () => initialPreference // Server snapshot
+    () => 'system' as ThemePreference // Server snapshot defaults to system
   );
 
   // Subscribe to system theme using useSyncExternalStore
   const systemTheme = useSyncExternalStore(
     subscribeToSystemTheme,
     getSystemTheme,
-    () => initialTheme // Server snapshot
+    () => 'light' as Theme // Server snapshot defaults to light
   );
 
   // Compute resolved theme from preference and system theme

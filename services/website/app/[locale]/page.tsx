@@ -10,12 +10,16 @@ async function WelcomeMessage() {
 
   return (
     <div className="space-y-4 text-center">
-      <h1 className="text-4xl font-bold text-slate-900 dark:text-slate-100">
-        {t('welcome')}
-      </h1>
-      <p className="text-lg text-slate-600 dark:text-slate-400">
-        {t('loading')}
-      </p>
+      <ViewTransition name="welcome-title">
+        <h1 className="text-4xl font-bold text-slate-900 dark:text-slate-100">
+          {t('welcome')}
+        </h1>
+      </ViewTransition>
+      <ViewTransition name="welcome-subtitle">
+        <p className="text-lg text-slate-600 dark:text-slate-400">
+          {t('loading')}
+        </p>
+      </ViewTransition>
     </div>
   );
 }
@@ -50,12 +54,14 @@ export default async function HomePage({ params }: PageProps) {
           <WelcomeMessage />
         </Suspense>
 
-        <ViewTransitionLink
-          href="/about"
-          className="inline-block rounded-lg bg-blue-600 px-6 py-3 text-center font-medium text-white transition-colors hover:bg-blue-700 dark:bg-blue-500 dark:hover:bg-blue-600"
-        >
-          Go to About page &rarr;
-        </ViewTransitionLink>
+        <ViewTransition name="cta-button">
+          <ViewTransitionLink
+            href="/about"
+            className="inline-block rounded-lg bg-blue-600 px-6 py-3 text-center font-medium text-white transition-colors hover:bg-blue-700 dark:bg-blue-500 dark:hover:bg-blue-600"
+          >
+            Go to About page &rarr;
+          </ViewTransitionLink>
+        </ViewTransition>
       </main>
     </ViewTransition>
   );

@@ -29,9 +29,9 @@
   }
 }
 
-/* View Transitions - Using View Transition Classes (React 19 approach) */
+/* View Transitions */
 
-/* Default crossfade animation */
+/* Default crossfade animation for root */
 ::view-transition-old(root) {
   animation: vt-fade-out 200ms ease-out forwards;
 }
@@ -40,22 +40,51 @@
   animation: vt-fade-in 200ms ease-out forwards;
 }
 
-/* Slide animations using View Transition Classes */
-::view-transition-old(.slide-out) {
-  animation: vt-slide-out-up 200ms ease-out forwards;
+/* Shared element transitions - smooth morph between positions */
+::view-transition-group(locale-switcher),
+::view-transition-group(theme-switcher),
+::view-transition-group(welcome-title),
+::view-transition-group(welcome-subtitle),
+::view-transition-group(cta-button),
+::view-transition-group(back-link),
+::view-transition-group(about-title),
+::view-transition-group(about-paragraph-1),
+::view-transition-group(about-paragraph-2),
+::view-transition-group(about-paragraph-3) {
+  animation-duration: 250ms;
+  animation-timing-function: ease-out;
 }
 
-::view-transition-new(.slide-in) {
-  animation: vt-slide-in-up 200ms ease-out forwards;
+/* For shared text elements - crossfade the content */
+::view-transition-old(welcome-title),
+::view-transition-old(welcome-subtitle),
+::view-transition-old(cta-button),
+::view-transition-old(back-link),
+::view-transition-old(about-title),
+::view-transition-old(about-paragraph-1),
+::view-transition-old(about-paragraph-2),
+::view-transition-old(about-paragraph-3) {
+  animation: vt-fade-out 200ms ease-out forwards;
 }
 
-/* Slow fade for theme/locale changes */
-::view-transition-old(.slow-fade) {
-  animation: vt-fade-out 300ms ease-out forwards;
+::view-transition-new(welcome-title),
+::view-transition-new(welcome-subtitle),
+::view-transition-new(cta-button),
+::view-transition-new(back-link),
+::view-transition-new(about-title),
+::view-transition-new(about-paragraph-1),
+::view-transition-new(about-paragraph-2),
+::view-transition-new(about-paragraph-3) {
+  animation: vt-fade-in 200ms ease-out forwards;
 }
 
-::view-transition-new(.slow-fade) {
-  animation: vt-fade-in 300ms ease-out forwards;
+/* For UI elements that should morph without fading */
+::view-transition-old(locale-switcher),
+::view-transition-new(locale-switcher),
+::view-transition-old(theme-switcher),
+::view-transition-new(theme-switcher) {
+  animation: none;
+  mix-blend-mode: normal;
 }
 
 /* Respect reduced motion preference */

@@ -1,13 +1,12 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import { cookies } from 'next/headers';
 import { AuthKitProvider } from '@workos-inc/authkit-nextjs/components';
 import { PostHogIdentifier } from '../providers/posthog-provider';
 import { NextIntlClientProvider } from 'next-intl';
 import { getMessages, getTranslations, setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { routing } from '@/i18n/routing';
-import { ThemeProvider, type ThemePreference, type Theme } from '@/components/theme-provider/theme-provider';
+import { ThemeProvider } from '@/components/theme-provider/theme-provider';
 import "../globals.css";
 
 export function generateStaticParams() {
@@ -41,32 +40,12 @@ export default async function LocaleLayout({
   // Enable static rendering
   setRequestLocale(locale);
 
-  // Read theme cookies
-  const cookieStore = await cookies();
-  const preferenceCookie = cookieStore.get('theme-preference')?.value;
-  const resolvedCookie = cookieStore.get('theme-resolved')?.value;
-
-  const themePreference: ThemePreference =
-    preferenceCookie === 'light' || preferenceCookie === 'dark' || preferenceCookie === 'system'
-      ? preferenceCookie
-      : 'system';
-
-  // Use resolved theme from cookie if available, otherwise use preference or default to light
-  const initialTheme: Theme =
-    resolvedCookie === 'light' || resolvedCookie === 'dark'
-      ? resolvedCookie
-      : themePreference === 'light' || themePreference === 'dark'
-        ? themePreference
-        : 'light';
-
   // Providing all messages to the client
-  // side is the easiest way to get started
   const messages = await getMessages();
 
   return (
     <html
       lang={locale}
-      className={initialTheme}
       suppressHydrationWarning
     >
       <head>
@@ -99,7 +78,7 @@ export default async function LocaleLayout({
       <body>
         <AuthKitProvider>
           <NextIntlClientProvider messages={messages}>
-            <ThemeProvider initialPreference={themePreference} initialTheme={initialTheme}>
+            <ThemeProvider>
               <PostHogIdentifier />
               {children}
             </ThemeProvider>
