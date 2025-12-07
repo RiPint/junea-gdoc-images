@@ -1,4 +1,66 @@
 @import "tailwindcss";
+@import "material-symbols";
+
+/* Satoshi Font - Local */
+@font-face {
+  font-family: "Satoshi";
+  src: url("/fonts/Satoshi-Variable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Satoshi";
+  src: url("/fonts/Satoshi-VariableItalic.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: italic;
+  font-display: swap;
+}
+
+/* Icons usage: */
+/* <span class="material-symbols-outlined">home</span> */
+/* <span class="material-symbols-rounded">home</span> */
+/* <span class="material-symbols-sharp">home</span> */
+
+@theme {
+  /* ===========================================
+     DESIGN SYSTEM - FROM FIGMA
+     Only use these colors, shadows, icons, and typography!
+     =========================================== */
+
+  /* Typography - Font Family */
+  --font-sans: "Satoshi", system-ui, sans-serif;
+  --font-heading: "Satoshi", system-ui, sans-serif;
+
+  /* Colors - Base Palette */
+  --color-cream-50: #FFFCF5;
+  --color-cream-100: #F6F2E9;
+  --color-neutral-400: #7E7C77;
+  --color-neutral-500: #58544C;
+  --color-neutral-600: #444444;
+  --color-neutral-700: #2A2825;
+  --color-neutral-800: #222222;
+  --color-neutral-900: #1D1D1B;
+  --color-black: #000000;
+  --color-white: #FFFFFF;
+
+  /* Color Scheme 1 - Semantic Tokens */
+  --color-text: #000000;
+  --color-background: #FFFFFF;
+  --color-foreground: #FFFFFF;
+  --color-border: #000000;
+  --color-accent: #000000;
+
+  /* Shadows */
+  --shadow-xxsmall: 0px 1px 2px rgba(0, 0, 0, 0.05);
+  --shadow-xsmall: 0px 1px 3px rgba(0, 0, 0, 0.1), 0px 1px 2px rgba(0, 0, 0, 0.06);
+  --shadow-small: 0px 4px 8px -2px rgba(0, 0, 0, 0.1), 0px 2px 4px -2px rgba(0, 0, 0, 0.06);
+  --shadow-medium: 0px 12px 16px -4px rgba(0, 0, 0, 0.08), 0px 4px 6px -2px rgba(0, 0, 0, 0.03);
+  --shadow-large: 0px 20px 24px -4px rgba(0, 0, 0, 0.08), 0px 8px 8px -4px rgba(0, 0, 0, 0.03);
+  --shadow-xlarge: 0px 24px 48px -12px rgba(0, 0, 0, 0.18);
+  --shadow-xxlarge: 0px 32px 64px -12px rgba(0, 0, 0, 0.14);
+}
 
 @layer base {
   :root {
@@ -6,6 +68,68 @@
   }
 
   body {
-    @apply bg-slate-50 text-slate-900 antialiased;
+    @apply bg-cream-50 text-black antialiased font-sans;
+  }
+
+  /* Typography - Headings (Desktop) */
+  h1 {
+    @apply font-heading font-bold tracking-[-0.04em];
+    font-size: 3.5rem; /* 56px */
+    line-height: 120%;
+  }
+
+  h2 {
+    @apply font-heading font-bold tracking-[-0.04em];
+    font-size: 3rem; /* 48px */
+    line-height: 120%;
+  }
+
+  h3 {
+    @apply font-heading font-bold tracking-[-0.03em];
+    font-size: 2.5rem; /* 40px */
+    line-height: 120%;
+  }
+
+  h4 {
+    @apply font-heading font-bold tracking-[-0.03em];
+    font-size: 2rem; /* 32px */
+    line-height: 130%;
+  }
+
+  h5 {
+    @apply font-heading font-bold tracking-[-0.02em];
+    font-size: 1.5rem; /* 24px */
+    line-height: 140%;
+  }
+
+  h6 {
+    @apply font-heading font-bold tracking-[-0.02em];
+    font-size: 1.25rem; /* 20px */
+    line-height: 140%;
+  }
+
+  /* Mobile heading sizes */
+  @media (max-width: 768px) {
+    h1 {
+      font-size: 2.5rem; /* 40px */
+    }
+
+    h2 {
+      font-size: 2.25rem; /* 36px */
+    }
+
+    h4 {
+      font-size: 1.5rem; /* 24px */
+      line-height: 140%;
+      letter-spacing: -0.02em;
+    }
+
+    h5 {
+      font-size: 1.25rem; /* 20px */
+    }
+
+    h6 {
+      font-size: 1.125rem; /* 18px */
+    }
   }
 }

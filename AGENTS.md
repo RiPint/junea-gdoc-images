@@ -984,5 +984,156 @@ import { Link, useRouter, redirect } from '@/i18n/routing';
 
 ---
 
+## Design System (Figma)
+
+### CRITICAL: Use ONLY Design System Assets
+
+The design system is defined in `services/website/app/globals.css`. You MUST use ONLY these pre-defined values.
+
+### Colors
+
+**ONLY use these colors:**
+
+| Tailwind Class | Hex | Usage |
+|----------------|-----|-------|
+| `cream-50` | #FFFCF5 | Page background |
+| `cream-100` | #F6F2E9 | Card backgrounds, subtle bg |
+| `neutral-400` | #7E7C77 | Muted text, borders |
+| `neutral-500` | #58544C | Secondary text |
+| `neutral-600` | #444444 | Body text |
+| `neutral-700` | #2A2825 | Dark text |
+| `neutral-800` | #222222 | Headings |
+| `neutral-900` | #1D1D1B | Logo, emphasis |
+| `black` | #000000 | Primary text |
+| `white` | #FFFFFF | Backgrounds, cards |
+
+**Semantic Color Scheme (Color Scheme 1):**
+
+| Tailwind Class | Hex | Purpose |
+|----------------|-----|---------|
+| `text` | #000000 | Text color |
+| `background` | #FFFFFF | Page/section background |
+| `foreground` | #FFFFFF | Card/element surface |
+| `border` | #000000 | Borders and dividers |
+| `accent` | #000000 | Accent/highlight elements |
+
+**Usage with semantic tokens:**
+```tsx
+// ✅ Use semantic tokens for consistent theming
+<div className="bg-background text-text border-border">
+<div className="bg-foreground">
+<span className="text-accent">
+```
+
+**FORBIDDEN:**
+- ❌ `bg-slate-*`, `bg-gray-*`, `bg-zinc-*` or any other Tailwind default colors
+- ❌ Arbitrary color values like `bg-[#123456]`
+- ❌ Any color not in the above table
+
+**Examples:**
+```tsx
+// ✅ CORRECT
+<div className="bg-cream-50 text-black">
+<div className="bg-white border border-neutral-400">
+<p className="text-neutral-600">
+
+// ❌ WRONG
+<div className="bg-slate-50 text-slate-900">
+<div className="bg-gray-100">
+<p className="text-zinc-600">
+```
+
+### Shadows
+
+**ONLY use these shadows:**
+
+| Tailwind Class | Usage |
+|----------------|-------|
+| `shadow-xxsmall` | Subtle elevation |
+| `shadow-xsmall` | Buttons, small cards |
+| `shadow-small` | Cards |
+| `shadow-medium` | Modals, dropdowns |
+| `shadow-large` | Dialogs |
+| `shadow-xlarge` | Popovers |
+| `shadow-xxlarge` | Large overlays |
+
+**FORBIDDEN:**
+- ❌ `shadow-sm`, `shadow-md`, `shadow-lg` or any Tailwind default shadows
+- ❌ Arbitrary shadow values
+
+**Examples:**
+```tsx
+// ✅ CORRECT
+<div className="shadow-small">
+<div className="shadow-medium">
+
+// ❌ WRONG
+<div className="shadow-md">
+<div className="shadow-lg">
+```
+
+### Typography
+
+**Font Family:** Satoshi (for both headings and body text)
+
+**Heading Sizes (Desktop / Mobile):**
+
+| Level | Desktop | Mobile |
+|-------|---------|--------|
+| H1 | 56px (3.5rem), 120% line-height, -0.04em | 40px (2.5rem), 120%, -0.04em |
+| H2 | 48px (3rem), 120% line-height, -0.04em | 36px (2.25rem), 120%, -0.04em |
+| H3 | 40px (2.5rem), 120% line-height, -0.03em | - |
+| H4 | 32px (2rem), 130% line-height, -0.03em | 24px (1.5rem), 140%, -0.02em |
+| H5 | 24px (1.5rem), 140% line-height, -0.02em | 20px (1.25rem), 140%, -0.02em |
+| H6 | 20px (1.25rem), 140% line-height, -0.02em | 18px (1.125rem), 140% |
+| Tagline | 16px (1rem), 150% line-height, -0.02em | - |
+
+**Usage:**
+- Headings (h1-h6) are automatically styled via `globals.css`
+- Use `font-heading` for heading font family
+- Use `font-sans` for body text
+
+**FORBIDDEN:**
+- ❌ Any font family other than Satoshi
+- ❌ Custom font sizes that don't match the design system
+- ❌ Using `font-serif` or other font families
+
+### Icons
+
+**ONLY use Material Symbols:**
+
+Icons are sourced from [Material Symbols](https://fonts.google.com/icons).
+
+**Usage:**
+```tsx
+// Outlined (default)
+<span className="material-symbols-outlined">home</span>
+
+// Rounded
+<span className="material-symbols-rounded">settings</span>
+
+// Sharp
+<span className="material-symbols-sharp">favorite</span>
+
+// With size control
+<span className="material-symbols-outlined text-2xl">home</span>
+```
+
+**FORBIDDEN:**
+- ❌ Lucide icons
+- ❌ Heroicons
+- ❌ Any other icon library
+- ❌ SVG icons (unless provided by designer)
+
+### Enforcement
+
+- ALWAYS check `globals.css` for available design tokens before using colors/shadows
+- NEVER introduce new colors or shadows without designer approval
+- NEVER use default Tailwind color/shadow utilities
+- NEVER use fonts other than Satoshi
+- ALL icon-only buttons must have `title` attribute for accessibility
+
+---
+
 **End of Front End Coding Guidelines**
 
