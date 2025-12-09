@@ -63,6 +63,29 @@
       "wedding_day": "Jour J"
     }
   },
+  "budget": {
+    "title": "Budget",
+    "subtitle": "Créez et suivez votre budget de mariage",
+    "status": "Statut",
+    "all": "Tous",
+    "new_budget": "+ Nouveau Budget",
+    "modify": "Modifier",
+    "deposit_paid": "Acompte payé",
+    "paid": "Payé",
+    "pending": "Devis en attente",
+    "to_pay": "À payer",
+    "total": {
+      "title": "Budget total",
+      "subtitle": "Dernières mises à jour",
+      "cost_per_guest": "Coût par invité",
+      "paid": "Payé",
+      "remaining": "Restant"
+    },
+    "top_expenses": {
+      "title": "Dépenses principales",
+      "subtitle": "Dernières mises à jour"
+    }
+  },
   "auth": {
     "signIn": "Se connecter",
     "signOut": "Se déconnecter",

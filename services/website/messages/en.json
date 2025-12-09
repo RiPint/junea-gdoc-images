@@ -63,6 +63,29 @@
       "wedding_day": "D-Day"
     }
   },
+  "budget": {
+    "title": "Budget",
+    "subtitle": "Create and track your wedding budget",
+    "status": "Status",
+    "all": "All",
+    "new_budget": "+ New Budget",
+    "modify": "Edit",
+    "deposit_paid": "Deposit paid",
+    "paid": "Paid",
+    "pending": "Quote pending",
+    "to_pay": "To pay",
+    "total": {
+      "title": "Total Budget",
+      "subtitle": "Last updated",
+      "cost_per_guest": "Cost per guest",
+      "paid": "Paid",
+      "remaining": "Remaining"
+    },
+    "top_expenses": {
+      "title": "Top Expenses",
+      "subtitle": "Last updated"
+    }
+  },
   "auth": {
     "signIn": "Sign In",
     "signOut": "Sign Out",
