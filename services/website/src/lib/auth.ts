@@ -1,7 +1,10 @@
 import NextAuth from 'next-auth';
+import type { NextAuthConfig } from 'next-auth';
 
-export const { handlers, signIn, signOut, auth } = NextAuth({
+const authConfig: NextAuthConfig = {
   secret: process.env.AUTH_SECRET,
+  // Trust the host header in production (required for proxied deployments)
+  trustHost: true,
   providers: [
     {
       id: 'zitadel',
@@ -16,30 +19,80 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
         },
       },
       async profile(profile, tokens) {
-        // Fetch user info from Zitadel's userinfo endpoint
-        const response = await fetch(
-          `${process.env.AUTH_ZITADEL_ISSUER}/oidc/v1/userinfo`,
-          {
-            headers: {
-              Authorization: `Bearer ${tokens.access_token}`,
-            },
+        // Zitadel doesn't include profile claims in ID token by default,
+        // so we fetch from the userinfo endpoint
+        try {
+          const response = await fetch(
+            `${process.env.AUTH_ZITADEL_ISSUER}/oidc/v1/userinfo`,
+            {
+              headers: {
+                Authorization: `Bearer ${tokens.access_token}`,
+              },
+            }
+          );
+
+          if (!response.ok) {
+            console.error('Failed to fetch userinfo:', response.statusText);
+            // Fallback to ID token claims only
+            return {
+              id: profile.sub,
+              name: profile.name,
+              email: profile.email,
+              image: profile.picture,
+              firstName: profile.given_name,
+              lastName: profile.family_name,
+            };
           }
-        );
-        const userinfo = await response.json();
-        // Merge ID token claims with userinfo
-        const merged = { ...profile, ...userinfo };
-        return {
-          id: merged.sub,
-          name: merged.name,
-          email: merged.email,
-          image: merged.picture,
-          firstName: merged.given_name,
-          lastName: merged.family_name,
-        };
+
+          const userinfo = await response.json();
+          const merged = { ...profile, ...userinfo };
+
+          return {
+            id: merged.sub,
+            name: merged.name,
+            email: merged.email,
+            image: merged.picture,
+            firstName: merged.given_name,
+            lastName: merged.family_name,
+          };
+        } catch (error) {
+          console.error('Error fetching userinfo:', error);
+          // Fallback to ID token claims only
+          return {
+            id: profile.sub,
+            name: profile.name,
+            email: profile.email,
+            image: profile.picture,
+            firstName: profile.given_name,
+            lastName: profile.family_name,
+          };
+        }
       },
     },
   ],
   callbacks: {
+    // Authorize callback for middleware protection
+    authorized({ auth, request }) {
+      const isLoggedIn = !!auth?.user;
+      const { pathname } = request.nextUrl;
+
+      // Remove locale prefix to check the actual route
+      const pathnameWithoutLocale = pathname.startsWith('/en')
+        ? pathname.slice(3)
+        : pathname;
+
+      // Protected routes
+      const protectedRoutes = ['/account', '/dashboard', '/settings'];
+      const isProtectedRoute = protectedRoutes.some((route) =>
+        pathnameWithoutLocale.startsWith(route)
+      );
+
+      if (isProtectedRoute && !isLoggedIn) {
+        return false; // Redirect to sign-in
+      }
+
+      return true;
+    },
     jwt({ token, user, profile }) {
       if (user) {
         token.id = user.id;
@@ -67,8 +120,14 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
       return session;
     },
   },
-});
+};
 
+export const { handlers, signIn, signOut, auth } = NextAuth(authConfig);
+
+// Export config for use in middleware
+export { authConfig };
+
+// Type augmentation for NextAuth.js
 declare module 'next-auth' {
   interface User {
     firstName?: string;

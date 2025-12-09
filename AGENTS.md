@@ -58,14 +58,187 @@
 - When creating migrations, work within `shared/database`. Run `bun db:generate -- --name=<descriptive_change>` after schema updates; follow with `bun db:migrate` to verify the migration.
 - Commit generated migration files alongside the schema changes.
 
-## Authentication (WorkOS)
+## Authentication (Zitadel + NextAuth.js)
 
-- Use `ensureSignedIn: true` for routes requiring authenticated users.
-- **Server components**: import `withAuth` from `@workos-inc/authkit-nextjs`, call `await withAuth({ ensureSignedIn: true })` to get `user`.
-- **Wrap auth calls in Suspense**: wrap components calling `withAuth` in `<Suspense>` to avoid blocking page render.
-- **Client components**: import `useAuth` from `@workos-inc/authkit-nextjs/components`, destructure `{ user, loading }` from `useAuth({ ensureSignedIn: true })`.
-- Users without valid sessions are automatically redirected to AuthKit.
-- **Sign out**: import `signOut` from `app/actions/auth` (not directly from WorkOS) to ensure proper PostHog event tracking.
+The website uses Zitadel as the identity provider with NextAuth.js v5 for session management.
+
+### Protected Routes
+
+Protected routes are defined in `services/website/src/lib/auth.ts` in the `authorized` callback:
+
+```typescript
+// In authConfig.callbacks.authorized
+const protectedRoutes = ['/account', '/dashboard', '/settings'];
+```
+
+**To add a new protected route:**
+1. Open `services/website/src/lib/auth.ts`
+2. Find the `protectedRoutes` array in the `authorized` callback
+3. Add your route prefix (e.g., `'/admin'`, `'/profile'`)
+
+Routes are matched with `startsWith`, so `/account` protects `/account`, `/account/settings`, etc.
+
+### Server Components
+
+```typescript
+import { auth } from '@/lib/auth';
+
+async function MyServerComponent() {
+  const session = await auth();
+
+  if (!session?.user) {
+    return <p>Not authenticated</p>;
+  }
+
+  return <p>Welcome, {session.user.name}</p>;
+}
+```
+
+### Client Components
+
+```typescript
+'use client';
+import { useSession, signIn, signOut } from 'next-auth/react';
+
+function MyComponent() {
+  const { data: session, status } = useSession();
+
+  if (status === 'loading') return <div>Loading...</div>;
+
+  if (!session) {
+    return <button onClick={() => signIn('zitadel')}>Sign In</button>;
+  }
+
+  return (
+    <div>
+      <p>Welcome, {session.user.name}</p>
+      <button onClick={() => signOut()}>Sign Out</button>
+    </div>
+  );
+}
+```
+
+### Session Data
+
+The session includes:
+- `user.id` - Zitadel user ID
+- `user.name` - Display name
+- `user.email` - Email address
+- `user.firstName` / `user.lastName` - Name parts
+- `user.image` - Profile picture URL
+
+### Sign Out with Analytics
+
+**Important**: Always import `signOut` from `app/actions/auth` (not directly from NextAuth) to ensure proper PostHog event tracking:
+
+```typescript
+import { signOut } from '@/app/actions/auth';
+```
+
+### Protected API Routes
+
+Use `auth()` from your auth config to protect API routes:
+
+```typescript
+// app/api/protected/route.ts
+import { auth } from '@/lib/auth';
+import { NextResponse } from 'next/server';
+
+export async function GET() {
+  const session = await auth();
+
+  if (!session?.user) {
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  }
+
+  // User is authenticated, proceed with the request
+  return NextResponse.json({
+    message: 'Protected data',
+    userId: session.user.id,
+  });
+}
+
+export async function POST(request: Request) {
+  const session = await auth();
+
+  if (!session?.user) {
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  }
+
+  const body = await request.json();
+  // Process the authenticated request...
+
+  return NextResponse.json({ success: true });
+}
+```
+
+### Protected Server Actions
+
+Use `auth()` in server actions to verify the user is authenticated:
+
+```typescript
+// app/actions/my-actions.ts
+'use server';
+
+import { auth } from '@/lib/auth';
+
+export async function createProject(name: string) {
+  const session = await auth();
+
+  if (!session?.user) {
+    throw new Error('Unauthorized');
+  }
+
+  // User is authenticated, proceed with the action
+  const userId = session.user.id;
+
+  // Create project logic...
+  return { success: true, projectId: '...' };
+}
+
+export async function getUserProfile() {
+  const session = await auth();
+
+  if (!session?.user) {
+    return null;
+  }
+
+  return {
+    id: session.user.id,
+    name: session.user.name,
+    email: session.user.email,
+    firstName: session.user.firstName,
+    lastName: session.user.lastName,
+  };
+}
+```
+
+**Usage in client components:**
+
+```typescript
+'use client';
+
+import { createProject } from '@/app/actions/my-actions';
+
+function CreateProjectForm() {
+  async function handleSubmit(formData: FormData) {
+    const name = formData.get('name') as string;
+    try {
+      const result = await createProject(name);
+      // Handle success...
+    } catch (error) {
+      // Handle unauthorized or other errors...
+    }
+  }
+
+  return (
+    <form action={handleSubmit}>
+      <input name="name" placeholder="Project name" />
+      <button type="submit">Create</button>
+    </form>
+  );
+}
+```
 
 ## Analytics (PostHog)
 
@@ -137,7 +310,7 @@ function MyComponent() {
 ### User Identification
 
 - User identification happens automatically via `PostHogIdentifier` component in the root layout
-- Sign-in: Users are identified with their WorkOS user ID and properties (email, name)
+- Sign-in: Users are identified with their Zitadel user ID and properties (email, name)
 - Sign-out: PostHog session is reset via `posthog.reset()` to clear user identity
 - Do NOT manually call `posthog.identify()` or `posthog.reset()` unless you have a specific reason
 
