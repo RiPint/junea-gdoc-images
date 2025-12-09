@@ -1,14 +1,10 @@
-import NextAuth from 'next-auth';
 import createIntlMiddleware from 'next-intl/middleware';
 import { NextRequest, NextResponse } from 'next/server';
-import { authConfig } from '@/lib/auth';
+import { auth } from '@/lib/auth';
 import { routing } from './src/i18n/routing';
 
 // Create the i18n middleware
 const intlMiddleware = createIntlMiddleware(routing);
-
-// Create NextAuth middleware with our config
-const { auth } = NextAuth(authConfig);
 
 export default auth(async function middleware(request: NextRequest) {
   const { pathname } = new URL(request.url);
