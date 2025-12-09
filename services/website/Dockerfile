@@ -5,7 +5,10 @@ WORKDIR /app
 FROM base AS deps
 COPY package.json bun.lock ./
 COPY services/website/package.json ./services/website/
+COPY services/admin-website/package.json ./services/admin-website/
 COPY shared/database/package.json ./shared/database/
+COPY shared/config/package.json ./shared/config/
+COPY shared/utils/package.json ./shared/utils/
 RUN bun install --frozen-lockfile
 
 # Build the application
