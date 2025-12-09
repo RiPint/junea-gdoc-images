@@ -1,11 +1,11 @@
-import { db } from "@junea/database";
-import { sql } from "drizzle-orm";
+import { getDatabase, sql } from "@junea/database";
 import { NextResponse } from "next/server";
 
 export async function GET() {
   try {
+    const db = getDatabase();
     // Test database connection
-    const result = await db.execute(sql`SELECT 1 as test`);
+    await db.execute(sql`SELECT 1 as test`);
 
     return NextResponse.json({
       status: "healthy",

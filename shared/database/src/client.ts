@@ -1,6 +1,9 @@
 import postgres from "postgres";
 import { drizzle, type PostgresJsDatabase } from "drizzle-orm/postgres-js";
+import { sql } from "drizzle-orm";
 import * as schema from "./schemas";
+
+export { sql };
 
 type PostgresClient = ReturnType<typeof postgres>;
 type PostgresOptions = Parameters<typeof postgres>[1];
