@@ -2,7 +2,7 @@
 
 ## Project Overview
 
-- Junea is a pnpm workspace hosting multiple Next.js 16 / React 19 applications, shared TypeScript libraries, and SST infrastructure code.
+- Junea is a bun workspace hosting multiple Next.js 16 / React 19 applications, shared TypeScript libraries, and SST infrastructure code.
 - Shared database access and schemas live in `shared/database`, powered by Drizzle ORM and Postgres (local development uses Docker Compose; production targets Aurora Serverless).
 - Preferred coding style favors explicit declarations (`function doThing() {}`) for named exports, keeping arrow functions for callbacks and inline usage.
 
@@ -10,52 +10,52 @@
 
 ### Workspace Root (`/home/Greenshard/cantem/junea`)
 
-- `pnpm install` – install all workspace dependencies.
-- `pnpm dev` – run all services in parallel for rapid iteration.
-- `pnpm build` – build every package.
-- `pnpm lint` – **run after significant changes** to confirm workspace-wide health.
-- `pnpm test` – execute package tests (when defined).
-- `pnpm db:generate` – generate Drizzle migrations via the shared database package.
-- `pnpm db:migrate` – apply migrations to the configured database.
-- `pnpm db:up` / `pnpm db:down` / `pnpm db:logs` – manage the local Postgres Docker container.
+- `bun install` – install all workspace dependencies.
+- `bun dev` – run all services in parallel for rapid iteration.
+- `bun run build` – build every package.
+- `bun lint` – **run after significant changes** to confirm workspace-wide health.
+- `bun test` – execute package tests (when defined).
+- `bun db:generate` – generate Drizzle migrations via the shared database package.
+- `bun db:migrate` – apply migrations to the configured database.
+- `bun db:up` / `bun db:down` / `bun db:logs` – manage the local Postgres Docker container.
 
 ### Public Website (`services/website`)
 
-- `pnpm --filter @junea/website dev` – start the marketing site with Next.js.
-- `pnpm --filter @junea/website build` – build the site for production.
-- `pnpm --filter @junea/website start` – run the production build locally.
-- `pnpm --filter @junea/website lint` – lint the website codebase.
+- `bun --filter @junea/website run dev` – start the marketing site with Next.js.
+- `bun --filter @junea/website run build` – build the site for production.
+- `bun --filter @junea/website run start` – run the production build locally.
+- `bun --filter @junea/website run lint` – lint the website codebase.
 
 ### Admin Dashboard (`services/admin-website`)
 
-- `pnpm --filter @junea/admin-website dev` – start the admin app.
-- `pnpm --filter @junea/admin-website build` – build for production.
-- `pnpm --filter @junea/admin-website start` – serve the production bundle.
-- `pnpm --filter @junea/admin-website lint` – lint the admin codebase.
+- `bun --filter @junea/admin-website run dev` – start the admin app.
+- `bun --filter @junea/admin-website run build` – build for production.
+- `bun --filter @junea/admin-website run start` – serve the production bundle.
+- `bun --filter @junea/admin-website run lint` – lint the admin codebase.
 
 ### Shared Database (`shared/database`)
 
-- `pnpm --filter @junea/database db:generate -- --name=<migration_name>` – create migrations with Drizzle Kit (choose expressive `--name=` values).
-- `pnpm --filter @junea/database db:migrate` – apply migrations using Drizzle Kit.
+- `bun --filter @junea/database run db:generate -- --name=<migration_name>` – create migrations with Drizzle Kit (choose expressive `--name=` values).
+- `bun --filter @junea/database run db:migrate` – apply migrations using Drizzle Kit.
 
 ### Infrastructure (`infra`)
 
-- `pnpm --filter @junea/infra dev` – run SST in development mode.
-- `pnpm --filter @junea/infra deploy` – deploy infrastructure.
-- `pnpm --filter @junea/infra remove` – tear down deployed stacks.
+- `bun --filter @junea/infra run dev` – run SST in development mode.
+- `bun --filter @junea/infra run deploy` – deploy infrastructure.
+- `bun --filter @junea/infra run remove` – tear down deployed stacks.
 
 ## Development Practices
 
 - **Use named function declarations** (`function fetchUsers() {}`) for exported helpers so other agents understand their intent at a glance.
 - Favor `viewTransition` APIs when implementing route or UI transitions in Next.js to keep animations fluid across the apps.
-- After large refactors or feature work, run `pnpm lint` in the workspace root before sending changes for review or committing.
+- After large refactors or feature work, run `bun lint` in the workspace root before sending changes for review or committing.
 - Keep TypeScript types in shared packages authoritative; reuse existing schema/helpers instead of re-implementing logic per app.
 - The apps target Next.js 16 running on React 19 with the new compiler; write components and hooks that align with the latest React features and compiler expectations.
 
 ## Database Workflow
 
-- Local development expects a Postgres instance on `postgres://postgres:postgres@localhost:5433/junea`. Launch it with `pnpm db:up` and apply migrations with `pnpm db:migrate`.
-- When creating migrations, work within `shared/database`. Run `pnpm db:generate -- --name=<descriptive_change>` after schema updates; follow with `pnpm db:migrate` to verify the migration.
+- Local development expects a Postgres instance on `postgres://postgres:postgres@localhost:5433/junea`. Launch it with `bun db:up` and apply migrations with `bun db:migrate`.
+- When creating migrations, work within `shared/database`. Run `bun db:generate -- --name=<descriptive_change>` after schema updates; follow with `bun db:migrate` to verify the migration.
 - Commit generated migration files alongside the schema changes.
 
 ## Authentication (WorkOS)
@@ -522,7 +522,7 @@ Important technical details for understanding the component.
 - ALL lint warnings AND errors MUST be fixed before considering a task complete
 - Exit code 0 with warnings is NOT acceptable - warnings are errors that need fixing
 - NEVER dismiss lint warnings as "just warnings" - they indicate real code quality issues
-- When running `pnpm lint`, the output must be completely clean with no warnings or errors
+- When running `bun lint`, the output must be completely clean with no warnings or errors
 
 #### React Hooks Dependencies
 
@@ -540,8 +540,8 @@ Important technical details for understanding the component.
 
 #### Enforcement
 
-- ALWAYS run `pnpm lint` after making changes
-- ALWAYS run `pnpm tsc` after making changes
+- ALWAYS run `bun lint` after making changes
+- ALWAYS run `bun run tsc` after making changes
 - ALWAYS fix all warnings before completing any task
 - NEVER commit code with lint warnings
 - Treat lint warnings with the same severity as compile errors
@@ -552,9 +552,8 @@ Important technical details for understanding the component.
 
 **DO NOT** run any of these commands:
 
-- `pnpm build`
+- `bun run build`
 - `next build`
-- `yarn build`
 - Any build commands
 
 #### Why This Rule Exists
@@ -568,13 +567,13 @@ Important technical details for understanding the component.
 
 ##### For Code Validation:
 
-- ✅ `pnpm lint` - Check ESLint issues
-- ✅ `pnpm lint:typescript` - Check TypeScript issues
+- ✅ `bun lint` - Check ESLint issues
+- ✅ `bun lint:typescript` - Check TypeScript issues
 - ✅ Use TypeScript compiler for type checking
 
 ##### For Testing:
 
-- ✅ `pnpm test` - Run unit tests
+- ✅ `bun test` - Run unit tests
 - ✅ Manual testing in browser
 
 #### Exception Cases
@@ -586,7 +585,7 @@ The ONLY time you should build is if:
 
 #### Remember
 
-**The dev server (`pnpm dev`) is sufficient for development and testing!**
+**The dev server (`bun dev`) is sufficient for development and testing!**
 
 ### No Optional Feature Restrictions Rule
 

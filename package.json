@@ -3,19 +3,20 @@
   "private": true,
   "version": "0.1.0",
   "description": "Junea monorepo",
+  "workspaces": ["services/*", "shared/*", "infra"],
   "scripts": {
-    "build": "pnpm -r build",
-    "dev": "pnpm db:up && pnpm --filter \"!@junea/infra\" --parallel dev",
-    "dev:sst": "pnpm db:up && pnpm --filter @junea/infra dev",
-    "start": "pnpm db:up && pnpm --filter \"!@junea/infra\" --parallel start",
-    "lint": "pnpm -r --parallel lint",
-    "test": "pnpm -r --parallel test",
-    "test:e2e": "pnpm -r --parallel test:e2e",
-    "test:e2e:ui": "pnpm -r test:e2e:ui",
-    "test:e2e:headed": "pnpm -r test:e2e:headed",
-    "test:e2e:report": "pnpm -r test:e2e:report",
-    "db:generate": "pnpm --filter @junea/database db:generate",
-    "db:migrate": "pnpm --filter @junea/database db:migrate",
+    "build": "bun run --filter '*' build",
+    "dev": "bun run db:up && bun run --filter '!@junea/infra' dev",
+    "dev:sst": "bun run db:up && bun --filter @junea/infra run dev",
+    "start": "bun run db:up && bun run --filter '!@junea/infra' start",
+    "lint": "bun run --filter '*' lint",
+    "test": "bun run --filter '*' test",
+    "test:e2e": "bun run --filter '*' test:e2e",
+    "test:e2e:ui": "bun run --filter '*' test:e2e:ui",
+    "test:e2e:headed": "bun run --filter '*' test:e2e:headed",
+    "test:e2e:report": "bun run --filter '*' test:e2e:report",
+    "db:generate": "bun --filter @junea/database run db:generate",
+    "db:migrate": "bun --filter @junea/database run db:migrate",
     "db:up": "docker compose up -d postgres",
     "db:down": "docker compose down --remove-orphans",
     "db:logs": "docker compose logs -f postgres"
@@ -33,7 +34,6 @@
     "ts-jest": "^29.2.5",
     "typescript": "^5.9.3"
   },
-  "packageManager": "pnpm@10.7.1",
   "engines": {
     "node": ">=20.0.0"
   }

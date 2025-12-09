@@ -7,7 +7,7 @@
     "dev": "next dev --turbopack --port 3010",
     "build": "next build",
     "start": "next start --port 3010",
-    "lint": "pnpm run lint:eslint && pnpm run lint:types",
+    "lint": "bun run lint:eslint && bun run lint:types",
     "lint2": "next lint",
     "lint:eslint": "eslint .",
     "lint:types": "tsc --noEmit --project tsconfig.json",
@@ -21,8 +21,7 @@
   "dependencies": {
     "@junea/database": "workspace:*",
     "@tanstack/react-query": "^5.62.11",
-    "@workos-inc/authkit-nextjs": "^2.11.0",
-    "@workos-inc/node": "^7.72.2",
+    "next-auth": "beta",
     "material-symbols": "^0.40.0",
     "next": "^16.0.0",
     "next-intl": "^4.5.1",

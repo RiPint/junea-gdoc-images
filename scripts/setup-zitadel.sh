@@ -5,141 +5,75 @@ set -e
 RED='\033[0;31m'
 GREEN='\033[0;32m'
 YELLOW='\033[1;33m'
+CYAN='\033[0;36m'
 NC='\033[0m' # No Color
 
 ZITADEL_URL="http://localhost:8085"
-ADMIN_USER="admin@junea.local"
-ADMIN_PASSWORD="Admin123!"
 
 echo -e "${YELLOW}Setting up Zitadel for local development...${NC}"
+echo ""
 
 # Wait for Zitadel to be ready
-echo "Waiting for Zitadel to be ready..."
+echo "Waiting for Zitadel API to be ready..."
+MAX_ATTEMPTS=90
+ATTEMPT=0
 until curl -s "${ZITADEL_URL}/debug/ready" > /dev/null 2>&1; do
+  ATTEMPT=$((ATTEMPT + 1))
+  if [ $ATTEMPT -ge $MAX_ATTEMPTS ]; then
+    echo -e "${RED}Timeout waiting for Zitadel to start${NC}"
+    echo "Check logs with: docker compose logs zitadel"
+    exit 1
+  fi
   sleep 2
-  echo "  Still waiting..."
+  echo "  Waiting for API... ($ATTEMPT/$MAX_ATTEMPTS)"
 done
+
+echo -e "${GREEN}Zitadel API is ready!${NC}"
+
+# Wait for login UI to be ready
+echo "Waiting for Login UI to be ready..."
+ATTEMPT=0
+until curl -s "${ZITADEL_URL}/ui/v2/login" > /dev/null 2>&1; do
+  ATTEMPT=$((ATTEMPT + 1))
+  if [ $ATTEMPT -ge 30 ]; then
+    echo -e "${YELLOW}Login UI taking longer than expected, but API is ready${NC}"
+    break
+  fi
+  sleep 2
+  echo "  Waiting for Login UI... ($ATTEMPT/30)"
+done
+
 echo -e "${GREEN}Zitadel is ready!${NC}"
-
-# Get access token via password grant
-echo "Authenticating..."
-TOKEN_RESPONSE=$(curl -s -X POST "${ZITADEL_URL}/oauth/v2/token" \
-  -H "Content-Type: application/x-www-form-urlencoded" \
-  -d "grant_type=password" \
-  -d "client_id=zitadel-admin" \
-  -d "scope=openid profile email urn:zitadel:iam:org:project:id:zitadel:aud" \
-  -d "username=${ADMIN_USER}" \
-  -d "password=${ADMIN_PASSWORD}")
-
-ACCESS_TOKEN=$(echo "$TOKEN_RESPONSE" | grep -o '"access_token":"[^"]*"' | cut -d'"' -f4)
-
-if [ -z "$ACCESS_TOKEN" ]; then
-  echo -e "${RED}Failed to get access token. Response: ${TOKEN_RESPONSE}${NC}"
-  exit 1
-fi
-
-echo -e "${GREEN}Authenticated successfully${NC}"
-
-# Create project
-echo "Creating project 'Junea'..."
-PROJECT_RESPONSE=$(curl -s -X POST "${ZITADEL_URL}/management/v1/projects" \
-  -H "Authorization: Bearer ${ACCESS_TOKEN}" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "name": "Junea",
-    "projectRoleAssertion": true,
-    "projectRoleCheck": true
-  }')
-
-PROJECT_ID=$(echo "$PROJECT_RESPONSE" | grep -o '"id":"[^"]*"' | head -1 | cut -d'"' -f4)
-
-if [ -z "$PROJECT_ID" ]; then
-  # Project might already exist, try to find it
-  echo "Project might already exist, searching..."
-  PROJECTS=$(curl -s -X POST "${ZITADEL_URL}/management/v1/projects/_search" \
-    -H "Authorization: Bearer ${ACCESS_TOKEN}" \
-    -H "Content-Type: application/json" \
-    -d '{"queries":[{"nameQuery":{"name":"Junea","method":"TEXT_QUERY_METHOD_EQUALS"}}]}')
-
-  PROJECT_ID=$(echo "$PROJECTS" | grep -o '"id":"[^"]*"' | head -1 | cut -d'"' -f4)
-fi
-
-if [ -z "$PROJECT_ID" ]; then
-  echo -e "${RED}Failed to create or find project${NC}"
-  exit 1
-fi
-
-echo -e "${GREEN}Project ID: ${PROJECT_ID}${NC}"
-
-# Create OIDC application for website
-echo "Creating OIDC application 'Junea Website'..."
-APP_RESPONSE=$(curl -s -X POST "${ZITADEL_URL}/management/v1/projects/${PROJECT_ID}/apps/oidc" \
-  -H "Authorization: Bearer ${ACCESS_TOKEN}" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "name": "Junea Website",
-    "redirectUris": [
-      "http://localhost:3000/api/auth/callback/zitadel",
-      "http://localhost:3001/api/auth/callback/zitadel"
-    ],
-    "postLogoutRedirectUris": [
-      "http://localhost:3000",
-      "http://localhost:3001"
-    ],
-    "responseTypes": ["OIDC_RESPONSE_TYPE_CODE"],
-    "grantTypes": ["OIDC_GRANT_TYPE_AUTHORIZATION_CODE", "OIDC_GRANT_TYPE_REFRESH_TOKEN"],
-    "appType": "OIDC_APP_TYPE_WEB",
-    "authMethodType": "OIDC_AUTH_METHOD_TYPE_BASIC",
-    "version": "OIDC_VERSION_1_0",
-    "devMode": true,
-    "accessTokenType": "OIDC_TOKEN_TYPE_BEARER",
-    "accessTokenRoleAssertion": true,
-    "idTokenRoleAssertion": true,
-    "idTokenUserinfoAssertion": true
-  }')
-
-CLIENT_ID=$(echo "$APP_RESPONSE" | grep -o '"clientId":"[^"]*"' | cut -d'"' -f4)
-CLIENT_SECRET=$(echo "$APP_RESPONSE" | grep -o '"clientSecret":"[^"]*"' | cut -d'"' -f4)
-
-if [ -z "$CLIENT_ID" ]; then
-  echo -e "${YELLOW}Application might already exist. Check Zitadel console at ${ZITADEL_URL}${NC}"
-  echo ""
-  echo "Manual steps if needed:"
-  echo "1. Go to ${ZITADEL_URL}"
-  echo "2. Login with: ${ADMIN_USER} / ${ADMIN_PASSWORD}"
-  echo "3. Navigate to Projects > Junea > Applications"
-  echo "4. Copy the Client ID and Secret to your .env.local"
-  exit 0
-fi
-
-echo -e "${GREEN}Application created successfully!${NC}"
 echo ""
 echo "=================================="
 echo -e "${GREEN}ZITADEL SETUP COMPLETE${NC}"
 echo "=================================="
 echo ""
-echo "Add these to your .env.local files:"
+echo -e "${CYAN}Console URL:${NC} ${ZITADEL_URL}/ui/console"
+echo -e "${CYAN}Login:${NC} admin@junea.localhost / RootPassword1!"
+echo ""
+echo -e "${YELLOW}Manual Setup Required:${NC}"
+echo ""
+echo "1. Open ${ZITADEL_URL}/ui/console"
+echo "2. Login with: admin@junea.localhost / RootPassword1!"
+echo "3. Go to: Projects → Create → Name: 'Junea'"
+echo "4. In the project: Applications → New → Web"
+echo "5. Configure:"
+echo "   - Name: Junea Website"
+echo "   - Redirect URIs:"
+echo "     http://localhost:3000/api/auth/callback/zitadel"
+echo "     http://localhost:3001/api/auth/callback/zitadel"
+echo "   - Post Logout URIs:"
+echo "     http://localhost:3000"
+echo "     http://localhost:3001"
+echo "6. Save and copy Client ID + Client Secret"
+echo ""
+echo "Then add to your service .env.local:"
 echo ""
 echo -e "${YELLOW}# Zitadel Authentication${NC}"
 echo "AUTH_ZITADEL_ISSUER=${ZITADEL_URL}"
-echo "AUTH_ZITADEL_CLIENT_ID=${CLIENT_ID}"
-echo "AUTH_ZITADEL_CLIENT_SECRET=${CLIENT_SECRET}"
+echo "AUTH_ZITADEL_CLIENT_ID=<your-client-id>"
+echo "AUTH_ZITADEL_CLIENT_SECRET=<your-client-secret>"
+echo "AUTH_SECRET=$(openssl rand -base64 32)"
 echo ""
 echo "=================================="
-echo ""
-echo "Zitadel Console: ${ZITADEL_URL}"
-echo "Admin Login: ${ADMIN_USER} / ${ADMIN_PASSWORD}"
-echo ""
-
-# Optionally write to a file
-ENV_FILE="$(dirname "$0")/../.env.zitadel"
-cat > "$ENV_FILE" << EOF
-# Generated by setup-zitadel.sh
-# Copy these values to your service .env.local files
-
-AUTH_ZITADEL_ISSUER=${ZITADEL_URL}
-AUTH_ZITADEL_CLIENT_ID=${CLIENT_ID}
-AUTH_ZITADEL_CLIENT_SECRET=${CLIENT_SECRET}
-EOF
-
-echo -e "${GREEN}Credentials also saved to .env.zitadel${NC}"

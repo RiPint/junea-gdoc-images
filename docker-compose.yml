@@ -21,20 +21,30 @@ services:
   zitadel:
     image: ghcr.io/zitadel/zitadel:latest
     restart: unless-stopped
-    command: start-from-init --masterkeyFromEnv --tlsMode disabled
+    command: start-from-init --masterkey "MasterkeyNeedsToHave32Characters" --tlsMode disabled
     environment:
-      ZITADEL_MASTERKEY: "aaaabbbbccccddddeeeeffffgggghhhh"
+      # Database configuration
       ZITADEL_DATABASE_POSTGRES_HOST: postgres
       ZITADEL_DATABASE_POSTGRES_PORT: 5432
       ZITADEL_DATABASE_POSTGRES_DATABASE: zitadel
-      ZITADEL_DATABASE_POSTGRES_USER_USERNAME: postgres
-      ZITADEL_DATABASE_POSTGRES_USER_PASSWORD: postgres
+      ZITADEL_DATABASE_POSTGRES_ADMIN_USERNAME: postgres
+      ZITADEL_DATABASE_POSTGRES_ADMIN_PASSWORD: postgres
+      ZITADEL_DATABASE_POSTGRES_ADMIN_SSL_MODE: disable
+      ZITADEL_DATABASE_POSTGRES_USER_USERNAME: zitadel
+      ZITADEL_DATABASE_POSTGRES_USER_PASSWORD: zitadel
       ZITADEL_DATABASE_POSTGRES_USER_SSL_MODE: disable
+      # External access configuration
       ZITADEL_EXTERNALDOMAIN: localhost
       ZITADEL_EXTERNALPORT: 8085
       ZITADEL_EXTERNALSECURE: "false"
-      ZITADEL_FIRSTINSTANCE_ORG_HUMAN_USERNAME: admin@junea.local
-      ZITADEL_FIRSTINSTANCE_ORG_HUMAN_PASSWORD: "Admin123!"
+      # Initial org and admin user
+      ZITADEL_FIRSTINSTANCE_ORG_NAME: Junea
+      ZITADEL_FIRSTINSTANCE_ORG_HUMAN_USERNAME: admin
+      ZITADEL_FIRSTINSTANCE_ORG_HUMAN_PASSWORD: "RootPassword1!"
+      ZITADEL_FIRSTINSTANCE_ORG_HUMAN_PASSWORDCHANGEREQUIRED: "false"
+    healthcheck:
+      disable: true
+    user: "0"
     ports:
       - "8085:8080"
     depends_on:
