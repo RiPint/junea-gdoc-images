@@ -1,10 +1,16 @@
 import NextAuth from 'next-auth';
 import type { NextAuthConfig } from 'next-auth';
 
+// Determine if we should use secure cookies (HTTPS)
+// AUTH_URL starting with https:// means we're behind HTTPS
+const useSecureCookies = process.env.AUTH_URL?.startsWith('https://') ?? false;
+
 const authConfig: NextAuthConfig = {
   secret: process.env.AUTH_SECRET,
   // Trust the host header in production (required for proxied deployments)
   trustHost: true,
+  // Use secure cookies only when behind HTTPS
+  useSecureCookies,
   providers: [
     {
       id: 'authentik',
