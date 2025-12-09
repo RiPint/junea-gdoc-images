@@ -7,66 +7,26 @@ const authConfig: NextAuthConfig = {
   trustHost: true,
   providers: [
     {
-      id: 'zitadel',
-      name: 'Zitadel',
+      id: 'authentik',
+      name: 'Authentik',
       type: 'oidc',
-      issuer: process.env.AUTH_ZITADEL_ISSUER,
-      clientId: process.env.AUTH_ZITADEL_CLIENT_ID,
-      clientSecret: process.env.AUTH_ZITADEL_CLIENT_SECRET,
+      issuer: process.env.AUTH_AUTHENTIK_ISSUER,
+      clientId: process.env.AUTH_AUTHENTIK_CLIENT_ID,
+      clientSecret: process.env.AUTH_AUTHENTIK_CLIENT_SECRET,
       authorization: {
         params: {
           scope: 'openid profile email',
         },
       },
-      async profile(profile, tokens) {
-        // Zitadel doesn't include profile claims in ID token by default,
-        // so we fetch from the userinfo endpoint
-        try {
-          const response = await fetch(
-            `${process.env.AUTH_ZITADEL_ISSUER}/oidc/v1/userinfo`,
-            {
-              headers: {
-                Authorization: `Bearer ${tokens.access_token}`,
-              },
-            }
-          );
-
-          if (!response.ok) {
-            console.error('Failed to fetch userinfo:', response.statusText);
-            // Fallback to ID token claims only
-            return {
-              id: profile.sub,
-              name: profile.name,
-              email: profile.email,
-              image: profile.picture,
-              firstName: profile.given_name,
-              lastName: profile.family_name,
-            };
-          }
-
-          const userinfo = await response.json();
-          const merged = { ...profile, ...userinfo };
-
-          return {
-            id: merged.sub,
-            name: merged.name,
-            email: merged.email,
-            image: merged.picture,
-            firstName: merged.given_name,
-            lastName: merged.family_name,
-          };
-        } catch (error) {
-          console.error('Error fetching userinfo:', error);
-          // Fallback to ID token claims only
-          return {
-            id: profile.sub,
-            name: profile.name,
-            email: profile.email,
-            image: profile.picture,
-            firstName: profile.given_name,
-            lastName: profile.family_name,
-          };
-        }
+      profile(profile) {
+        return {
+          id: profile.sub,
+          name: profile.name || profile.preferred_username,
+          email: profile.email,
+          image: profile.picture,
+          firstName: profile.given_name,
+          lastName: profile.family_name,
+        };
       },
     },
   ],

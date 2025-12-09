@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import { AuthKitProvider } from '@workos-inc/authkit-nextjs/components';
+import { SessionProvider } from 'next-auth/react';
 import { ThemeProvider } from '@/components/theme-provider/theme-provider';
 import "./globals.css";
 
@@ -31,11 +31,11 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         />
       </head>
       <body className="min-h-screen">
-        <AuthKitProvider>
+        <SessionProvider>
           <ThemeProvider>
             {children}
           </ThemeProvider>
-        </AuthKitProvider>
+        </SessionProvider>
       </body>
     </html>
   );

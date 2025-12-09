@@ -58,9 +58,9 @@
 - When creating migrations, work within `shared/database`. Run `bun db:generate -- --name=<descriptive_change>` after schema updates; follow with `bun db:migrate` to verify the migration.
 - Commit generated migration files alongside the schema changes.
 
-## Authentication (Zitadel + NextAuth.js)
+## Authentication (Authentik + NextAuth.js)
 
-The website uses Zitadel as the identity provider with NextAuth.js v5 for session management.
+The website uses Authentik as the identity provider with NextAuth.js v5 for session management.
 
 ### Protected Routes
 
@@ -106,7 +106,7 @@ function MyComponent() {
   if (status === 'loading') return <div>Loading...</div>;
 
   if (!session) {
-    return <button onClick={() => signIn('zitadel')}>Sign In</button>;
+    return <button onClick={() => signIn('authentik')}>Sign In</button>;
   }
 
   return (
@@ -121,7 +121,7 @@ function MyComponent() {
 ### Session Data
 
 The session includes:
-- `user.id` - Zitadel user ID
+- `user.id` - Authentik user ID
 - `user.name` - Display name
 - `user.email` - Email address
 - `user.firstName` / `user.lastName` - Name parts
@@ -310,7 +310,7 @@ function MyComponent() {
 ### User Identification
 
 - User identification happens automatically via `PostHogIdentifier` component in the root layout
-- Sign-in: Users are identified with their Zitadel user ID and properties (email, name)
+- Sign-in: Users are identified with their Authentik user ID and properties (email, name)
 - Sign-out: PostHog session is reset via `posthog.reset()` to clear user identity
 - Do NOT manually call `posthog.identify()` or `posthog.reset()` unless you have a specific reason
 

@@ -27,9 +27,9 @@ This document describes the fully sovereign ("cloud souverain") infrastructure f
 │  │  │                        APPLICATIONS                              │  │  │
 │  │  │                                                                  │  │  │
 │  │  │   ┌─────────────┐  ┌─────────────┐  ┌─────────────┐             │  │  │
-│  │  │   │   Website   │  │    Admin    │  │   Zitadel   │             │  │  │
-│  │  │   │ (Next.js)   │  │  (Next.js)  │  │  (~200MB)   │             │  │  │
-│  │  │   │ Port: 3000  │  │  Port: 3001 │  │  Port: 8080 │             │  │  │
+│  │  │   │   Website   │  │    Admin    │  │  Authentik  │             │  │  │
+│  │  │   │ (Next.js)   │  │  (Next.js)  │  │  (~512MB)   │             │  │  │
+│  │  │   │ Port: 3000  │  │  Port: 3001 │  │  Port: 9000 │             │  │  │
 │  │  │   └──────┬──────┘  └──────┬──────┘  └──────┬──────┘             │  │  │
 │  │  │          │                │                │                    │  │  │
 │  │  │   ┌──────┴────────────────┴────────────────┴──────┐             │  │  │
@@ -64,7 +64,7 @@ This document describes the fully sovereign ("cloud souverain") infrastructure f
 │  │  ┌──────────────────────────────────────────────────────────────────┐  │  │
 │  │  │                                                                  │  │  │
 │  │  │   ┌─────────────┐  ┌─────────────┐  ┌─────────────┐             │  │  │
-│  │  │   │  junea_db   │  │ zitadel_db  │  │ posthog_db  │             │  │  │
+│  │  │   │  junea_db   │  │authentik_db │  │ posthog_db  │             │  │  │
 │  │  │   │  (app data) │  │ (auth data) │  │ (analytics) │             │  │  │
 │  │  │   └─────────────┘  └─────────────┘  └─────────────┘             │  │  │
 │  │  │                                                                  │  │  │
@@ -92,7 +92,7 @@ This document describes the fully sovereign ("cloud souverain") infrastructure f
 
 ### 1. Coolify (Application Platform)
 
-**Purpose**: Deploy and manage Next.js applications and Zitadel with automated CI/CD, SSL, and preview deployments.
+**Purpose**: Deploy and manage Next.js applications and Authentik with automated CI/CD, SSL, and preview deployments.
 
 | Specification | Value |
 |--------------|-------|
@@ -105,90 +105,69 @@ This document describes the fully sovereign ("cloud souverain") infrastructure f
 **Deployed Applications**:
 - `@junea/website` - Public marketing site (junea.fr)
 - `@junea/admin-website` - Admin dashboard (admin.junea.fr)
-- `Zitadel` - Authentication service (auth.junea.fr)
+- `Authentik` - Authentication service (auth.junea.fr)
 
 **Configuration**:
 ```env
 # Next.js apps environment
 DATABASE_URL=postgresql://user:pass@ovh-postgres-host:5432/junea_db
-ZITADEL_ISSUER=https://auth.junea.fr
-ZITADEL_CLIENT_ID=xxx
-ZITADEL_CLIENT_SECRET=xxx
+AUTH_AUTHENTIK_ISSUER=https://auth.junea.fr/application/o/junea/
+AUTH_AUTHENTIK_CLIENT_ID=xxx
+AUTH_AUTHENTIK_CLIENT_SECRET=xxx
 POSTHOG_KEY=phc_xxx
 POSTHOG_HOST=https://analytics.junea.fr
 ```
 
 ---
 
-### 2. Zitadel (Authentication)
+### 2. Authentik (Authentication)
 
 **Purpose**: Replace WorkOS with a sovereign, self-hosted authentication solution.
 
 | Specification | Value |
 |--------------|-------|
-| Runtime | Go (single binary) |
-| RAM | ~200MB |
-| Origin | Swiss 🇨🇭 (EU-adequate) |
+| Runtime | Python/Django |
+| RAM | ~512MB |
+| Origin | Open Source 🌍 |
 
-**Why Zitadel over Authentik/Keycloak**:
-- **Lowest resource usage** - Single Go binary, ~200MB RAM vs 500MB-2GB
-- **No Redis required** - Simpler architecture, fewer dependencies
-- **Fast startup** - 5 seconds vs 30-60 seconds
-- **Modern** - CQRS/Event sourcing, built for cloud-native
+**Why Authentik**:
+- **Modern UI** - Clean, user-friendly interface
+- **Flexible flows** - Visual flow builder for auth logic
+- **Easy Coolify deployment** - One-click template available
+- **Good documentation** - Developer-friendly docs
+- **Active development** - Regular updates and features
 
 **Features**:
 - OIDC / OAuth2 / SAML SSO
 - User management & self-service
-- MFA (TOTP, WebAuthn/Passkeys) - no SMS required
-- SCIM directory sync
+- MFA (TOTP, WebAuthn/Passkeys)
+- LDAP/SCIM directory sync
 - Social login providers
-- Multi-tenancy support
-- Actions (custom logic via JavaScript)
+- Application proxy
+- Custom branding
 
 **Configuration**:
 ```env
-# Zitadel environment
-ZITADEL_MASTERKEY=generate-32-char-random-string
-ZITADEL_DATABASE_POSTGRES_HOST=ovh-postgres-host
-ZITADEL_DATABASE_POSTGRES_PORT=5432
-ZITADEL_DATABASE_POSTGRES_DATABASE=zitadel_db
-ZITADEL_DATABASE_POSTGRES_USER_USERNAME=zitadel_user
-ZITADEL_DATABASE_POSTGRES_USER_PASSWORD=secure_password
-ZITADEL_EXTERNALDOMAIN=auth.junea.fr
-ZITADEL_EXTERNALPORT=443
-ZITADEL_EXTERNALSECURE=true
+# Authentik environment
+AUTHENTIK_SECRET_KEY=generate-a-long-random-string
+AUTHENTIK_POSTGRESQL__HOST=ovh-postgres-host
+AUTHENTIK_POSTGRESQL__PORT=5432
+AUTHENTIK_POSTGRESQL__NAME=authentik_db
+AUTHENTIK_POSTGRESQL__USER=authentik_user
+AUTHENTIK_POSTGRESQL__PASSWORD=secure_password
+AUTHENTIK_REDIS__HOST=redis
 
 # Email (Brevo - French provider)
-ZITADEL_DEFAULTINSTANCE_SMTPCONFIGURATION_SMTP_HOST=smtp-relay.brevo.com
-ZITADEL_DEFAULTINSTANCE_SMTPCONFIGURATION_SMTP_PORT=587
-ZITADEL_DEFAULTINSTANCE_SMTPCONFIGURATION_SMTP_USER=your-brevo-login
-ZITADEL_DEFAULTINSTANCE_SMTPCONFIGURATION_SMTP_PASSWORD=your-brevo-api-key
-ZITADEL_DEFAULTINSTANCE_SMTPCONFIGURATION_FROM=auth@junea.fr
-ZITADEL_DEFAULTINSTANCE_SMTPCONFIGURATION_FROMNAME=Junea
+AUTHENTIK_EMAIL__HOST=smtp-relay.brevo.com
+AUTHENTIK_EMAIL__PORT=587
+AUTHENTIK_EMAIL__USERNAME=your-brevo-login
+AUTHENTIK_EMAIL__PASSWORD=your-brevo-api-key
+AUTHENTIK_EMAIL__FROM=auth@junea.fr
 ```
 
 **Domain**: `auth.junea.fr`
 
-**Docker Compose** (for Coolify):
-```yaml
-services:
-  zitadel:
-    image: ghcr.io/zitadel/zitadel:latest
-    command: start-from-init --masterkeyFromEnv
-    environment:
-      - ZITADEL_MASTERKEY=${ZITADEL_MASTERKEY}
-      - ZITADEL_DATABASE_POSTGRES_HOST=${DB_HOST}
-      - ZITADEL_DATABASE_POSTGRES_PORT=5432
-      - ZITADEL_DATABASE_POSTGRES_DATABASE=zitadel_db
-      - ZITADEL_DATABASE_POSTGRES_USER_USERNAME=${DB_USER}
-      - ZITADEL_DATABASE_POSTGRES_USER_PASSWORD=${DB_PASSWORD}
-      - ZITADEL_DATABASE_POSTGRES_USER_SSL_MODE=require
-      - ZITADEL_EXTERNALDOMAIN=auth.junea.fr
-      - ZITADEL_EXTERNALPORT=443
-      - ZITADEL_EXTERNALSECURE=true
-    ports:
-      - "8080:8080"
-```
+**Deployment**: Use Coolify's built-in Authentik template for easy deployment
 
 ---
 
@@ -243,24 +222,24 @@ REDIS_URL=redis://localhost:6379
 | Database | Purpose | Used by |
 |----------|---------|---------|
 | `junea_db` | Application data | Next.js apps |
-| `zitadel_db` | Auth & user data | Zitadel |
+| `authentik_db` | Auth & user data | Authentik |
 | `posthog_db` | Analytics metadata | PostHog |
 
 **Setup SQL**:
 ```sql
 -- Create databases
 CREATE DATABASE junea_db;
-CREATE DATABASE zitadel_db;
+CREATE DATABASE authentik_db;
 CREATE DATABASE posthog_db;
 
 -- Create users with limited privileges
 CREATE USER junea_user WITH PASSWORD 'secure_password_1';
-CREATE USER zitadel_user WITH PASSWORD 'secure_password_2';
+CREATE USER authentik_user WITH PASSWORD 'secure_password_2';
 CREATE USER posthog_user WITH PASSWORD 'secure_password_3';
 
 -- Grant privileges
 GRANT ALL PRIVILEGES ON DATABASE junea_db TO junea_user;
-GRANT ALL PRIVILEGES ON DATABASE zitadel_db TO zitadel_user;
+GRANT ALL PRIVILEGES ON DATABASE authentik_db TO authentik_user;
 GRANT ALL PRIVILEGES ON DATABASE posthog_db TO posthog_user;
 ```
 
@@ -273,7 +252,7 @@ GRANT ALL PRIVILEGES ON DATABASE posthog_db TO posthog_user;
 | `junea.fr` | Coolify VPS IP | Public website |
 | `www.junea.fr` | Coolify VPS IP | Public website (redirect) |
 | `admin.junea.fr` | Coolify VPS IP | Admin dashboard |
-| `auth.junea.fr` | Coolify VPS IP | Authentication (Zitadel) |
+| `auth.junea.fr` | Coolify VPS IP | Authentication (Authentik) |
 | `analytics.junea.fr` | PostHog VPS IP | Product analytics |
 
 All domains use OVH DNS (or Cloudflare) with:
@@ -439,10 +418,10 @@ aws s3 cp "${BACKUP_FILE}" "${BACKUP_BUCKET}/weekly/junea-${DATE}.sql.gz" \
 | Data | Method | Notes |
 |------|--------|-------|
 | **PostgreSQL (junea_db)** | pg_dump | All application data |
-| **PostgreSQL (zitadel_db)** | pg_dump | User accounts, auth config |
+| **PostgreSQL (authentik_db)** | pg_dump | User accounts, auth config |
 | **PostgreSQL (posthog_db)** | pg_dump | Analytics metadata |
 | **ClickHouse (PostHog events)** | ClickHouse backup | Large volume, consider sampling |
-| **Zitadel config** | Included in DB | Event-sourced, all in PostgreSQL |
+| **Authentik config** | Included in DB | All config stored in PostgreSQL |
 | **VPS configuration** | OVH Snapshot | Weekly, for quick recovery |
 
 ### Recovery Procedures
@@ -511,7 +490,7 @@ Set up alerts for:
 │  ┌─────────────┐                        ┌─────────────┐        │
 │  │   Coolify   │                        │   PostHog   │        │
 │  │   VPS #1    │                        │   VPS #2    │        │
-│  │  + Zitadel  │                        │             │        │
+│  │ + Authentik │                        │             │        │
 │  └──────┬──────┘                        └──────┬──────┘        │
 │         │                                      │                │
 │         └──────────────────┬───────────────────┘                │
@@ -549,7 +528,7 @@ Set up alerts for:
 
 | Component | OVH Product | Estimated Cost |
 |-----------|-------------|----------------|
-| Coolify + Zitadel VPS | VPS Comfort (4c/8GB) | ~25€ |
+| Coolify + Authentik VPS | VPS Comfort (4c/8GB) | ~25€ |
 | PostHog VPS | VPS Elite (4c/16GB) | ~50€ |
 | Managed PostgreSQL | Business (80GB) | ~40€ |
 | Object Storage (backups) | 100GB total | ~4€ |
@@ -561,8 +540,7 @@ Set up alerts for:
 
 **Comparison**:
 - AWS equivalent would cost 3-5x more
-- Previous 3-VPS Authentik setup: ~120€/month
-- Current 2-VPS Zitadel setup: ~120€/month (but with better backups)
+- Current 2-VPS Authentik setup: ~120€/month (with good backups)
 
 ---
 
@@ -590,11 +568,11 @@ Set up alerts for:
 
 ### Phase 3: Authentication Migration
 
-- [ ] Deploy Zitadel via Coolify
-- [ ] Configure Zitadel (branding, login flows)
+- [ ] Deploy Authentik via Coolify (use one-click template)
+- [ ] Configure Authentik (branding, login flows)
 - [ ] Set up OIDC application for Junea
 - [ ] Migrate user accounts from WorkOS
-- [ ] Update Next.js apps to use Zitadel
+- [ ] Update Next.js apps to use Authentik
 - [ ] Test authentication flows
 
 ### Phase 4: Analytics Migration
@@ -623,7 +601,7 @@ Set up alerts for:
 
 ## Code Changes Required
 
-### 1. Replace WorkOS with Zitadel
+### 1. Replace WorkOS with Authentik
 
 **Current** (`@workos-inc/authkit-nextjs`):
 ```typescript
@@ -632,27 +610,27 @@ import { withAuth } from '@workos-inc/authkit-nextjs';
 const { user } = await withAuth({ ensureSignedIn: true });
 ```
 
-**New** (NextAuth.js + Zitadel OIDC):
+**New** (NextAuth.js + Authentik OIDC):
 ```typescript
-import { auth } from '@/auth';
+import { auth } from '@/lib/auth';
 
 const session = await auth();
 const user = session?.user;
 ```
 
-**Auth configuration** (`src/auth.ts`):
+**Auth configuration** (`src/lib/auth.ts`):
 ```typescript
 import NextAuth from 'next-auth';
 
 export const { handlers, signIn, signOut, auth } = NextAuth({
   providers: [
     {
-      id: 'zitadel',
-      name: 'Zitadel',
+      id: 'authentik',
+      name: 'Authentik',
       type: 'oidc',
-      issuer: process.env.ZITADEL_ISSUER,
-      clientId: process.env.ZITADEL_CLIENT_ID,
-      clientSecret: process.env.ZITADEL_CLIENT_SECRET,
+      issuer: process.env.AUTH_AUTHENTIK_ISSUER,
+      clientId: process.env.AUTH_AUTHENTIK_CLIENT_ID,
+      clientSecret: process.env.AUTH_AUTHENTIK_CLIENT_SECRET,
     },
   ],
 });
@@ -746,7 +724,7 @@ The `infra/` folder can be:
 | No CLOUD Act exposure | ✅ French + Swiss providers only |
 | Backups in France | ✅ OVH GRA + RBX + Scaleway Paris |
 | Email provider EU/FR | ✅ Brevo (French) |
-| Authentication sovereign | ✅ Self-hosted Zitadel (Swiss) |
+| Authentication sovereign | ✅ Self-hosted Authentik |
 | Analytics sovereign | ✅ Self-hosted PostHog |
 | Disaster recovery | ✅ Multi-region, multi-provider backups |
 
