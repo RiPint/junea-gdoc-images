@@ -5,12 +5,76 @@ import type { NextAuthConfig } from 'next-auth';
 // AUTH_URL starting with https:// means we're behind HTTPS
 const useSecureCookies = process.env.AUTH_URL?.startsWith('https://') ?? false;
 
+// Cookie prefix changes based on secure mode
+const cookiePrefix = useSecureCookies ? '__Secure-' : '';
+
 const authConfig: NextAuthConfig = {
   secret: process.env.AUTH_SECRET,
   // Trust the host header in production (required for proxied deployments)
   trustHost: true,
+  // Enable debug logging to diagnose auth issues
+  debug: process.env.AUTH_DEBUG === 'true',
   // Use secure cookies only when behind HTTPS
   useSecureCookies,
+  // Explicit cookie configuration for HTTP deployments
+  cookies: {
+    sessionToken: {
+      name: `${cookiePrefix}authjs.session-token`,
+      options: {
+        httpOnly: true,
+        sameSite: 'lax',
+        path: '/',
+        secure: useSecureCookies,
+      },
+    },
+    callbackUrl: {
+      name: `${cookiePrefix}authjs.callback-url`,
+      options: {
+        httpOnly: true,
+        sameSite: 'lax',
+        path: '/',
+        secure: useSecureCookies,
+      },
+    },
+    csrfToken: {
+      name: `${cookiePrefix}authjs.csrf-token`,
+      options: {
+        httpOnly: true,
+        sameSite: 'lax',
+        path: '/',
+        secure: useSecureCookies,
+      },
+    },
+    pkceCodeVerifier: {
+      name: `${cookiePrefix}authjs.pkce.code_verifier`,
+      options: {
+        httpOnly: true,
+        sameSite: 'lax',
+        path: '/',
+        secure: useSecureCookies,
+        maxAge: 60 * 15, // 15 minutes
+      },
+    },
+    state: {
+      name: `${cookiePrefix}authjs.state`,
+      options: {
+        httpOnly: true,
+        sameSite: 'lax',
+        path: '/',
+        secure: useSecureCookies,
+        maxAge: 60 * 15, // 15 minutes
+      },
+    },
+    nonce: {
+      name: `${cookiePrefix}authjs.nonce`,
+      options: {
+        httpOnly: true,
+        sameSite: 'lax',
+        path: '/',
+        secure: useSecureCookies,
+      },
+    },
+  },
   providers: [
     {
       id: 'authentik',
