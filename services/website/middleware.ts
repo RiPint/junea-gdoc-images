@@ -1,12 +1,11 @@
 import createIntlMiddleware from 'next-intl/middleware';
 import { NextRequest, NextResponse } from 'next/server';
-import { auth } from '@/lib/auth';
 import { routing } from './src/i18n/routing';
 
 // Create the i18n middleware
 const intlMiddleware = createIntlMiddleware(routing);
 
-export default auth(async function middleware(request: NextRequest) {
+export default function middleware(request: NextRequest) {
   const { pathname } = new URL(request.url);
 
   // Skip middleware for static files, internal Next.js routes, and PostHog
@@ -20,9 +19,17 @@ export default auth(async function middleware(request: NextRequest) {
     return NextResponse.next();
   }
 
-  // Handle i18n routing
+  // For root URL or French paths (no /en prefix), rewrite to /fr internally
+  // This fixes the redirect loop on some deployments
+  if (pathname === '/' || (!pathname.startsWith('/en') && !pathname.startsWith('/fr'))) {
+    const url = request.nextUrl.clone();
+    url.pathname = `/fr${pathname}`;
+    return NextResponse.rewrite(url);
+  }
+
+  // Handle i18n routing for other paths
   return intlMiddleware(request);
-});
+}
 
 export const config = {
   // Match all pathnames except for static files, internal routes, and PostHog

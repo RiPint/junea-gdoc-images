@@ -10,7 +10,7 @@ export const routing = defineRouting({
 
   // Don't add prefix for default locale (French)
   localePrefix: 'as-needed',
-  
+
   // Disable automatic locale detection to prevent redirects based on browser language
   localeDetection: false,
 });
