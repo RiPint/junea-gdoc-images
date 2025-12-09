@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import { AuthKitProvider } from '@workos-inc/authkit-nextjs/components';
+import { SessionProvider } from 'next-auth/react';
 import { PostHogIdentifier } from '../providers/posthog-provider';
 import { NextIntlClientProvider } from 'next-intl';
 import { getMessages, getTranslations, setRequestLocale } from 'next-intl/server';
@@ -77,16 +77,16 @@ export default async function LocaleLayout({
         />
       </head>
       <body>
-        <AuthKitProvider>
+        <SessionProvider>
           <NextIntlClientProvider messages={messages}>
             <ThemeProvider>
               <PostHogIdentifier />
-            <AppSidebarLayout>
+              <AppSidebarLayout>
                 {children}
-            </AppSidebarLayout>
+              </AppSidebarLayout>
             </ThemeProvider>
           </NextIntlClientProvider>
-        </AuthKitProvider>
+        </SessionProvider>
       </body>
     </html>
   );

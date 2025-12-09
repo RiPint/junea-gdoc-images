@@ -33,10 +33,22 @@ services:
       ZITADEL_DATABASE_POSTGRES_USER_USERNAME: zitadel
       ZITADEL_DATABASE_POSTGRES_USER_PASSWORD: zitadel
       ZITADEL_DATABASE_POSTGRES_USER_SSL_MODE: disable
-      # External access configuration
+      # External access configuration (via Caddy proxy)
       ZITADEL_EXTERNALDOMAIN: localhost
       ZITADEL_EXTERNALPORT: 8085
       ZITADEL_EXTERNALSECURE: "false"
+      # Allow internal hostname for login container
+      ZITADEL_FIRSTINSTANCE_INSTANCENAME: ZITADEL
+      ZITADEL_FIRSTINSTANCE_DEFAULTLANGUAGE: fr
+      # Login v2 configuration
+      ZITADEL_FIRSTINSTANCE_LOGINCLIENTPATPATH: /zitadel-data/login-client.pat
+      ZITADEL_DEFAULTINSTANCE_LOGINVERSION: 2
+      ZITADEL_OIDC_DEFAULTLOGINURLV2: http://localhost:8085/ui/v2/login/login?authRequest=
+      ZITADEL_OIDC_DEFAULTLOGOUTURLV2: http://localhost:8085/ui/v2/login/logout?post_logout_redirect=
+      # Login client machine user for v2
+      ZITADEL_FIRSTINSTANCE_ORG_LOGINCLIENT_MACHINE_USERNAME: login-client
+      ZITADEL_FIRSTINSTANCE_ORG_LOGINCLIENT_MACHINE_NAME: Login Client
+      ZITADEL_FIRSTINSTANCE_ORG_LOGINCLIENT_PAT_EXPIRATIONDATE: "2029-01-01T00:00:00Z"
       # Initial org and admin user
       ZITADEL_FIRSTINSTANCE_ORG_NAME: Junea
       ZITADEL_FIRSTINSTANCE_ORG_HUMAN_USERNAME: admin
@@ -45,12 +57,39 @@ services:
     healthcheck:
       disable: true
     user: "0"
-    ports:
-      - "8085:8080"
+    volumes:
+      - zitadel-data:/zitadel-data
     depends_on:
       postgres:
         condition: service_healthy
 
+  zitadel-login:
+    image: ghcr.io/zitadel/zitadel-login:latest
+    restart: unless-stopped
+    environment:
+      # Connect to zitadel via localhost (shared network namespace)
+      ZITADEL_API_URL: http://localhost:8080
+      NEXT_PUBLIC_BASE_PATH: /ui/v2/login
+      ZITADEL_SERVICE_USER_TOKEN_FILE: /zitadel-data/login-client.pat
+    user: "0"
+    volumes:
+      - zitadel-data:/zitadel-data:ro
+    network_mode: service:zitadel
+    depends_on:
+      - zitadel
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "8085:8085"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+    depends_on:
+      - zitadel
+
 volumes:
   postgres-data:
+    driver: local
+  zitadel-data:
     driver: local

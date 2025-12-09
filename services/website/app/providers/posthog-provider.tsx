@@ -1,11 +1,12 @@
 'use client';
 
-import { useAuth } from '@workos-inc/authkit-nextjs/components';
+import { useSession } from 'next-auth/react';
 import posthog from 'posthog-js';
 import { useEffect } from 'react';
 
 export function PostHogIdentifier() {
-  const { user } = useAuth();
+  const { data: session } = useSession();
+  const user = session?.user;
 
   useEffect(() => {
     // Skip PostHog in development
@@ -19,7 +20,7 @@ export function PostHogIdentifier() {
         email: user.email,
         firstName: user.firstName,
         lastName: user.lastName,
-        name: `${user.firstName || ''} ${user.lastName || ''}`.trim() || undefined,
+        name: user.name || `${user.firstName || ''} ${user.lastName || ''}`.trim() || undefined,
       });
     } else {
       // Reset PostHog when user logs out

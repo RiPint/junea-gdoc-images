@@ -1,6 +1,6 @@
 import { Link, usePathname } from '@/i18n/routing';
 import { useTranslations } from 'next-intl';
-import { useAuth } from '@workos-inc/authkit-nextjs/components';
+import { useSession } from 'next-auth/react';
 
 interface SidebarProps {
   isCollapsed: boolean;
@@ -10,7 +10,8 @@ interface SidebarProps {
 export function Sidebar({ isCollapsed, onToggle }: SidebarProps) {
   const t = useTranslations('navigation');
   const pathname = usePathname();
-  const { user } = useAuth();
+  const { data: session } = useSession();
+  const user = session?.user;
 
   const navItems = [
     { href: '/', label: t('home'), icon: 'home' },
@@ -180,15 +181,15 @@ export function Sidebar({ isCollapsed, onToggle }: SidebarProps) {
         {/* User Profile */}
         <div className={`flex items-center transition-all duration-300 ${isCollapsed ? 'justify-center w-full' : 'justify-between gap-1'}`}>
           <div className="flex items-center gap-3 overflow-hidden">
-            {user?.profilePictureUrl ? (
-               <img 
-                 src={user.profilePictureUrl} 
-                 alt="Profile" 
-                 className="h-[53px] w-[53px] shrink-0 rounded-full object-cover border border-neutral-200" 
+            {user?.image ? (
+               <img
+                 src={user.image}
+                 alt="Profile"
+                 className="h-[53px] w-[53px] shrink-0 rounded-full object-cover border border-neutral-200"
                />
             ) : (
               <div className="flex h-[53px] w-[53px] shrink-0 items-center justify-center rounded-full bg-neutral-200 text-lg font-medium text-neutral-600">
-                 {user?.firstName?.charAt(0) || 'U'}
+                 {user?.firstName?.charAt(0) || user?.name?.charAt(0) || 'U'}
               </div>
             )}
             
@@ -199,7 +200,7 @@ export function Sidebar({ isCollapsed, onToggle }: SidebarProps) {
             >
               <div className="flex flex-col overflow-hidden min-w-[150px]">
                 <span className="truncate text-[14px] font-medium leading-[150%] tracking-[-0.02em] text-neutral-700">
-                  {user?.firstName ? `${user.firstName} ${user.lastName || ''}` : 'User Name'}
+                  {user?.name || user?.firstName ? `${user.firstName} ${user.lastName || ''}`.trim() : 'User Name'}
                 </span>
                 <span className="truncate text-[14px] font-normal leading-[150%] tracking-[-0.02em] text-neutral-700">
                   {user?.email || 'email@example.com'}

@@ -1,4 +1,4 @@
-import { authkit } from '@workos-inc/authkit-nextjs';
+import { auth } from '@/lib/auth';
 import createIntlMiddleware from 'next-intl/middleware';
 import { NextRequest, NextResponse } from 'next/server';
 import { routing } from './src/i18n/routing';
@@ -21,17 +21,10 @@ export default async function middleware(request: NextRequest) {
   }
 
   // First, handle i18n routing to set up locale context
-  // This processes locale detection and may redirect
   const i18nResponse = intlMiddleware(request);
 
-  // Auth object contains the session, response headers and an authorization
-  // URL in the case that the session isn't valid. This method will automatically
-  // handle setting the cookie and refreshing the session
-  const {
-    session,
-    headers: authkitHeaders,
-    authorizationUrl,
-  } = await authkit(request);
+  // Get the session from NextAuth.js
+  const session = await auth();
 
   // Remove locale prefix to check the actual route
   // Handles both /account (fr) and /en/account (en)
@@ -39,46 +32,15 @@ export default async function middleware(request: NextRequest) {
     ? pathname.slice(3) // Remove '/en' prefix
     : pathname; // French has no prefix
 
-  // Control of what to do when there's no session on a protected route
-  // is left to the developer
-  if (pathnameWithoutLocale.startsWith('/account') && !session.user) {
-    console.log('No session on protected path');
-
-    // Preserve AuthKit headers on redirects (e.g., cookies)
-    const response = NextResponse.redirect(authorizationUrl || '/');
-    for (const [key, value] of authkitHeaders) {
-      if (key.toLowerCase() === 'set-cookie') {
-        response.headers.append(key, value);
-      } else {
-        response.headers.set(key, value);
-      }
-    }
-    return response;
+  // Protected routes: redirect to sign in if no session
+  if (pathnameWithoutLocale.startsWith('/account') && !session?.user) {
+    const signInUrl = new URL('/api/auth/signin', request.url);
+    signInUrl.searchParams.set('callbackUrl', request.url);
+    return NextResponse.redirect(signInUrl);
   }
 
-  // If i18n returned a response (redirect or rewrite), add auth headers to it
-  if (i18nResponse) {
-    for (const [key, value] of authkitHeaders) {
-      if (key.toLowerCase() === 'set-cookie') {
-        i18nResponse.headers.append(key, value);
-      } else {
-        i18nResponse.headers.set(key, value);
-      }
-    }
-    return i18nResponse;
-  }
-
-  // No i18n response, create new response with auth headers
-  const response = NextResponse.next();
-  for (const [key, value] of authkitHeaders) {
-    if (key.toLowerCase() === 'set-cookie') {
-      response.headers.append(key, value);
-    } else {
-      response.headers.set(key, value);
-    }
-  }
-
-  return response;
+  // Return the i18n response if it exists
+  return i18nResponse || NextResponse.next();
 }
 
 export const config = {
@@ -86,7 +48,6 @@ export const config = {
   matcher: [
     // Match all pathnames except for
     // - … if they start with `/api`, `/_next`, `/_vercel`, `/ingest`
-    // - … auth routes `/login`, `/callback`
     // - … the ones containing a dot (e.g. `favicon.ico`)
     '/((?!api|_next|_vercel|ingest|.*\\..*).*)',
   ],
