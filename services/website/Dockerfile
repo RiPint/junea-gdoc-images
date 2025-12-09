@@ -22,13 +22,13 @@ WORKDIR /app
 ENV NODE_ENV=production
 ENV NEXT_TELEMETRY_DISABLED=1
 
-RUN adduser --system --uid 1001 nextjs
+RUN groupadd --system --gid 1001 appgroup && useradd --system --uid 1001 --gid appgroup appuser
 
 COPY --from=builder /app/services/website/public ./services/website/public
-COPY --from=builder --chown=nextjs:bun /app/services/website/.next/standalone ./
-COPY --from=builder --chown=nextjs:bun /app/services/website/.next/static ./services/website/.next/static
+COPY --from=builder --chown=appuser:appgroup /app/services/website/.next/standalone ./
+COPY --from=builder --chown=appuser:appgroup /app/services/website/.next/static ./services/website/.next/static
 
-USER nextjs
+USER appuser
 EXPOSE 3000
 ENV PORT=3000
 ENV HOSTNAME="0.0.0.0"
