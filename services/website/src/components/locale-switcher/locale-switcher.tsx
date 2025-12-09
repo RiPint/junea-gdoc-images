@@ -1,5 +1,6 @@
 'use client';
 
+import { startTransition, ViewTransition } from 'react';
 import { useRouter, usePathname } from '@/i18n/routing';
 import { localeNames, type Locale } from '@/i18n/config';
 import { useLocale } from 'next-intl';
@@ -10,28 +11,38 @@ export function LocaleSwitcher() {
   const currentLocale = useLocale() as Locale;
 
   function handleLocaleChange(newLocale: Locale) {
-    console.log('Switching locale:', { from: currentLocale, to: newLocale, pathname });
-    router.replace(pathname, { locale: newLocale });
+    // Use startTransition to enable View Transitions
+    startTransition(() => {
+      router.replace(pathname, { locale: newLocale });
+    });
   }
 
   return (
-    <div className="flex items-center gap-2" data-testid="locale-switcher">
-      {Object.entries(localeNames).map(([locale, name]) => (
-        <button
-          key={locale}
-          onClick={() => handleLocaleChange(locale as Locale)}
-          className={`rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${
-            currentLocale === locale
-              ? 'bg-slate-900 text-white'
-              : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
-          }`}
-          title={`Switch to ${name}`}
-          data-testid={`locale-button-${locale}`}
-        >
-          {name}
-        </button>
-      ))}
-    </div>
+    <ViewTransition name="locale-switcher">
+      <div
+        className="flex items-center gap-1 rounded-lg bg-slate-200 p-1 dark:bg-slate-800"
+        data-testid="locale-switcher"
+      >
+        {Object.entries(localeNames).map(([locale, name]) => {
+          const isActive = currentLocale === locale;
+          return (
+            <button
+              key={locale}
+              onClick={() => handleLocaleChange(locale as Locale)}
+              className={`rounded-md px-3 py-1.5 text-sm font-medium transition-colors ${
+                isActive
+                  ? 'bg-white text-slate-900 shadow-sm dark:bg-slate-700 dark:text-slate-100'
+                  : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100'
+              }`}
+              title={`Switch to ${name}`}
+              data-testid={`locale-button-${locale}`}
+            >
+              {name}
+            </button>
+          );
+        })}
+      </div>
+    </ViewTransition>
   );
 }
 

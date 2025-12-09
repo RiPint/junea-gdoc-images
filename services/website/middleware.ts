@@ -15,8 +15,6 @@ export default async function middleware(request: NextRequest) {
     pathname.startsWith('/api') ||
     pathname.startsWith('/_vercel') ||
     pathname.startsWith('/ingest') || // PostHog proxy
-    pathname.startsWith('/login') ||  // Auth routes
-    pathname.startsWith('/callback') || // Auth callback
     pathname.includes('.')
   ) {
     return NextResponse.next();
@@ -25,9 +23,6 @@ export default async function middleware(request: NextRequest) {
   // First, handle i18n routing to set up locale context
   // This processes locale detection and may redirect
   const i18nResponse = intlMiddleware(request);
-  
-  // Get the potentially updated request after i18n processing
-  const processedRequest = i18nResponse || request;
 
   // Auth object contains the session, response headers and an authorization
   // URL in the case that the session isn't valid. This method will automatically
@@ -36,9 +31,7 @@ export default async function middleware(request: NextRequest) {
     session,
     headers: authkitHeaders,
     authorizationUrl,
-  } = await authkit(request, {
-    debug: true,
-  });
+  } = await authkit(request);
 
   // Remove locale prefix to check the actual route
   // Handles both /account (fr) and /en/account (en)
@@ -95,6 +88,6 @@ export const config = {
     // - … if they start with `/api`, `/_next`, `/_vercel`, `/ingest`
     // - … auth routes `/login`, `/callback`
     // - … the ones containing a dot (e.g. `favicon.ico`)
-    '/((?!api|_next|_vercel|ingest|login|callback|.*\\..*).*)',
+    '/((?!api|_next|_vercel|ingest|.*\\..*).*)',
   ],
 };

@@ -7,9 +7,14 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
   typedRoutes: true,
   transpilePackages: ["@junea/database"],
-  
+
   // Enable Partial Prerendering (PPR) via cacheComponents
   cacheComponents: true,
+
+  // Enable View Transitions API for smooth page transitions
+  experimental: {
+    viewTransition: true,
+  },
 
   async rewrites() {
     return [

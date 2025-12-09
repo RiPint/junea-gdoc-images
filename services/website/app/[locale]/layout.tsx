@@ -3,10 +3,11 @@ import type { ReactNode } from "react";
 import { AuthKitProvider } from '@workos-inc/authkit-nextjs/components';
 import { PostHogIdentifier } from '../providers/posthog-provider';
 import { NextIntlClientProvider } from 'next-intl';
-import { getMessages, setRequestLocale } from 'next-intl/server';
+import { getMessages, getTranslations, setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { routing } from '@/i18n/routing';
 import { AppSidebarLayout } from '@/components/layout/app-sidebar-layout';
+import { ThemeProvider } from '@/components/theme-provider/theme-provider';
 import "../globals.css";
 
 export function generateStaticParams() {
@@ -15,16 +16,11 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
-  
-  // You can fetch translations here if needed
-  const title = locale === 'fr' ? 'Junea' : 'Junea';
-  const description = locale === 'fr' 
-    ? 'Le site public de Junea' 
-    : 'The public website for Junea';
-  
+  const t = await getTranslations({ locale, namespace: 'metadata' });
+
   return {
-    title,
-    description,
+    title: t('title'),
+    description: t('description'),
   };
 }
 
@@ -46,18 +42,49 @@ export default async function LocaleLayout({
   setRequestLocale(locale);
 
   // Providing all messages to the client
-  // side is the easiest way to get started
   const messages = await getMessages();
 
   return (
-    <html lang={locale}>
+    <html
+      lang={locale}
+      suppressHydrationWarning
+    >
+      <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `
+              (function() {
+                try {
+                  var resolved = document.cookie.match(/theme-resolved=([^;]+)/);
+                  var preference = document.cookie.match(/theme-preference=([^;]+)/);
+                  preference = preference ? preference[1] : 'system';
+                  var theme = resolved ? resolved[1] : null;
+                  if (!theme || (theme !== 'light' && theme !== 'dark')) {
+                    if (preference === 'system') {
+                      theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+                    } else {
+                      theme = preference;
+                    }
+                  }
+                  var doc = document.documentElement;
+                  doc.classList.remove('light', 'dark');
+                  doc.classList.add(theme);
+                  doc.style.backgroundColor = theme === 'dark' ? 'rgb(2 6 23)' : 'rgb(248 250 252)';
+                } catch (e) {}
+              })();
+            `,
+          }}
+        />
+      </head>
       <body>
         <AuthKitProvider>
           <NextIntlClientProvider messages={messages}>
-            <PostHogIdentifier />
+            <ThemeProvider>
+              <PostHogIdentifier />
             <AppSidebarLayout>
-              {children}
+                {children}
             </AppSidebarLayout>
+            </ThemeProvider>
           </NextIntlClientProvider>
         </AuthKitProvider>
       </body>

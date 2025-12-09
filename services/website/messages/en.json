@@ -73,6 +73,13 @@
   "metadata": {
     "title": "Junea",
     "description": "The public website for Junea"
+  },
+  "about": {
+    "title": "About Junea",
+    "backHome": "Back to home",
+    "paragraph1": "Junea is an innovative platform designed to simplify your daily life.",
+    "paragraph2": "Our team works tirelessly to provide you with the best possible experience.",
+    "paragraph3": "Discover how we can help you achieve your goals."
   }
 }
 

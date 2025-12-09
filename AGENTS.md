@@ -54,7 +54,7 @@
 
 ## Database Workflow
 
-- Local development expects a Postgres instance on `postgres://postgres:postgres@localhost:5432/junea`. Launch it with `pnpm db:up` and apply migrations with `pnpm db:migrate`.
+- Local development expects a Postgres instance on `postgres://postgres:postgres@localhost:5433/junea`. Launch it with `pnpm db:up` and apply migrations with `pnpm db:migrate`.
 - When creating migrations, work within `shared/database`. Run `pnpm db:generate -- --name=<descriptive_change>` after schema updates; follow with `pnpm db:migrate` to verify the migration.
 - Commit generated migration files alongside the schema changes.
 

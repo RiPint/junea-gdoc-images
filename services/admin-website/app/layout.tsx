@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { AuthKitProvider } from '@workos-inc/authkit-nextjs/components';
+import { ThemeProvider } from '@/components/theme-provider/theme-provider';
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -10,10 +11,30 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
-      <body className="min-h-screen bg-slate-950">
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `
+              (function() {
+                try {
+                  var preference = localStorage.getItem('theme-preference');
+                  var theme = preference;
+                  if (!preference || preference === 'system') {
+                    theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+                  }
+                  document.documentElement.classList.add(theme);
+                } catch (e) {}
+              })();
+            `,
+          }}
+        />
+      </head>
+      <body className="min-h-screen">
         <AuthKitProvider>
-          {children}
+          <ThemeProvider>
+            {children}
+          </ThemeProvider>
         </AuthKitProvider>
       </body>
     </html>

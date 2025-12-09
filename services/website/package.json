@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "next dev --turbopack --port 3010",
     "build": "next build",
-    "start": "next start",
+    "start": "next start --port 3010",
     "lint": "pnpm run lint:eslint && pnpm run lint:types",
     "lint2": "next lint",
     "lint:eslint": "eslint .",

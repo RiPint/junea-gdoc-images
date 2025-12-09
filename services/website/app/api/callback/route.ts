@@ -1,6 +1,6 @@
 import { handleAuth, withAuth } from '@workos-inc/authkit-nextjs';
 import { NextRequest, NextResponse } from 'next/server';
-import PostHogClient from '../posthog';
+import PostHogClient from '@/lib/posthog';
 
 // Custom handler to identify users with PostHog after authentication
 async function handleAuthWithPostHog(request: NextRequest) {

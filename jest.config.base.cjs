@@ -18,6 +18,7 @@ function createJestConfig(options) {
     packageDir,
     setupFilesAfterEnv = [],
     moduleNameMapper = {},
+    testPathIgnorePatterns = [],
   } = options;
 
   const rootDir = path.join(workspaceRoot, packageDir);
@@ -51,6 +52,7 @@ function createJestConfig(options) {
       },
     },
     moduleFileExtensions: ["ts", "tsx", "js", "jsx", "json"],
+    testPathIgnorePatterns,
   };
 }
 

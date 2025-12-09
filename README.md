@@ -48,7 +48,7 @@ A Docker Compose configuration is provided for local development.
 - Stop and remove container: `pnpm db:down`
 - Tail logs: `pnpm db:logs`
 
-The container exposes port `5432`, creates a `junea` database with `postgres` / `postgres` credentials, and persists data in the `postgres-data` volume. This matches the default `DATABASE_URL=postgres://postgres:postgres@localhost:5432/junea` expected by the Drizzle configuration. After starting the container, run `pnpm db:migrate` to apply migrations locally.
+The container exposes port `5433`, creates a `junea` database with `postgres` / `postgres` credentials, and persists data in the `postgres-data` volume. This matches the default `DATABASE_URL=postgres://postgres:postgres@localhost:5433/junea` expected by the Drizzle configuration. After starting the container, run `pnpm db:migrate` to apply migrations locally.
 
 ## Tooling
 

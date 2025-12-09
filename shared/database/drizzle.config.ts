@@ -5,6 +5,6 @@ export default defineConfig({
   out: "./migrations",
   dialect: "postgresql",
   dbCredentials: {
-    url: process.env.DATABASE_URL ?? "postgres://postgres:postgres@localhost:5432/junea"
+    url: process.env.DATABASE_URL ?? "postgres://postgres:postgres@localhost:5433/junea"
   }
 });

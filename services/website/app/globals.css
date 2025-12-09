@@ -62,9 +62,27 @@
   --shadow-xxlarge: 0px 32px 64px -12px rgba(0, 0, 0, 0.14);
 }
 
+@source "../src/**/*.{ts,tsx}";
+@source "../../shared/**/*.{ts,tsx}";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
 @layer base {
   :root {
     color-scheme: light;
+  }
+
+  .dark {
+    color-scheme: dark;
+  }
+
+  /* Background is set via inline script to prevent flash */
+  html {
+    background-color: rgb(248 250 252); /* light default, overridden by script */
+  }
+
+  html.dark {
+    background-color: rgb(2 6 23);
   }
 
   body {
@@ -131,5 +149,113 @@
     h6 {
       font-size: 1.125rem; /* 18px */
     }
+    @apply dark:bg-slate-950 dark:text-slate-100;
+  }
+}
+
+/* View Transitions */
+
+/* Default crossfade animation for root */
+::view-transition-old(root) {
+  animation: vt-fade-out 200ms ease-out forwards;
+}
+
+::view-transition-new(root) {
+  animation: vt-fade-in 200ms ease-out forwards;
+}
+
+/* Shared element transitions - smooth morph between positions */
+::view-transition-group(locale-switcher),
+::view-transition-group(theme-switcher),
+::view-transition-group(welcome-title),
+::view-transition-group(welcome-subtitle),
+::view-transition-group(cta-button),
+::view-transition-group(back-link),
+::view-transition-group(about-title),
+::view-transition-group(about-paragraph-1),
+::view-transition-group(about-paragraph-2),
+::view-transition-group(about-paragraph-3) {
+  animation-duration: 250ms;
+  animation-timing-function: ease-out;
+}
+
+/* For shared text elements - crossfade the content */
+::view-transition-old(welcome-title),
+::view-transition-old(welcome-subtitle),
+::view-transition-old(cta-button),
+::view-transition-old(back-link),
+::view-transition-old(about-title),
+::view-transition-old(about-paragraph-1),
+::view-transition-old(about-paragraph-2),
+::view-transition-old(about-paragraph-3) {
+  animation: vt-fade-out 200ms ease-out forwards;
+}
+
+::view-transition-new(welcome-title),
+::view-transition-new(welcome-subtitle),
+::view-transition-new(cta-button),
+::view-transition-new(back-link),
+::view-transition-new(about-title),
+::view-transition-new(about-paragraph-1),
+::view-transition-new(about-paragraph-2),
+::view-transition-new(about-paragraph-3) {
+  animation: vt-fade-in 200ms ease-out forwards;
+}
+
+/* For UI elements that should morph without fading */
+::view-transition-old(locale-switcher),
+::view-transition-new(locale-switcher),
+::view-transition-old(theme-switcher),
+::view-transition-new(theme-switcher) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+/* Respect reduced motion preference */
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+
+@keyframes vt-fade-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes vt-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes vt-slide-out-up {
+  from {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-20px);
+  }
+}
+
+@keyframes vt-slide-in-up {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
   }
 }
