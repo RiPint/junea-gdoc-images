@@ -15,6 +15,9 @@ RUN bun install --frozen-lockfile
 FROM base AS builder
 COPY --from=deps /app/node_modules ./node_modules
 COPY --from=deps /app/services/website/node_modules ./services/website/node_modules
+COPY --from=deps /app/shared/database/node_modules ./shared/database/node_modules
+COPY --from=deps /app/shared/config/node_modules ./shared/config/node_modules
+COPY --from=deps /app/shared/utils/node_modules ./shared/utils/node_modules
 COPY . .
 ENV NEXT_TELEMETRY_DISABLED=1
 RUN bun run --filter @junea/website build
