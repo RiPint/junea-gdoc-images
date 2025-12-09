@@ -19,7 +19,49 @@
     "home": "Home",
     "about": "About",
     "contact": "Contact",
-    "pricing": "Pricing"
+    "pricing": "Pricing",
+    "budget": "Budget",
+    "guests": "Guests",
+    "vendors": "Vendors",
+    "rsvp": "RSVP",
+    "registry": "Registry",
+    "seating_plan": "Seating Plan",
+    "support": "Support",
+    "settings": "Settings"
+  },
+  "guests": {
+    "title": "Guests",
+    "subtitle": "Create and track your wedding guests",
+    "stats": {
+      "total": "Total guests",
+      "responded": "Responded",
+      "pending": "Pending",
+      "declined": "Declined"
+    },
+    "actions": {
+      "import": "Import",
+      "export": "Export",
+      "search": "Search",
+      "add_task": "Add task"
+    },
+    "table": {
+      "name": "Name",
+      "attendance": "Attendance",
+      "menu": "Menu",
+      "address": "Address",
+      "infos": "Infos",
+      "table": "Table"
+    },
+    "steps": {
+      "setup": "Setup",
+      "budget": "Budget",
+      "venue": "Venue",
+      "guest_list": "Guest List",
+      "vendors": "Vendors",
+      "invitations": "Invitations",
+      "finalization": "Finalization",
+      "wedding_day": "D-Day"
+    }
   },
   "auth": {
     "signIn": "Sign In",

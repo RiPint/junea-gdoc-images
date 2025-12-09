@@ -19,7 +19,49 @@
     "home": "Accueil",
     "about": "À propos",
     "contact": "Contact",
-    "pricing": "Tarifs"
+    "pricing": "Tarifs",
+    "budget": "Budget",
+    "guests": "Invités",
+    "vendors": "Prestataires",
+    "rsvp": "RSVP",
+    "registry": "Cagnotte",
+    "seating_plan": "Plan de table",
+    "support": "Support",
+    "settings": "Paramètres"
+  },
+  "guests": {
+    "title": "Invités",
+    "subtitle": "Créez et suivez vos invités de mariage",
+    "stats": {
+      "total": "Total invités",
+      "responded": "Ont répondu",
+      "pending": "En attente",
+      "declined": "Ont décliné"
+    },
+    "actions": {
+      "import": "Importer",
+      "export": "Exporter",
+      "search": "Rechercher",
+      "add_task": "Ajouter une tâche"
+    },
+    "table": {
+      "name": "Nom",
+      "attendance": "Présence",
+      "menu": "Menu",
+      "address": "Adresse",
+      "infos": "Infos",
+      "table": "Table"
+    },
+    "steps": {
+      "setup": "Setup",
+      "budget": "Budget",
+      "venue": "Lieu",
+      "guest_list": "Liste invités",
+      "vendors": "Prestataires",
+      "invitations": "Invitations",
+      "finalization": "Finalisation",
+      "wedding_day": "Jour J"
+    }
   },
   "auth": {
     "signIn": "Se connecter",

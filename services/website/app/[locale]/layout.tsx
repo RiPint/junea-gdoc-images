@@ -6,6 +6,7 @@ import { NextIntlClientProvider } from 'next-intl';
 import { getMessages, setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { routing } from '@/i18n/routing';
+import { AppSidebarLayout } from '@/components/layout/app-sidebar-layout';
 import "../globals.css";
 
 export function generateStaticParams() {
@@ -54,7 +55,9 @@ export default async function LocaleLayout({
         <AuthKitProvider>
           <NextIntlClientProvider messages={messages}>
             <PostHogIdentifier />
-            {children}
+            <AppSidebarLayout>
+              {children}
+            </AppSidebarLayout>
           </NextIntlClientProvider>
         </AuthKitProvider>
       </body>
