@@ -1,3 +1,4 @@
+import { ViewTransition } from 'react';
 import { setRequestLocale } from 'next-intl/server';
 import { PageHeader } from './_components/page-header';
 import { ProgressSteps } from './_components/progress-steps';
@@ -14,11 +15,12 @@ export default async function BudgetPage({ params }: PageProps) {
   setRequestLocale(locale);
 
   return (
+    <ViewTransition>
     <div className="flex flex-col gap-6 p-8 h-full">
       <PageHeader />
       
       <div className="w-full flex justify-center py-4">
-         <ProgressSteps />
+        <ProgressSteps />
       </div>
 
       <div className="flex flex-col gap-6">
@@ -37,6 +39,7 @@ export default async function BudgetPage({ params }: PageProps) {
         </div>
       </div>
     </div>
+    </ViewTransition>
   );
 }
 

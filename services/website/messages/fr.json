@@ -1,6 +1,7 @@
 {
   "common": {
     "welcome": "Bienvenue",
+    "greeting": "Bonjour",
     "login": "Connexion",
     "logout": "Déconnexion",
     "home": "Accueil",
@@ -27,7 +28,9 @@
     "registry": "Cagnotte",
     "seating_plan": "Plan de table",
     "support": "Support",
-    "settings": "Paramètres"
+    "settings": "Paramètres",
+    "logout": "Déconnexion",
+    "more_options": "Plus d'options"
   },
   "guests": {
     "title": "Invités",

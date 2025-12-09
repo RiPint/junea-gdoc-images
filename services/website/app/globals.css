@@ -157,11 +157,11 @@
 
 /* Default crossfade animation for root */
 ::view-transition-old(root) {
-  animation: vt-fade-out 200ms ease-out forwards;
+  animation: vt-fade-out 50ms ease-out forwards;
 }
 
 ::view-transition-new(root) {
-  animation: vt-fade-in 200ms ease-out forwards;
+  animation: vt-fade-in 50ms ease-out forwards;
 }
 
 /* Shared element transitions - smooth morph between positions */
@@ -175,7 +175,7 @@
 ::view-transition-group(about-paragraph-1),
 ::view-transition-group(about-paragraph-2),
 ::view-transition-group(about-paragraph-3) {
-  animation-duration: 250ms;
+  animation-duration: 50ms;
   animation-timing-function: ease-out;
 }
 
@@ -188,7 +188,7 @@
 ::view-transition-old(about-paragraph-1),
 ::view-transition-old(about-paragraph-2),
 ::view-transition-old(about-paragraph-3) {
-  animation: vt-fade-out 200ms ease-out forwards;
+  animation: vt-fade-out 50ms ease-out forwards;
 }
 
 ::view-transition-new(welcome-title),
@@ -199,7 +199,7 @@
 ::view-transition-new(about-paragraph-1),
 ::view-transition-new(about-paragraph-2),
 ::view-transition-new(about-paragraph-3) {
-  animation: vt-fade-in 200ms ease-out forwards;
+  animation: vt-fade-in 50ms ease-out forwards;
 }
 
 /* For UI elements that should morph without fading */

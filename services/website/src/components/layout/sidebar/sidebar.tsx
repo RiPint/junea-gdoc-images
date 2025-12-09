@@ -1,6 +1,8 @@
-import { Link, usePathname } from '@/i18n/routing';
+import { usePathname } from '@/i18n/routing';
 import { useTranslations } from 'next-intl';
-import { useSession } from 'next-auth/react';
+import { useSession, signOut } from 'next-auth/react';
+import { useState, useRef, useEffect } from 'react';
+import { ViewTransitionLink as Link } from '@/components/view-transition-link/view-transition-link';
 
 interface SidebarProps {
   isCollapsed: boolean;
@@ -12,6 +14,18 @@ export function Sidebar({ isCollapsed, onToggle }: SidebarProps) {
   const pathname = usePathname();
   const { data: session } = useSession();
   const user = session?.user;
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const menuRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    function handleClickOutside(event: MouseEvent) {
+      if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
+        setIsMenuOpen(false);
+      }
+    }
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
 
   const navItems = [
     { href: '/', label: t('home'), icon: 'home' },
@@ -209,15 +223,34 @@ export function Sidebar({ isCollapsed, onToggle }: SidebarProps) {
             </div>
           </div>
           
-           <div 
+           <div
              className={`grid transition-[grid-template-columns] duration-300 ease-in-out ${
                isCollapsed ? 'grid-cols-[0fr]' : 'grid-cols-[1fr]'
              }`}
            >
-             <div className="overflow-hidden">
-               <button className="flex h-10 w-10 items-center justify-center rounded-full hover:bg-cream-100 text-neutral-700 ml-1">
+             <div className="relative overflow-visible" ref={menuRef}>
+               <button
+                 onClick={() => setIsMenuOpen(!isMenuOpen)}
+                 title={t('more_options')}
+                 className="flex h-10 w-10 items-center justify-center rounded-full hover:bg-cream-100 text-neutral-700 ml-1"
+               >
                  <span className="material-symbols-outlined">more_horiz</span>
                </button>
+
+               {isMenuOpen && (
+                 <div className="absolute bottom-full right-0 mb-2 min-w-40 rounded-lg border border-neutral-200 bg-white py-1 shadow-medium">
+                   <button
+                     onClick={() => {
+                       setIsMenuOpen(false);
+                       signOut();
+                     }}
+                     className="flex w-full items-center gap-2 px-3 py-2 text-sm text-neutral-700 hover:bg-cream-100"
+                   >
+                     <span className="material-symbols-outlined text-[20px]">logout</span>
+                     {t('logout')}
+                   </button>
+                 </div>
+               )}
              </div>
            </div>
         </div>

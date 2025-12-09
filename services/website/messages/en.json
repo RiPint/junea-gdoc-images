@@ -1,6 +1,7 @@
 {
   "common": {
     "welcome": "Welcome",
+    "greeting": "Hello",
     "login": "Login",
     "logout": "Logout",
     "home": "Home",
@@ -27,7 +28,9 @@
     "registry": "Registry",
     "seating_plan": "Seating Plan",
     "support": "Support",
-    "settings": "Settings"
+    "settings": "Settings",
+    "logout": "Log out",
+    "more_options": "More options"
   },
   "guests": {
     "title": "Guests",
