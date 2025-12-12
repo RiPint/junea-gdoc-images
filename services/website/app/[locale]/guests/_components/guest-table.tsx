@@ -49,7 +49,6 @@ const MOCK_GUESTS: Guest[] = [
     status: 'confirmed',
     address: 'Washburn Baton Rouge',
     infos: ['Brunch', 'Logement'],
-    selected: true,
   },
   {
     id: '5',
