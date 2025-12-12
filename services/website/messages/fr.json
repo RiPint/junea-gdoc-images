@@ -77,6 +77,8 @@
     "paid": "Payé",
     "pending": "Devis en attente",
     "to_pay": "À payer",
+    "amount": "Montant",
+    "progress": "Progression",
     "total": {
       "title": "Budget total",
       "subtitle": "Dernières mises à jour",

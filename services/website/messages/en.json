@@ -77,6 +77,8 @@
     "paid": "Paid",
     "pending": "Quote pending",
     "to_pay": "To pay",
+    "amount": "Amount",
+    "progress": "Progress",
     "total": {
       "title": "Total Budget",
       "subtitle": "Last updated",
