@@ -5,20 +5,10 @@ import { useTranslations } from 'next-intl';
 export function BudgetSummary() {
   const t = useTranslations('budget');
 
-  const topExpenses = [
-    { icon: '🏰', label: 'Lieu & Location', amount: 10000 },
-    { icon: '🍱', label: 'Traiteur', amount: 8000 },
-    { icon: '👗', label: 'Robe', amount: 3500 },
-  ];
-
-  const formatCurrency = (amount: number) => {
-    return new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format(amount).replace('€', ' €');
-  };
-
   return (
     <div className="flex flex-col gap-3 h-full">
       {/* Total Budget Card */}
-      <div className="flex flex-col items-center gap-6 rounded-2xl bg-cream-50 p-6 shadow-sm h-[415px]">
+      <div className="flex flex-col items-center gap-6 rounded-2xl bg-cream-50 p-6 shadow-sm">
         <div className="w-full space-y-1">
           <h3 className="font-heading text-[25px] font-bold leading-[120%] tracking-[-0.03em] text-neutral-900">
             {t('total.title')}
@@ -60,41 +50,15 @@ export function BudgetSummary() {
         </div>
 
         <div className="flex w-full gap-4 border-t border-cream-100 pt-4">
-           <div className="flex flex-1 flex-col items-center gap-1">
-             <span className="font-heading text-2xl font-bold text-neutral-900">6 550€</span>
-             <span className="text-xs text-neutral-400">{t('total.paid')}</span>
-           </div>
-           <div className="h-full w-px bg-cream-100" />
-           <div className="flex flex-1 flex-col items-center gap-1">
-             <span className="font-heading text-base font-bold text-neutral-900">11 906€</span>
-             <span className="text-xs text-neutral-400">{t('total.remaining')}</span>
-           </div>
-        </div>
-      </div>
-
-      {/* Top Expenses Card */}
-      <div className="flex flex-col gap-4 rounded-2xl bg-cream-50 p-6 shadow-sm h-[236px]">
-        <div className="w-full space-y-1">
-          <h3 className="font-heading text-[25px] font-bold leading-[120%] tracking-[-0.03em] text-neutral-900">
-            {t('top_expenses.title')}
-          </h3>
-          <p className="text-xs text-neutral-600">{t('top_expenses.subtitle')}</p>
-        </div>
-
-        <div className="flex flex-col gap-3">
-          {topExpenses.map((item) => (
-            <div key={item.label} className="flex items-center justify-between rounded-xl border border-[#E5DFD1] bg-white p-2">
-              <div className="flex items-center gap-2">
-                <div className="flex h-5 w-5 items-center justify-center rounded bg-cream-50 text-sm">
-                  {item.icon}
-                </div>
-                <span className="text-sm font-medium text-neutral-900">{item.label}</span>
-              </div>
-              <span className="font-heading text-base font-bold text-neutral-900">
-                {formatCurrency(item.amount)}
-              </span>
-            </div>
-          ))}
+          <div className="flex flex-1 flex-col items-center gap-1">
+            <span className="font-heading text-2xl font-bold text-neutral-900">6 550€</span>
+            <span className="text-xs text-neutral-400">{t('total.paid')}</span>
+          </div>
+          <div className="h-full w-px bg-cream-100" />
+          <div className="flex flex-1 flex-col items-center gap-1">
+            <span className="font-heading text-base font-bold text-neutral-900">11 906€</span>
+            <span className="text-xs text-neutral-400">{t('total.remaining')}</span>
+          </div>
         </div>
       </div>
     </div>
