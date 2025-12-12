@@ -1,7 +1,5 @@
 import { usePathname } from '@/i18n/routing';
 import { useTranslations } from 'next-intl';
-import { useSession, signOut } from 'next-auth/react';
-import { useState, useRef, useEffect } from 'react';
 import { ViewTransitionLink as Link } from '@/components/view-transition-link/view-transition-link';
 
 interface SidebarProps {
@@ -12,20 +10,6 @@ interface SidebarProps {
 export function Sidebar({ isCollapsed, onToggle }: SidebarProps) {
   const t = useTranslations('navigation');
   const pathname = usePathname();
-  const { data: session } = useSession();
-  const user = session?.user;
-  const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const menuRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    function handleClickOutside(event: MouseEvent) {
-      if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
-        setIsMenuOpen(false);
-      }
-    }
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, []);
 
   const navItems = [
     { href: '/', label: t('home'), icon: 'home' },
@@ -37,12 +21,6 @@ export function Sidebar({ isCollapsed, onToggle }: SidebarProps) {
     { href: '/registry', label: t('registry'), icon: 'card_giftcard' },
   ];
 
-  const footerItems = [
-    { href: '/support', label: t('support'), icon: 'help' },
-    { href: '/settings', label: t('settings'), icon: 'settings' },
-  ];
-// 
-// store result from va landing ai , but not only tables like "extracted_tables", for IND application
   const isActive = (href: string) => {
     if (href === '/' && pathname !== '/') return false;
     return pathname.startsWith(href);
@@ -102,7 +80,6 @@ export function Sidebar({ isCollapsed, onToggle }: SidebarProps) {
 
       {/* Main Navigation */}
       <div className="flex-1 flex flex-col px-4 pt-2 gap-6 overflow-hidden">
-        
         <nav className="flex flex-col gap-3 w-full">
           {navItems.map((item) => {
             const active = isActive(item.href);
@@ -117,26 +94,28 @@ export function Sidebar({ isCollapsed, onToggle }: SidebarProps) {
                 } ${isCollapsed ? 'pl-4 pr-0' : 'px-3'}`}
                 title={isCollapsed ? item.label : undefined}
               >
-                <span 
+                <span
                   className={`material-symbols-outlined shrink-0 text-[24px] transition-colors duration-200 ${
                     active ? 'text-neutral-700' : 'text-neutral-500 group-hover:text-neutral-700'
                   }`}
                 >
                   {item.icon}
                 </span>
-                
-                <div 
+
+                <div
                   className={`grid transition-[grid-template-columns] duration-300 ease-in-out ${
                     isCollapsed ? 'grid-cols-[0fr]' : 'grid-cols-[1fr]'
                   }`}
                 >
                   <div className="flex items-center justify-between overflow-hidden pl-3">
-                    <span className={`whitespace-nowrap font-bold text-[16px] leading-[140%] tracking-[-0.02em] ${
-                      active ? 'text-neutral-700' : 'text-neutral-500 group-hover:text-neutral-700'
-                    }`}>
+                    <span
+                      className={`whitespace-nowrap font-bold text-[16px] leading-[140%] tracking-[-0.02em] ${
+                        active ? 'text-neutral-700' : 'text-neutral-500 group-hover:text-neutral-700'
+                      }`}
+                    >
                       {item.label}
                     </span>
-                    
+
                     {item.badge && (
                       <span className="flex items-center justify-center px-2 h-[21px] min-w-[24px] rounded-[50px] border border-neutral-700 text-[14px] leading-[150%] font-normal text-neutral-700 ml-2">
                         {item.badge}
@@ -148,112 +127,6 @@ export function Sidebar({ isCollapsed, onToggle }: SidebarProps) {
             );
           })}
         </nav>
-      </div>
-
-      {/* Footer Section */}
-      <div className={`flex flex-col pb-6 px-4 gap-6 transition-all duration-300 ${isCollapsed ? 'items-center px-2' : ''}`}>
-        
-        {/* Footer Menu */}
-        <div className="flex flex-col w-full">
-          {/* Divider */}
-          <div className={`h-px w-full bg-neutral-700 mb-6 transition-opacity duration-300 ${isCollapsed ? 'opacity-0' : 'opacity-100'}`} />
-          
-          <nav className="flex flex-col w-full">
-            {footerItems.map((item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                className={`group flex items-center h-[40px] rounded-[100px] transition-all duration-300 ease-in-out hover:bg-cream-100 ${
-                  isCollapsed ? 'pl-4 pr-0' : 'px-3'
-                }`}
-                title={isCollapsed ? item.label : undefined}
-              >
-                <span className="material-symbols-outlined shrink-0 text-[24px] text-neutral-700">
-                  {item.icon}
-                </span>
-                <div 
-                  className={`grid transition-[grid-template-columns] duration-300 ease-in-out ${
-                    isCollapsed ? 'grid-cols-[0fr]' : 'grid-cols-[1fr]'
-                  }`}
-                >
-                  <div className="overflow-hidden pl-3">
-                    <span 
-                      className="whitespace-nowrap font-normal text-[12px] leading-[150%] tracking-[-0.02em] text-neutral-700"
-                    >
-                      {item.label}
-                    </span>
-                  </div>
-                </div>
-              </Link>
-            ))}
-          </nav>
-        </div>
-
-        {/* Divider before Profile */}
-        <div className={`h-px w-full bg-neutral-700 transition-opacity duration-300 ${isCollapsed ? 'opacity-0' : 'opacity-100'}`} />
-
-        {/* User Profile */}
-        <div className={`flex items-center transition-all duration-300 ${isCollapsed ? 'justify-center w-full' : 'justify-between gap-1'}`}>
-          <div className="flex items-center gap-3 overflow-hidden">
-            {user?.image ? (
-               <img
-                 src={user.image}
-                 alt="Profile"
-                 className="h-[53px] w-[53px] shrink-0 rounded-full object-cover border border-neutral-200"
-               />
-            ) : (
-              <div className="flex h-[53px] w-[53px] shrink-0 items-center justify-center rounded-full bg-neutral-200 text-lg font-medium text-neutral-600">
-                 {user?.firstName?.charAt(0) || user?.name?.charAt(0) || 'U'}
-              </div>
-            )}
-            
-            <div 
-              className={`grid transition-[grid-template-columns] duration-300 ease-in-out ${
-                isCollapsed ? 'grid-cols-[0fr]' : 'grid-cols-[1fr]'
-              }`}
-            >
-              <div className="flex flex-col overflow-hidden min-w-[150px]">
-                <span className="truncate text-[14px] font-medium leading-[150%] tracking-[-0.02em] text-neutral-700">
-                  {user?.name || user?.firstName ? `${user.firstName} ${user.lastName || ''}`.trim() : 'User Name'}
-                </span>
-                <span className="truncate text-[14px] font-normal leading-[150%] tracking-[-0.02em] text-neutral-700">
-                  {user?.email || 'email@example.com'}
-                </span>
-              </div>
-            </div>
-          </div>
-          
-           <div
-             className={`grid transition-[grid-template-columns] duration-300 ease-in-out ${
-               isCollapsed ? 'grid-cols-[0fr]' : 'grid-cols-[1fr]'
-             }`}
-           >
-             <div className="relative overflow-visible" ref={menuRef}>
-               <button
-                 onClick={() => setIsMenuOpen(!isMenuOpen)}
-                 title={t('more_options')}
-                 className="flex h-10 w-10 items-center justify-center rounded-full hover:bg-cream-100 text-neutral-700 ml-1"
-               >
-                 <span className="material-symbols-outlined">more_horiz</span>
-               </button>
-
-               {isMenuOpen && (
-                 <div className="absolute bottom-full right-0 mb-2 min-w-40 rounded-lg border border-neutral-200 bg-white py-1 shadow-medium">
-                   <button
-                     onClick={() => {
-                       setIsMenuOpen(false);
-                       signOut();
-                     }}
-                     className="flex w-full items-center gap-2 px-3 py-2 text-sm text-neutral-700 hover:bg-cream-100"
-                   >
-                     <span className="material-symbols-outlined text-[20px]">logout</span>
-                     {t('logout')}
-                   </button>
-                 </div>
-               )}
-             </div>
-           </div>
-        </div>
       </div>
     </aside>
   );
