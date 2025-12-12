@@ -29,12 +29,12 @@ export function Sidebar({ isCollapsed, onToggle }: SidebarProps) {
 
   const navItems = [
     { href: '/', label: t('home'), icon: 'home' },
-    { href: '/budget', label: t('budget'), icon: 'payments' },
     { href: '/guests', label: t('guests'), icon: 'group', badge: 2 },
+    { href: '/budget', label: t('budget'), icon: 'payments' },
     { href: '/vendors', label: t('vendors'), icon: 'handshake' },
     { href: '/rsvp', label: t('rsvp'), icon: 'send' },
-    { href: '/registry', label: t('registry'), icon: 'card_giftcard' },
     { href: '/seating-plan', label: t('seating_plan'), icon: 'restaurant' },
+    { href: '/registry', label: t('registry'), icon: 'card_giftcard' },
   ];
 
   const footerItems = [
