@@ -68,6 +68,53 @@
       "wedding_day": "D-Day"
     }
   },
+  "rsvp": {
+    "title": "RSVP",
+    "builder": {
+      "description": "Create and customize your response form for your guests",
+      "tabs": {
+        "customize": "Customize",
+        "preview": "Preview"
+      },
+      "form": {
+        "coordinates": "Your details",
+        "first_name": "First name",
+        "last_name": "Last name",
+        "email": "Email",
+        "phone": "Phone",
+        "attendance": "Will you attend?",
+        "yes_with_pleasure": "Yes, with pleasure",
+        "no_unfortunately": "No, unfortunately",
+        "add_question": "+ Add a question"
+      },
+      "panel": {
+        "title": "Customize",
+        "theme": "Theme",
+        "themes": {
+          "elegant": "Elegant",
+          "dolce_vita": "Dolce Vita",
+          "romantique": "Romantic",
+          "boheme": "Bohemian"
+        },
+        "cover": "Cover",
+        "cover_placeholder": "Click to choose an image or drag it here",
+        "cover_help": "Choose a photo of you, or a visual of your wedding invitation to personalize your RSVP.",
+        "show": "Show panel",
+        "hide": "Hide panel"
+      }
+    },
+    "share": {
+      "title": "Share the form",
+      "description": "Your RSVP form is ready! Share this link with your guests so they can confirm their attendance.",
+      "copy_link": "Copy link",
+      "copied": "Copied!",
+      "download": "Download",
+      "embed_checkbox": "Embed this form on my wedding website",
+      "share_via": "Share via:",
+      "preview_title": "Link preview",
+      "preview_description": "A preview of the link will be generated automatically when you share it."
+    }
+  },
   "budget": {
     "title": "Budget",
     "subtitle": "Create and track your wedding budget",

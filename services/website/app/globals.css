@@ -18,6 +18,51 @@
   font-display: swap;
 }
 
+/* Anton Font - Impact alternative */
+@font-face {
+  font-family: "Anton";
+  src: url("/fonts/anton.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* Instrument Serif - Elegant serif font */
+@font-face {
+  font-family: "Instrument Serif";
+  src: url("/fonts/instrument-serif.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* IM Fell French Canon - Romantic serif font */
+@font-face {
+  font-family: "IM Fell French Canon";
+  src: url("/fonts/im-fell-french-canon.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* Just Another Hand - Handwritten bohème font */
+@font-face {
+  font-family: "Just Another Hand";
+  src: url("/fonts/just-another-hand.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* Inter - Clean sans-serif for body text */
+@font-face {
+  font-family: "Inter";
+  src: url("/fonts/inter.woff2") format("woff2");
+  font-weight: 400 500;
+  font-style: normal;
+  font-display: swap;
+}
+
 /* Icons usage: */
 /* <span class="material-symbols-outlined">home</span> */
 /* <span class="material-symbols-rounded">home</span> */
@@ -32,6 +77,11 @@
   /* Typography - Font Family */
   --font-sans: "Satoshi", system-ui, sans-serif;
   --font-heading: "Satoshi", system-ui, sans-serif;
+  --font-serif: "Instrument Serif", Georgia, serif;
+  --font-impact: "Anton", Impact, "Arial Black", sans-serif;
+  --font-romantic: "IM Fell French Canon", Georgia, serif;
+  --font-boheme: "Just Another Hand", cursive;
+  --font-inter: "Inter", system-ui, sans-serif;
 
   /* Colors - Base Palette */
   --color-cream-50: #FFFCF5;

@@ -68,6 +68,53 @@
       "wedding_day": "Jour J"
     }
   },
+  "rsvp": {
+    "title": "RSVP",
+    "builder": {
+      "description": "Créez et personnalisez votre formulaire de réponse pour vos invités",
+      "tabs": {
+        "customize": "Personnaliser",
+        "preview": "Aperçu"
+      },
+      "form": {
+        "coordinates": "Vos coordonnées",
+        "first_name": "Prénom",
+        "last_name": "Nom",
+        "email": "Email",
+        "phone": "Téléphone",
+        "attendance": "Venez-vous ?",
+        "yes_with_pleasure": "Oui, avec plaisir",
+        "no_unfortunately": "Non, malheureusement",
+        "add_question": "+ Ajouter une question"
+      },
+      "panel": {
+        "title": "Personnaliser",
+        "theme": "Thème",
+        "themes": {
+          "elegant": "Élégant",
+          "dolce_vita": "Dolce Vita",
+          "romantique": "Romantique",
+          "boheme": "Bohème"
+        },
+        "cover": "Cover",
+        "cover_placeholder": "Cliquez pour choisir une image ou glissez-la ici",
+        "cover_help": "Choisissez une photo de vous, ou un visuel de votre faire-part pour personnaliser votre RSVP.",
+        "show": "Afficher le panneau",
+        "hide": "Masquer le panneau"
+      }
+    },
+    "share": {
+      "title": "Partager le formulaire",
+      "description": "Votre formulaire RSVP est prêt ! Partagez ce lien avec vos invités pour qu'ils puissent confirmer leur présence.",
+      "copy_link": "Copier le lien",
+      "copied": "Copié !",
+      "download": "Télécharger",
+      "embed_checkbox": "Intégrer ce formulaire à mon site de mariage",
+      "share_via": "Partager via :",
+      "preview_title": "Aperçu du lien",
+      "preview_description": "Un aperçu du lien sera généré automatiquement lorsque vous le partagez."
+    }
+  },
   "budget": {
     "title": "Budget",
     "subtitle": "Créez et suivez votre budget de mariage",
