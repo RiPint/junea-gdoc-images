@@ -11,6 +11,8 @@ export const guests = pgTable("guests", {
   name: varchar("name", { length: 255 }).notNull(),
   categoryId: integer("category_id").references(() => categories.id),
   contact: varchar("contact", { length: 255 }),
+  address: varchar("address", { length: 255 }),
+  table: varchar("table", { length: 255 }),
   attendanceStatus: attendanceStatusEnum("attendance_status").default("created").notNull(),
   plusOneName: varchar("plus_one_name", { length: 255 }),
   menuId: integer("menu_id").references(() => menus.id),

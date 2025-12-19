@@ -45,7 +45,9 @@
       "import": "Import",
       "export": "Export",
       "search": "Search",
-      "add_task": "Add task"
+      "add_task": "Add task",
+      "filter": "Filter",
+      "clear_filters": "Clear filters"
     },
     "table": {
       "name": "Name",
