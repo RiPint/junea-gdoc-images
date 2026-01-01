@@ -139,6 +139,10 @@
     "top_expenses": {
       "title": "Dépenses principales",
       "subtitle": "Dernières mises à jour"
+    },
+    "errors": {
+      "fetch_failed": "Impossible de charger les dépenses",
+      "generic": "Une erreur est survenue"
     }
   },
   "auth": {

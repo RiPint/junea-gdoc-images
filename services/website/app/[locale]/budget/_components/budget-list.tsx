@@ -31,13 +31,13 @@ export function BudgetList() {
         const response = await fetch("/api/budget");
 
         if (!response.ok) {
-          throw new Error("Failed to fetch budget items");
+          throw new Error("fetch_failed");
         }
 
         const data: BudgetResponse = await response.json();
         setItems(data.data);
       } catch (err) {
-        setError(err instanceof Error ? err.message : "An error occurred");
+        setError(err instanceof Error ? err.message : "generic");
       } finally {
         setIsLoading(false);
       }
@@ -82,7 +82,7 @@ export function BudgetList() {
   if (error) {
     return (
       <div className="rounded-2xl border border-red-200 bg-red-50 p-4 text-red-600">
-        {error}
+        {t(`errors.${error}`)}
       </div>
     );
   }

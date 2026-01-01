@@ -1,11 +1,42 @@
 import createIntlMiddleware from 'next-intl/middleware';
 import { NextRequest, NextResponse } from 'next/server';
+import NextAuth from 'next-auth';
 import { routing } from './src/i18n/routing';
+import { authConfig } from './src/lib/auth';
 
 // Create the i18n middleware
 const intlMiddleware = createIntlMiddleware(routing);
 
-export default function middleware(request: NextRequest) {
+// Create auth middleware
+const { auth } = NextAuth(authConfig);
+
+// Protected routes (without locale prefix)
+const protectedRoutes = [
+  '/account',
+  '/dashboard',
+  '/settings',
+  '/budget',
+  '/guests',
+  '/rsvp',
+  '/vendors',
+  '/registry',
+  '/seating-plan',
+];
+
+function isProtectedRoute(pathname: string): boolean {
+  // Remove locale prefix to check the actual route
+  const pathnameWithoutLocale = pathname.startsWith('/en')
+    ? pathname.slice(3)
+    : pathname.startsWith('/fr')
+      ? pathname.slice(3)
+      : pathname;
+
+  return protectedRoutes.some((route) =>
+    pathnameWithoutLocale.startsWith(route)
+  );
+}
+
+export default auth(async function middleware(request) {
   const { pathname } = new URL(request.url);
 
   // Skip middleware for static files, internal Next.js routes, and PostHog
@@ -19,6 +50,14 @@ export default function middleware(request: NextRequest) {
     return NextResponse.next();
   }
 
+  // Check if user is authenticated for protected routes
+  const isLoggedIn = !!request.auth?.user;
+  if (isProtectedRoute(pathname) && !isLoggedIn) {
+    const signInUrl = new URL('/api/auth/signin', request.url);
+    signInUrl.searchParams.set('callbackUrl', request.url);
+    return NextResponse.redirect(signInUrl);
+  }
+
   // For root URL or French paths (no /en prefix), rewrite to /fr internally
   // This fixes the redirect loop on some deployments
   if (pathname === '/' || (!pathname.startsWith('/en') && !pathname.startsWith('/fr'))) {
@@ -29,7 +68,7 @@ export default function middleware(request: NextRequest) {
 
   // Handle i18n routing for other paths
   return intlMiddleware(request);
-}
+});
 
 export const config = {
   // Match all pathnames except for static files, internal routes, and PostHog

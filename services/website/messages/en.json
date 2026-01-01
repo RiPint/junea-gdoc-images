@@ -139,6 +139,10 @@
     "top_expenses": {
       "title": "Top Expenses",
       "subtitle": "Last updated"
+    },
+    "errors": {
+      "fetch_failed": "Failed to load expenses",
+      "generic": "An error occurred"
     }
   },
   "auth": {
