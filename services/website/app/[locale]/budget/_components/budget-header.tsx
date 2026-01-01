@@ -2,16 +2,18 @@
 
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { useRouter } from '@/i18n/routing';
 import { BudgetItemModal } from './budget-item-modal';
 
-export function BudgetHeader() {
+type BudgetHeaderProps = {
+  onItemCreated?: () => void;
+};
+
+export function BudgetHeader({ onItemCreated }: BudgetHeaderProps) {
   const t = useTranslations('budget');
-  const router = useRouter();
   const [isModalOpen, setIsModalOpen] = useState(false);
 
   function handleSuccess() {
-    router.refresh();
+    onItemCreated?.();
   }
 
   return (
