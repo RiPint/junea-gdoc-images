@@ -1,5 +1,5 @@
 import createIntlMiddleware from 'next-intl/middleware';
-import { NextRequest, NextResponse } from 'next/server';
+import { NextResponse } from 'next/server';
 import NextAuth from 'next-auth';
 import { routing } from './src/i18n/routing';
 import { authConfig } from './src/lib/auth';
@@ -23,21 +23,25 @@ const protectedRoutes = [
   '/seating-plan',
 ];
 
-function isProtectedRoute(pathname: string): boolean {
-  // Remove locale prefix to check the actual route
-  const pathnameWithoutLocale = pathname.startsWith('/en')
-    ? pathname.slice(3)
-    : pathname.startsWith('/fr')
-      ? pathname.slice(3)
-      : pathname;
+function getRouteWithoutLocale(pathname: string): string {
+  if (pathname.startsWith('/en')) {
+    return pathname.slice(3) || '/';
+  }
+  if (pathname.startsWith('/fr')) {
+    return pathname.slice(3) || '/';
+  }
+  return pathname;
+}
 
-  return protectedRoutes.some((route) =>
-    pathnameWithoutLocale.startsWith(route)
+function isProtectedRoute(pathname: string): boolean {
+  const route = getRouteWithoutLocale(pathname);
+  return protectedRoutes.some((protectedRoute) =>
+    route.startsWith(protectedRoute)
   );
 }
 
 export default auth(async function middleware(request) {
-  const { pathname } = new URL(request.url);
+  const pathname = request.nextUrl.pathname;
 
   // Skip middleware for static files, internal Next.js routes, and PostHog
   if (
@@ -50,19 +54,25 @@ export default auth(async function middleware(request) {
     return NextResponse.next();
   }
 
+  // Determine if this is a non-prefixed French route
+  const needsLocaleRewrite = !pathname.startsWith('/en') && !pathname.startsWith('/fr');
+
+  // For auth redirect, use the proper localized callback URL
+  const callbackPathname = needsLocaleRewrite ? `/fr${pathname}` : pathname;
+  const callbackUrl = new URL(callbackPathname, request.url).toString();
+
   // Check if user is authenticated for protected routes
   const isLoggedIn = !!request.auth?.user;
   if (isProtectedRoute(pathname) && !isLoggedIn) {
     const signInUrl = new URL('/api/auth/signin', request.url);
-    signInUrl.searchParams.set('callbackUrl', request.url);
+    signInUrl.searchParams.set('callbackUrl', callbackUrl);
     return NextResponse.redirect(signInUrl);
   }
 
   // For root URL or French paths (no /en prefix), rewrite to /fr internally
-  // This fixes the redirect loop on some deployments
-  if (pathname === '/' || (!pathname.startsWith('/en') && !pathname.startsWith('/fr'))) {
+  if (needsLocaleRewrite) {
     const url = request.nextUrl.clone();
-    url.pathname = `/fr${pathname}`;
+    url.pathname = `/fr${pathname === '/' ? '' : pathname}`;
     return NextResponse.rewrite(url);
   }
 
