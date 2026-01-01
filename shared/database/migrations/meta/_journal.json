@@ -15,6 +15,13 @@
       "when": 1767259113197,
       "tag": "0001_add_budget_items_and_payments",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1767296918711,
+      "tag": "0002_add_telephone_to_guests",
+      "breakpoints": true
     }
   ]
 }

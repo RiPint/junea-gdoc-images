@@ -1,0 +1,85 @@
+import { NextRequest, NextResponse } from 'next/server';
+import { getDatabase, updateGuest, softDeleteGuest, findGuestById } from '@junea/database';
+import { auth } from '@/lib/auth';
+
+type RouteContext = {
+  params: Promise<{ id: string }>;
+};
+
+export async function PATCH(request: NextRequest, context: RouteContext) {
+  try {
+    const session = await auth();
+    if (!session?.user?.id) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
+
+    const { id } = await context.params;
+    const guestId = parseInt(id, 10);
+    
+    if (isNaN(guestId)) {
+      return NextResponse.json({ error: 'Invalid guest ID' }, { status: 400 });
+    }
+
+    const body = await request.json();
+    const { name, telephone, address, table, menuId } = body;
+
+    if (name !== undefined && (!name || typeof name !== 'string' || !name.trim())) {
+      return NextResponse.json({ error: 'Name cannot be empty' }, { status: 400 });
+    }
+
+    const db = getDatabase();
+
+    // Verify guest exists
+    const existingGuest = await findGuestById(db, guestId);
+    if (!existingGuest) {
+      return NextResponse.json({ error: 'Guest not found' }, { status: 404 });
+    }
+
+    const updateData: Record<string, unknown> = {};
+    
+    if (name !== undefined) updateData.name = name.trim();
+    if (telephone !== undefined) updateData.telephone = telephone?.trim() || null;
+    if (address !== undefined) updateData.address = address?.trim() || null;
+    if (table !== undefined) updateData.table = table?.trim() || null;
+    if (menuId !== undefined) updateData.menuId = menuId || null;
+
+    const guest = await updateGuest(db, guestId, updateData);
+
+    return NextResponse.json({ data: guest });
+  } catch (error) {
+    console.error('Error updating guest:', error);
+    return NextResponse.json({ error: 'Failed to update guest' }, { status: 500 });
+  }
+}
+
+export async function DELETE(request: NextRequest, context: RouteContext) {
+  try {
+    const session = await auth();
+    if (!session?.user?.id) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
+
+    const { id } = await context.params;
+    const guestId = parseInt(id, 10);
+    
+    if (isNaN(guestId)) {
+      return NextResponse.json({ error: 'Invalid guest ID' }, { status: 400 });
+    }
+
+    const db = getDatabase();
+
+    // Verify guest exists
+    const existingGuest = await findGuestById(db, guestId);
+    if (!existingGuest) {
+      return NextResponse.json({ error: 'Guest not found' }, { status: 404 });
+    }
+
+    await softDeleteGuest(db, guestId);
+
+    return NextResponse.json({ success: true });
+  } catch (error) {
+    console.error('Error deleting guest:', error);
+    return NextResponse.json({ error: 'Failed to delete guest' }, { status: 500 });
+  }
+}
+

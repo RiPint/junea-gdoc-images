@@ -42,20 +42,48 @@
       "declined": "Ont décliné"
     },
     "actions": {
+      "add": "Ajouter",
+      "add_guest": "Ajouter",
       "import": "Importer",
       "export": "Exporter",
       "search": "Rechercher",
       "add_task": "Ajouter une tâche",
       "filter": "Filtrer",
-      "clear_filters": "Réinitialiser les filtres"
+      "clear_filters": "Réinitialiser les filtres",
+      "edit": "Modifier",
+      "delete": "Supprimer",
+      "more_options": "Plus d'options",
+      "confirm_delete": "Êtes-vous sûr de vouloir supprimer cet invité ?"
     },
     "table": {
       "name": "Nom",
+      "contact": "Coordonnées",
       "attendance": "Présence",
       "menu": "Menu",
-      "address": "Adresse",
       "infos": "Infos",
-      "table": "Table"
+      "table": "Table",
+      "unknown_guest": "Invité inconnu"
+    },
+    "form": {
+      "add_title": "Ajouter un invité",
+      "edit_title": "Modifier l'invité",
+      "name_label": "Nom",
+      "name_placeholder": "Prénom Nom",
+      "telephone_label": "Téléphone",
+      "telephone_placeholder": "+33 6 12 34 56 78",
+      "menu_label": "Menu",
+      "select_menu": "Sélectionner un menu",
+      "loading_menus": "Chargement...",
+      "add_menu": "Ajouter un menu",
+      "new_menu_placeholder": "Nom du nouveau menu",
+      "create_menu": "Créer",
+      "address_label": "Adresse",
+      "address_placeholder": "123 rue de Paris",
+      "table_label": "Table",
+      "table_placeholder": "Table 1",
+      "save": "Enregistrer",
+      "cancel": "Annuler",
+      "saving": "Enregistrement..."
     },
     "steps": {
       "setup": "Setup",

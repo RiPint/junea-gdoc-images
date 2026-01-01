@@ -42,20 +42,48 @@
       "declined": "Declined"
     },
     "actions": {
+      "add": "Add",
+      "add_guest": "Add",
       "import": "Import",
       "export": "Export",
       "search": "Search",
       "add_task": "Add task",
       "filter": "Filter",
-      "clear_filters": "Clear filters"
+      "clear_filters": "Clear filters",
+      "edit": "Edit",
+      "delete": "Delete",
+      "more_options": "More options",
+      "confirm_delete": "Are you sure you want to delete this guest?"
     },
     "table": {
       "name": "Name",
+      "contact": "Contact",
       "attendance": "Attendance",
       "menu": "Menu",
-      "address": "Address",
       "infos": "Infos",
-      "table": "Table"
+      "table": "Table",
+      "unknown_guest": "Unknown guest"
+    },
+    "form": {
+      "add_title": "Add a guest",
+      "edit_title": "Edit guest",
+      "name_label": "Name",
+      "name_placeholder": "First Last",
+      "telephone_label": "Phone",
+      "telephone_placeholder": "+1 555 123 4567",
+      "menu_label": "Menu",
+      "select_menu": "Select a menu",
+      "loading_menus": "Loading...",
+      "add_menu": "Add a menu",
+      "new_menu_placeholder": "New menu name",
+      "create_menu": "Create",
+      "address_label": "Address",
+      "address_placeholder": "123 Main Street",
+      "table_label": "Table",
+      "table_placeholder": "Table 1",
+      "save": "Save",
+      "cancel": "Cancel",
+      "saving": "Saving..."
     },
     "steps": {
       "setup": "Setup",

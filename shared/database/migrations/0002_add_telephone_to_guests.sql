@@ -1,0 +1,1 @@
+ALTER TABLE "guests" ADD COLUMN "telephone" varchar(30);
