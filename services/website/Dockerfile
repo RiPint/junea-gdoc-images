@@ -22,13 +22,31 @@ ENV NEXT_TELEMETRY_DISABLED=1
 
 RUN groupadd --system --gid 1001 appgroup && useradd --system --uid 1001 --gid appgroup appuser
 
+# Copy Next.js standalone output
 COPY --from=builder /app/services/website/public ./services/website/public
 COPY --from=builder --chown=appuser:appgroup /app/services/website/.next/standalone ./
 COPY --from=builder --chown=appuser:appgroup /app/services/website/.next/static ./services/website/.next/static
+
+# Copy database package for migrations
+COPY --from=builder --chown=appuser:appgroup /app/shared/database/src ./shared/database/src
+COPY --from=builder --chown=appuser:appgroup /app/shared/database/migrations ./shared/database/migrations
+COPY --from=builder --chown=appuser:appgroup /app/shared/database/package.json ./shared/database/package.json
+COPY --from=builder --chown=appuser:appgroup /app/shared/database/drizzle.config.ts ./shared/database/drizzle.config.ts
+
+# Install database dependencies for migrations
+RUN cd /app/shared/database && bun install --production
+
+# Copy entrypoint script
+COPY --chown=appuser:appgroup services/website/docker-entrypoint.sh /app/docker-entrypoint.sh
+RUN chmod +x /app/docker-entrypoint.sh
 
 USER appuser
 EXPOSE 3000
 ENV PORT=3000
 ENV HOSTNAME="0.0.0.0"
 
-CMD ["bun", "services/website/server.js"]
+# Health check for Coolify
+HEALTHCHECK --interval=30s --timeout=10s --start-period=60s --retries=3 \
+  CMD curl -f http://localhost:3000/api/health || exit 1
+
+ENTRYPOINT ["/app/docker-entrypoint.sh"]

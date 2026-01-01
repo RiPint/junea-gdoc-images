@@ -128,6 +128,7 @@
     "to_pay": "À payer",
     "amount": "Montant",
     "progress": "Progression",
+    "no_items": "Aucune dépense pour le moment",
     "total": {
       "title": "Budget total",
       "subtitle": "Dernières mises à jour",

@@ -5,6 +5,7 @@ import { menus } from "./menus";
 import { guests } from "./guests";
 import { rsvpHistory } from "./rsvp-history";
 import { pots } from "./pots";
+import { budgetItems } from "./budget-items";
 
 export const weddings = pgTable("weddings", {
   id: serial("id").primaryKey(),
@@ -24,6 +25,7 @@ export const weddingsRelations = relations(weddings, ({ one, many }) => ({
   menus: many(menus),
   guests: many(guests),
   rsvpHistory: many(rsvpHistory),
+  budgetItems: many(budgetItems),
 }));
 
 export type Wedding = typeof weddings.$inferSelect;
