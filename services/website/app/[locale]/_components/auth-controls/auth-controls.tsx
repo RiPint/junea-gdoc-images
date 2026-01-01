@@ -19,7 +19,7 @@ export function AuthControls() {
   if (!session?.user) {
     return (
       <button
-        onClick={() => signIn('zitadel')}
+        onClick={() => signIn('authentik')}
         className="inline-flex items-center justify-center rounded-lg border border-neutral-400 bg-white px-4 py-2 text-sm font-medium text-neutral-700 transition-colors hover:bg-cream-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-400 focus-visible:ring-offset-2"
       >
         {t('signIn')}
