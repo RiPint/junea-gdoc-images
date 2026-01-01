@@ -1,7 +1,8 @@
 'use client';
 
-import { useSession, signIn, signOut } from 'next-auth/react';
+import { useSession, signOut } from 'next-auth/react';
 import { useTranslations } from 'next-intl';
+import { Link } from '@/i18n/routing';
 
 export function AuthControls() {
   const t = useTranslations('auth');
@@ -18,12 +19,12 @@ export function AuthControls() {
 
   if (!session?.user) {
     return (
-      <button
-        onClick={() => signIn('authentik')}
+      <Link
+        href="/login"
         className="inline-flex items-center justify-center rounded-lg border border-neutral-400 bg-white px-4 py-2 text-sm font-medium text-neutral-700 transition-colors hover:bg-cream-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-400 focus-visible:ring-offset-2"
       >
         {t('signIn')}
-      </button>
+      </Link>
     );
   }
 

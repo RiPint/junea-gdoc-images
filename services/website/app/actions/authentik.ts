@@ -19,7 +19,7 @@ export async function login(
 ): Promise<AuthActionResult> {
   const email = formData.get('email') as string;
   const password = formData.get('password') as string;
-  const callbackUrl = (formData.get('callbackUrl') as string) || '/dashboard';
+  const callbackUrl = (formData.get('callbackUrl') as string) || '/budget';
 
   if (!email || !password) {
     return { success: false, error: 'Email and password are required' };
@@ -85,7 +85,7 @@ export async function register(
     return { success: true }; // Never reached
   }
 
-  redirect('/dashboard');
+  redirect('/budget');
   return { success: true }; // Never reached due to redirect
 }
 
