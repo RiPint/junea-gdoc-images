@@ -11,6 +11,27 @@ export type AuthActionResult = {
 };
 
 /**
+ * Sanitize callback URL to ensure it's a relative path
+ * Prevents redirects to external URLs or internal Docker addresses
+ */
+function sanitizeCallbackUrl(url: string | null): string {
+  if (!url) return '/budget';
+
+  // If it's already a relative path, use it
+  if (url.startsWith('/') && !url.startsWith('//')) {
+    return url;
+  }
+
+  // If it's an absolute URL, extract just the pathname
+  try {
+    const parsed = new URL(url);
+    return parsed.pathname + parsed.search;
+  } catch {
+    return '/budget';
+  }
+}
+
+/**
  * Login with email and password
  */
 export async function login(
@@ -19,7 +40,7 @@ export async function login(
 ): Promise<AuthActionResult> {
   const email = formData.get('email') as string;
   const password = formData.get('password') as string;
-  const callbackUrl = (formData.get('callbackUrl') as string) || '/budget';
+  const callbackUrl = sanitizeCallbackUrl(formData.get('callbackUrl') as string);
 
   if (!email || !password) {
     return { success: false, error: 'Email and password are required' };

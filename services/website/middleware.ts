@@ -73,7 +73,9 @@ export default async function middleware(request: NextRequest) {
       const locale = getLocaleFromPath(pathname);
       const loginPath = locale === 'en' ? '/en/login' : '/login';
       const signInUrl = new URL(loginPath, request.url);
-      signInUrl.searchParams.set('callbackUrl', request.url);
+      // Use pathname + search only (not full URL) to avoid internal Docker addresses
+      const callbackPath = request.nextUrl.pathname + request.nextUrl.search;
+      signInUrl.searchParams.set('callbackUrl', callbackPath);
       return NextResponse.redirect(signInUrl);
     }
   }
