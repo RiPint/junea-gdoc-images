@@ -54,29 +54,19 @@ export default auth(async function middleware(request) {
     return NextResponse.next();
   }
 
-  // Determine if this is a non-prefixed French route
-  const needsLocaleRewrite = !pathname.startsWith('/en') && !pathname.startsWith('/fr');
-
-  // For auth redirect, use the proper localized callback URL
-  const callbackPathname = needsLocaleRewrite ? `/fr${pathname}` : pathname;
-  const callbackUrl = new URL(callbackPathname, request.url).toString();
-
   // Check if user is authenticated for protected routes
   const isLoggedIn = !!request.auth?.user;
   if (isProtectedRoute(pathname) && !isLoggedIn) {
+    // Build callback URL - for non-prefixed routes, add /fr prefix
+    const needsLocalePrefix = !pathname.startsWith('/en') && !pathname.startsWith('/fr');
+    const callbackPath = needsLocalePrefix ? `/fr${pathname}` : pathname;
+
     const signInUrl = new URL('/api/auth/signin', request.url);
-    signInUrl.searchParams.set('callbackUrl', callbackUrl);
+    signInUrl.searchParams.set('callbackUrl', new URL(callbackPath, request.url).toString());
     return NextResponse.redirect(signInUrl);
   }
 
-  // For root URL or French paths (no /en prefix), rewrite to /fr internally
-  if (needsLocaleRewrite) {
-    const url = request.nextUrl.clone();
-    url.pathname = `/fr${pathname === '/' ? '' : pathname}`;
-    return NextResponse.rewrite(url);
-  }
-
-  // Handle i18n routing for other paths
+  // Let next-intl handle all i18n routing (including French default without prefix)
   return intlMiddleware(request);
 });
 
