@@ -11,7 +11,7 @@ type PageProps = {
 async function RegisterContent({ locale }: { locale: string }) {
   const session = await auth();
   if (session?.user) {
-    redirect({ href: '/budget', locale });
+    redirect({ href: '/', locale });
   }
 
   return <RegisterForm />;

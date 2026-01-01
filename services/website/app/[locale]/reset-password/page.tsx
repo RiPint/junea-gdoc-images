@@ -20,7 +20,7 @@ async function ResetPasswordContent({
   const session = await auth();
 
   if (session?.user) {
-    redirect({ href: '/budget', locale });
+    redirect({ href: '/', locale });
   }
 
   if (!token) {

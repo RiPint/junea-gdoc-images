@@ -15,7 +15,7 @@ export type AuthActionResult = {
  * Prevents redirects to external URLs or internal Docker addresses
  */
 function sanitizeCallbackUrl(url: string | null): string {
-  if (!url) return '/budget';
+  if (!url) return '/';
 
   // If it's already a relative path, use it
   if (url.startsWith('/') && !url.startsWith('//')) {
@@ -27,7 +27,7 @@ function sanitizeCallbackUrl(url: string | null): string {
     const parsed = new URL(url);
     return parsed.pathname + parsed.search;
   } catch {
-    return '/budget';
+    return '/';
   }
 }
 
@@ -106,7 +106,7 @@ export async function register(
     return { success: true }; // Never reached
   }
 
-  redirect('/budget');
+  redirect('/');
   return { success: true }; // Never reached due to redirect
 }
 

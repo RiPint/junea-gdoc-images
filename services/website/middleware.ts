@@ -83,8 +83,8 @@ export default async function middleware(request: NextRequest) {
   // Redirect authenticated users away from auth pages
   if (isAuthRoute(pathname) && token) {
     const locale = getLocaleFromPath(pathname);
-    const budgetPath = locale === 'en' ? '/en/budget' : '/budget';
-    return NextResponse.redirect(new URL(budgetPath, request.url));
+    const homePath = locale === 'en' ? '/en' : '/';
+    return NextResponse.redirect(new URL(homePath, request.url));
   }
 
   // Let next-intl handle all i18n routing

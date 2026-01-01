@@ -20,7 +20,7 @@ async function LoginContent({
   const session = await auth();
 
   if (session?.user) {
-    redirect({ href: callbackUrl || '/budget', locale });
+    redirect({ href: callbackUrl || '/', locale });
   }
 
   return (

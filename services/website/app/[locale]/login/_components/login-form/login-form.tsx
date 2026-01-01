@@ -37,7 +37,7 @@ export function LoginForm({ callbackUrl, error }: LoginFormProps) {
       )}
 
       <form action={formAction} className="space-y-5">
-        <input type="hidden" name="callbackUrl" value={callbackUrl || '/dashboard'} />
+        {callbackUrl && <input type="hidden" name="callbackUrl" value={callbackUrl} />}
 
         <div>
           <label
