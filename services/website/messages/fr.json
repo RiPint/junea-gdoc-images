@@ -143,6 +143,23 @@
     "errors": {
       "fetch_failed": "Impossible de charger les dépenses",
       "generic": "Une erreur est survenue"
+    },
+    "form": {
+      "create_title": "Nouvelle dépense",
+      "edit_title": "Modifier la dépense",
+      "title_label": "Titre",
+      "title_placeholder": "Ex: Traiteur, Photographe...",
+      "vendor_label": "Prestataire",
+      "vendor_placeholder": "Nom du prestataire (optionnel)",
+      "amount_label": "Montant estimé",
+      "amount_placeholder": "0",
+      "status_label": "Statut",
+      "notes_label": "Notes",
+      "notes_placeholder": "Notes additionnelles...",
+      "due_date_label": "Date d'échéance",
+      "save": "Enregistrer",
+      "cancel": "Annuler",
+      "saving": "Enregistrement..."
     }
   },
   "auth": {

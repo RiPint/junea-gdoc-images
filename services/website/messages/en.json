@@ -143,6 +143,23 @@
     "errors": {
       "fetch_failed": "Failed to load expenses",
       "generic": "An error occurred"
+    },
+    "form": {
+      "create_title": "New Expense",
+      "edit_title": "Edit Expense",
+      "title_label": "Title",
+      "title_placeholder": "e.g., Caterer, Photographer...",
+      "vendor_label": "Vendor",
+      "vendor_placeholder": "Vendor name (optional)",
+      "amount_label": "Estimated Amount",
+      "amount_placeholder": "0",
+      "status_label": "Status",
+      "notes_label": "Notes",
+      "notes_placeholder": "Additional notes...",
+      "due_date_label": "Due Date",
+      "save": "Save",
+      "cancel": "Cancel",
+      "saving": "Saving..."
     }
   },
   "auth": {
