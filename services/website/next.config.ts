@@ -17,6 +17,21 @@ const nextConfig: NextConfig = {
     viewTransition: true,
   },
 
+  // Allow images from external sources
+  images: {
+    unoptimized: false,
+    remotePatterns: [
+      {
+        protocol: 'https',
+        hostname: '*',
+      },
+      {
+        protocol: 'http',
+        hostname: '*',
+      },
+    ],
+  },
+
   async rewrites() {
     return [
       {
