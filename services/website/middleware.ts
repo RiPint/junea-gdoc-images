@@ -52,7 +52,10 @@ export default async function middleware(request: NextRequest) {
 
   // Check if user is authenticated for protected routes
   if (isProtectedRoute(pathname)) {
-    const token = await getToken({ req: request });
+    const token = await getToken({
+      req: request,
+      secret: process.env.AUTH_SECRET,
+    });
 
     if (!token) {
       const signInUrl = new URL('/api/auth/signin', request.url);
