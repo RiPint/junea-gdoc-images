@@ -112,7 +112,17 @@ const authConfig: NextAuthConfig = {
         : pathname;
 
       // Protected routes
-      const protectedRoutes = ['/account', '/dashboard', '/settings'];
+      const protectedRoutes = [
+        '/account',
+        '/dashboard',
+        '/settings',
+        '/budget',
+        '/guests',
+        '/rsvp',
+        '/vendors',
+        '/registry',
+        '/seating-plan',
+      ];
       const isProtectedRoute = protectedRoutes.some((route) =>
         pathnameWithoutLocale.startsWith(route)
       );
