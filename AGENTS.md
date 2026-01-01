@@ -58,6 +58,52 @@
 - When creating migrations, work within `shared/database`. Run `bun db:generate -- --name=<descriptive_change>` after schema updates; follow with `bun db:migrate` to verify the migration.
 - Commit generated migration files alongside the schema changes.
 
+### Database Schema Organization
+
+Schemas are organized in `shared/database/src/schemas/`:
+- Each domain has its own file (e.g., `weddings.ts`, `budget-items.ts`, `payments.ts`)
+- All schemas are re-exported from `shared/database/src/schemas/index.ts`
+- Use Drizzle's `pgTable`, `pgEnum` for table and enum definitions
+- Always include `createdAt`, `updatedAt` timestamps with `$onUpdate(() => new Date())`
+- Use soft deletes with `deletedAt` for recoverable data
+
+### Repository Pattern
+
+Database access uses the repository pattern in `shared/database/src/repositories/`:
+- Each domain has a repository file (e.g., `budget-items.ts`, `payments.ts`)
+- Repositories export functions for CRUD operations and complex queries
+- Always filter out soft-deleted records with `isNull(table.deletedAt)`
+- Use transactions for operations that modify multiple tables
+
+Example repository function:
+```typescript
+import { db } from "../client";
+import { budgetItems } from "../schemas";
+import { eq, isNull, and } from "drizzle-orm";
+
+export async function getBudgetItemsByWeddingId(weddingId: number) {
+  return db
+    .select()
+    .from(budgetItems)
+    .where(and(
+      eq(budgetItems.weddingId, weddingId),
+      isNull(budgetItems.deletedAt)
+    ));
+}
+```
+
+### Runtime Migrations (Production)
+
+Migrations run at container startup, NOT at build time. This is because:
+- `DATABASE_URL` is not available during Docker build on Coolify
+- Migrations must run against the production database after deployment
+
+The migration flow:
+1. `docker-entrypoint.sh` runs before the Next.js server starts
+2. It executes `shared/database/src/migrate.ts` using bun
+3. The migrate script uses `drizzle-orm/postgres-js/migrator`
+4. On success, the Next.js server starts; on failure, container exits with error
+
 ## Authentication (Authentik + NextAuth.js)
 
 The website uses Authentik as the identity provider with NextAuth.js v5 for session management.
@@ -429,6 +475,195 @@ This component allows users to switch between French and English while preservin
 - Test both locales when adding new features
 - Use the `useTranslations` hook with namespace for better organization
 - Server components are preferred - only use client components when necessary
+
+## Coolify Deployment
+
+### Overview
+
+The website (`services/website`) is deployed to Coolify using Docker. Key configuration:
+
+- **Build**: Coolify builds the Docker image from `services/website/Dockerfile`
+- **Migrations**: Run at container startup via `docker-entrypoint.sh`
+- **Health Check**: `/api/health` endpoint, checked by Coolify for zero-downtime deployments
+
+### Required Environment Variables in Coolify
+
+Set these in Coolify's environment variables section:
+
+| Variable | Description |
+|----------|-------------|
+| `DATABASE_URL` | PostgreSQL connection string (e.g., `postgres://user:pass@host:5432/dbname`) |
+| `AUTH_SECRET` | NextAuth.js secret (generate with `openssl rand -base64 32`) |
+| `AUTH_AUTHENTIK_ID` | Authentik OAuth client ID |
+| `AUTH_AUTHENTIK_SECRET` | Authentik OAuth client secret |
+| `AUTH_AUTHENTIK_ISSUER` | Authentik issuer URL (e.g., `https://auth.example.com/application/o/junea/`) |
+| `NEXTAUTH_URL` | Public URL of the app (e.g., `https://junea.example.com`) |
+
+### Dockerfile Requirements
+
+The Dockerfile (`services/website/Dockerfile`) must:
+
+1. **Install curl** for healthcheck (oven/bun base image doesn't include it):
+   ```dockerfile
+   RUN apt-get update && apt-get install -y --no-install-recommends curl && rm -rf /var/lib/apt/lists/*
+   ```
+
+2. **Copy database package** for runtime migrations:
+   ```dockerfile
+   COPY --from=builder /app/shared/database/src ./shared/database/src
+   COPY --from=builder /app/shared/database/migrations ./shared/database/migrations
+   COPY --from=builder /app/shared/database/package.json ./shared/database/package.json
+   RUN cd /app/shared/database && bun install --production
+   ```
+
+3. **Use entrypoint** for migrations:
+   ```dockerfile
+   COPY services/website/docker-entrypoint.sh /app/docker-entrypoint.sh
+   RUN chmod +x /app/docker-entrypoint.sh
+   ENTRYPOINT ["/app/docker-entrypoint.sh"]
+   ```
+
+4. **Include healthcheck**:
+   ```dockerfile
+   HEALTHCHECK --interval=30s --timeout=10s --start-period=60s --retries=3 \
+     CMD curl -f http://localhost:3000/api/health || exit 1
+   ```
+
+### Health Check Endpoint
+
+The health endpoint at `app/api/health/route.ts` returns:
+- `200 OK` with `{ status: "healthy", timestamp: "..." }` when ready
+- Used by Coolify for zero-downtime rolling deployments
+
+### Deployment Troubleshooting
+
+| Issue | Cause | Solution |
+|-------|-------|----------|
+| `curl: not found` in healthcheck | oven/bun image doesn't include curl | Add `apt-get install curl` in Dockerfile |
+| Migrations fail on deploy | DATABASE_URL not set or wrong | Check Coolify environment variables |
+| Container exits immediately | Migration script failed | Check container logs for migration errors |
+| Build fails with Suspense error | Component uses dynamic data without Suspense | Wrap component in `<Suspense>` (see Next.js 16 PPR section) |
+
+## Next.js 16 Partial Pre-Rendering (PPR)
+
+### Overview
+
+Next.js 16 uses Partial Pre-Rendering (PPR) which requires explicit boundaries between static and dynamic content. Components that access dynamic data or use non-deterministic functions must be wrapped in Suspense.
+
+### CRITICAL: Suspense Requirements
+
+**Any component that does the following MUST be wrapped in `<Suspense>`:**
+
+1. **Fetches data** (even with caching)
+2. **Uses `Math.random()`** or other non-deterministic functions
+3. **Accesses cookies, headers, or search params**
+4. **Uses `useSearchParams()` or similar dynamic hooks**
+
+### Build Errors and Fixes
+
+**Error: "Uncached data was accessed outside of a \<Suspense\>"**
+
+```tsx
+// ❌ WRONG - Component with data fetching directly in page
+export default function Page() {
+  return <DataComponent />;  // DataComponent fetches data
+}
+
+// ✅ CORRECT - Wrap in Suspense with loading fallback
+export default function Page() {
+  return (
+    <Suspense fallback={<LoadingSkeleton />}>
+      <DataComponent />
+    </Suspense>
+  );
+}
+```
+
+**Error: "Math.random() cannot be used in this context"**
+
+```tsx
+// ❌ WRONG - Component uses Math.random() for IDs
+export default function Page() {
+  return <FormBuilder />;  // FormBuilder uses Math.random()
+}
+
+// ✅ CORRECT - Wrap in Suspense
+export default function Page() {
+  return (
+    <Suspense fallback={<FormSkeleton />}>
+      <FormBuilder />
+    </Suspense>
+  );
+}
+```
+
+### Creating Loading Skeletons
+
+Always create a skeleton component that matches the layout:
+
+```tsx
+function ComponentSkeleton() {
+  return (
+    <div className="rounded-2xl border border-cream-100 bg-cream-50 p-8">
+      <div className="h-6 w-6 animate-spin rounded-full border-2 border-neutral-300 border-t-neutral-600" />
+    </div>
+  );
+}
+```
+
+### Best Practices
+
+- Create skeleton components that match the shape of the real content
+- Use `animate-pulse` for placeholder animations
+- Keep skeletons in the same file as the page that uses them
+- Name skeletons after the component they replace (e.g., `GuestTableSkeleton`, `RsvpBuilderSkeleton`)
+
+## API Routes vs Server Actions
+
+### When to Use API Routes
+
+Use API routes (`app/api/*/route.ts`) for:
+- **GET requests** - Fetching data
+- **Public endpoints** - APIs consumed by external clients
+- **Webhook handlers** - Receiving external callbacks
+- **Health checks** - Container health verification
+
+```typescript
+// app/api/budget/route.ts
+export async function GET() {
+  const items = await getBudgetItems();
+  return NextResponse.json(items);
+}
+```
+
+### When to Use Server Actions
+
+Use server actions (`app/actions/*.ts`) for:
+- **Mutations** - Creating, updating, deleting data
+- **Form submissions** - Handling form data
+- **Authenticated operations** - Actions that modify user data
+
+```typescript
+// app/actions/budget.ts
+"use server";
+
+export async function createBudgetItem(data: CreateBudgetItemData) {
+  const session = await auth();
+  if (!session?.user) throw new Error("Unauthorized");
+
+  return budgetItemsRepository.create(data);
+}
+```
+
+### Pattern Summary
+
+| Operation | Use | Location |
+|-----------|-----|----------|
+| Fetch list | API Route | `app/api/budget/route.ts` |
+| Fetch single item | API Route | `app/api/budget/[id]/route.ts` |
+| Create item | Server Action | `app/actions/budget.ts` |
+| Update item | Server Action | `app/actions/budget.ts` |
+| Delete item | Server Action | `app/actions/budget.ts` |
 
 ## Additional Notes
 
