@@ -368,6 +368,145 @@ function MyComponent() {
 - Avoid tracking PII (Personally Identifiable Information) beyond what's already in user properties
 - Test events in development mode (PostHog debug mode is enabled in `instrumentation-client.ts`)
 
+## Data Fetching (TanStack Query)
+
+The website uses TanStack Query (React Query) for client-side data fetching with SSR hydration support.
+
+### Architecture Overview
+
+- **QueryProvider** wraps the app in the root layout (`app/[locale]/layout.tsx`)
+- **Query hooks** live in `src/hooks/` (e.g., `use-budget.ts`)
+- **Server-side fetch functions** live in `src/lib/` (e.g., `budget-queries.ts`)
+- **Query keys** are defined as factory functions for type-safe invalidation
+
+### Query Client Setup
+
+The query client factory is in `src/lib/query-client.ts`:
+- Creates a new client per request on the server
+- Reuses a singleton client on the browser (prevents React Suspense issues)
+- Default staleTime of 60 seconds to avoid immediate refetching after SSR
+
+### Creating Query Hooks
+
+```typescript
+// src/hooks/use-budget.ts
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+
+// Query key factory for type-safe invalidation
+export const budgetKeys = {
+  all: ["budget"] as const,
+  items: () => [...budgetKeys.all, "items"] as const,
+  summary: () => [...budgetKeys.all, "summary"] as const,
+};
+
+// Fetch function (runs on client)
+async function fetchBudgetItems() {
+  const response = await fetch("/api/budget");
+  if (!response.ok) throw new Error("fetch_failed");
+  return response.json();
+}
+
+// Query hook
+export function useBudgetItems() {
+  return useQuery({
+    queryKey: budgetKeys.items(),
+    queryFn: fetchBudgetItems,
+  });
+}
+
+// Invalidation hook for mutations
+export function useInvalidateBudget() {
+  const queryClient = useQueryClient();
+  return {
+    invalidateAll: () => queryClient.invalidateQueries({ queryKey: budgetKeys.all }),
+  };
+}
+```
+
+### Server-Side Prefetching with Hydration
+
+For SSR, prefetch data in server components and hydrate on the client:
+
+```typescript
+// app/[locale]/budget/page.tsx
+import { dehydrate, HydrationBoundary } from '@tanstack/react-query';
+import { getQueryClient } from '@/lib/query-client';
+import { budgetKeys } from '@/hooks/use-budget';
+import { fetchBudgetItemsServer } from '@/lib/budget-queries';
+
+export default async function BudgetPage() {
+  const queryClient = getQueryClient();
+
+  // Prefetch on server
+  await queryClient.prefetchQuery({
+    queryKey: budgetKeys.items(),
+    queryFn: fetchBudgetItemsServer,
+  });
+
+  return (
+    <HydrationBoundary state={dehydrate(queryClient)}>
+      <BudgetContent />
+    </HydrationBoundary>
+  );
+}
+```
+
+### Server-Side Fetch Functions
+
+Create server-side versions that use the database directly:
+
+```typescript
+// src/lib/budget-queries.ts
+import { auth } from "@/lib/auth";
+import { getDatabase, findBudgetItemsByWedding } from "@junea/database";
+
+export async function fetchBudgetItemsServer() {
+  const session = await auth();
+  if (!session?.user?.id) return { data: [], total: 0 };
+
+  const db = getDatabase();
+  // ... fetch from database
+  return { data: items, total: items.length };
+}
+```
+
+### Using Query Hooks in Components
+
+```typescript
+"use client";
+import { useBudgetItems, useInvalidateBudget } from "@/hooks/use-budget";
+
+export function BudgetList() {
+  const { data, isLoading, error } = useBudgetItems();
+  const { invalidateAll } = useInvalidateBudget();
+
+  if (isLoading) return <Loading />;
+  if (error) return <Error />;
+
+  return <List items={data.data} />;
+}
+```
+
+### Cache Invalidation After Mutations
+
+After a mutation (create, update, delete), invalidate relevant queries:
+
+```typescript
+async function handleSubmit() {
+  await createBudgetItem(data);
+  invalidateAll(); // Refetches both items and summary
+  onClose();
+}
+```
+
+### Best Practices
+
+- Use query key factories (`budgetKeys.items()`) for consistent, type-safe keys
+- Prefetch data server-side for pages with known data requirements
+- Create separate server-side fetch functions that access the database directly
+- Use `invalidateQueries` after mutations instead of key-based component remounting
+- Keep query hooks in `src/hooks/` organized by domain
+
 ## Environment Variables
 
 - **Local development:** Copy `.env.example` files to `.env.local` in the root and each service directory. The `.env.local` files are gitignored and should contain your local secrets.
