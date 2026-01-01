@@ -1,3 +1,4 @@
+import { Suspense } from 'react';
 import { ViewTransition } from 'react';
 import { setRequestLocale } from 'next-intl/server';
 import { GuestsHeader } from './_components/guests-header';
@@ -8,6 +9,16 @@ import { PageHeader } from './_components/page-header';
 type PageProps = {
   params: Promise<{ locale: string }>;
 };
+
+function GuestTableSkeleton() {
+  return (
+    <div className="rounded-2xl border border-[#E5DFD1] bg-cream-50 p-8">
+      <div className="flex items-center justify-center">
+        <div className="h-6 w-6 animate-spin rounded-full border-2 border-neutral-300 border-t-neutral-600" />
+      </div>
+    </div>
+  );
+}
 
 export default async function GuestsPage({ params }: PageProps) {
   const { locale } = await params;
@@ -21,7 +32,9 @@ export default async function GuestsPage({ params }: PageProps) {
         <div className="space-y-6">
           <GuestsHeader />
           <StatsOverview />
-          <GuestTable />
+          <Suspense fallback={<GuestTableSkeleton />}>
+            <GuestTable />
+          </Suspense>
         </div>
       </div>
     </ViewTransition>
