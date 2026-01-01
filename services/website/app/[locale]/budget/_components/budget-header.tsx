@@ -4,17 +4,9 @@ import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { BudgetItemModal } from './budget-item-modal';
 
-type BudgetHeaderProps = {
-  onItemCreated?: () => void;
-};
-
-export function BudgetHeader({ onItemCreated }: BudgetHeaderProps) {
+export function BudgetHeader() {
   const t = useTranslations('budget');
   const [isModalOpen, setIsModalOpen] = useState(false);
-
-  function handleSuccess() {
-    onItemCreated?.();
-  }
 
   return (
     <>
@@ -39,10 +31,7 @@ export function BudgetHeader({ onItemCreated }: BudgetHeaderProps) {
       <BudgetItemModal
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
-        onSuccess={handleSuccess}
       />
     </>
   );
 }
-
-

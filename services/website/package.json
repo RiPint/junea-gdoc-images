@@ -23,7 +23,7 @@
     "@dnd-kit/sortable": "^10.0.0",
     "@dnd-kit/utilities": "^3.2.2",
     "@junea/database": "workspace:*",
-    "@tanstack/react-query": "^5.62.11",
+    "@tanstack/react-query": "^5.90.16",
     "material-symbols": "^0.40.0",
     "next": "^16.0.0",
     "next-auth": "beta",
@@ -37,6 +37,7 @@
     "@axe-core/playwright": "^4.11.0",
     "@playwright/test": "1.54.1",
     "@tailwindcss/postcss": "^4.0.0",
+    "@tanstack/react-query-devtools": "^5.91.2",
     "tailwindcss": "^4.0.0"
   }
 }

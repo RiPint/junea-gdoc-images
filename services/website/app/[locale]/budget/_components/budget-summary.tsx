@@ -1,40 +1,11 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
-
-type BudgetSummary = {
-  totalEstimated: number;
-  totalPaid: number;
-  totalRemaining: number;
-  itemCount: number;
-};
+import { useBudgetSummary } from "@/hooks/use-budget";
 
 export function BudgetSummary() {
   const t = useTranslations("budget");
-  const [summary, setSummary] = useState<BudgetSummary | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
-
-  useEffect(() => {
-    async function fetchSummary() {
-      try {
-        const response = await fetch("/api/budget/summary");
-
-        if (!response.ok) {
-          throw new Error("Failed to fetch budget summary");
-        }
-
-        const data: BudgetSummary = await response.json();
-        setSummary(data);
-      } catch (err) {
-        console.error("Error fetching budget summary:", err);
-      } finally {
-        setIsLoading(false);
-      }
-    }
-
-    fetchSummary();
-  }, []);
+  const { data: summary, isLoading } = useBudgetSummary();
 
   function formatCurrency(amount: number) {
     return (

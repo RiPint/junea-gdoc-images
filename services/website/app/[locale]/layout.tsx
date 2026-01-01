@@ -8,6 +8,7 @@ import { notFound } from 'next/navigation';
 import { routing } from '@/i18n/routing';
 import { AppSidebarLayout } from '@/components/layout/app-sidebar-layout';
 import { ThemeProvider } from '@/components/theme-provider/theme-provider';
+import { QueryProvider } from '@/providers/query-provider';
 import "../globals.css";
 
 export function generateStaticParams() {
@@ -78,14 +79,16 @@ export default async function LocaleLayout({
       </head>
       <body>
         <SessionProvider>
-          <NextIntlClientProvider messages={messages}>
-            <ThemeProvider>
-              <PostHogIdentifier />
-              <AppSidebarLayout>
-                {children}
-              </AppSidebarLayout>
-            </ThemeProvider>
-          </NextIntlClientProvider>
+          <QueryProvider>
+            <NextIntlClientProvider messages={messages}>
+              <ThemeProvider>
+                <PostHogIdentifier />
+                <AppSidebarLayout>
+                  {children}
+                </AppSidebarLayout>
+              </ThemeProvider>
+            </NextIntlClientProvider>
+          </QueryProvider>
         </SessionProvider>
       </body>
     </html>

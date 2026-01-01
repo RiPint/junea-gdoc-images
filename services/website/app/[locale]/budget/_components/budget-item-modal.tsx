@@ -3,18 +3,19 @@
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { createBudgetItem } from "../../../actions/budget";
+import { useInvalidateBudget } from "@/hooks/use-budget";
 import type { BudgetItemStatus } from "@junea/database";
 
 type BudgetItemModalProps = {
   isOpen: boolean;
   onClose: () => void;
-  onSuccess: () => void;
 };
 
-export function BudgetItemModal({ isOpen, onClose, onSuccess }: BudgetItemModalProps) {
+export function BudgetItemModal({ isOpen, onClose }: BudgetItemModalProps) {
   const t = useTranslations("budget");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const { invalidateAll } = useInvalidateBudget();
 
   const [formData, setFormData] = useState({
     title: "",
@@ -58,7 +59,7 @@ export function BudgetItemModal({ isOpen, onClose, onSuccess }: BudgetItemModalP
         dueDate: "",
       });
 
-      onSuccess();
+      invalidateAll();
       onClose();
     } catch (err) {
       setError(err instanceof Error ? err.message : t("errors.generic"));

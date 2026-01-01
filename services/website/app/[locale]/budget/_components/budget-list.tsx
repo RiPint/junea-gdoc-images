@@ -1,50 +1,13 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
-import type { BudgetItemStatus } from "@junea/database";
-
-type BudgetItem = {
-  id: number;
-  title: string;
-  vendor?: string | null;
-  currentAmount: number;
-  totalAmount: number;
-  status: BudgetItemStatus;
-  percentage: number;
-};
-
-type BudgetResponse = {
-  data: BudgetItem[];
-  total: number;
-};
+import { useBudgetItems } from "@/hooks/use-budget";
 
 export function BudgetList() {
   const t = useTranslations("budget");
-  const [items, setItems] = useState<BudgetItem[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const { data, isLoading, error } = useBudgetItems();
 
-  useEffect(() => {
-    async function fetchBudgetItems() {
-      try {
-        const response = await fetch("/api/budget");
-
-        if (!response.ok) {
-          throw new Error("fetch_failed");
-        }
-
-        const data: BudgetResponse = await response.json();
-        setItems(data.data);
-      } catch (err) {
-        setError(err instanceof Error ? err.message : "generic");
-      } finally {
-        setIsLoading(false);
-      }
-    }
-
-    fetchBudgetItems();
-  }, []);
+  const items = data?.data ?? [];
 
   const statusStyles = {
     deposit_paid: "bg-[#FAE19E] text-[#BA8100]",
@@ -80,9 +43,10 @@ export function BudgetList() {
   }
 
   if (error) {
+    const errorKey = error instanceof Error ? error.message : "generic";
     return (
       <div className="rounded-2xl border border-red-200 bg-red-50 p-4 text-red-600">
-        {t(`errors.${error}`)}
+        {t(`errors.${errorKey}`)}
       </div>
     );
   }
