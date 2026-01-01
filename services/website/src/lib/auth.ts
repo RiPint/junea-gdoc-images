@@ -1,5 +1,7 @@
 import NextAuth from 'next-auth';
+import Credentials from 'next-auth/providers/credentials';
 import type { NextAuthConfig } from 'next-auth';
+import { authenticateUser } from './authentik-client';
 
 // Determine if we should use secure cookies (HTTPS)
 // AUTH_URL starting with https:// means we're behind HTTPS
@@ -76,6 +78,7 @@ const authConfig: NextAuthConfig = {
     },
   },
   providers: [
+    // OIDC provider for OAuth flow (kept as fallback)
     {
       id: 'authentik',
       name: 'Authentik',
@@ -99,7 +102,40 @@ const authConfig: NextAuthConfig = {
         };
       },
     },
+    // Credentials provider for custom login form
+    Credentials({
+      id: 'credentials',
+      name: 'Email and Password',
+      credentials: {
+        email: { label: 'Email', type: 'email' },
+        password: { label: 'Password', type: 'password' },
+      },
+      async authorize(credentials) {
+        if (!credentials?.email || !credentials?.password) {
+          return null;
+        }
+
+        const result = await authenticateUser(
+          credentials.email as string,
+          credentials.password as string
+        );
+
+        if (!result.success || !result.user) {
+          return null;
+        }
+
+        return {
+          id: String(result.user.pk),
+          email: result.user.email,
+          name: result.user.name,
+        };
+      },
+    }),
   ],
+  pages: {
+    signIn: '/login',
+    error: '/login',
+  },
   callbacks: {
     // Authorize callback for middleware protection
     authorized({ auth, request }) {

@@ -19,6 +19,9 @@ const protectedRoutes = [
   '/seating-plan',
 ];
 
+// Auth routes that should redirect to dashboard if already logged in
+const authRoutes = ['/login', '/register', '/forgot-password', '/reset-password'];
+
 function getRouteWithoutLocale(pathname: string): string {
   if (pathname.startsWith('/en')) {
     return pathname.slice(3) || '/';
@@ -36,6 +39,15 @@ function isProtectedRoute(pathname: string): boolean {
   );
 }
 
+function isAuthRoute(pathname: string): boolean {
+  const route = getRouteWithoutLocale(pathname);
+  return authRoutes.some((authRoute) => route.startsWith(authRoute));
+}
+
+function getLocaleFromPath(pathname: string): string {
+  return pathname.startsWith('/en') ? 'en' : 'fr';
+}
+
 export default async function middleware(request: NextRequest) {
   const pathname = request.nextUrl.pathname;
 
@@ -50,18 +62,27 @@ export default async function middleware(request: NextRequest) {
     return NextResponse.next();
   }
 
+  const token = await getToken({
+    req: request,
+    secret: process.env.AUTH_SECRET,
+  });
+
   // Check if user is authenticated for protected routes
   if (isProtectedRoute(pathname)) {
-    const token = await getToken({
-      req: request,
-      secret: process.env.AUTH_SECRET,
-    });
-
     if (!token) {
-      const signInUrl = new URL('/api/auth/signin', request.url);
+      const locale = getLocaleFromPath(pathname);
+      const loginPath = locale === 'en' ? '/en/login' : '/login';
+      const signInUrl = new URL(loginPath, request.url);
       signInUrl.searchParams.set('callbackUrl', request.url);
       return NextResponse.redirect(signInUrl);
     }
+  }
+
+  // Redirect authenticated users away from auth pages
+  if (isAuthRoute(pathname) && token) {
+    const locale = getLocaleFromPath(pathname);
+    const dashboardPath = locale === 'en' ? '/en/dashboard' : '/dashboard';
+    return NextResponse.redirect(new URL(dashboardPath, request.url));
   }
 
   // Let next-intl handle all i18n routing
