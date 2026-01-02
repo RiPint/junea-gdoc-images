@@ -1,25 +1,87 @@
-import { Suspense, ViewTransition } from "react";
-import { getTranslations, setRequestLocale } from 'next-intl/server';
-import { ViewTransitionLink } from '@/components/view-transition-link/view-transition-link';
-import { LocaleSwitcher } from '@/components/locale-switcher/locale-switcher';
-import { ThemeSwitcher } from '@/components/theme-switcher/theme-switcher';
-import { AuthControls } from './_components/auth-controls/auth-controls';
+import { Suspense } from "react";
+import { setRequestLocale } from "next-intl/server";
+import { DashboardHeader } from "./_components/dashboard-header/dashboard-header";
+import { DashboardStats } from "./_components/dashboard-stats/dashboard-stats";
+import { ResponseSummary } from "./_components/response-summary/response-summary";
+import { CagnotteSection } from "./_components/cagnotte-section/cagnotte-section";
+import { NextStepsSection } from "./_components/next-steps-section/next-steps-section";
+import { TodoSidebar } from "./_components/todo-sidebar/todo-sidebar";
+import { Link } from "@/i18n/routing";
 
-async function WelcomeMessage() {
-  const t = await getTranslations('common');
+function DashboardSkeleton() {
+  return (
+    <div className="flex h-full w-full animate-pulse gap-4 p-4">
+      <div className="flex-1 space-y-4">
+        <div className="h-[296px] rounded-2xl bg-cream-100" />
+        <div className="h-[400px] rounded-2xl bg-cream-100" />
+      </div>
+      <div className="h-[431px] w-[342px] rounded-2xl bg-neutral-700" />
+    </div>
+  );
+}
+
+function DashboardContent() {
+  // In real implementation, this would come from user's wedding data
+  const weddingData = {
+    coupleName: "Yohan & Léa",
+    weddingDate: new Date("2026-07-11"),
+    location: "Provence",
+  };
 
   return (
-    <div className="space-y-4 text-center">
-      <ViewTransition name="welcome-title">
-        <h1 className="text-4xl font-bold text-slate-900 dark:text-slate-100">
-          {t('welcome')}
-        </h1>
-      </ViewTransition>
-      <ViewTransition name="welcome-subtitle">
-        <p className="text-lg text-slate-600 dark:text-slate-400">
-          {t('loading')}
-        </p>
-      </ViewTransition>
+    <div className="flex min-h-full flex-1 flex-col gap-4 p-4">
+      {/* Header Section */}
+      <DashboardHeader
+        coupleName={weddingData.coupleName}
+        weddingDate={weddingData.weddingDate}
+        location={weddingData.location}
+      />
+
+      {/* Main Dashboard Cards */}
+      <div className="flex gap-4">
+        {/* Left Column - Tableau de bord */}
+        <div className="flex flex-1 flex-col gap-5 rounded-2xl bg-cream-50 p-5">
+          {/* Section Header */}
+          <div className="flex items-start justify-between">
+            <div className="flex flex-col gap-1">
+              <h4 className="text-[25px] font-bold leading-[120%] tracking-[-0.03em] text-neutral-700">
+                Tableau de bord
+              </h4>
+              <p className="text-xs tracking-[-0.02em] text-black">
+                Ensemble des données de votre mariage
+              </p>
+            </div>
+            <Link
+              href="/guests"
+              className="flex items-center gap-0.5 rounded-2xl px-3 py-4 text-xs tracking-[-0.02em] text-neutral-400"
+            >
+              Gérer mes invités
+              <span className="material-symbols-outlined -rotate-90 text-xs text-neutral-400">
+                keyboard_arrow_down
+              </span>
+            </Link>
+          </div>
+
+          {/* Stats Cards */}
+          <DashboardStats />
+
+          {/* Response Summary */}
+          <ResponseSummary />
+        </div>
+
+        {/* Right Column - Todo Sidebar */}
+        <TodoSidebar />
+      </div>
+
+      {/* Bottom Row - Cagnotte and Next Steps */}
+      <div className="flex flex-1 gap-4">
+        <div className="flex flex-1">
+          <CagnotteSection />
+        </div>
+        <div className="flex flex-1">
+          <NextStepsSection />
+        </div>
+      </div>
     </div>
   );
 }
@@ -34,36 +96,8 @@ export default async function HomePage({ params }: PageProps) {
   setRequestLocale(locale);
 
   return (
-    <ViewTransition>
-      <main className="mx-auto flex max-w-3xl flex-col gap-12 px-6 py-20">
-        <div className="space-y-4 rounded-lg bg-white p-6 shadow dark:bg-slate-800 dark:shadow-slate-900/50">
-          <p className="text-sm text-slate-600 dark:text-slate-400">
-            Debug: Current locale = <strong className="text-slate-900 dark:text-slate-100" data-testid="current-locale">{locale}</strong>
-          </p>
-        </div>
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <LocaleSwitcher />
-            <ThemeSwitcher />
-          </div>
-          <Suspense fallback={<div className="h-10 w-24 animate-pulse rounded-lg bg-slate-200 dark:bg-slate-700" />}>
-            <AuthControls />
-          </Suspense>
-        </div>
-        <Suspense fallback={<div className="h-8 w-48 animate-pulse rounded-lg bg-slate-200 dark:bg-slate-700" />}>
-          <WelcomeMessage />
-        </Suspense>
-
-        <ViewTransition name="cta-button">
-          <ViewTransitionLink
-            href="/about"
-            className="inline-block rounded-lg bg-blue-600 px-6 py-3 text-center font-medium text-white transition-colors hover:bg-blue-700 dark:bg-blue-500 dark:hover:bg-blue-600"
-          >
-            Go to About page &rarr;
-          </ViewTransitionLink>
-        </ViewTransition>
-      </main>
-    </ViewTransition>
+    <Suspense fallback={<DashboardSkeleton />}>
+      <DashboardContent />
+    </Suspense>
   );
 }
-
