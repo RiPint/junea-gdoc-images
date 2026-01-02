@@ -82,14 +82,18 @@ export function GuestTable() {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const [sortConfig, setSortConfig] = useState<{ key: string; direction: 'asc' | 'desc' } | null>(null);
+  const [sortConfig, setSortConfig] = useState<{ key: string; direction: 'asc' | 'desc' } | null>(() => {
+    const sort = searchParams.get('sort');
+    const order = searchParams.get('order') as 'asc' | 'desc' | null;
+    return sort && order ? { key: sort, direction: order } : null;
+  });
   const [searchQuery, setSearchQuery] = useState(searchParams.get('q') || '');
   const [showFilterModal, setShowFilterModal] = useState(false);
   const [filterPosition, setFilterPosition] = useState({ top: 0, left: 0 });
-  const [activeFilters, setActiveFilters] = useState<{ status: string[]; menu: string[] }>({
-    status: [],
-    menu: []
-  });
+  const [activeFilters, setActiveFilters] = useState<{ status: string[]; menu: string[] }>(() => ({
+    status: searchParams.get('status')?.split(',').filter(Boolean) ?? [],
+    menu: searchParams.get('menu')?.split(',').filter(Boolean) ?? [],
+  }));
   const [editingGuest, setEditingGuest] = useState<ExtendedGuest | null>(null);
   const [selectedIds, setSelectedIds] = useState<Set<number>>(new Set());
   const filterButtonRef = useRef<HTMLButtonElement>(null);
