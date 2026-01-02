@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState, useMemo, useRef, useEffect } from "react";
 import { useTranslations } from "next-intl";
 import { useBudgetItems } from "@/hooks/use-budget";
 import { PaymentDrawer } from "./payment-drawer/payment-drawer";
@@ -9,8 +9,23 @@ export function BudgetList() {
   const t = useTranslations("budget");
   const { data, isLoading, error } = useBudgetItems();
   const [selectedItemId, setSelectedItemId] = useState<number | null>(null);
+  const [menuOpenId, setMenuOpenId] = useState<number | null>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
 
   const items = useMemo(() => data?.data ?? [], [data?.data]);
+
+  // Close menu when clicking outside
+  useEffect(() => {
+    function handleClickOutside(event: MouseEvent) {
+      if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
+        setMenuOpenId(null);
+      }
+    }
+    if (menuOpenId !== null) {
+      document.addEventListener("mousedown", handleClickOutside);
+    }
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, [menuOpenId]);
 
   // Derive selected item from items array
   const selectedItem = useMemo(() => {
@@ -107,7 +122,8 @@ export function BudgetList() {
                 items.map((item) => (
                   <tr
                     key={item.id}
-                    className="group bg-[#FFFCF5] transition-colors hover:bg-[#F6F2E9]"
+                    className="group cursor-pointer bg-[#FFFCF5] transition-colors hover:bg-[#F6F2E9]"
+                    onClick={() => setSelectedItemId(item.id)}
                   >
                     <td className="px-4 py-3">
                       <span className="font-medium text-neutral-900">
@@ -131,11 +147,7 @@ export function BudgetList() {
                         </span>
                       </div>
                     </td>
-                    <td
-                      className="cursor-pointer px-4 py-3 transition-colors hover:bg-cream-100"
-                      onClick={() => setSelectedItemId(item.id)}
-                      title={t("payments.view")}
-                    >
+                    <td className="px-4 py-3">
                       <div className="flex items-center gap-3">
                         <div className="h-2 flex-1 overflow-hidden rounded-full bg-[#F6F2E9]">
                           <div
@@ -149,14 +161,37 @@ export function BudgetList() {
                       </div>
                     </td>
                     <td className="px-4 py-3">
-                      <button
-                        className="text-neutral-400 opacity-0 transition-opacity hover:text-neutral-600 group-hover:opacity-100"
-                        title={t("modify")}
-                      >
-                        <span className="material-symbols-outlined">
-                          more_horiz
-                        </span>
-                      </button>
+                      <div className="relative" ref={menuOpenId === item.id ? menuRef : null}>
+                        <button
+                          className="text-neutral-400 opacity-0 transition-opacity hover:text-neutral-600 group-hover:opacity-100"
+                          title={t("modify")}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setMenuOpenId(menuOpenId === item.id ? null : item.id);
+                          }}
+                        >
+                          <span className="material-symbols-outlined">
+                            more_horiz
+                          </span>
+                        </button>
+                        {menuOpenId === item.id && (
+                          <div className="absolute right-0 top-full z-10 mt-1 min-w-[160px] rounded-lg border border-[#E5DFD1] bg-white py-1 shadow-medium">
+                            <button
+                              className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm text-neutral-700 hover:bg-cream-50"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setSelectedItemId(item.id);
+                                setMenuOpenId(null);
+                              }}
+                            >
+                              <span className="material-symbols-outlined text-[18px]">
+                                payments
+                              </span>
+                              {t("payments.view")}
+                            </button>
+                          </div>
+                        )}
+                      </div>
                     </td>
                   </tr>
                 ))
