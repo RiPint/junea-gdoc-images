@@ -39,6 +39,7 @@ export type BudgetSummaryData = {
 export const budgetKeys = {
   all: ["budget"] as const,
   items: () => [...budgetKeys.all, "items"] as const,
+  item: (id: number) => [...budgetKeys.all, "item", id] as const,
   summary: () => [...budgetKeys.all, "summary"] as const,
 };
 
@@ -63,6 +64,16 @@ async function fetchBudgetSummary(): Promise<BudgetSummaryData> {
   return response.json();
 }
 
+async function fetchBudgetItem(id: number): Promise<BudgetItem> {
+  const response = await fetch(`/api/budget/${id}`);
+
+  if (!response.ok) {
+    throw new Error("Failed to fetch budget item");
+  }
+
+  return response.json();
+}
+
 // Hooks
 export function useBudgetItems() {
   return useQuery({
@@ -75,6 +86,13 @@ export function useBudgetSummary() {
   return useQuery({
     queryKey: budgetKeys.summary(),
     queryFn: fetchBudgetSummary,
+  });
+}
+
+export function useBudgetItem(id: number) {
+  return useQuery({
+    queryKey: budgetKeys.item(id),
+    queryFn: () => fetchBudgetItem(id),
   });
 }
 

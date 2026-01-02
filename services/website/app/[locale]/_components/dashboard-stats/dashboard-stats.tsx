@@ -1,3 +1,5 @@
+import { BudgetCard } from "./budget-card";
+
 type StatCardProps = {
   icon: string;
   label: string;
@@ -25,7 +27,6 @@ function StatCard({
       )}
 
       <div className="relative flex flex-col gap-2.5 p-4">
-        {/* Top row - Icon and menu */}
         <div className="flex items-center justify-between">
           <span className="material-symbols-outlined text-xl text-neutral-700">
             {icon}
@@ -40,7 +41,6 @@ function StatCard({
           </button>
         </div>
 
-        {/* Content */}
         <div className="flex flex-col gap-0.5">
           <span className="text-sm font-medium tracking-[-0.02em] text-neutral-700">
             {label}
@@ -78,12 +78,7 @@ export function DashboardStats() {
         change={100}
         variant="gradient"
       />
-      <StatCard
-        icon="payments"
-        label="Budget engagé"
-        value="18 456 €"
-        change={100}
-      />
+      <BudgetCard />
       <StatCard
         icon="handshake"
         label="Prestataires bloqués"

@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { ViewTransition } from "react";
 import { setRequestLocale } from "next-intl/server";
 import { DashboardHeader } from "./_components/dashboard-header/dashboard-header";
 import { DashboardStats } from "./_components/dashboard-stats/dashboard-stats";
@@ -96,8 +97,10 @@ export default async function HomePage({ params }: PageProps) {
   setRequestLocale(locale);
 
   return (
-    <Suspense fallback={<DashboardSkeleton />}>
-      <DashboardContent />
-    </Suspense>
+    <ViewTransition>
+      <Suspense fallback={<DashboardSkeleton />}>
+        <DashboardContent />
+      </Suspense>
+    </ViewTransition>
   );
 }

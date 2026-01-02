@@ -68,16 +68,18 @@ export function GuestsHeader({ onGuestAdded }: { onGuestAdded?: () => void }) {
             {t('subtitle')}
           </p>
         </div>
-        
-        <button
-          ref={buttonRef}
-          type="button"
-          onClick={() => setShowDropdown(!showDropdown)}
-          className="flex h-10 w-10 items-center justify-center rounded-full bg-neutral-900 text-white transition-colors hover:bg-neutral-800"
-          title={t('actions.add')}
-        >
-          <span className="material-symbols-outlined text-[20px]">add</span>
-        </button>
+
+        <div>
+          <button
+            ref={buttonRef}
+            type="button"
+            onClick={() => setShowDropdown(!showDropdown)}
+            className="flex h-10 w-10 items-center justify-center rounded-full bg-neutral-900 text-white transition-colors hover:bg-neutral-800"
+            title={t('actions.add')}
+          >
+            <span className="material-symbols-outlined text-[20px]">add</span>
+          </button>
+        </div>
       </div>
 
       {showDropdown && createPortal(

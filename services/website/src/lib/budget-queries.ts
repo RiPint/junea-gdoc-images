@@ -1,11 +1,12 @@
 import { auth } from "@/lib/auth";
 import {
   getDatabase,
+  findBudgetItemById,
   findBudgetItemsByWedding,
   findWeddingsByOrganizer,
   getBudgetSummary,
 } from "@junea/database";
-import type { BudgetItemsResponse, BudgetSummaryData } from "@/hooks/use-budget";
+import type { BudgetItem, BudgetItemsResponse, BudgetSummaryData } from "@/hooks/use-budget";
 
 export async function fetchBudgetItemsServer(): Promise<BudgetItemsResponse> {
   const session = await auth();
@@ -85,4 +86,46 @@ export async function fetchBudgetSummaryServer(): Promise<BudgetSummaryData> {
 
   const weddingId = weddings[0].id;
   return getBudgetSummary(db, weddingId);
+}
+
+export async function fetchBudgetItemByIdServer(id: number): Promise<BudgetItem | null> {
+  const session = await auth();
+
+  if (!session?.user?.id) {
+    return null;
+  }
+
+  const db = getDatabase();
+  const item = await findBudgetItemById(db, id);
+
+  if (!item) {
+    return null;
+  }
+
+  const paidAmount = item.payments.reduce(
+    (sum, payment) => sum + payment.amount,
+    0
+  );
+  const totalAmount = item.estimatedAmount ?? 0;
+  const percentage =
+    totalAmount > 0 ? Math.round((paidAmount / totalAmount) * 100) : 0;
+
+  return {
+    id: item.id,
+    title: item.title,
+    vendor: item.vendor,
+    currentAmount: paidAmount,
+    totalAmount,
+    status: item.status,
+    percentage,
+    payments: item.payments.map((payment) => ({
+      id: payment.id,
+      budgetItemId: payment.budgetItemId,
+      amount: payment.amount,
+      paidAt: payment.paidAt.toISOString(),
+      method: payment.method,
+      reference: payment.reference,
+      notes: payment.notes,
+    })),
+  };
 }
