@@ -2,19 +2,12 @@
 
 import { useTranslations, useLocale } from "next-intl";
 import { useBudgetSummary } from "@/hooks/use-budget";
+import { formatCurrency } from "@/lib/format";
 
 export function BudgetSummary() {
   const t = useTranslations("budget");
   const locale = useLocale();
   const { data: summary, isLoading } = useBudgetSummary();
-
-  function formatCurrency(amount: number) {
-    const hasDecimals = amount % 1 !== 0;
-    return amount.toLocaleString(locale, {
-      minimumFractionDigits: 0,
-      maximumFractionDigits: hasDecimals ? 2 : 0
-    }) + " €";
-  }
 
   const totalEstimated = summary?.totalEstimated ?? 0;
   const totalPaid = summary?.totalPaid ?? 0;
@@ -57,7 +50,7 @@ export function BudgetSummary() {
 
         <div className="flex w-full flex-col items-center gap-2">
           <h4 className="font-heading text-[32px] font-bold leading-[130%] tracking-[-0.03em] text-neutral-900">
-            {formatCurrency(totalEstimated)}
+            {formatCurrency(totalEstimated, locale)}
           </h4>
         </div>
 
@@ -96,14 +89,14 @@ export function BudgetSummary() {
         <div className="flex w-full gap-4 border-t border-cream-100 pt-4">
           <div className="flex flex-1 flex-col items-center gap-1">
             <span className="font-heading text-2xl font-bold text-neutral-900">
-              {formatCurrency(totalPaid)}
+              {formatCurrency(totalPaid, locale)}
             </span>
             <span className="text-xs text-neutral-400">{t("total.paid")}</span>
           </div>
           <div className="h-full w-px bg-cream-100" />
           <div className="flex flex-1 flex-col items-center gap-1">
             <span className="font-heading text-base font-bold text-neutral-900">
-              {formatCurrency(totalRemaining)}
+              {formatCurrency(totalRemaining, locale)}
             </span>
             <span className="text-xs text-neutral-400">
               {t("total.remaining")}

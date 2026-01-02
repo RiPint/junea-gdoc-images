@@ -3,6 +3,7 @@
 import { useTranslations, useLocale } from "next-intl";
 import { useRouter } from "@/i18n/routing";
 import { useBudgetItem } from "@/hooks/use-budget";
+import { formatCurrency } from "@/lib/format";
 import { PaymentList } from "../payment-list/payment-list";
 import { PaymentForm } from "../payment-form/payment-form";
 
@@ -15,14 +16,6 @@ export function PaymentDrawerContent({ budgetItemId }: PaymentDrawerContentProps
   const locale = useLocale();
   const router = useRouter();
   const { data: budgetItem, isLoading } = useBudgetItem(budgetItemId);
-
-  function formatCurrency(amount: number) {
-    const hasDecimals = amount % 1 !== 0;
-    return amount.toLocaleString(locale, {
-      minimumFractionDigits: 0,
-      maximumFractionDigits: hasDecimals ? 2 : 0
-    }) + " €";
-  }
 
   function handleClose() {
     router.back();
@@ -65,10 +58,10 @@ export function PaymentDrawerContent({ budgetItemId }: PaymentDrawerContentProps
             ) : (
               <div className="text-right">
                 <span className="text-lg font-bold text-neutral-900">
-                  {formatCurrency(budgetItem?.currentAmount ?? 0)}
+                  {formatCurrency(budgetItem?.currentAmount ?? 0, locale)}
                 </span>
                 <span className="ml-1 text-sm text-neutral-400">
-                  {t("of_total")} {formatCurrency(budgetItem?.totalAmount ?? 0)}
+                  {t("of_total")} {formatCurrency(budgetItem?.totalAmount ?? 0, locale)}
                 </span>
               </div>
             )}

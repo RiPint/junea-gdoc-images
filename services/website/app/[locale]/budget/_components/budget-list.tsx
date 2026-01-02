@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 import { useTranslations, useLocale } from "next-intl";
 import { Link } from "@/i18n/routing";
 import { useBudgetItems } from "@/hooks/use-budget";
+import { formatCurrency } from "@/lib/format";
 import type { BudgetItemStatus } from "@junea/database";
 
 type MenuPosition = { top: number; left: number };
@@ -93,14 +94,6 @@ export function BudgetList() {
     pending: t("pending"),
     to_pay: t("to_pay"),
   };
-
-  function formatCurrency(amount: number) {
-    const hasDecimals = amount % 1 !== 0;
-    return amount.toLocaleString(locale, {
-      minimumFractionDigits: 0,
-      maximumFractionDigits: hasDecimals ? 2 : 0
-    }) + " €";
-  }
 
   if (isLoading) {
     return (
@@ -199,10 +192,10 @@ export function BudgetList() {
                       <Link href={`/budget/items/${item.id}/payments`}>
                         <div className="flex items-baseline gap-1">
                           <span className="font-bold text-neutral-900">
-                            {formatCurrency(item.currentAmount)}
+                            {formatCurrency(item.currentAmount, locale)}
                           </span>
                           <span className="text-neutral-400">
-                            / {item.totalAmount ? formatCurrency(item.totalAmount) : "-"}
+                            / {item.totalAmount ? formatCurrency(item.totalAmount, locale) : "-"}
                           </span>
                         </div>
                       </Link>

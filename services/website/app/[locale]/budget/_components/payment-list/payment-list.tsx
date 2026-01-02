@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useTranslations, useLocale } from "next-intl";
 import { deletePayment } from "../../../../actions/budget";
 import { useInvalidateBudget, type Payment } from "@/hooks/use-budget";
+import { formatCurrency } from "@/lib/format";
 
 type PaymentListProps = {
   payments: Payment[];
@@ -16,14 +17,6 @@ export function PaymentList({ payments, budgetItemId }: PaymentListProps) {
   const locale = useLocale();
   const [deletingId, setDeletingId] = useState<number | null>(null);
   const { invalidateAll } = useInvalidateBudget();
-
-  function formatCurrency(amount: number) {
-    const hasDecimals = amount % 1 !== 0;
-    return amount.toLocaleString(locale, {
-      minimumFractionDigits: 0,
-      maximumFractionDigits: hasDecimals ? 2 : 0
-    }) + " €";
-  }
 
   function formatDate(dateString: string) {
     const date = new Date(dateString);
@@ -80,7 +73,7 @@ export function PaymentList({ payments, budgetItemId }: PaymentListProps) {
             <div className="flex-1">
               <div className="flex items-center gap-3">
                 <span className="font-medium text-neutral-900">
-                  {formatCurrency(payment.amount)}
+                  {formatCurrency(payment.amount, locale)}
                 </span>
                 <span className="text-xs text-neutral-400">
                   {formatDate(payment.paidAt)}

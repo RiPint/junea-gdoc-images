@@ -2,18 +2,11 @@
 
 import { useLocale } from "next-intl";
 import { useBudgetSummary } from "@/hooks/use-budget";
+import { formatCurrency } from "@/lib/format";
 
 export function BudgetCard() {
   const locale = useLocale();
   const { data: budgetSummary, isLoading } = useBudgetSummary();
-
-  function formatCurrency(amount: number) {
-    const hasDecimals = amount % 1 !== 0;
-    return amount.toLocaleString(locale, {
-      minimumFractionDigits: 0,
-      maximumFractionDigits: hasDecimals ? 2 : 0
-    }) + " €";
-  }
   const totalBudget = budgetSummary?.totalEstimated ?? 0;
 
   return (
@@ -45,7 +38,7 @@ export function BudgetCard() {
               <div className="h-10 w-24 animate-pulse rounded bg-cream-50" />
             ) : (
               <span className="text-[32px] font-bold leading-[130%] tracking-[-0.03em] text-neutral-700">
-                {formatCurrency(totalBudget)}
+                {formatCurrency(totalBudget, locale)}
               </span>
             )}
           </div>
