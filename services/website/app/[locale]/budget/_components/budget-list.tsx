@@ -4,7 +4,7 @@ import { useState, useMemo, useRef, useEffect } from "react";
 import { createPortal } from "react-dom";
 import { useTranslations, useLocale } from "next-intl";
 import { Link, useRouter } from "@/i18n/routing";
-import { useBudgetItems, useInvalidateBudget } from "@/hooks/use-budget";
+import { useBudgetItems, useOptimisticBudgetUpdate } from "@/hooks/use-budget";
 import { formatCurrency } from "@/lib/format";
 import { updateBudgetItem } from "@actions/budget";
 import type { BudgetItemStatus } from "@junea/database";
@@ -21,7 +21,7 @@ export function BudgetList() {
   const locale = useLocale();
   const router = useRouter();
   const { data, isLoading, error } = useBudgetItems();
-  const { invalidateAll } = useInvalidateBudget();
+  const { updateItemStatus } = useOptimisticBudgetUpdate();
   const [menuOpenId, setMenuOpenId] = useState<number | null>(null);
   const [menuPosition, setMenuPosition] = useState<MenuPosition | null>(null);
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
@@ -87,10 +87,12 @@ export function BudgetList() {
   }
 
   async function handleStatusChange(itemId: number, newStatus: BudgetItemStatus) {
+    // Optimistic update - instantly update the UI
+    updateItemStatus(itemId, newStatus);
+    setMenuOpenId(null);
+
     try {
       await updateBudgetItem(itemId, { status: newStatus });
-      invalidateAll();
-      setMenuOpenId(null);
     } catch (err) {
       console.error("Failed to update status:", err);
     }

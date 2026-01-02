@@ -105,3 +105,28 @@ export function useInvalidateBudget() {
     invalidateSummary: () => queryClient.invalidateQueries({ queryKey: budgetKeys.summary() }),
   };
 }
+
+export function useOptimisticBudgetUpdate() {
+  const queryClient = useQueryClient();
+
+  return {
+    updateItemStatus: (itemId: number, newStatus: BudgetItemStatus) => {
+      // Update the items list cache
+      queryClient.setQueryData<BudgetItemsResponse>(budgetKeys.items(), (old) => {
+        if (!old) return old;
+        return {
+          ...old,
+          data: old.data.map((item) =>
+            item.id === itemId ? { ...item, status: newStatus } : item
+          ),
+        };
+      });
+
+      // Update the single item cache
+      queryClient.setQueryData<BudgetItem>(budgetKeys.item(itemId), (old) => {
+        if (!old) return old;
+        return { ...old, status: newStatus };
+      });
+    },
+  };
+}
