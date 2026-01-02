@@ -98,6 +98,11 @@ export function useInvalidateGuests() {
   };
 }
 
+// Helper to check if a query is a guest list query
+function isGuestListQuery(queryKey: readonly unknown[]): boolean {
+  return queryKey.length >= 2 && queryKey[0] === "guests" && queryKey[1] === "list";
+}
+
 export function useOptimisticGuestUpdate() {
   const queryClient = useQueryClient();
 
@@ -105,7 +110,7 @@ export function useOptimisticGuestUpdate() {
     updateGuest: (guestId: number, updates: Partial<ExtendedGuest>) => {
       // Update all list queries that might contain this guest
       queryClient.setQueriesData<GuestsResponse>(
-        { queryKey: [...guestKeys.all, "list"] },
+        { predicate: (query) => isGuestListQuery(query.queryKey) },
         (old) => {
           if (!old) return old;
           return {
@@ -121,7 +126,7 @@ export function useOptimisticGuestUpdate() {
     removeGuest: (guestId: number) => {
       // Remove from all list queries
       queryClient.setQueriesData<GuestsResponse>(
-        { queryKey: [...guestKeys.all, "list"] },
+        { predicate: (query) => isGuestListQuery(query.queryKey) },
         (old) => {
           if (!old) return old;
           const newData = old.data.filter((guest) => guest.id !== guestId);
@@ -159,7 +164,7 @@ export function useOptimisticGuestUpdate() {
 
       // Add to list queries (will appear at the end)
       queryClient.setQueriesData<GuestsResponse>(
-        { queryKey: [...guestKeys.all, "list"] },
+        { predicate: (query) => isGuestListQuery(query.queryKey) },
         (old) => {
           if (!old) return old;
           return {
@@ -174,6 +179,16 @@ export function useOptimisticGuestUpdate() {
           };
         }
       );
+
+      // Also update the stats query
+      queryClient.setQueryData<GuestStats>(guestKeys.stats(), (old) => {
+        if (!old) return old;
+        return {
+          ...old,
+          total: old.total + 1,
+          pending: old.pending + 1,
+        };
+      });
     },
   };
 }
