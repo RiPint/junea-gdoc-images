@@ -1,6 +1,11 @@
 import { Suspense } from "react";
 import { ViewTransition } from "react";
 import { setRequestLocale } from "next-intl/server";
+import { connection } from "next/server";
+import { dehydrate, HydrationBoundary } from "@tanstack/react-query";
+import { getQueryClient } from "@/lib/query-client";
+import { budgetKeys } from "@/hooks/use-budget";
+import { fetchBudgetSummaryServer } from "@/lib/budget-queries";
 import { DashboardHeader } from "./_components/dashboard-header/dashboard-header";
 import { DashboardStats } from "./_components/dashboard-stats/dashboard-stats";
 import { ResponseSummary } from "./_components/response-summary/response-summary";
@@ -21,7 +26,7 @@ function DashboardSkeleton() {
   );
 }
 
-function DashboardContent() {
+function DashboardContentInner() {
   // In real implementation, this would come from user's wedding data
   const weddingData = {
     coupleName: "Yohan & Léa",
@@ -87,13 +92,32 @@ function DashboardContent() {
   );
 }
 
+async function DashboardContent() {
+  // Mark as dynamic before using Date.now() (via dehydrate)
+  await connection();
+
+  const queryClient = getQueryClient();
+
+  // Start prefetch but DON'T await - fire and forget
+  // BudgetCard in DashboardStats uses useBudgetSummary()
+  void queryClient.prefetchQuery({
+    queryKey: budgetKeys.summary(),
+    queryFn: fetchBudgetSummaryServer,
+  });
+
+  return (
+    <HydrationBoundary state={dehydrate(queryClient)}>
+      <DashboardContentInner />
+    </HydrationBoundary>
+  );
+}
+
 type PageProps = {
   params: Promise<{ locale: string }>;
 };
 
 export default async function HomePage({ params }: PageProps) {
   const { locale } = await params;
-
   setRequestLocale(locale);
 
   return (
