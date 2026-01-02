@@ -148,12 +148,26 @@ export function useOptimisticBudgetUpdate() {
         payments: [],
       };
 
-      // Update items list cache
+      // Update items list cache - insert in sorted position (by title ascending)
       queryClient.setQueryData<BudgetItemsResponse>(budgetKeys.items(), (old) => {
         if (!old) return { data: [newItem], total: 1 };
+
+        // Find the correct position to insert (sorted by title ascending)
+        const newData = [...old.data];
+        const insertIndex = newData.findIndex(
+          (item) => item.title.localeCompare(newItem.title) > 0
+        );
+
+        if (insertIndex === -1) {
+          // Insert at end if no item comes after alphabetically
+          newData.push(newItem);
+        } else {
+          newData.splice(insertIndex, 0, newItem);
+        }
+
         return {
           ...old,
-          data: [...old.data, newItem],
+          data: newData,
           total: old.total + 1,
         };
       });
