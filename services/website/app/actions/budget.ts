@@ -1,6 +1,5 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
 import { auth } from "@/lib/auth";
 import {
   getDatabase,
@@ -98,9 +97,6 @@ export async function createBudgetItem(input: CreateBudgetItemInput) {
 
   const item = await dbCreateBudgetItem(db, newItem);
 
-  revalidatePath("/budget");
-  revalidatePath("/en/budget");
-
   return item;
 }
 
@@ -128,9 +124,6 @@ export async function updateBudgetItem(id: number, input: UpdateBudgetItemInput)
     dueDate: input.dueDate,
   });
 
-  revalidatePath("/budget");
-  revalidatePath("/en/budget");
-
   return item;
 }
 
@@ -150,9 +143,6 @@ export async function deleteBudgetItem(id: number) {
   }
 
   const item = await softDeleteBudgetItem(db, id);
-
-  revalidatePath("/budget");
-  revalidatePath("/en/budget");
 
   return item;
 }
@@ -183,9 +173,6 @@ export async function addPayment(input: CreatePaymentInput) {
 
   const payment = await dbCreatePayment(db, newPayment);
 
-  revalidatePath("/budget");
-  revalidatePath("/en/budget");
-
   return payment;
 }
 
@@ -205,9 +192,6 @@ export async function deletePayment(id: number, budgetItemId: number) {
   }
 
   const payment = await softDeletePayment(db, id);
-
-  revalidatePath("/budget");
-  revalidatePath("/en/budget");
 
   return payment;
 }
