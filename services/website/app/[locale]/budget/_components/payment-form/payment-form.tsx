@@ -32,6 +32,19 @@ export function PaymentForm({ budgetItemId }: PaymentFormProps) {
     setFormData((prev) => ({ ...prev, [name]: value }));
   }
 
+  function handleAmountChange(e: React.ChangeEvent<HTMLInputElement>) {
+    const value = e.target.value;
+    // Allow digits, comma, and dot for decimal input
+    if (value === "" || /^[0-9]*[,.]?[0-9]*$/.test(value)) {
+      setFormData((prev) => ({ ...prev, amount: value }));
+    }
+  }
+
+  function parseAmount(value: string): number {
+    // Convert comma to dot for parsing
+    return parseFloat(value.replace(",", "."));
+  }
+
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setIsSubmitting(true);
@@ -40,7 +53,7 @@ export function PaymentForm({ budgetItemId }: PaymentFormProps) {
     try {
       await addPayment({
         budgetItemId,
-        amount: parseFloat(formData.amount),
+        amount: parseAmount(formData.amount),
         paidAt: formData.paidAt ? new Date(formData.paidAt) : undefined,
         method: formData.method || undefined,
         reference: formData.reference || undefined,
@@ -81,14 +94,13 @@ export function PaymentForm({ budgetItemId }: PaymentFormProps) {
           </label>
           <div className="relative">
             <input
-              type="number"
+              type="text"
+              inputMode="decimal"
               id="amount"
               name="amount"
               value={formData.amount}
-              onChange={handleChange}
+              onChange={handleAmountChange}
               placeholder="0"
-              min="0"
-              step="0.01"
               required
               className="w-full rounded-lg border border-neutral-300 px-3 py-2 pr-8 text-sm focus:border-neutral-500 focus:outline-none focus:ring-1 focus:ring-neutral-500"
             />

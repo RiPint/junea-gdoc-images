@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useTranslations } from "next-intl";
+import { useTranslations, useLocale } from "next-intl";
 import { deletePayment } from "../../../../actions/budget";
 import { useInvalidateBudget, type Payment } from "@/hooks/use-budget";
 
@@ -13,16 +13,21 @@ type PaymentListProps = {
 export function PaymentList({ payments, budgetItemId }: PaymentListProps) {
   const t = useTranslations("budget.payments");
   const tMethods = useTranslations("budget.payments.methods");
+  const locale = useLocale();
   const [deletingId, setDeletingId] = useState<number | null>(null);
   const { invalidateAll } = useInvalidateBudget();
 
   function formatCurrency(amount: number) {
-    return amount.toLocaleString("fr-FR", { maximumFractionDigits: 0 }) + " €";
+    const hasDecimals = amount % 1 !== 0;
+    return amount.toLocaleString(locale, {
+      minimumFractionDigits: 0,
+      maximumFractionDigits: hasDecimals ? 2 : 0
+    }) + " €";
   }
 
   function formatDate(dateString: string) {
     const date = new Date(dateString);
-    return date.toLocaleDateString("fr-FR", {
+    return date.toLocaleDateString(locale, {
       day: "numeric",
       month: "short",
       year: "numeric",

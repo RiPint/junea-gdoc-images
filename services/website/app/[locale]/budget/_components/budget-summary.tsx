@@ -1,16 +1,19 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import { useTranslations, useLocale } from "next-intl";
 import { useBudgetSummary } from "@/hooks/use-budget";
 
 export function BudgetSummary() {
   const t = useTranslations("budget");
+  const locale = useLocale();
   const { data: summary, isLoading } = useBudgetSummary();
 
   function formatCurrency(amount: number) {
-    return (
-      amount.toLocaleString("fr-FR", { maximumFractionDigits: 0 }) + "€"
-    );
+    const hasDecimals = amount % 1 !== 0;
+    return amount.toLocaleString(locale, {
+      minimumFractionDigits: 0,
+      maximumFractionDigits: hasDecimals ? 2 : 0
+    }) + " €";
   }
 
   const totalEstimated = summary?.totalEstimated ?? 0;

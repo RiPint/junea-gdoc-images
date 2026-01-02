@@ -1,6 +1,6 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import { useTranslations, useLocale } from "next-intl";
 import { useRouter } from "@/i18n/routing";
 import { useBudgetItem } from "@/hooks/use-budget";
 import { PaymentList } from "../payment-list/payment-list";
@@ -10,14 +10,19 @@ type PaymentDrawerContentProps = {
   budgetItemId: number;
 };
 
-function formatCurrency(amount: number) {
-  return amount.toLocaleString("fr-FR", { maximumFractionDigits: 0 }) + " €";
-}
-
 export function PaymentDrawerContent({ budgetItemId }: PaymentDrawerContentProps) {
   const t = useTranslations("budget.payments");
+  const locale = useLocale();
   const router = useRouter();
   const { data: budgetItem, isLoading } = useBudgetItem(budgetItemId);
+
+  function formatCurrency(amount: number) {
+    const hasDecimals = amount % 1 !== 0;
+    return amount.toLocaleString(locale, {
+      minimumFractionDigits: 0,
+      maximumFractionDigits: hasDecimals ? 2 : 0
+    }) + " €";
+  }
 
   function handleClose() {
     router.back();

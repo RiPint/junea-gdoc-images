@@ -2,7 +2,7 @@
 
 import { useState, useMemo, useRef, useEffect } from "react";
 import { createPortal } from "react-dom";
-import { useTranslations } from "next-intl";
+import { useTranslations, useLocale } from "next-intl";
 import { Link } from "@/i18n/routing";
 import { useBudgetItems } from "@/hooks/use-budget";
 import type { BudgetItemStatus } from "@junea/database";
@@ -14,6 +14,7 @@ const STATUS_OPTIONS: StatusFilter[] = ["all", "pending", "to_pay", "deposit_pai
 
 export function BudgetList() {
   const t = useTranslations("budget");
+  const locale = useLocale();
   const { data, isLoading, error } = useBudgetItems();
   const [menuOpenId, setMenuOpenId] = useState<number | null>(null);
   const [menuPosition, setMenuPosition] = useState<MenuPosition | null>(null);
@@ -94,7 +95,11 @@ export function BudgetList() {
   };
 
   function formatCurrency(amount: number) {
-    return amount.toLocaleString("fr-FR", { maximumFractionDigits: 0 }) + " €";
+    const hasDecimals = amount % 1 !== 0;
+    return amount.toLocaleString(locale, {
+      minimumFractionDigits: 0,
+      maximumFractionDigits: hasDecimals ? 2 : 0
+    }) + " €";
   }
 
   if (isLoading) {
