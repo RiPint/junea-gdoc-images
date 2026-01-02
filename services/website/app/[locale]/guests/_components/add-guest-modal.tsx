@@ -3,6 +3,8 @@
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { GuestForm } from './guest-form';
+import { createGuest } from '@actions/guests';
+import { useOptimisticGuestUpdate } from '@/hooks/use-guests';
 
 type AddGuestModalProps = {
   isOpen: boolean;
@@ -13,6 +15,7 @@ type AddGuestModalProps = {
 export function AddGuestModal({ isOpen, onClose, onSuccess }: AddGuestModalProps) {
   const t = useTranslations('guests');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const { addGuest: optimisticAddGuest } = useOptimisticGuestUpdate();
 
   if (!isOpen) return null;
 
@@ -25,21 +28,31 @@ export function AddGuestModal({ isOpen, onClose, onSuccess }: AddGuestModalProps
   }) => {
     setIsSubmitting(true);
 
+    // Optimistic update - instantly add to UI with temp ID
+    optimisticAddGuest({
+      id: -Date.now(),
+      name: formData.name,
+      telephone: formData.telephone || null,
+      address: formData.address || null,
+      table: formData.table || null,
+      menuId: formData.menuId,
+      weddingId: 0,
+      attendanceStatus: 'created',
+      createdAt: new Date(),
+      updatedAt: new Date(),
+      deletedAt: null,
+    });
+
+    onClose();
+
     try {
-      const response = await fetch('/api/guests', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(formData),
-      });
-
-      if (!response.ok) {
-        throw new Error('Failed to create guest');
-      }
-
+      await createGuest(formData);
+      // Sync with server to get real ID
       onSuccess();
-      onClose();
     } catch (error) {
       console.error('Error creating guest:', error);
+      // On error, invalidate to restore correct state
+      onSuccess();
     } finally {
       setIsSubmitting(false);
     }

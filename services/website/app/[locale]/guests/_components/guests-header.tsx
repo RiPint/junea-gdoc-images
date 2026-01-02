@@ -4,8 +4,10 @@ import { useTranslations } from 'next-intl';
 import { useState, useRef, useEffect, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { AddGuestModal } from './add-guest-modal';
+import { useInvalidateGuests } from '@/hooks/use-guests';
 
-export function GuestsHeader({ onGuestAdded }: { onGuestAdded?: () => void }) {
+export function GuestsHeader() {
+  const { invalidateAll } = useInvalidateGuests();
   const t = useTranslations('guests');
   const [showDropdown, setShowDropdown] = useState(false);
   const [showAddModal, setShowAddModal] = useState(false);
@@ -111,10 +113,7 @@ export function GuestsHeader({ onGuestAdded }: { onGuestAdded?: () => void }) {
       <AddGuestModal
         isOpen={showAddModal}
         onClose={() => setShowAddModal(false)}
-        onSuccess={() => {
-          onGuestAdded?.();
-          window.location.reload();
-        }}
+        onSuccess={invalidateAll}
       />
     </>
   );
