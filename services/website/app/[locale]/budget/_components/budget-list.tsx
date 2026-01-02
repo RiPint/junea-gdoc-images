@@ -4,7 +4,7 @@ import { useState, useMemo, useRef, useEffect } from "react";
 import { createPortal } from "react-dom";
 import { useTranslations, useLocale } from "next-intl";
 import { Link, useRouter } from "@/i18n/routing";
-import { useBudgetItems, useOptimisticBudgetUpdate } from "@/hooks/use-budget";
+import { useBudgetItems, useOptimisticBudgetUpdate, useInvalidateBudget } from "@/hooks/use-budget";
 import { formatCurrency } from "@/lib/format";
 import { updateBudgetItem } from "@actions/budget";
 import type { BudgetItemStatus } from "@junea/database";
@@ -22,6 +22,7 @@ export function BudgetList() {
   const router = useRouter();
   const { data, isLoading, error } = useBudgetItems();
   const { updateItemStatus } = useOptimisticBudgetUpdate();
+  const { invalidateAll } = useInvalidateBudget();
   const [menuOpenId, setMenuOpenId] = useState<number | null>(null);
   const [menuPosition, setMenuPosition] = useState<MenuPosition | null>(null);
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
@@ -93,8 +94,12 @@ export function BudgetList() {
 
     try {
       await updateBudgetItem(itemId, { status: newStatus });
+      // Sync with server
+      invalidateAll();
     } catch (err) {
       console.error("Failed to update status:", err);
+      // On error, invalidate to restore correct state
+      invalidateAll();
     }
   }
 

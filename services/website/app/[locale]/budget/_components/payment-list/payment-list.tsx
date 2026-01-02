@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useTranslations, useLocale } from "next-intl";
 import { deletePayment } from "@actions/budget";
-import { useInvalidateBudget, type Payment } from "@/hooks/use-budget";
+import { useInvalidateBudget, useOptimisticBudgetUpdate, type Payment } from "@/hooks/use-budget";
 import { formatCurrency } from "@/lib/format";
 
 type PaymentListProps = {
@@ -17,6 +17,7 @@ export function PaymentList({ payments, budgetItemId }: PaymentListProps) {
   const locale = useLocale();
   const [deletingId, setDeletingId] = useState<number | null>(null);
   const { invalidateAll } = useInvalidateBudget();
+  const { removePayment: optimisticRemovePayment } = useOptimisticBudgetUpdate();
 
   function formatDate(dateString: string) {
     const date = new Date(dateString);
@@ -42,12 +43,18 @@ export function PaymentList({ payments, budgetItemId }: PaymentListProps) {
     const confirmed = window.confirm(t("delete_confirm"));
     if (!confirmed) return;
 
+    // Optimistic update - instantly remove from UI
+    optimisticRemovePayment(budgetItemId, paymentId);
     setDeletingId(paymentId);
+
     try {
       await deletePayment(paymentId, budgetItemId);
+      // Sync with server
       invalidateAll();
     } catch (err) {
       console.error("Failed to delete payment:", err);
+      // On error, invalidate to restore correct state
+      invalidateAll();
     } finally {
       setDeletingId(null);
     }

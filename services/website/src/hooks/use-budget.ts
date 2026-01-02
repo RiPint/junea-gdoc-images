@@ -109,9 +109,26 @@ export function useInvalidateBudget() {
 export function useOptimisticBudgetUpdate() {
   const queryClient = useQueryClient();
 
+  function recalculateItem(item: BudgetItem): BudgetItem {
+    const currentAmount = item.payments.reduce((sum, p) => sum + p.amount, 0);
+    const percentage = item.totalAmount > 0
+      ? Math.round((currentAmount / item.totalAmount) * 100)
+      : 0;
+    return { ...item, currentAmount, percentage };
+  }
+
+  function recalculateSummary(items: BudgetItem[]): Partial<BudgetSummaryData> {
+    const totalPaid = items.reduce((sum, item) => sum + item.currentAmount, 0);
+    const totalEstimated = items.reduce((sum, item) => sum + item.totalAmount, 0);
+    return {
+      totalPaid,
+      totalEstimated,
+      totalRemaining: totalEstimated - totalPaid,
+    };
+  }
+
   return {
     updateItemStatus: (itemId: number, newStatus: BudgetItemStatus) => {
-      // Update the items list cache
       queryClient.setQueryData<BudgetItemsResponse>(budgetKeys.items(), (old) => {
         if (!old) return old;
         return {
@@ -122,10 +139,70 @@ export function useOptimisticBudgetUpdate() {
         };
       });
 
-      // Update the single item cache
       queryClient.setQueryData<BudgetItem>(budgetKeys.item(itemId), (old) => {
         if (!old) return old;
         return { ...old, status: newStatus };
+      });
+    },
+
+    addPayment: (itemId: number, payment: Omit<Payment, "id">) => {
+      const tempId = -Date.now(); // Temporary negative ID
+      const newPayment: Payment = { ...payment, id: tempId };
+
+      // Update single item cache
+      queryClient.setQueryData<BudgetItem>(budgetKeys.item(itemId), (old) => {
+        if (!old) return old;
+        const updated = { ...old, payments: [...old.payments, newPayment] };
+        return recalculateItem(updated);
+      });
+
+      // Update items list cache
+      queryClient.setQueryData<BudgetItemsResponse>(budgetKeys.items(), (old) => {
+        if (!old) return old;
+        const updatedData = old.data.map((item) => {
+          if (item.id !== itemId) return item;
+          const updated = { ...item, payments: [...item.payments, newPayment] };
+          return recalculateItem(updated);
+        });
+        return { ...old, data: updatedData };
+      });
+
+      // Update summary cache
+      queryClient.setQueryData<BudgetSummaryData>(budgetKeys.summary(), (old) => {
+        if (!old) return old;
+        return { ...old, totalPaid: old.totalPaid + payment.amount, totalRemaining: old.totalRemaining - payment.amount };
+      });
+    },
+
+    removePayment: (itemId: number, paymentId: number) => {
+      let removedAmount = 0;
+
+      // Update single item cache
+      queryClient.setQueryData<BudgetItem>(budgetKeys.item(itemId), (old) => {
+        if (!old) return old;
+        const payment = old.payments.find((p) => p.id === paymentId);
+        if (payment) removedAmount = payment.amount;
+        const updated = { ...old, payments: old.payments.filter((p) => p.id !== paymentId) };
+        return recalculateItem(updated);
+      });
+
+      // Update items list cache
+      queryClient.setQueryData<BudgetItemsResponse>(budgetKeys.items(), (old) => {
+        if (!old) return old;
+        const updatedData = old.data.map((item) => {
+          if (item.id !== itemId) return item;
+          const payment = item.payments.find((p) => p.id === paymentId);
+          if (payment && removedAmount === 0) removedAmount = payment.amount;
+          const updated = { ...item, payments: item.payments.filter((p) => p.id !== paymentId) };
+          return recalculateItem(updated);
+        });
+        return { ...old, data: updatedData };
+      });
+
+      // Update summary cache
+      queryClient.setQueryData<BudgetSummaryData>(budgetKeys.summary(), (old) => {
+        if (!old) return old;
+        return { ...old, totalPaid: old.totalPaid - removedAmount, totalRemaining: old.totalRemaining + removedAmount };
       });
     },
   };

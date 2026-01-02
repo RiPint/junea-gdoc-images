@@ -2,7 +2,7 @@
 
 import { useTranslations, useLocale } from "next-intl";
 import { useRouter } from "@/i18n/routing";
-import { useBudgetItem, useOptimisticBudgetUpdate } from "@/hooks/use-budget";
+import { useBudgetItem, useOptimisticBudgetUpdate, useInvalidateBudget } from "@/hooks/use-budget";
 import { formatCurrency } from "@/lib/format";
 import { updateBudgetItem } from "@actions/budget";
 import { PaymentList } from "../payment-list/payment-list";
@@ -29,6 +29,7 @@ export function PaymentDrawerContent({ budgetItemId }: PaymentDrawerContentProps
   const router = useRouter();
   const { data: budgetItem, isLoading } = useBudgetItem(budgetItemId);
   const { updateItemStatus } = useOptimisticBudgetUpdate();
+  const { invalidateAll } = useInvalidateBudget();
 
   function handleClose() {
     router.back();
@@ -42,9 +43,12 @@ export function PaymentDrawerContent({ budgetItemId }: PaymentDrawerContentProps
 
     try {
       await updateBudgetItem(budgetItemId, { status: newStatus });
+      // Sync with server
+      invalidateAll();
     } catch (err) {
-      // Revert on error by refetching
       console.error("Failed to update status:", err);
+      // On error, invalidate to restore correct state
+      invalidateAll();
     }
   }
 

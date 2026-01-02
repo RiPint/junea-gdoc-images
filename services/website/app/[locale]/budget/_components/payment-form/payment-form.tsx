@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { addPayment } from "@actions/budget";
-import { useInvalidateBudget } from "@/hooks/use-budget";
+import { useInvalidateBudget, useOptimisticBudgetUpdate } from "@/hooks/use-budget";
 
 type PaymentFormProps = {
   budgetItemId: number;
@@ -14,6 +14,7 @@ export function PaymentForm({ budgetItemId }: PaymentFormProps) {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const { invalidateAll } = useInvalidateBudget();
+  const { addPayment: optimisticAddPayment } = useOptimisticBudgetUpdate();
 
   const [formData, setFormData] = useState({
     amount: "",
@@ -51,27 +52,43 @@ export function PaymentForm({ budgetItemId }: PaymentFormProps) {
     setIsSubmitting(true);
     setError(null);
 
+    const paymentData = {
+      budgetItemId,
+      amount: parseAmount(formData.amount),
+      paidAt: formData.paidAt || new Date().toISOString().split("T")[0],
+      method: formData.method || null,
+      reference: formData.reference || null,
+      notes: formData.notes || null,
+    };
+
+    // Optimistic update - instantly update the UI
+    optimisticAddPayment(budgetItemId, paymentData);
+
+    // Reset form immediately for better UX
+    setFormData({
+      amount: "",
+      paidAt: new Date().toISOString().split("T")[0],
+      method: "",
+      reference: "",
+      notes: "",
+    });
+
     try {
       await addPayment({
         budgetItemId,
-        amount: parseAmount(formData.amount),
+        amount: paymentData.amount,
         paidAt: formData.paidAt ? new Date(formData.paidAt) : undefined,
         method: formData.method || undefined,
         reference: formData.reference || undefined,
         notes: formData.notes || undefined,
       });
 
-      setFormData({
-        amount: "",
-        paidAt: new Date().toISOString().split("T")[0],
-        method: "",
-        reference: "",
-        notes: "",
-      });
-
+      // Sync with server to get the real payment ID
       invalidateAll();
     } catch (err) {
       setError(err instanceof Error ? err.message : "An error occurred");
+      // On error, invalidate to restore correct state
+      invalidateAll();
     } finally {
       setIsSubmitting(false);
     }
