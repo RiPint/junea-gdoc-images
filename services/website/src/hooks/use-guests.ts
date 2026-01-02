@@ -113,10 +113,9 @@ function getFiltersFromQueryKey(queryKey: readonly unknown[]): GuestFilters | un
 
 // Helper to sort guests based on filters (mirrors server-side sorting)
 function sortGuests(guests: ExtendedGuest[], filters?: GuestFilters): ExtendedGuest[] {
-  if (!filters?.sort || !filters?.order) return guests;
-
-  const sortKey = filters.sort;
-  const sortOrder = filters.order;
+  // Default to sorting by name ascending if no sort specified
+  const sortKey = filters?.sort || "name";
+  const sortOrder = filters?.order || "asc";
 
   return [...guests].sort((a, b) => {
     let aValue: unknown = (a as Record<string, unknown>)[sortKey];
