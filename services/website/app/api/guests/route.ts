@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getDatabase, findGuestsByWeddingLight, createGuest } from '@junea/database';
-import { auth } from '@/lib/auth';
+import { getWeddingId, getOrCreateWeddingId } from '@/lib/wedding';
 
 export async function GET(request: NextRequest) {
   const searchParams = request.nextUrl.searchParams;
@@ -11,16 +11,18 @@ export async function GET(request: NextRequest) {
   const menuFilter = searchParams.get('menu');
 
   try {
-    const session = await auth();
-    if (!session?.user?.id) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    const weddingId = await getWeddingId();
+
+    if (!weddingId) {
+      // Unauthorized or no wedding yet, return empty data
+      return NextResponse.json({
+        data: [],
+        total: 0,
+        stats: { total: 0, responded: 0, pending: 0, declined: 0 },
+      });
     }
 
     const db = getDatabase();
-    
-    // TODO: Get weddingId from user's wedding association
-    // For now, we'll use a placeholder weddingId
-    const weddingId = 1;
     
     const allGuests = await findGuestsByWeddingLight(db, weddingId);
     
@@ -114,8 +116,9 @@ export async function GET(request: NextRequest) {
 
 export async function POST(request: NextRequest) {
   try {
-    const session = await auth();
-    if (!session?.user?.id) {
+    const weddingId = await getOrCreateWeddingId();
+
+    if (!weddingId) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
@@ -127,9 +130,6 @@ export async function POST(request: NextRequest) {
     }
 
     const db = getDatabase();
-    
-    // TODO: Get weddingId from user's wedding association
-    const weddingId = 1;
 
     const guest = await createGuest(db, {
       name: name.trim(),

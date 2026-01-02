@@ -2,8 +2,8 @@
 
 import { usePathname } from '@/i18n/routing';
 import { useTranslations } from 'next-intl';
-import { useState, useEffect } from 'react';
 import { ViewTransitionLink as Link } from '@/components/view-transition-link/view-transition-link';
+import { useGuestStats } from '@/hooks/use-guests';
 
 interface SidebarProps {
   isCollapsed: boolean;
@@ -13,29 +13,8 @@ interface SidebarProps {
 export function Sidebar({ isCollapsed, onToggle }: SidebarProps) {
   const t = useTranslations('navigation');
   const pathname = usePathname();
-  const [guestCount, setGuestCount] = useState<number | null>(null);
-
-  useEffect(() => {
-    let isMounted = true;
-
-    async function fetchGuestCount() {
-      try {
-        const response = await fetch('/api/guests/stats');
-        if (response.ok && isMounted) {
-          const data = await response.json();
-          setGuestCount(data.data.total);
-        }
-      } catch (error) {
-        console.error('Error fetching guest count:', error);
-      }
-    }
-
-    fetchGuestCount();
-
-    return () => {
-      isMounted = false;
-    };
-  }, []);
+  const { data: stats } = useGuestStats();
+  const guestCount = stats?.total ?? null;
 
   const navItems = [
     { href: '/', label: t('home'), icon: 'home' },

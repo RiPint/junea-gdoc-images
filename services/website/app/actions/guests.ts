@@ -1,14 +1,13 @@
 "use server";
 
-import { auth } from "@/lib/auth";
 import {
   getDatabase,
-  findWeddingsByOrganizer,
   findGuestById,
   createGuest as dbCreateGuest,
   updateGuest as dbUpdateGuest,
   softDeleteGuest,
 } from "@junea/database";
+import { getWeddingId, getOrCreateWeddingId } from "@/lib/wedding";
 
 type CreateGuestInput = {
   name: string;
@@ -26,25 +25,8 @@ type UpdateGuestInput = {
   menuId?: number | null;
 };
 
-async function getWeddingId(): Promise<number | null> {
-  const session = await auth();
-
-  if (!session?.user?.id) {
-    return null;
-  }
-
-  const db = getDatabase();
-  const weddings = await findWeddingsByOrganizer(db, session.user.id);
-
-  if (weddings.length === 0) {
-    return null;
-  }
-
-  return weddings[0].id;
-}
-
 export async function createGuest(input: CreateGuestInput) {
-  const weddingId = await getWeddingId();
+  const weddingId = await getOrCreateWeddingId();
 
   if (!weddingId) {
     throw new Error("Unauthorized or no wedding found");
