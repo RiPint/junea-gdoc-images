@@ -266,13 +266,31 @@ export async function createUser(data: {
     });
 
     if (!response.ok) {
-      const error = await response.json();
+      const errorText = await response.text();
+      console.error('Authentik createUser failed:', {
+        status: response.status,
+        statusText: response.statusText,
+        body: errorText.substring(0, 500),
+      });
+
+      // Try to parse as JSON for specific error handling
+      let error: Record<string, unknown> = {};
+      try {
+        error = JSON.parse(errorText);
+      } catch {
+        // Not JSON, likely HTML error page
+      }
 
       if (response.status === 400) {
         if (error.username || error.email) {
           return { success: false, error: 'Email already registered' };
         }
-        return { success: false, error: error.detail || 'Registration failed' };
+        return { success: false, error: (error.detail as string) || 'Registration failed' };
+      }
+
+      if (response.status === 403) {
+        console.error('Authentik API token may be invalid or missing permissions');
+        return { success: false, error: 'Registration service unavailable' };
       }
 
       return { success: false, error: 'Registration failed' };
@@ -292,6 +310,11 @@ export async function createUser(data: {
     );
 
     if (!passwordResponse.ok) {
+      const pwdErrorText = await passwordResponse.text();
+      console.error('Authentik setPassword failed:', {
+        status: passwordResponse.status,
+        body: pwdErrorText.substring(0, 500),
+      });
       // Rollback: delete the user if password setting fails
       await authentikFetch(`/core/users/${user.pk}/`, {
         method: 'DELETE',
