@@ -6,7 +6,7 @@ import { useTranslations, useLocale } from "next-intl";
 import { Link, useRouter } from "@/i18n/routing";
 import { useBudgetItems, useInvalidateBudget } from "@/hooks/use-budget";
 import { formatCurrency } from "@/lib/format";
-import { updateBudgetItem } from "../../../actions/budget";
+import { updateBudgetItem } from "@actions/budget";
 import type { BudgetItemStatus } from "@junea/database";
 
 type MenuPosition = { top: number; left: number };

@@ -3,7 +3,7 @@
 import { useActionState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/routing';
-import { login, type AuthActionResult } from '../../../../actions/authentik';
+import { login, type AuthActionResult } from '@actions/authentik';
 
 type LoginFormProps = {
   callbackUrl?: string;

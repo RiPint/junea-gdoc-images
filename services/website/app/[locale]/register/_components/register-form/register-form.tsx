@@ -3,7 +3,7 @@
 import { useActionState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/routing';
-import { register, type AuthActionResult } from '../../../../actions/authentik';
+import { register, type AuthActionResult } from '@actions/authentik';
 
 export function RegisterForm() {
   const t = useTranslations('auth');

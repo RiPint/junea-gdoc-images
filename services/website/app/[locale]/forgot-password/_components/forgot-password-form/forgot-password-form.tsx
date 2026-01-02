@@ -3,7 +3,7 @@
 import { useActionState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/routing';
-import { forgotPassword, type AuthActionResult } from '../../../../actions/authentik';
+import { forgotPassword, type AuthActionResult } from '@actions/authentik';
 
 export function ForgotPasswordForm() {
   const t = useTranslations('auth');

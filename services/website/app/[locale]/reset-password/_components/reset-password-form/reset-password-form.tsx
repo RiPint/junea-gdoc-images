@@ -3,7 +3,7 @@
 import { useActionState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/routing';
-import { resetPassword, type AuthActionResult } from '../../../../actions/authentik';
+import { resetPassword, type AuthActionResult } from '@actions/authentik';
 
 type ResetPasswordFormProps = {
   token: string;

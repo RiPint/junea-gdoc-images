@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useTranslations } from "next-intl";
-import { addPayment } from "../../../../actions/budget";
+import { addPayment } from "@actions/budget";
 import { useInvalidateBudget } from "@/hooks/use-budget";
 
 type PaymentFormProps = {

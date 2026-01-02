@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useTranslations } from "next-intl";
-import { createBudgetItem } from "../../../actions/budget";
+import { createBudgetItem } from "@actions/budget";
 import { useInvalidateBudget } from "@/hooks/use-budget";
 import type { BudgetItemStatus } from "@junea/database";
 

@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useTranslations, useLocale } from "next-intl";
-import { deletePayment } from "../../../../actions/budget";
+import { deletePayment } from "@actions/budget";
 import { useInvalidateBudget, type Payment } from "@/hooks/use-budget";
 import { formatCurrency } from "@/lib/format";
 

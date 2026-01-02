@@ -2,23 +2,46 @@
 
 import { useTranslations, useLocale } from "next-intl";
 import { useRouter } from "@/i18n/routing";
-import { useBudgetItem } from "@/hooks/use-budget";
+import { useBudgetItem, useInvalidateBudget } from "@/hooks/use-budget";
 import { formatCurrency } from "@/lib/format";
+import { updateBudgetItem } from "@actions/budget";
 import { PaymentList } from "../payment-list/payment-list";
 import { PaymentForm } from "../payment-form/payment-form";
+import type { BudgetItemStatus } from "@junea/database";
 
 type PaymentDrawerContentProps = {
   budgetItemId: number;
 };
 
+const BUDGET_STATUSES: BudgetItemStatus[] = ["pending", "to_pay", "deposit_paid", "paid"];
+
+const STATUS_STYLES: Record<BudgetItemStatus, string> = {
+  deposit_paid: "bg-[#FAE19E] text-[#BA8100]",
+  paid: "bg-[#DDFFCB] text-[#48782E]",
+  pending: "bg-[#FFC2C3] text-[#FF696C]",
+  to_pay: "bg-[#F6F2E9] text-[#7E7C77]",
+};
+
 export function PaymentDrawerContent({ budgetItemId }: PaymentDrawerContentProps) {
   const t = useTranslations("budget.payments");
+  const tBudget = useTranslations("budget");
   const locale = useLocale();
   const router = useRouter();
   const { data: budgetItem, isLoading } = useBudgetItem(budgetItemId);
+  const { invalidateAll } = useInvalidateBudget();
 
   function handleClose() {
     router.back();
+  }
+
+  async function handleStatusChange(newStatus: BudgetItemStatus) {
+    if (budgetItem?.status === newStatus) return;
+    try {
+      await updateBudgetItem(budgetItemId, { status: newStatus });
+      invalidateAll();
+    } catch (err) {
+      console.error("Failed to update status:", err);
+    }
   }
 
   return (
@@ -71,6 +94,31 @@ export function PaymentDrawerContent({ budgetItemId }: PaymentDrawerContentProps
               className="h-full rounded-full bg-[#FFDC8E] transition-all duration-300"
               style={{ width: `${budgetItem?.percentage ?? 0}%` }}
             />
+          </div>
+        </div>
+
+        <div className="border-b border-[#E5DFD1] bg-white px-4 py-3">
+          <div className="flex items-center gap-2">
+            <span className="text-xs text-neutral-500">{tBudget("status")}:</span>
+            <div className="flex flex-wrap gap-1.5">
+              {BUDGET_STATUSES.map((status) => {
+                const isActive = budgetItem?.status === status;
+                return (
+                  <button
+                    key={status}
+                    onClick={() => handleStatusChange(status)}
+                    disabled={isLoading}
+                    className={`rounded-full px-2.5 py-0.5 text-[11px] font-medium transition-all ${STATUS_STYLES[status]} ${
+                      isActive
+                        ? "ring-2 ring-neutral-400 ring-offset-1"
+                        : "opacity-50 hover:opacity-100"
+                    }`}
+                  >
+                    {tBudget(status)}
+                  </button>
+                );
+              })}
+            </div>
           </div>
         </div>
 
