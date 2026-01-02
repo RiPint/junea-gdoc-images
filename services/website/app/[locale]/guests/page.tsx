@@ -46,7 +46,9 @@ function GuestsContentSkeleton() {
   );
 }
 
-async function GuestsContent({ searchParams }: { searchParams: SearchParams }) {
+async function GuestsContent({ searchParamsPromise }: { searchParamsPromise: Promise<SearchParams> }) {
+  // Await searchParams INSIDE the Suspense boundary to avoid blocking the page
+  const searchParams = await searchParamsPromise;
   const queryClient = getQueryClient();
   const parsedFilters = parseFilters(searchParams);
 
@@ -77,7 +79,6 @@ async function GuestsContent({ searchParams }: { searchParams: SearchParams }) {
 
 export default async function GuestsPage({ params, searchParams }: PageProps) {
   const { locale } = await params;
-  const resolvedSearchParams = await searchParams;
   setRequestLocale(locale);
 
   return (
@@ -86,7 +87,7 @@ export default async function GuestsPage({ params, searchParams }: PageProps) {
         <PageHeader />
         <GuestsHeader />
         <Suspense fallback={<GuestsContentSkeleton />}>
-          <GuestsContent searchParams={resolvedSearchParams} />
+          <GuestsContent searchParamsPromise={searchParams} />
         </Suspense>
       </div>
     </ViewTransition>
