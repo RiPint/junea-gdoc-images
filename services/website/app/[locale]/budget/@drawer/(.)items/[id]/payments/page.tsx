@@ -1,8 +1,4 @@
-import { notFound } from "next/navigation";
-import { dehydrate, HydrationBoundary } from "@tanstack/react-query";
-import { getQueryClient } from "@/lib/query-client";
-import { fetchBudgetItemByIdServer } from "@/lib/budget-queries";
-import { budgetKeys } from "@/hooks/use-budget";
+import { Suspense } from "react";
 import { PaymentDrawerContent } from "../../../../_components/payment-drawer-content/payment-drawer-content";
 
 type PageProps = {
@@ -14,25 +10,12 @@ export default async function PaymentDrawerPage({ params }: PageProps) {
   const budgetItemId = parseInt(id, 10);
 
   if (isNaN(budgetItemId)) {
-    notFound();
-  }
-
-  const queryClient = getQueryClient();
-
-  await queryClient.prefetchQuery({
-    queryKey: budgetKeys.item(budgetItemId),
-    queryFn: () => fetchBudgetItemByIdServer(budgetItemId),
-  });
-
-  const budgetItem = queryClient.getQueryData(budgetKeys.item(budgetItemId));
-
-  if (!budgetItem) {
-    notFound();
+    return null;
   }
 
   return (
-    <HydrationBoundary state={dehydrate(queryClient)}>
+    <Suspense fallback={null}>
       <PaymentDrawerContent budgetItemId={budgetItemId} />
-    </HydrationBoundary>
+    </Suspense>
   );
 }
