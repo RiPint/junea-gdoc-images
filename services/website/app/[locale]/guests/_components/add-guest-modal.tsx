@@ -28,19 +28,13 @@ export function AddGuestModal({ isOpen, onClose, onSuccess }: AddGuestModalProps
   }) => {
     setIsSubmitting(true);
 
-    // Optimistic update - instantly add to UI with temp ID
+    // Optimistic update - instantly add to UI
     optimisticAddGuest({
-      id: -Date.now(),
       name: formData.name,
       telephone: formData.telephone || null,
       address: formData.address || null,
       table: formData.table || null,
       menuId: formData.menuId,
-      weddingId: 0,
-      attendanceStatus: 'created',
-      createdAt: new Date(),
-      updatedAt: new Date(),
-      deletedAt: null,
     });
 
     onClose();

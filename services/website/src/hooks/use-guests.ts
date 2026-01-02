@@ -138,7 +138,25 @@ export function useOptimisticGuestUpdate() {
       );
     },
 
-    addGuest: (guest: ExtendedGuest) => {
+    addGuest: (guestData: { name: string; telephone?: string | null; address?: string | null; table?: string | null; menuId?: number | null }) => {
+      // Create a temporary guest object for optimistic update
+      const tempGuest: ExtendedGuest = {
+        id: -Date.now(),
+        name: guestData.name,
+        telephone: guestData.telephone ?? null,
+        address: guestData.address ?? null,
+        table: guestData.table ?? null,
+        menuId: guestData.menuId ?? null,
+        weddingId: 0,
+        attendanceStatus: "created",
+        createdAt: new Date(),
+        updatedAt: new Date(),
+        deletedAt: null,
+        categoryId: null,
+        contact: null,
+        plusOneName: null,
+      };
+
       // Add to list queries (will appear at the end)
       queryClient.setQueriesData<GuestsResponse>(
         { queryKey: [...guestKeys.all, "list"] },
@@ -146,7 +164,7 @@ export function useOptimisticGuestUpdate() {
           if (!old) return old;
           return {
             ...old,
-            data: [...old.data, guest],
+            data: [...old.data, tempGuest],
             total: old.total + 1,
             stats: {
               ...old.stats,
