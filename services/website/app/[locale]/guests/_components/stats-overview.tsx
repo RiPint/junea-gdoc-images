@@ -1,36 +1,11 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { useState, useEffect } from 'react';
-
-type Stats = {
-  total: number;
-  responded: number;
-  pending: number;
-  declined: number;
-};
+import { useGuestStats } from '@/hooks/use-guests';
 
 export function StatsOverview() {
   const t = useTranslations('guests.stats');
-  const [stats, setStats] = useState<Stats | null>(null);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    async function fetchStats() {
-      try {
-        const response = await fetch('/api/guests');
-        if (response.ok) {
-          const data = await response.json();
-          setStats(data.stats);
-        }
-      } catch (error) {
-        console.error('Error fetching stats:', error);
-      } finally {
-        setLoading(false);
-      }
-    }
-    fetchStats();
-  }, []);
+  const { data: stats, isLoading } = useGuestStats();
 
   const statItems = [
     { label: t('total'), value: stats?.total ?? 0 },
@@ -50,7 +25,7 @@ export function StatsOverview() {
             <p className="text-sm font-medium leading-[150%] tracking-[-0.02em] text-neutral-800">
               {stat.label}
             </p>
-            {loading ? (
+            {isLoading ? (
               <div className="h-[42px] w-16 rounded bg-[#E5DFD1] animate-pulse" />
             ) : (
               <p className="font-heading text-[32px] font-bold leading-[130%] tracking-[-0.03em] text-neutral-800">

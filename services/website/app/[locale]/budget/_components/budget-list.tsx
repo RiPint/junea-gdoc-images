@@ -240,7 +240,7 @@ export function BudgetList() {
                     </td>
                     <td className="px-4 py-3">
                       <button
-                        className="text-neutral-400 opacity-0 transition-opacity hover:text-neutral-600 group-hover:opacity-100"
+                        className="text-neutral-400 transition-colors hover:text-neutral-600"
                         title={t("modify")}
                         onClick={(e) => handleMenuClick(e, item.id)}
                       >

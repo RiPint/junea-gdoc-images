@@ -1,31 +1,87 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { useState, useEffect, useRef, useCallback } from 'react';
+import { useState, useEffect, useRef, useMemo, useCallback } from 'react';
 import { createPortal } from 'react-dom';
-import type { Guest } from '@junea/database';
 import { useSearchParams, useRouter, usePathname } from 'next/navigation';
 import { GuestRowActions } from './guest-row-actions';
 import { EditGuestModal } from './edit-guest-modal';
+import { useGuestsList, useOptimisticGuestUpdate, useInvalidateGuests, type ExtendedGuest } from '@/hooks/use-guests';
+import { deleteGuest } from '@actions/guests';
 
-type ExtendedGuest = Guest & {
-  selected?: boolean;
-  menu?: { id: number; name: string };
-  category?: { name: string };
-};
+// Helper components moved outside GuestTable to avoid re-creation during render
+function StatusBadge({ status }: { status: string }) {
+  const styles: Record<string, string> = {
+    rsvp_accepted: 'bg-[#FAE19E] text-[#BA8100]',
+    rsvp_declined: 'bg-[#FFD7D8] text-[#CA390C]',
+    created: 'bg-[#CDEDFF] text-[#428FE3]',
+  };
 
-type GuestsResponse = {
-  data: ExtendedGuest[];
-  total: number;
-};
+  const labels: Record<string, string> = {
+    rsvp_accepted: 'Oui',
+    rsvp_declined: 'Non',
+    created: 'En attente',
+  };
+
+  return (
+    <span className={`inline-flex items-center rounded-full px-3 py-0.5 text-[11px] font-medium ${styles[status] || styles.created}`}>
+      {labels[status] || labels.created}
+    </span>
+  );
+}
+
+function MenuBadge({ menuName }: { menuName?: string }) {
+  if (!menuName) return null;
+
+  let style = 'bg-[#FAE19E] text-[#BA8100]';
+  const normalized = menuName.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+
+  if (normalized.includes('viande') || normalized.includes('meat')) {
+    style = 'bg-[#FFD7D8] text-[#FF450D]';
+  } else if (normalized.includes('poisson') || normalized.includes('fish')) {
+    style = 'bg-[#CDEDFF] text-[#428FE3]';
+  } else if (normalized.includes('vegetarien') || normalized.includes('vegan')) {
+    style = 'bg-[#FAE19E] text-[#BA8100]';
+  }
+
+  return (
+    <span className={`inline-flex items-center rounded-full px-3 py-0.5 text-[11px] font-medium ${style}`}>
+      {menuName}
+    </span>
+  );
+}
+
+function InfoBadge({ label }: { label?: string }) {
+  if (!label) return null;
+
+  let style = 'bg-[#CDEDFF] text-[#428FE3]';
+  if (label === 'Brunch') style = 'bg-[#CDEDFF] text-[#428FE3]';
+  if (label === 'Logement') style = 'bg-[#FAE19E] text-[#BA8100]';
+  if (label === 'Allergie') style = 'bg-[#FFD7D8] text-[#FF450D]';
+
+  return (
+    <span className={`inline-flex items-center rounded-full px-3 py-0.5 text-[11px] font-medium ${style}`}>
+      {label}
+    </span>
+  );
+}
+
+type SortConfig = { key: string; direction: 'asc' | 'desc' } | null;
+
+function SortIcon({ columnKey, sortConfig }: { columnKey: string; sortConfig: SortConfig }) {
+  if (sortConfig?.key !== columnKey) return null;
+  return (
+    <span className="material-symbols-outlined" style={{ fontSize: '12px' }}>
+      {sortConfig.direction === 'asc' ? 'arrow_upward' : 'arrow_downward'}
+    </span>
+  );
+}
 
 export function GuestTable() {
   const t = useTranslations('guests');
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const [guests, setGuests] = useState<ExtendedGuest[]>([]);
-  const [loading, setLoading] = useState(true);
   const [sortConfig, setSortConfig] = useState<{ key: string; direction: 'asc' | 'desc' } | null>(null);
   const [searchQuery, setSearchQuery] = useState(searchParams.get('q') || '');
   const [showFilterModal, setShowFilterModal] = useState(false);
@@ -35,41 +91,24 @@ export function GuestTable() {
     menu: []
   });
   const [editingGuest, setEditingGuest] = useState<ExtendedGuest | null>(null);
+  const [selectedIds, setSelectedIds] = useState<Set<number>>(new Set());
   const filterButtonRef = useRef<HTMLButtonElement>(null);
   const filterDropdownRef = useRef<HTMLDivElement>(null);
 
-  const fetchGuests = useCallback(async () => {
-    setLoading(true);
-    try {
-      const params = new URLSearchParams();
-      if (sortConfig) {
-        params.append('sort', sortConfig.key);
-        params.append('order', sortConfig.direction);
-      }
-      if (searchQuery) {
-        params.append('q', searchQuery);
-      }
-      if (activeFilters.status.length > 0) {
-        params.append('status', activeFilters.status.join(','));
-      }
-      if (activeFilters.menu.length > 0) {
-        params.append('menu', activeFilters.menu.join(','));
-      }
-      
-      const response = await fetch(`/api/guests?${params.toString()}`);
-      if (!response.ok) throw new Error('Failed to fetch guests');
-      const data: GuestsResponse = await response.json();
-      setGuests(data.data);
-    } catch (error) {
-      console.error('Error fetching guests:', error);
-    } finally {
-      setLoading(false);
-    }
-  }, [sortConfig, searchQuery, activeFilters]);
+  // React Query hooks
+  const filters = useMemo(() => ({
+    sort: sortConfig?.key,
+    order: sortConfig?.direction,
+    q: searchQuery || undefined,
+    status: activeFilters.status.length > 0 ? activeFilters.status : undefined,
+    menu: activeFilters.menu.length > 0 ? activeFilters.menu : undefined,
+  }), [sortConfig, searchQuery, activeFilters]);
 
-  useEffect(() => {
-    fetchGuests();
-  }, [fetchGuests]);
+  const { data, isLoading } = useGuestsList(filters);
+  const { removeGuest: optimisticRemoveGuest } = useOptimisticGuestUpdate();
+  const { invalidateAll } = useInvalidateGuests();
+
+  const guests = data?.data ?? [];
 
   const updateFilterPosition = useCallback(() => {
     if (filterButtonRef.current) {
@@ -137,14 +176,26 @@ export function GuestTable() {
     handleSearch('');
   };
 
-  const isAllSelected = guests.length > 0 && guests.every(g => g.selected);
+  const isAllSelected = guests.length > 0 && guests.every(g => selectedIds.has(g.id));
 
   const toggleAll = () => {
-    setGuests(guests.map(g => ({ ...g, selected: !isAllSelected })));
+    if (isAllSelected) {
+      setSelectedIds(new Set());
+    } else {
+      setSelectedIds(new Set(guests.map(g => g.id)));
+    }
   };
 
   const toggleSelection = (id: number) => {
-    setGuests(guests.map(g => g.id === id ? { ...g, selected: !g.selected } : g));
+    setSelectedIds(prev => {
+      const next = new Set(prev);
+      if (next.has(id)) {
+        next.delete(id);
+      } else {
+        next.add(id);
+      }
+      return next;
+    });
   };
 
   const handleSort = (key: string) => {
@@ -161,82 +212,18 @@ export function GuestTable() {
   const handleDeleteGuest = async (guestId: number) => {
     if (!confirm(t('actions.confirm_delete'))) return;
 
-    try {
-      const response = await fetch(`/api/guests/${guestId}`, {
-        method: 'DELETE',
-      });
+    // Optimistic update - instantly remove from UI
+    optimisticRemoveGuest(guestId);
 
-      if (response.ok) {
-        fetchGuests();
-      }
+    try {
+      await deleteGuest(guestId);
+      // Sync with server
+      invalidateAll();
     } catch (error) {
       console.error('Error deleting guest:', error);
+      // On error, invalidate to restore correct state
+      invalidateAll();
     }
-  };
-
-  const StatusBadge = ({ status }: { status: string }) => {
-    const styles: Record<string, string> = {
-      rsvp_accepted: 'bg-[#FAE19E] text-[#BA8100]',
-      rsvp_declined: 'bg-[#FFD7D8] text-[#CA390C]',
-      created: 'bg-[#CDEDFF] text-[#428FE3]',
-    };
-    
-    const labels: Record<string, string> = {
-      rsvp_accepted: 'Oui',
-      rsvp_declined: 'Non',
-      created: 'En attente',
-    };
-
-    return (
-      <span className={`inline-flex items-center rounded-full px-3 py-0.5 text-[11px] font-medium ${styles[status] || styles.created}`}>
-        {labels[status] || labels.created}
-      </span>
-    );
-  };
-
-  const MenuBadge = ({ menuName }: { menuName?: string }) => {
-    if (!menuName) return null;
-    
-    let style = 'bg-[#FAE19E] text-[#BA8100]';
-    const normalized = menuName.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-    
-    if (normalized.includes('viande') || normalized.includes('meat')) {
-      style = 'bg-[#FFD7D8] text-[#FF450D]';
-    } else if (normalized.includes('poisson') || normalized.includes('fish')) {
-      style = 'bg-[#CDEDFF] text-[#428FE3]';
-    } else if (normalized.includes('vegetarien') || normalized.includes('vegan')) {
-      style = 'bg-[#FAE19E] text-[#BA8100]';
-    }
-
-    return (
-      <span className={`inline-flex items-center rounded-full px-3 py-0.5 text-[11px] font-medium ${style}`}>
-        {menuName}
-      </span>
-    );
-  };
-
-  const InfoBadge = ({ label }: { label?: string }) => {
-    if (!label) return null;
-    
-    let style = 'bg-[#CDEDFF] text-[#428FE3]';
-    if (label === 'Brunch') style = 'bg-[#CDEDFF] text-[#428FE3]';
-    if (label === 'Logement') style = 'bg-[#FAE19E] text-[#BA8100]';
-    if (label === 'Allergie') style = 'bg-[#FFD7D8] text-[#FF450D]';
-
-    return (
-      <span className={`inline-flex items-center rounded-full px-3 py-0.5 text-[11px] font-medium ${style}`}>
-        {label}
-      </span>
-    );
-  };
-
-  const SortIcon = ({ columnKey }: { columnKey: string }) => {
-    if (sortConfig?.key !== columnKey) return null;
-    return (
-      <span className="material-symbols-outlined" style={{ fontSize: '12px' }}>
-        {sortConfig.direction === 'asc' ? 'arrow_upward' : 'arrow_downward'}
-      </span>
-    );
   };
 
   return (
@@ -312,44 +299,44 @@ export function GuestTable() {
                 <th className="w-[168px] px-3 py-2 font-normal text-xs text-black/40">
                   <button type="button" className="flex items-center gap-1 select-none" onClick={() => handleSort('name')}>
                     {t('table.name')}
-                    <SortIcon columnKey="name" />
+                    <SortIcon columnKey="name" sortConfig={sortConfig} />
                   </button>
                 </th>
                 <th className="min-w-[88px] max-w-[240px] px-3 py-2 font-normal text-xs text-black/40">
                   <button type="button" className="flex items-center gap-1 select-none" onClick={() => handleSort('attendanceStatus')}>
                     {t('table.attendance')}
-                    <SortIcon columnKey="attendanceStatus" />
+                    <SortIcon columnKey="attendanceStatus" sortConfig={sortConfig} />
                   </button>
                 </th>
                 <th className="min-w-[88px] max-w-[240px] px-3 py-2 font-normal text-xs text-black/40">
                   <button type="button" className="flex items-center gap-1 select-none" onClick={() => handleSort('menu')}>
                     {t('table.menu')}
-                    <SortIcon columnKey="menu" />
+                    <SortIcon columnKey="menu" sortConfig={sortConfig} />
                   </button>
                 </th>
                 <th className="min-w-[88px] max-w-[400px] px-3 py-2 font-normal text-xs text-black/40">
                   <button type="button" className="flex items-center gap-1 select-none" onClick={() => handleSort('address')}>
                     {t('table.address')}
-                    <SortIcon columnKey="address" />
+                    <SortIcon columnKey="address" sortConfig={sortConfig} />
                   </button>
                 </th>
                 <th className="w-[168px] px-3 py-2 font-normal text-xs text-black/40">
                   <button type="button" className="flex items-center gap-1 select-none" onClick={() => handleSort('category')}>
                     {t('table.infos')}
-                    <SortIcon columnKey="category" />
+                    <SortIcon columnKey="category" sortConfig={sortConfig} />
                   </button>
                 </th>
                 <th className="min-w-[80px] max-w-[220px] px-3 py-2 font-normal text-xs text-black/40">
                   <button type="button" className="flex items-center gap-1 select-none" onClick={() => handleSort('table')}>
                     {t('table.table')}
-                    <SortIcon columnKey="table" />
+                    <SortIcon columnKey="table" sortConfig={sortConfig} />
                   </button>
                 </th>
                 <th className="w-11 px-2 py-2 font-normal"></th>
               </tr>
             </thead>
             <tbody>
-              {loading ? (
+              {isLoading ? (
                 Array.from({ length: 10 }).map((_, index) => (
                   <tr key={index} className="border-b border-black/[0.04] h-10">
                     <td className="px-2 py-2">
@@ -379,19 +366,21 @@ export function GuestTable() {
                     <td className="px-2 py-2"></td>
                   </tr>
                 ))
-              ) : guests.map((guest) => (
-                <tr 
-                  key={guest.id} 
-                  className={`group h-10 transition-colors ${guest.selected ? 'bg-black/[0.04] rounded-xl' : 'border-b border-black/[0.04] hover:bg-black/[0.04]'}`}
+              ) : guests.map((guest) => {
+                const isSelected = selectedIds.has(guest.id);
+                return (
+                <tr
+                  key={guest.id}
+                  className={`group h-10 transition-colors ${isSelected ? 'bg-black/[0.04] rounded-xl' : 'border-b border-black/[0.04] hover:bg-black/[0.04]'}`}
                 >
                   <td className="px-2 py-2">
-                    <button 
+                    <button
                       type="button"
-                      className={`flex h-4 w-4 items-center justify-center rounded ${guest.selected ? 'bg-black' : 'border border-black/20'}`}
+                      className={`flex h-4 w-4 items-center justify-center rounded ${isSelected ? 'bg-black' : 'border border-black/20'}`}
                       onClick={() => toggleSelection(guest.id)}
-                      aria-label={guest.selected ? `Deselect ${guest.name}` : `Select ${guest.name}`}
+                      aria-label={isSelected ? `Deselect ${guest.name}` : `Select ${guest.name}`}
                     >
-                      {guest.selected && <span className="material-symbols-outlined text-[12px] text-white">check</span>}
+                      {isSelected && <span className="material-symbols-outlined text-[12px] text-white">check</span>}
                     </button>
                   </td>
                   <td className="px-3 py-2">
@@ -438,7 +427,8 @@ export function GuestTable() {
                     </div>
                   </td>
                 </tr>
-              ))}
+              );
+              })}
             </tbody>
           </table>
         </div>
@@ -533,7 +523,7 @@ export function GuestTable() {
         isOpen={!!editingGuest}
         guest={editingGuest}
         onClose={() => setEditingGuest(null)}
-        onSuccess={fetchGuests}
+        onSuccess={invalidateAll}
       />
     </>
   );

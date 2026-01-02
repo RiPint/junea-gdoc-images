@@ -3,11 +3,8 @@
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { GuestForm } from './guest-form';
-import type { Guest } from '@junea/database';
-
-type ExtendedGuest = Guest & {
-  menu?: { id: number; name: string };
-};
+import { updateGuest } from '@actions/guests';
+import { useOptimisticGuestUpdate, type ExtendedGuest } from '@/hooks/use-guests';
 
 type EditGuestModalProps = {
   isOpen: boolean;
@@ -19,6 +16,7 @@ type EditGuestModalProps = {
 export function EditGuestModal({ isOpen, guest, onClose, onSuccess }: EditGuestModalProps) {
   const t = useTranslations('guests');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const { updateGuest: optimisticUpdateGuest } = useOptimisticGuestUpdate();
 
   if (!isOpen || !guest) return null;
 
@@ -31,21 +29,25 @@ export function EditGuestModal({ isOpen, guest, onClose, onSuccess }: EditGuestM
   }) => {
     setIsSubmitting(true);
 
+    // Optimistic update - instantly update the UI
+    optimisticUpdateGuest(guest.id, {
+      name: formData.name,
+      telephone: formData.telephone || null,
+      address: formData.address || null,
+      table: formData.table || null,
+      menuId: formData.menuId,
+    });
+
+    onClose();
+
     try {
-      const response = await fetch(`/api/guests/${guest.id}`, {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(formData),
-      });
-
-      if (!response.ok) {
-        throw new Error('Failed to update guest');
-      }
-
+      await updateGuest(guest.id, formData);
+      // Sync with server
       onSuccess();
-      onClose();
     } catch (error) {
       console.error('Error updating guest:', error);
+      // On error, invalidate to restore correct state
+      onSuccess();
     } finally {
       setIsSubmitting(false);
     }
