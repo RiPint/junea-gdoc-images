@@ -12,8 +12,8 @@ type PageProps = {
 
 function GuestTableSkeleton() {
   return (
-    <div className="rounded-2xl border border-[#E5DFD1] bg-cream-50 p-8">
-      <div className="flex items-center justify-center">
+    <div className="rounded-2xl border border-[#E5DFD1] bg-[#FFFCF5] p-5">
+      <div className="flex items-center justify-center py-8">
         <div className="h-6 w-6 animate-spin rounded-full border-2 border-neutral-300 border-t-neutral-600" />
       </div>
     </div>
@@ -26,11 +26,11 @@ export default async function GuestsPage({ params }: PageProps) {
 
   return (
     <ViewTransition>
-      <div className="flex flex-col gap-6 p-8 h-full">
+      <div className="flex flex-col gap-[22px] p-6 h-full">
         <PageHeader />
+        <GuestsHeader />
 
-        <div className="space-y-6">
-          <GuestsHeader />
+        <div className="flex flex-col gap-3">
           <StatsOverview />
           <Suspense fallback={<GuestTableSkeleton />}>
             <GuestTable />

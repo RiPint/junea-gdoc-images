@@ -241,40 +241,52 @@ export function GuestTable() {
 
   return (
     <>
-      <div className="rounded-2xl border border-[#E5DFD1] bg-cream-50 overflow-hidden">
+      <div className="rounded-2xl border border-[#E5DFD1] bg-[#FFFCF5] p-5 flex flex-col gap-3">
         {/* Toolbar */}
-        <div className="flex items-center justify-between p-2 border-b border-[#E5DFD1] bg-[#F6F2E9]">
-          <div className="flex items-center gap-2">
-            <button type="button" className="flex h-7 w-7 items-center justify-center rounded-full bg-cream-50 hover:bg-white text-neutral-900">
+        <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-[#F6F2E9] p-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <button 
+              type="button" 
+              className="flex h-7 w-7 items-center justify-center rounded-2xl hover:bg-white/80 text-black transition-colors"
+              title="Add"
+            >
               <span className="material-symbols-outlined text-[16px]">add</span>
             </button>
             <button 
               ref={filterButtonRef}
               type="button"
-              className={`flex h-7 w-7 items-center justify-center rounded-full transition-colors relative ${showFilterModal || activeFilterCount > 0 ? 'bg-neutral-900 text-white' : 'bg-cream-50 hover:bg-white text-neutral-900'}`}
+              className={`flex h-7 w-7 items-center justify-center rounded-2xl transition-colors relative ${showFilterModal || activeFilterCount > 0 ? 'bg-black text-white' : 'hover:bg-white/80 text-black'}`}
               onClick={() => setShowFilterModal(!showFilterModal)}
+              title="Filter"
             >
-              <span className="material-symbols-outlined text-[16px]">filter_list</span>
+              <span className="material-symbols-outlined text-[16px]">tune</span>
               {activeFilterCount > 0 && !showFilterModal && (
                 <div className="absolute -top-1 -right-1 h-3 w-3 rounded-full bg-[#CA390C] border border-white" />
               )}
             </button>
+            <button 
+              type="button" 
+              className="flex h-7 w-7 items-center justify-center rounded-2xl hover:bg-white/80 text-black transition-colors"
+              title="Sort"
+            >
+              <span className="material-symbols-outlined text-[16px]">swap_vert</span>
+            </button>
           </div>
           
           <div className="relative">
-            <span className="material-symbols-outlined absolute left-2 top-1/2 -translate-y-1/2 text-[16px] text-neutral-400">search</span>
+            <span className="material-symbols-outlined absolute left-2 top-1/2 -translate-y-1/2 text-[16px] text-black/20">search</span>
             <input 
               type="text" 
               value={searchQuery}
               onChange={(e) => handleSearch(e.target.value)}
               placeholder={t('actions.search')} 
-              className="h-7 rounded-2xl border border-[#E5DFD1] bg-white pl-8 pr-7 text-sm placeholder-neutral-500 focus:outline-none focus:ring-1 focus:ring-neutral-300 w-[160px] transition-all focus:w-[200px]"
+              className="h-[29px] rounded-2xl border border-black/10 bg-white/80 pl-8 pr-7 text-sm text-black placeholder-black/20 focus:outline-none focus:border-black/20 w-[160px]"
             />
             {searchQuery && (
               <button 
                 type="button"
                 onClick={clearSearch}
-                className="absolute right-2 top-1/2 -translate-y-1/2 text-neutral-400 hover:text-neutral-600"
+                className="absolute right-2 top-1/2 -translate-y-1/2 text-black/40 hover:text-black/60"
               >
                 <span className="material-symbols-outlined text-[14px]">close</span>
               </button>
@@ -285,146 +297,139 @@ export function GuestTable() {
         {/* Table */}
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm table-fixed">
-            <thead className="bg-cream-50 text-neutral-400">
-              <tr>
-                <th className="w-10 px-4 py-3 font-normal">
+            <thead>
+              <tr className="border-b border-black/20">
+                <th className="w-8 px-2 py-2 font-normal">
                   <button 
                     type="button"
-                    className={`flex h-4 w-4 items-center justify-center rounded border ${isAllSelected ? 'bg-neutral-900 border-neutral-900' : 'border-neutral-300 bg-white'}`}
+                    className={`flex h-4 w-4 items-center justify-center rounded ${isAllSelected ? 'bg-black' : 'border border-black/20'}`}
                     onClick={toggleAll}
                     aria-label={isAllSelected ? 'Deselect all' : 'Select all'}
                   >
                     {isAllSelected && <span className="material-symbols-outlined text-[12px] text-white">check</span>}
                   </button>
                 </th>
-                <th className="w-[20%] px-4 py-3 font-normal">
+                <th className="w-[168px] px-3 py-2 font-normal text-xs text-black/40">
                   <button type="button" className="flex items-center gap-1 select-none" onClick={() => handleSort('name')}>
                     {t('table.name')}
                     <SortIcon columnKey="name" />
                   </button>
                 </th>
-                <th className="w-[20%] px-4 py-3 font-normal">
-                  <button type="button" className="flex items-center gap-1 select-none" onClick={() => handleSort('telephone')}>
-                    {t('table.contact')}
-                    <SortIcon columnKey="telephone" />
-                  </button>
-                </th>
-                <th className="w-[12%] px-4 py-3 font-normal">
+                <th className="min-w-[88px] max-w-[240px] px-3 py-2 font-normal text-xs text-black/40">
                   <button type="button" className="flex items-center gap-1 select-none" onClick={() => handleSort('attendanceStatus')}>
                     {t('table.attendance')}
                     <SortIcon columnKey="attendanceStatus" />
                   </button>
                 </th>
-                <th className="w-[12%] px-4 py-3 font-normal">
+                <th className="min-w-[88px] max-w-[240px] px-3 py-2 font-normal text-xs text-black/40">
                   <button type="button" className="flex items-center gap-1 select-none" onClick={() => handleSort('menu')}>
                     {t('table.menu')}
                     <SortIcon columnKey="menu" />
                   </button>
                 </th>
-                <th className="w-[15%] px-4 py-3 font-normal">
+                <th className="min-w-[88px] max-w-[400px] px-3 py-2 font-normal text-xs text-black/40">
+                  <button type="button" className="flex items-center gap-1 select-none" onClick={() => handleSort('address')}>
+                    {t('table.address')}
+                    <SortIcon columnKey="address" />
+                  </button>
+                </th>
+                <th className="w-[168px] px-3 py-2 font-normal text-xs text-black/40">
                   <button type="button" className="flex items-center gap-1 select-none" onClick={() => handleSort('category')}>
                     {t('table.infos')}
                     <SortIcon columnKey="category" />
                   </button>
                 </th>
-                <th className="w-[10%] px-4 py-3 font-normal">
+                <th className="min-w-[80px] max-w-[220px] px-3 py-2 font-normal text-xs text-black/40">
                   <button type="button" className="flex items-center gap-1 select-none" onClick={() => handleSort('table')}>
                     {t('table.table')}
                     <SortIcon columnKey="table" />
                   </button>
                 </th>
-                <th className="w-14 px-4 pr-6 py-3 font-normal"></th>
+                <th className="w-11 px-2 py-2 font-normal"></th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#E5DFD1]">
+            <tbody>
               {loading ? (
                 Array.from({ length: 10 }).map((_, index) => (
-                  <tr key={index} className="bg-[#FFFCF5] border-b border-[#E5DFD1] h-[54px]">
-                    <td className="px-4 py-3">
-                      <div className="h-4 w-4 rounded border border-[#E5DFD1] bg-[#E5DFD1] animate-pulse" />
+                  <tr key={index} className="border-b border-black/[0.04] h-10">
+                    <td className="px-2 py-2">
+                      <div className="h-4 w-4 rounded bg-black/[0.04] animate-pulse" />
                     </td>
-                    <td className="px-4 py-3">
-                      <div className="flex items-center gap-3">
-                        <div className="h-6 w-6 rounded-full bg-[#E5DFD1] animate-pulse" />
-                        <div className="h-4 w-24 rounded bg-[#E5DFD1] animate-pulse" />
+                    <td className="px-3 py-2">
+                      <div className="flex items-center gap-2">
+                        <div className="h-6 w-6 rounded-full bg-black/[0.04] animate-pulse" />
+                        <div className="h-4 w-20 rounded bg-black/[0.04] animate-pulse" />
                       </div>
                     </td>
-                    <td className="px-4 py-3">
-                      <div className="space-y-1">
-                        <div className="h-3 w-20 rounded bg-[#E5DFD1] animate-pulse" />
-                        <div className="h-3 w-28 rounded bg-[#E5DFD1] animate-pulse" />
-                      </div>
+                    <td className="px-3 py-2">
+                      <div className="h-5 w-12 rounded-full bg-black/[0.04] animate-pulse" />
                     </td>
-                    <td className="px-4 py-3">
-                      <div className="h-5 w-20 rounded-full bg-[#E5DFD1] animate-pulse" />
+                    <td className="px-3 py-2">
+                      <div className="h-5 w-16 rounded-full bg-black/[0.04] animate-pulse" />
                     </td>
-                    <td className="px-4 py-3">
-                      <div className="h-5 w-16 rounded-full bg-[#E5DFD1] animate-pulse" />
+                    <td className="px-3 py-2">
+                      <div className="h-5 w-28 rounded bg-black/[0.04] animate-pulse" />
                     </td>
-                    <td className="px-4 py-3">
-                      <div className="h-5 w-24 rounded-full bg-[#E5DFD1] animate-pulse" />
+                    <td className="px-3 py-2">
+                      <div className="h-5 w-20 rounded-full bg-black/[0.04] animate-pulse" />
                     </td>
-                    <td className="px-4 py-3">
-                      <div className="h-5 w-12 rounded-full bg-[#E5DFD1] animate-pulse" />
+                    <td className="px-3 py-2">
+                      <div className="h-5 w-12 rounded-full bg-black/[0.04] animate-pulse" />
                     </td>
-                    <td className="px-4 pr-6 py-3"></td>
+                    <td className="px-2 py-2"></td>
                   </tr>
                 ))
               ) : guests.map((guest) => (
                 <tr 
                   key={guest.id} 
-                  className={`group ${guest.selected ? 'bg-[#F6F2E9]' : 'bg-[#FFFCF5] hover:bg-[#F6F2E9]'} transition-colors h-[54px]`}
+                  className={`group h-10 transition-colors ${guest.selected ? 'bg-black/[0.04] rounded-xl' : 'border-b border-black/[0.04] hover:bg-black/[0.04]'}`}
                 >
-                  <td className="px-4 py-3">
+                  <td className="px-2 py-2">
                     <button 
                       type="button"
-                      className={`flex h-4 w-4 items-center justify-center rounded border ${guest.selected ? 'bg-neutral-900 border-neutral-900' : 'border-neutral-300 bg-white'}`}
+                      className={`flex h-4 w-4 items-center justify-center rounded ${guest.selected ? 'bg-black' : 'border border-black/20'}`}
                       onClick={() => toggleSelection(guest.id)}
                       aria-label={guest.selected ? `Deselect ${guest.name}` : `Select ${guest.name}`}
                     >
                       {guest.selected && <span className="material-symbols-outlined text-[12px] text-white">check</span>}
                     </button>
                   </td>
-                  <td className="px-4 py-3">
-                    <div className="flex items-center gap-3">
-                      <div className="h-6 w-6 rounded-full bg-neutral-200 flex items-center justify-center text-[10px] font-medium text-neutral-600">
-                        {(guest.name || '?').charAt(0)}
+                  <td className="px-3 py-2">
+                    <div className="flex items-center gap-2">
+                      <div className="h-6 w-6 rounded-full bg-black/[0.04] flex items-center justify-center overflow-hidden">
+                        <span className="text-[10px] font-medium text-neutral-600">
+                          {(guest.name || '?').charAt(0)}
+                        </span>
                       </div>
-                      <span className="font-medium text-neutral-900 truncate">{guest.name || t('table.unknown_guest')}</span>
+                      <span className="text-sm font-medium leading-[150%] tracking-[-0.02em] text-black truncate">
+                        {guest.name || t('table.unknown_guest')}
+                      </span>
                     </div>
                   </td>
-                  <td className="px-4 py-2">
-                    <div className="flex flex-col text-sm">
-                      {guest.telephone && (
-                        <span className="text-neutral-900">{guest.telephone}</span>
-                      )}
-                      {guest.address && (
-                        <span className="text-neutral-500 text-xs truncate">{guest.address}</span>
-                      )}
-                      {!guest.telephone && !guest.address && (
-                        <span className="text-neutral-400">-</span>
-                      )}
-                    </div>
-                  </td>
-                  <td className="px-4 py-3 whitespace-nowrap">
+                  <td className="px-3 py-2 whitespace-nowrap">
                     <StatusBadge status={guest.attendanceStatus} />
                   </td>
-                  <td className="px-4 py-3">
+                  <td className="px-3 py-2">
                     <MenuBadge menuName={guest.menu?.name} />
                   </td>
-                  <td className="px-4 py-3">
-                    <div className="flex gap-2">
+                  <td className="px-3 py-2">
+                    <span className="text-sm leading-[150%] tracking-[-0.02em] text-black truncate">
+                      {guest.address || '-'}
+                    </span>
+                  </td>
+                  <td className="px-3 py-2">
+                    <div className="flex flex-wrap gap-1">
                       <InfoBadge label={guest.category?.name} />
                     </div>
                   </td>
-                  <td className="px-4 py-3">
+                  <td className="px-3 py-2">
                     {guest.table && (
-                      <span className="whitespace-nowrap inline-flex items-center rounded-full bg-[#F6F2E9] border border-[#E5DFD1] px-3 py-0.5 text-[11px] font-medium text-neutral-600">
+                      <span className="whitespace-nowrap inline-flex items-center rounded-full bg-[#F6F2E9] px-2 py-[1.26px] text-[11px] font-medium leading-[150%] tracking-[-0.02em] text-neutral-500">
                         {guest.table}
                       </span>
                     )}
                   </td>
-                  <td className="px-4 pr-6 py-3">
+                  <td className="px-2 py-1">
                     <div className="opacity-0 group-hover:opacity-100 transition-opacity">
                       <GuestRowActions
                         onEdit={() => setEditingGuest(guest)}

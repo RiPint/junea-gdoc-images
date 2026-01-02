@@ -60,11 +60,11 @@ export function GuestsHeader({ onGuestAdded }: { onGuestAdded?: () => void }) {
   return (
     <>
       <div className="flex items-end justify-between">
-        <div className="space-y-1">
-          <h2 className="font-heading text-[32px] font-bold leading-[130%] tracking-[-0.03em] text-neutral-900">
+        <div className="flex flex-col gap-0">
+          <h2 className="font-heading text-[32px] font-bold leading-[130%] tracking-[-0.03em] text-neutral-800">
             {t('title')}
           </h2>
-          <p className="text-sm text-neutral-600">
+          <p className="text-xs leading-[150%] tracking-[-0.02em] text-black">
             {t('subtitle')}
           </p>
         </div>

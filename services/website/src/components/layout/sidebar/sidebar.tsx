@@ -58,8 +58,8 @@ export function Sidebar({ isCollapsed, onToggle }: SidebarProps) {
         isCollapsed ? 'w-[88px]' : 'w-[300px]'
       }`}
       style={{
-        height: 'calc(100vh - 36px)',
-        margin: '18px 0 18px 16px',
+        height: 'calc(100vh - 48px)',
+        margin: '24px 0 24px 16px',
         borderRadius: '16px',
       }}
     >
