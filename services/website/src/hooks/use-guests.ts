@@ -103,6 +103,54 @@ function isGuestListQuery(queryKey: readonly unknown[]): boolean {
   return queryKey.length >= 2 && queryKey[0] === "guests" && queryKey[1] === "list";
 }
 
+// Helper to extract filters from query key
+function getFiltersFromQueryKey(queryKey: readonly unknown[]): GuestFilters | undefined {
+  if (queryKey.length >= 3 && typeof queryKey[2] === "object") {
+    return queryKey[2] as GuestFilters;
+  }
+  return undefined;
+}
+
+// Helper to sort guests based on filters (mirrors server-side sorting)
+function sortGuests(guests: ExtendedGuest[], filters?: GuestFilters): ExtendedGuest[] {
+  if (!filters?.sort || !filters?.order) return guests;
+
+  const sortKey = filters.sort;
+  const sortOrder = filters.order;
+
+  return [...guests].sort((a, b) => {
+    let aValue: unknown = (a as Record<string, unknown>)[sortKey];
+    let bValue: unknown = (b as Record<string, unknown>)[sortKey];
+
+    if (sortKey === "menu") {
+      aValue = a.menu?.name;
+      bValue = b.menu?.name;
+    }
+
+    if (sortKey === "category") {
+      aValue = a.category?.name;
+      bValue = b.category?.name;
+    }
+
+    if (aValue == null && bValue == null) return 0;
+    if (aValue == null) return sortOrder === "asc" ? -1 : 1;
+    if (bValue == null) return sortOrder === "asc" ? 1 : -1;
+
+    if (typeof aValue === "string" && typeof bValue === "string") {
+      return sortOrder === "asc"
+        ? aValue.localeCompare(bValue)
+        : bValue.localeCompare(aValue);
+    }
+
+    // For non-null, non-string values
+    const aNum = aValue as number | Date;
+    const bNum = bValue as number | Date;
+    if (aNum < bNum) return sortOrder === "asc" ? -1 : 1;
+    if (aNum > bNum) return sortOrder === "asc" ? 1 : -1;
+    return 0;
+  });
+}
+
 export function useOptimisticGuestUpdate() {
   const queryClient = useQueryClient();
 
@@ -141,6 +189,16 @@ export function useOptimisticGuestUpdate() {
           };
         }
       );
+
+      // Also update the stats query
+      queryClient.setQueryData<GuestStats>(guestKeys.stats(), (old) => {
+        if (!old) return old;
+        return {
+          ...old,
+          total: old.total - 1,
+          pending: old.pending - 1,
+        };
+      });
     },
 
     addGuest: (guestData: { name: string; telephone?: string | null; address?: string | null; table?: string | null; menuId?: number | null }) => {
@@ -162,23 +220,25 @@ export function useOptimisticGuestUpdate() {
         plusOneName: null,
       };
 
-      // Add to list queries (will appear at the end)
-      queryClient.setQueriesData<GuestsResponse>(
-        { predicate: (query) => isGuestListQuery(query.queryKey) },
-        (old) => {
-          if (!old) return old;
-          return {
-            ...old,
-            data: [...old.data, tempGuest],
-            total: old.total + 1,
-            stats: {
-              ...old.stats,
-              total: old.stats.total + 1,
-              pending: old.stats.pending + 1,
-            },
-          };
-        }
-      );
+      // Add to list queries and apply proper sort
+      queryClient.getQueriesData<GuestsResponse>({ predicate: (query) => isGuestListQuery(query.queryKey) })
+        .forEach(([queryKey]) => {
+          const filters = getFiltersFromQueryKey(queryKey);
+          queryClient.setQueryData<GuestsResponse>(queryKey, (old) => {
+            if (!old) return old;
+            const newData = sortGuests([...old.data, tempGuest], filters);
+            return {
+              ...old,
+              data: newData,
+              total: old.total + 1,
+              stats: {
+                ...old.stats,
+                total: old.stats.total + 1,
+                pending: old.stats.pending + 1,
+              },
+            };
+          });
+        });
 
       // Also update the stats query
       queryClient.setQueryData<GuestStats>(guestKeys.stats(), (old) => {
