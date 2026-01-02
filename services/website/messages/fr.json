@@ -188,6 +188,28 @@
       "save": "Enregistrer",
       "cancel": "Annuler",
       "saving": "Enregistrement..."
+    },
+    "payments": {
+      "title": "Paiements",
+      "view": "Voir les paiements",
+      "add": "Ajouter un paiement",
+      "no_payments": "Aucun paiement enregistré",
+      "amount": "Montant",
+      "date": "Date",
+      "method": "Moyen de paiement",
+      "reference": "Référence",
+      "notes": "Notes",
+      "methods": {
+        "card": "Carte",
+        "transfer": "Virement",
+        "check": "Chèque",
+        "cash": "Espèces"
+      },
+      "delete_confirm": "Supprimer ce paiement ?",
+      "submit": "Ajouter",
+      "submitting": "Ajout...",
+      "total_paid": "Total payé",
+      "of_total": "sur"
     }
   },
   "auth": {

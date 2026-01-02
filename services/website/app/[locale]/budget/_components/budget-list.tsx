@@ -1,13 +1,22 @@
 "use client";
 
+import { useState, useMemo } from "react";
 import { useTranslations } from "next-intl";
 import { useBudgetItems } from "@/hooks/use-budget";
+import { PaymentDrawer } from "./payment-drawer/payment-drawer";
 
 export function BudgetList() {
   const t = useTranslations("budget");
   const { data, isLoading, error } = useBudgetItems();
+  const [selectedItemId, setSelectedItemId] = useState<number | null>(null);
 
-  const items = data?.data ?? [];
+  const items = useMemo(() => data?.data ?? [], [data?.data]);
+
+  // Derive selected item from items array
+  const selectedItem = useMemo(() => {
+    if (!selectedItemId) return null;
+    return items.find((item) => item.id === selectedItemId) ?? null;
+  }, [items, selectedItemId]);
 
   const statusStyles = {
     deposit_paid: "bg-[#FAE19E] text-[#BA8100]",
@@ -122,7 +131,11 @@ export function BudgetList() {
                         </span>
                       </div>
                     </td>
-                    <td className="px-4 py-3">
+                    <td
+                      className="cursor-pointer px-4 py-3 transition-colors hover:bg-cream-100"
+                      onClick={() => setSelectedItemId(item.id)}
+                      title={t("payments.view")}
+                    >
                       <div className="flex items-center gap-3">
                         <div className="h-2 flex-1 overflow-hidden rounded-full bg-[#F6F2E9]">
                           <div
@@ -152,6 +165,12 @@ export function BudgetList() {
           </table>
         </div>
       </div>
+
+      <PaymentDrawer
+        isOpen={selectedItemId !== null}
+        onClose={() => setSelectedItemId(null)}
+        budgetItem={selectedItem}
+      />
     </div>
   );
 }
