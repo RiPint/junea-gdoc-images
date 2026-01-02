@@ -2,6 +2,16 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import type { BudgetItemStatus } from "@junea/database";
 
 // Types
+export type Payment = {
+  id: number;
+  budgetItemId: number;
+  amount: number;
+  paidAt: string;
+  method: string | null;
+  reference: string | null;
+  notes: string | null;
+};
+
 export type BudgetItem = {
   id: number;
   title: string;
@@ -10,6 +20,7 @@ export type BudgetItem = {
   totalAmount: number;
   status: BudgetItemStatus;
   percentage: number;
+  payments: Payment[];
 };
 
 export type BudgetItemsResponse = {

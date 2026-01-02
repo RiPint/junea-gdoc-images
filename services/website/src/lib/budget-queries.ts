@@ -41,6 +41,15 @@ export async function fetchBudgetItemsServer(): Promise<BudgetItemsResponse> {
       totalAmount,
       status: item.status,
       percentage,
+      payments: item.payments.map((payment) => ({
+        id: payment.id,
+        budgetItemId: payment.budgetItemId,
+        amount: payment.amount,
+        paidAt: payment.paidAt.toISOString(),
+        method: payment.method,
+        reference: payment.reference,
+        notes: payment.notes,
+      })),
     };
   });
 

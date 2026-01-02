@@ -1,13 +1,55 @@
 "use client";
 
+import { useState, useMemo, useRef, useEffect } from "react";
+import { createPortal } from "react-dom";
 import { useTranslations } from "next-intl";
 import { useBudgetItems } from "@/hooks/use-budget";
+import { PaymentDrawer } from "./payment-drawer/payment-drawer";
+
+type MenuPosition = { top: number; left: number };
 
 export function BudgetList() {
   const t = useTranslations("budget");
   const { data, isLoading, error } = useBudgetItems();
+  const [selectedItemId, setSelectedItemId] = useState<number | null>(null);
+  const [menuOpenId, setMenuOpenId] = useState<number | null>(null);
+  const [menuPosition, setMenuPosition] = useState<MenuPosition | null>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
 
-  const items = data?.data ?? [];
+  const items = useMemo(() => data?.data ?? [], [data?.data]);
+
+  // Close menu when clicking outside
+  useEffect(() => {
+    function handleClickOutside(event: MouseEvent) {
+      if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
+        setMenuOpenId(null);
+      }
+    }
+    if (menuOpenId !== null) {
+      document.addEventListener("mousedown", handleClickOutside);
+    }
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, [menuOpenId]);
+
+  function handleMenuClick(e: React.MouseEvent, itemId: number) {
+    e.stopPropagation();
+    if (menuOpenId === itemId) {
+      setMenuOpenId(null);
+      return;
+    }
+    const rect = e.currentTarget.getBoundingClientRect();
+    setMenuPosition({
+      top: rect.bottom + 4,
+      left: rect.right - 160,
+    });
+    setMenuOpenId(itemId);
+  }
+
+  // Derive selected item from items array
+  const selectedItem = useMemo(() => {
+    if (!selectedItemId) return null;
+    return items.find((item) => item.id === selectedItemId) ?? null;
+  }, [items, selectedItemId]);
 
   const statusStyles = {
     deposit_paid: "bg-[#FAE19E] text-[#BA8100]",
@@ -98,7 +140,8 @@ export function BudgetList() {
                 items.map((item) => (
                   <tr
                     key={item.id}
-                    className="group bg-[#FFFCF5] transition-colors hover:bg-[#F6F2E9]"
+                    className="group cursor-pointer bg-[#FFFCF5] transition-colors hover:bg-[#F6F2E9]"
+                    onClick={() => setSelectedItemId(item.id)}
                   >
                     <td className="px-4 py-3">
                       <span className="font-medium text-neutral-900">
@@ -124,7 +167,7 @@ export function BudgetList() {
                     </td>
                     <td className="px-4 py-3">
                       <div className="flex items-center gap-3">
-                        <div className="h-2 flex-1 overflow-hidden rounded-full bg-[#F6F2E9]">
+                        <div className="h-2 flex-1 overflow-hidden rounded-full bg-[#F6F2E9] transition-colors group-hover:bg-[#E5DFD1]">
                           <div
                             className="h-full rounded-full bg-[#FFDC8E]"
                             style={{ width: `${item.percentage}%` }}
@@ -139,6 +182,7 @@ export function BudgetList() {
                       <button
                         className="text-neutral-400 opacity-0 transition-opacity hover:text-neutral-600 group-hover:opacity-100"
                         title={t("modify")}
+                        onClick={(e) => handleMenuClick(e, item.id)}
                       >
                         <span className="material-symbols-outlined">
                           more_horiz
@@ -152,6 +196,36 @@ export function BudgetList() {
           </table>
         </div>
       </div>
+
+      {menuOpenId !== null &&
+        menuPosition &&
+        createPortal(
+          <div
+            ref={menuRef}
+            className="fixed z-50 min-w-[160px] rounded-lg border border-[#E5DFD1] bg-white py-1 shadow-medium"
+            style={{ top: menuPosition.top, left: menuPosition.left }}
+          >
+            <button
+              className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm text-neutral-700 hover:bg-cream-50"
+              onClick={() => {
+                setSelectedItemId(menuOpenId);
+                setMenuOpenId(null);
+              }}
+            >
+              <span className="material-symbols-outlined text-[18px]">
+                payments
+              </span>
+              {t("payments.view")}
+            </button>
+          </div>,
+          document.body
+        )}
+
+      <PaymentDrawer
+        isOpen={selectedItemId !== null}
+        onClose={() => setSelectedItemId(null)}
+        budgetItem={selectedItem}
+      />
     </div>
   );
 }

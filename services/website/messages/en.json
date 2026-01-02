@@ -188,6 +188,28 @@
       "save": "Save",
       "cancel": "Cancel",
       "saving": "Saving..."
+    },
+    "payments": {
+      "title": "Payments",
+      "view": "View payments",
+      "add": "Add a payment",
+      "no_payments": "No payments recorded",
+      "amount": "Amount",
+      "date": "Date",
+      "method": "Payment method",
+      "reference": "Reference",
+      "notes": "Notes",
+      "methods": {
+        "card": "Card",
+        "transfer": "Transfer",
+        "check": "Check",
+        "cash": "Cash"
+      },
+      "delete_confirm": "Delete this payment?",
+      "submit": "Add",
+      "submitting": "Adding...",
+      "total_paid": "Total paid",
+      "of_total": "of"
     }
   },
   "auth": {
