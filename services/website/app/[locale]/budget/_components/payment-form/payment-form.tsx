@@ -34,8 +34,9 @@ export function PaymentForm({ budgetItemId }: PaymentFormProps) {
 
   function handleAmountChange(e: React.ChangeEvent<HTMLInputElement>) {
     const value = e.target.value;
-    // Allow digits, comma, and dot for decimal input
-    if (value === "" || /^[0-9]*[,.]?[0-9]*$/.test(value)) {
+    // Allow digits, comma, and dot for decimal input (French uses comma)
+    const isValid = /^[0-9]*([,.][0-9]{0,2})?$/.test(value);
+    if (value === "" || isValid) {
       setFormData((prev) => ({ ...prev, amount: value }));
     }
   }
