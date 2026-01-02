@@ -1,0 +1,50 @@
+"use client";
+
+import { useBudgetSummary } from "@/hooks/use-budget";
+
+function formatCurrency(amount: number) {
+  return amount.toLocaleString("fr-FR", { maximumFractionDigits: 0 }) + " €";
+}
+
+export function BudgetCard() {
+  const { data: budgetSummary, isLoading } = useBudgetSummary();
+  const totalBudget = budgetSummary?.totalEstimated ?? 0;
+
+  return (
+    <div className="relative flex-1 overflow-hidden rounded-2xl border border-[#E5DFD1] bg-cream-100">
+      <div className="relative flex flex-col gap-2.5 p-4">
+        {/* Top row - Icon and menu */}
+        <div className="flex items-center justify-between">
+          <span className="material-symbols-outlined text-xl text-neutral-700">
+            payments
+          </span>
+          <button
+            className="flex h-6 w-6 items-center justify-center"
+            title="More options"
+          >
+            <span className="material-symbols-outlined text-base text-neutral-700">
+              more_horiz
+            </span>
+          </button>
+        </div>
+
+        {/* Content */}
+        <div className="flex flex-col gap-0.5">
+          <span className="text-sm font-medium tracking-[-0.02em] text-neutral-700">
+            Budget engagé
+          </span>
+
+          <div className="flex items-center justify-between gap-1">
+            {isLoading ? (
+              <div className="h-10 w-24 animate-pulse rounded bg-cream-50" />
+            ) : (
+              <span className="text-[32px] font-bold leading-[130%] tracking-[-0.03em] text-neutral-700">
+                {formatCurrency(totalBudget)}
+              </span>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
