@@ -106,6 +106,13 @@ export function useInvalidateBudget() {
   };
 }
 
+type NewBudgetItemData = {
+  title: string;
+  vendor?: string | null;
+  totalAmount: number;
+  status: BudgetItemStatus;
+};
+
 export function useOptimisticBudgetUpdate() {
   const queryClient = useQueryClient();
 
@@ -128,6 +135,41 @@ export function useOptimisticBudgetUpdate() {
   }
 
   return {
+    addItem: (itemData: NewBudgetItemData) => {
+      const tempId = -Date.now();
+      const newItem: BudgetItem = {
+        id: tempId,
+        title: itemData.title,
+        vendor: itemData.vendor,
+        totalAmount: itemData.totalAmount,
+        currentAmount: 0,
+        status: itemData.status,
+        percentage: 0,
+        payments: [],
+      };
+
+      // Update items list cache
+      queryClient.setQueryData<BudgetItemsResponse>(budgetKeys.items(), (old) => {
+        if (!old) return { data: [newItem], total: 1 };
+        return {
+          ...old,
+          data: [...old.data, newItem],
+          total: old.total + 1,
+        };
+      });
+
+      // Update summary cache
+      queryClient.setQueryData<BudgetSummaryData>(budgetKeys.summary(), (old) => {
+        if (!old) return old;
+        return {
+          ...old,
+          totalEstimated: old.totalEstimated + itemData.totalAmount,
+          totalRemaining: old.totalRemaining + itemData.totalAmount,
+          itemCount: old.itemCount + 1,
+        };
+      });
+    },
+
     updateItemStatus: (itemId: number, newStatus: BudgetItemStatus) => {
       queryClient.setQueryData<BudgetItemsResponse>(budgetKeys.items(), (old) => {
         if (!old) return old;

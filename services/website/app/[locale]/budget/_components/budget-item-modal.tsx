@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { createBudgetItem } from "@actions/budget";
-import { useInvalidateBudget } from "@/hooks/use-budget";
+import { useInvalidateBudget, useOptimisticBudgetUpdate } from "@/hooks/use-budget";
 import type { BudgetItemStatus } from "@junea/database";
 
 type BudgetItemModalProps = {
@@ -16,6 +16,7 @@ export function BudgetItemModal({ isOpen, onClose }: BudgetItemModalProps) {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const { invalidateAll } = useInvalidateBudget();
+  const { addItem: optimisticAddItem } = useOptimisticBudgetUpdate();
 
   const [formData, setFormData] = useState({
     title: "",
@@ -38,31 +39,48 @@ export function BudgetItemModal({ isOpen, onClose }: BudgetItemModalProps) {
     setIsSubmitting(true);
     setError(null);
 
+    // Capture form values before resetting
+    const itemData = {
+      title: formData.title,
+      vendor: formData.vendor || undefined,
+      estimatedAmount: formData.estimatedAmount
+        ? parseFloat(formData.estimatedAmount)
+        : undefined,
+      status: formData.status,
+      notes: formData.notes || undefined,
+      dueDate: formData.dueDate ? new Date(formData.dueDate) : undefined,
+    };
+
+    // Optimistic update - instantly update the UI
+    optimisticAddItem({
+      title: itemData.title,
+      vendor: itemData.vendor || null,
+      totalAmount: itemData.estimatedAmount || 0,
+      status: itemData.status,
+    });
+
+    // Reset form immediately for better UX
+    setFormData({
+      title: "",
+      vendor: "",
+      estimatedAmount: "",
+      status: "pending",
+      notes: "",
+      dueDate: "",
+    });
+
+    // Close modal immediately
+    onClose();
+
     try {
-      await createBudgetItem({
-        title: formData.title,
-        vendor: formData.vendor || undefined,
-        estimatedAmount: formData.estimatedAmount
-          ? parseFloat(formData.estimatedAmount)
-          : undefined,
-        status: formData.status,
-        notes: formData.notes || undefined,
-        dueDate: formData.dueDate ? new Date(formData.dueDate) : undefined,
-      });
+      await createBudgetItem(itemData);
 
-      setFormData({
-        title: "",
-        vendor: "",
-        estimatedAmount: "",
-        status: "pending",
-        notes: "",
-        dueDate: "",
-      });
-
+      // Sync with server to get the real ID
       invalidateAll();
-      onClose();
     } catch (err) {
-      setError(err instanceof Error ? err.message : t("errors.generic"));
+      console.error("Failed to create budget item:", err);
+      // On error, invalidate to restore correct state
+      invalidateAll();
     } finally {
       setIsSubmitting(false);
     }
