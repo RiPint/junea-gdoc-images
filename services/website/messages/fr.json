@@ -157,6 +157,7 @@
     "amount": "Montant",
     "progress": "Progression",
     "no_items": "Aucune dépense pour le moment",
+    "no_items_filter": "Aucune dépense avec ce statut",
     "total": {
       "title": "Budget total",
       "subtitle": "Dernières mises à jour",

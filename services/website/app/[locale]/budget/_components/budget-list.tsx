@@ -5,8 +5,12 @@ import { createPortal } from "react-dom";
 import { useTranslations } from "next-intl";
 import { useBudgetItems } from "@/hooks/use-budget";
 import { PaymentDrawer } from "./payment-drawer/payment-drawer";
+import type { BudgetItemStatus } from "@junea/database";
 
 type MenuPosition = { top: number; left: number };
+type StatusFilter = BudgetItemStatus | "all";
+
+const STATUS_OPTIONS: StatusFilter[] = ["all", "pending", "to_pay", "deposit_paid", "paid"];
 
 export function BudgetList() {
   const t = useTranslations("budget");
@@ -14,9 +18,19 @@ export function BudgetList() {
   const [selectedItemId, setSelectedItemId] = useState<number | null>(null);
   const [menuOpenId, setMenuOpenId] = useState<number | null>(null);
   const [menuPosition, setMenuPosition] = useState<MenuPosition | null>(null);
+  const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
+  const [filterOpen, setFilterOpen] = useState(false);
+  const [filterPosition, setFilterPosition] = useState<MenuPosition | null>(null);
   const menuRef = useRef<HTMLDivElement>(null);
+  const filterRef = useRef<HTMLDivElement>(null);
 
-  const items = useMemo(() => data?.data ?? [], [data?.data]);
+  const allItems = useMemo(() => data?.data ?? [], [data?.data]);
+
+  // Filter items by status
+  const items = useMemo(() => {
+    if (statusFilter === "all") return allItems;
+    return allItems.filter((item) => item.status === statusFilter);
+  }, [allItems, statusFilter]);
 
   // Close menu when clicking outside
   useEffect(() => {
@@ -24,12 +38,15 @@ export function BudgetList() {
       if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
         setMenuOpenId(null);
       }
+      if (filterRef.current && !filterRef.current.contains(event.target as Node)) {
+        setFilterOpen(false);
+      }
     }
-    if (menuOpenId !== null) {
+    if (menuOpenId !== null || filterOpen) {
       document.addEventListener("mousedown", handleClickOutside);
     }
     return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, [menuOpenId]);
+  }, [menuOpenId, filterOpen]);
 
   function handleMenuClick(e: React.MouseEvent, itemId: number) {
     e.stopPropagation();
@@ -43,6 +60,23 @@ export function BudgetList() {
       left: rect.right - 160,
     });
     setMenuOpenId(itemId);
+  }
+
+  function handleFilterClick(e: React.MouseEvent) {
+    if (filterOpen) {
+      setFilterOpen(false);
+      return;
+    }
+    const rect = e.currentTarget.getBoundingClientRect();
+    setFilterPosition({
+      top: rect.bottom + 4,
+      left: rect.left,
+    });
+    setFilterOpen(true);
+  }
+
+  function getStatusLabel(status: StatusFilter) {
+    return status === "all" ? t("all") : t(status);
   }
 
   // Derive selected item from items array
@@ -96,9 +130,12 @@ export function BudgetList() {
   return (
     <div className="flex flex-col gap-4">
       <div className="flex items-center gap-2 pb-2">
-        <button className="flex items-center gap-1 rounded-2xl border border-[#E5DFD1] bg-cream-50 px-3 py-1.5 text-xs text-neutral-900">
+        <button
+          className="flex items-center gap-1 rounded-2xl border border-[#E5DFD1] bg-cream-50 px-3 py-1.5 text-xs text-neutral-900 transition-colors hover:bg-cream-100"
+          onClick={handleFilterClick}
+        >
           <span>
-            {t("status")} : {t("all")}
+            {t("status")} : {getStatusLabel(statusFilter)}
           </span>
           <span className="material-symbols-outlined text-[12px]">
             keyboard_arrow_down
@@ -133,7 +170,7 @@ export function BudgetList() {
                     colSpan={5}
                     className="px-4 py-8 text-center text-neutral-400"
                   >
-                    {t("no_items")}
+                    {statusFilter === "all" ? t("no_items") : t("no_items_filter")}
                   </td>
                 </tr>
               ) : (
@@ -217,6 +254,39 @@ export function BudgetList() {
               </span>
               {t("payments.view")}
             </button>
+          </div>,
+          document.body
+        )}
+
+      {filterOpen &&
+        filterPosition &&
+        createPortal(
+          <div
+            ref={filterRef}
+            className="fixed z-50 min-w-[160px] rounded-lg border border-[#E5DFD1] bg-white py-1 shadow-medium"
+            style={{ top: filterPosition.top, left: filterPosition.left }}
+          >
+            {STATUS_OPTIONS.map((status) => (
+              <button
+                key={status}
+                className={`flex w-full items-center gap-2 px-3 py-2 text-left text-sm transition-colors hover:bg-cream-50 ${
+                  statusFilter === status ? "text-neutral-900 font-medium" : "text-neutral-700"
+                }`}
+                onClick={() => {
+                  setStatusFilter(status);
+                  setFilterOpen(false);
+                }}
+              >
+                {statusFilter === status && (
+                  <span className="material-symbols-outlined text-[16px]">
+                    check
+                  </span>
+                )}
+                <span className={statusFilter === status ? "" : "ml-6"}>
+                  {getStatusLabel(status)}
+                </span>
+              </button>
+            ))}
           </div>,
           document.body
         )}
