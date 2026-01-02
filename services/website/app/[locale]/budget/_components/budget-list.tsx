@@ -167,7 +167,7 @@ export function BudgetList() {
                     </td>
                     <td className="px-4 py-3">
                       <div className="flex items-center gap-3">
-                        <div className="h-2 flex-1 overflow-hidden rounded-full bg-[#F6F2E9]">
+                        <div className="h-2 flex-1 overflow-hidden rounded-full bg-[#F6F2E9] transition-colors group-hover:bg-[#E5DFD1]">
                           <div
                             className="h-full rounded-full bg-[#FFDC8E]"
                             style={{ width: `${item.percentage}%` }}
