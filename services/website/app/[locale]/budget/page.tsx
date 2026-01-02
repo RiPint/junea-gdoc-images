@@ -12,19 +12,20 @@ type PageProps = {
   params: Promise<{ locale: string }>;
 };
 
-function BudgetLoading() {
+function BudgetContentSkeleton() {
   return (
-    <div className="flex flex-col gap-6 p-8 h-full">
-      <div className="h-12 w-48 animate-pulse rounded-lg bg-cream-100" />
-      <div className="flex gap-6">
-        <div className="flex-1 h-64 animate-pulse rounded-2xl bg-cream-100" />
-        <div className="w-[308px] h-64 animate-pulse rounded-2xl bg-cream-100" />
+    <div className="flex flex-1 gap-6">
+      <div className="flex-1 rounded-2xl border border-[#E5DFD1] bg-cream-50 p-8">
+        <div className="flex items-center justify-center">
+          <div className="h-6 w-6 animate-spin rounded-full border-2 border-neutral-300 border-t-neutral-600" />
+        </div>
       </div>
+      <div className="w-[308px] h-64 animate-pulse rounded-2xl bg-cream-100" />
     </div>
   );
 }
 
-async function BudgetPageContent() {
+async function BudgetData() {
   const queryClient = getQueryClient();
 
   await Promise.all([
@@ -40,10 +41,7 @@ async function BudgetPageContent() {
 
   return (
     <HydrationBoundary state={dehydrate(queryClient)}>
-      <div className="flex flex-col gap-6 p-8 h-full">
-        <PageHeader />
-        <BudgetContent />
-      </div>
+      <BudgetContent />
     </HydrationBoundary>
   );
 }
@@ -54,9 +52,12 @@ export default async function BudgetPage({ params }: PageProps) {
 
   return (
     <ViewTransition>
-      <Suspense fallback={<BudgetLoading />}>
-        <BudgetPageContent />
-      </Suspense>
+      <div className="flex flex-col gap-6 p-8 h-full">
+        <PageHeader />
+        <Suspense fallback={<BudgetContentSkeleton />}>
+          <BudgetData />
+        </Suspense>
+      </div>
     </ViewTransition>
   );
 }
