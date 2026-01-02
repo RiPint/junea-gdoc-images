@@ -2,6 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 import { useState, useRef, useEffect, useCallback } from 'react';
+import { ViewTransition } from 'react';
 import { createPortal } from 'react-dom';
 import { AddGuestModal } from './add-guest-modal';
 
@@ -61,23 +62,29 @@ export function GuestsHeader({ onGuestAdded }: { onGuestAdded?: () => void }) {
     <>
       <div className="flex items-end justify-between">
         <div className="space-y-1">
-          <h2 className="font-heading text-[32px] font-bold leading-[130%] tracking-[-0.03em] text-neutral-900">
-            {t('title')}
-          </h2>
-          <p className="text-sm text-neutral-600">
-            {t('subtitle')}
-          </p>
+          <ViewTransition name="section-title">
+            <h2 className="font-heading text-[32px] font-bold leading-[130%] tracking-[-0.03em] text-neutral-900">
+              {t('title')}
+            </h2>
+          </ViewTransition>
+          <ViewTransition name="section-subtitle">
+            <p className="text-sm text-neutral-600">
+              {t('subtitle')}
+            </p>
+          </ViewTransition>
         </div>
-        
-        <button
-          ref={buttonRef}
-          type="button"
-          onClick={() => setShowDropdown(!showDropdown)}
-          className="flex h-10 w-10 items-center justify-center rounded-full bg-neutral-900 text-white transition-colors hover:bg-neutral-800"
-          title={t('actions.add')}
-        >
-          <span className="material-symbols-outlined text-[20px]">add</span>
-        </button>
+
+        <ViewTransition name="section-action">
+          <button
+            ref={buttonRef}
+            type="button"
+            onClick={() => setShowDropdown(!showDropdown)}
+            className="flex h-10 w-10 items-center justify-center rounded-full bg-neutral-900 text-white transition-colors hover:bg-neutral-800"
+            title={t('actions.add')}
+          >
+            <span className="material-symbols-outlined text-[20px]">add</span>
+          </button>
+        </ViewTransition>
       </div>
 
       {showDropdown && createPortal(
