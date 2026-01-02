@@ -1,5 +1,8 @@
+'use client';
+
 import { usePathname } from '@/i18n/routing';
 import { useTranslations } from 'next-intl';
+import { useState, useEffect } from 'react';
 import { ViewTransitionLink as Link } from '@/components/view-transition-link/view-transition-link';
 
 interface SidebarProps {
@@ -10,10 +13,33 @@ interface SidebarProps {
 export function Sidebar({ isCollapsed, onToggle }: SidebarProps) {
   const t = useTranslations('navigation');
   const pathname = usePathname();
+  const [guestCount, setGuestCount] = useState<number | null>(null);
+
+  useEffect(() => {
+    let isMounted = true;
+
+    async function fetchGuestCount() {
+      try {
+        const response = await fetch('/api/guests/stats');
+        if (response.ok && isMounted) {
+          const data = await response.json();
+          setGuestCount(data.data.total);
+        }
+      } catch (error) {
+        console.error('Error fetching guest count:', error);
+      }
+    }
+
+    fetchGuestCount();
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
 
   const navItems = [
     { href: '/', label: t('home'), icon: 'home' },
-    { href: '/guests', label: t('guests'), icon: 'group', badge: 2 },
+    { href: '/guests', label: t('guests'), icon: 'group', badge: guestCount },
     { href: '/budget', label: t('budget'), icon: 'payments' },
     { href: '/vendors', label: t('vendors'), icon: 'handshake' },
     { href: '/rsvp', label: t('rsvp'), icon: 'send' },
@@ -28,7 +54,7 @@ export function Sidebar({ isCollapsed, onToggle }: SidebarProps) {
 
   return (
     <aside
-      className={`relative flex flex-col transition-[width] duration-300 ease-in-out bg-cream-50 ${
+      className={`relative flex flex-col transition-[width] duration-300 ease-in-out bg-cream-50 shadow-medium ${
         isCollapsed ? 'w-[88px]' : 'w-[300px]'
       }`}
       style={{
@@ -116,7 +142,7 @@ export function Sidebar({ isCollapsed, onToggle }: SidebarProps) {
                       {item.label}
                     </span>
 
-                    {item.badge && (
+                    {item.badge !== undefined && item.badge !== null && item.badge > 0 && (
                       <span className="flex items-center justify-center px-2 h-[21px] min-w-[24px] rounded-[50px] border border-neutral-700 text-[14px] leading-[150%] font-normal text-neutral-700 ml-2">
                         {item.badge}
                       </span>

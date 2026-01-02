@@ -31,5 +31,6 @@ function Layout() {
 - Icon-only mode
 - Active state highlighting
 - User profile section
-- Integrated with next-intl and WorkOS AuthKit
+- Integrated with next-intl
+- Dynamic guest count badge (fetched from `/api/guests/stats`)
 
