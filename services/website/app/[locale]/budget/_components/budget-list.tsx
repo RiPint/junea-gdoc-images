@@ -3,7 +3,7 @@
 import { useState, useMemo, useRef, useEffect } from "react";
 import { createPortal } from "react-dom";
 import { useTranslations, useLocale } from "next-intl";
-import { Link } from "@/i18n/routing";
+import { Link, useRouter } from "@/i18n/routing";
 import { useBudgetItems } from "@/hooks/use-budget";
 import { formatCurrency } from "@/lib/format";
 import type { BudgetItemStatus } from "@junea/database";
@@ -16,6 +16,7 @@ const STATUS_OPTIONS: StatusFilter[] = ["all", "pending", "to_pay", "deposit_pai
 export function BudgetList() {
   const t = useTranslations("budget");
   const locale = useLocale();
+  const router = useRouter();
   const { data, isLoading, error } = useBudgetItems();
   const [menuOpenId, setMenuOpenId] = useState<number | null>(null);
   const [menuPosition, setMenuPosition] = useState<MenuPosition | null>(null);
@@ -75,6 +76,10 @@ export function BudgetList() {
       left: rect.left,
     });
     setFilterOpen(true);
+  }
+
+  function handleRowClick(itemId: number) {
+    router.push(`/budget/items/${itemId}/payments`);
   }
 
   function getStatusLabel(status: StatusFilter) {
@@ -169,51 +174,43 @@ export function BudgetList() {
                 items.map((item) => (
                   <tr
                     key={item.id}
-                    className="group bg-[#FFFCF5] transition-colors hover:bg-[#F6F2E9]"
+                    className="group cursor-pointer bg-[#FFFCF5] transition-colors hover:bg-[#F6F2E9]"
+                    onClick={() => handleRowClick(item.id)}
                   >
                     <td className="px-4 py-3">
-                      <Link
-                        href={`/budget/items/${item.id}/payments`}
-                        className="block font-medium text-neutral-900"
-                      >
+                      <span className="font-medium text-neutral-900">
                         {item.title}
-                      </Link>
+                      </span>
                     </td>
                     <td className="px-4 py-3">
-                      <Link href={`/budget/items/${item.id}/payments`}>
-                        <span
-                          className={`rounded-full px-3 py-0.5 text-[11px] font-medium ${statusStyles[item.status]}`}
-                        >
-                          {statusLabels[item.status]}
+                      <span
+                        className={`rounded-full px-3 py-0.5 text-[11px] font-medium ${statusStyles[item.status]}`}
+                      >
+                        {statusLabels[item.status]}
+                      </span>
+                    </td>
+                    <td className="px-4 py-3">
+                      <div className="flex items-baseline gap-1">
+                        <span className="font-bold text-neutral-900">
+                          {formatCurrency(item.currentAmount, locale)}
                         </span>
-                      </Link>
+                        <span className="text-neutral-400">
+                          / {item.totalAmount ? formatCurrency(item.totalAmount, locale) : "-"}
+                        </span>
+                      </div>
                     </td>
                     <td className="px-4 py-3">
-                      <Link href={`/budget/items/${item.id}/payments`}>
-                        <div className="flex items-baseline gap-1">
-                          <span className="font-bold text-neutral-900">
-                            {formatCurrency(item.currentAmount, locale)}
-                          </span>
-                          <span className="text-neutral-400">
-                            / {item.totalAmount ? formatCurrency(item.totalAmount, locale) : "-"}
-                          </span>
+                      <div className="flex items-center gap-3">
+                        <div className="h-2 flex-1 overflow-hidden rounded-full bg-[#F6F2E9] transition-colors group-hover:bg-[#E5DFD1]">
+                          <div
+                            className="h-full rounded-full bg-[#FFDC8E]"
+                            style={{ width: `${item.percentage}%` }}
+                          />
                         </div>
-                      </Link>
-                    </td>
-                    <td className="px-4 py-3">
-                      <Link href={`/budget/items/${item.id}/payments`}>
-                        <div className="flex items-center gap-3">
-                          <div className="h-2 flex-1 overflow-hidden rounded-full bg-[#F6F2E9] transition-colors group-hover:bg-[#E5DFD1]">
-                            <div
-                              className="h-full rounded-full bg-[#FFDC8E]"
-                              style={{ width: `${item.percentage}%` }}
-                            />
-                          </div>
-                          <span className="w-8 text-xs text-neutral-400">
-                            {item.percentage}%
-                          </span>
-                        </div>
-                      </Link>
+                        <span className="w-8 text-xs text-neutral-400">
+                          {item.percentage}%
+                        </span>
+                      </div>
                     </td>
                     <td className="px-4 py-3">
                       <button
