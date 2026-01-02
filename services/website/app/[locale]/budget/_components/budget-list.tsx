@@ -4,8 +4,9 @@ import { useState, useMemo, useRef, useEffect } from "react";
 import { createPortal } from "react-dom";
 import { useTranslations, useLocale } from "next-intl";
 import { Link, useRouter } from "@/i18n/routing";
-import { useBudgetItems } from "@/hooks/use-budget";
+import { useBudgetItems, useInvalidateBudget } from "@/hooks/use-budget";
 import { formatCurrency } from "@/lib/format";
+import { updateBudgetItem } from "../../../actions/budget";
 import type { BudgetItemStatus } from "@junea/database";
 
 type MenuPosition = { top: number; left: number };
@@ -13,11 +14,14 @@ type StatusFilter = BudgetItemStatus | "all";
 
 const STATUS_OPTIONS: StatusFilter[] = ["all", "pending", "to_pay", "deposit_paid", "paid"];
 
+const BUDGET_STATUSES: BudgetItemStatus[] = ["pending", "to_pay", "deposit_paid", "paid"];
+
 export function BudgetList() {
   const t = useTranslations("budget");
   const locale = useLocale();
   const router = useRouter();
   const { data, isLoading, error } = useBudgetItems();
+  const { invalidateAll } = useInvalidateBudget();
   const [menuOpenId, setMenuOpenId] = useState<number | null>(null);
   const [menuPosition, setMenuPosition] = useState<MenuPosition | null>(null);
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
@@ -80,6 +84,21 @@ export function BudgetList() {
 
   function handleRowClick(itemId: number) {
     router.push(`/budget/items/${itemId}/payments`);
+  }
+
+  async function handleStatusChange(itemId: number, newStatus: BudgetItemStatus) {
+    try {
+      await updateBudgetItem(itemId, { status: newStatus });
+      invalidateAll();
+      setMenuOpenId(null);
+    } catch (err) {
+      console.error("Failed to update status:", err);
+    }
+  }
+
+  function getCurrentItemStatus(itemId: number): BudgetItemStatus | null {
+    const item = allItems.find((i) => i.id === itemId);
+    return item?.status ?? null;
   }
 
   function getStatusLabel(status: StatusFilter) {
@@ -236,7 +255,7 @@ export function BudgetList() {
         createPortal(
           <div
             ref={menuRef}
-            className="fixed z-50 min-w-[160px] rounded-lg border border-[#E5DFD1] bg-white py-1 shadow-medium"
+            className="fixed z-50 min-w-[180px] rounded-lg border border-[#E5DFD1] bg-white py-1 shadow-medium"
             style={{ top: menuPosition.top, left: menuPosition.left }}
           >
             <Link
@@ -249,6 +268,36 @@ export function BudgetList() {
               </span>
               {t("payments.view")}
             </Link>
+            <div className="my-1 border-t border-[#E5DFD1]" />
+            <div className="px-3 py-1.5 text-xs font-medium text-neutral-400">
+              {t("change_status")}
+            </div>
+            {BUDGET_STATUSES.map((status) => {
+              const isCurrentStatus = getCurrentItemStatus(menuOpenId) === status;
+              return (
+                <button
+                  key={status}
+                  className={`flex w-full items-center gap-2 px-3 py-2 text-left text-sm transition-colors hover:bg-cream-50 ${
+                    isCurrentStatus ? "text-neutral-900 font-medium" : "text-neutral-700"
+                  }`}
+                  onClick={() => handleStatusChange(menuOpenId, status)}
+                  disabled={isCurrentStatus}
+                >
+                  {isCurrentStatus && (
+                    <span className="material-symbols-outlined text-[16px]">
+                      check
+                    </span>
+                  )}
+                  <span
+                    className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${statusStyles[status]} ${
+                      isCurrentStatus ? "" : "ml-6"
+                    }`}
+                  >
+                    {statusLabels[status]}
+                  </span>
+                </button>
+              );
+            })}
           </div>,
           document.body
         )}

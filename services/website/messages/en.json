@@ -159,6 +159,7 @@
     "progress": "Progress",
     "no_items": "No expenses yet",
     "no_items_filter": "No expenses with this status",
+    "change_status": "Change status",
     "total": {
       "title": "Total Budget",
       "subtitle": "Last updated",
