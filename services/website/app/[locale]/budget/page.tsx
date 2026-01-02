@@ -13,16 +13,7 @@ type PageProps = {
 };
 
 function BudgetContentSkeleton() {
-  return (
-    <div className="flex flex-1 gap-6">
-      <div className="flex-1 rounded-2xl border border-[#E5DFD1] bg-cream-50 p-8">
-        <div className="flex items-center justify-center">
-          <div className="h-6 w-6 animate-spin rounded-full border-2 border-neutral-300 border-t-neutral-600" />
-        </div>
-      </div>
-      <div className="w-[308px] h-64 animate-pulse rounded-2xl bg-cream-100" />
-    </div>
-  );
+  return null;
 }
 
 async function BudgetData() {
