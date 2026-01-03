@@ -1,55 +1,52 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 
 type CountdownUnit = {
   value: number;
   label: string;
 };
 
+function calculateCountdown(targetDate: Date): CountdownUnit[] {
+  const now = new Date();
+  const diff = targetDate.getTime() - now.getTime();
+
+  if (diff <= 0) {
+    return [
+      { value: 0, label: "JOURS" },
+      { value: 0, label: "HEURES" },
+      { value: 0, label: "MINUTES" },
+      { value: 0, label: "SECONDES" },
+    ];
+  }
+
+  const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+  const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+  const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+  const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+
+  return [
+    { value: days, label: "JOURS" },
+    { value: hours, label: "HEURES" },
+    { value: minutes, label: "MINUTES" },
+    { value: seconds, label: "SECONDES" },
+  ];
+}
+
 function CountdownTimer({ targetDate }: { targetDate: Date }) {
-  const [countdown, setCountdown] = useState<CountdownUnit[]>([
-    { value: 0, label: "JOURS" },
-    { value: 0, label: "HEURES" },
-    { value: 0, label: "MINUTES" },
-    { value: 0, label: "SECONDES" },
-  ]);
+  const [countdown, setCountdown] = useState<CountdownUnit[]>(() =>
+    calculateCountdown(targetDate)
+  );
+
+  const updateCountdown = useCallback(() => {
+    setCountdown(calculateCountdown(targetDate));
+  }, [targetDate]);
 
   useEffect(() => {
-    function calculateCountdown() {
-      const now = new Date();
-      const diff = targetDate.getTime() - now.getTime();
-
-      if (diff <= 0) {
-        return [
-          { value: 0, label: "JOURS" },
-          { value: 0, label: "HEURES" },
-          { value: 0, label: "MINUTES" },
-          { value: 0, label: "SECONDES" },
-        ];
-      }
-
-      const days = Math.floor(diff / (1000 * 60 * 60 * 24));
-      const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
-      const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
-      const seconds = Math.floor((diff % (1000 * 60)) / 1000);
-
-      return [
-        { value: days, label: "JOURS" },
-        { value: hours, label: "HEURES" },
-        { value: minutes, label: "MINUTES" },
-        { value: seconds, label: "SECONDES" },
-      ];
-    }
-
-    setCountdown(calculateCountdown());
-
-    const interval = setInterval(() => {
-      setCountdown(calculateCountdown());
-    }, 1000);
+    const interval = setInterval(updateCountdown, 1000);
 
     return () => clearInterval(interval);
-  }, [targetDate]);
+  }, [updateCountdown]);
 
   return (
     <div className="relative overflow-hidden rounded-2xl bg-cream-100 px-3 py-2">

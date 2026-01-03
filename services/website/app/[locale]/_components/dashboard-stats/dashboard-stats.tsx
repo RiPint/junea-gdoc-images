@@ -1,11 +1,15 @@
 import { BudgetCard } from "./budget-card";
+import { GuestCard } from "./guest-card";
+
+export type DashboardTab = "guests" | "budget" | "contractors";
 
 type StatCardProps = {
   icon: string;
   label: string;
   value: string | number;
   change?: number;
-  variant?: "default" | "gradient";
+  isSelected?: boolean;
+  onClick?: () => void;
 };
 
 function StatCard({
@@ -13,13 +17,18 @@ function StatCard({
   label,
   value,
   change,
-  variant = "default",
+  isSelected = false,
+  onClick,
 }: StatCardProps) {
   const hasPositiveChange = change && change > 0;
 
   return (
-    <div className="relative flex-1 overflow-hidden rounded-2xl border border-[#E5DFD1] bg-cream-100">
-      {variant === "gradient" && (
+    <button
+      type="button"
+      onClick={onClick}
+      className="relative flex-1 cursor-pointer overflow-hidden rounded-2xl border border-[#E5DFD1] bg-cream-100 text-left transition-all hover:border-neutral-400"
+    >
+      {isSelected && (
         <>
           <div className="absolute -left-[76px] top-[84px] h-[135px] w-[135px] rounded-full bg-[#FF450D] opacity-50 blur-[56px]" />
           <div className="absolute -top-[54px] left-[80px] h-[109px] w-[174px] rounded-full bg-[#FFCE60] opacity-60 blur-[54px]" />
@@ -31,14 +40,14 @@ function StatCard({
           <span className="material-symbols-outlined text-xl text-neutral-700">
             {icon}
           </span>
-          <button
+          <span
             className="flex h-6 w-6 items-center justify-center"
             title="More options"
           >
             <span className="material-symbols-outlined text-base text-neutral-700">
               more_horiz
             </span>
-          </button>
+          </span>
         </div>
 
         <div className="flex flex-col gap-0.5">
@@ -64,26 +73,32 @@ function StatCard({
           </div>
         </div>
       </div>
-    </div>
+    </button>
   );
 }
 
-export function DashboardStats() {
+type DashboardStatsProps = {
+  selectedTab: DashboardTab;
+  onTabChange: (tab: DashboardTab) => void;
+};
+
+export function DashboardStats({ selectedTab, onTabChange }: DashboardStatsProps) {
   return (
     <div className="flex gap-4">
-      <StatCard
-        icon="group"
-        label="Invités total"
-        value={142}
-        change={100}
-        variant="gradient"
+      <GuestCard
+        isSelected={selectedTab === "guests"}
+        onClick={() => onTabChange("guests")}
       />
-      <BudgetCard />
+      <BudgetCard
+        isSelected={selectedTab === "budget"}
+        onClick={() => onTabChange("budget")}
+      />
       <StatCard
         icon="handshake"
         label="Prestataires bloqués"
         value={3}
-        change={100}
+        isSelected={selectedTab === "contractors"}
+        onClick={() => onTabChange("contractors")}
       />
     </div>
   );

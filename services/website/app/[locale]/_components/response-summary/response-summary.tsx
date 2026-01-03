@@ -1,44 +1,96 @@
+"use client";
+
+import { useMemo } from "react";
+import { useGuestsList, type ExtendedGuest } from "@/hooks/use-guests";
+
 type ResponseCategory = {
   label: string;
   value: number;
   color: string;
 };
 
-const responseData: ResponseCategory[] = [
-  { label: "OUI", value: 52.1, color: "#FFDC8E" },
-  { label: "NON", value: 22.8, color: "#FF696C" },
-  { label: "EN ATTENTE", value: 22.8, color: "#FFE0E1" },
-  { label: "AUTRE", value: 22.8, color: "#F6F2E9" },
-];
-
 type TopResponse = {
   label: string;
-  count: string;
+  responded: number;
+  total: number;
   color: string;
 };
 
-const topResponses: TopResponse[] = [
-  { label: "Amies de la mariée", count: "12/12", color: "#CDEDFF" },
-  { label: "Famille du marié", count: "5/25", color: "#FFDC8E" },
-  { label: "Famille de la mariée", count: "18/20", color: "#FF696C" },
-  { label: "Amis du marié", count: "25/35", color: "#FFE0E1" },
-];
+const CATEGORY_COLORS = ["#CDEDFF", "#FFDC8E", "#FF696C", "#FFE0E1"];
+
+function calculateResponseData(
+  total: number,
+  responded: number,
+  declined: number,
+  pending: number
+): ResponseCategory[] {
+  if (total === 0) {
+    return [
+      { label: "OUI", value: 0, color: "#FFDC8E" },
+      { label: "NON", value: 0, color: "#FF696C" },
+      { label: "EN ATTENTE", value: 0, color: "#FFE0E1" },
+    ];
+  }
+
+  return [
+    {
+      label: "OUI",
+      value: Math.round((responded / total) * 1000) / 10,
+      color: "#FFDC8E",
+    },
+    {
+      label: "NON",
+      value: Math.round((declined / total) * 1000) / 10,
+      color: "#FF696C",
+    },
+    {
+      label: "EN ATTENTE",
+      value: Math.round((pending / total) * 1000) / 10,
+      color: "#FFE0E1",
+    },
+  ];
+}
+
+function calculateTopResponses(guests: ExtendedGuest[]): TopResponse[] {
+  const categoryMap = new Map<
+    string,
+    { responded: number; total: number }
+  >();
+
+  for (const guest of guests) {
+    const categoryName = guest.category?.name ?? "Sans catégorie";
+    const current = categoryMap.get(categoryName) ?? { responded: 0, total: 0 };
+
+    current.total += 1;
+    if (guest.attendanceStatus === "rsvp_accepted") {
+      current.responded += 1;
+    }
+
+    categoryMap.set(categoryName, current);
+  }
+
+  return Array.from(categoryMap.entries())
+    .map(([label, { responded, total }], index) => ({
+      label,
+      responded,
+      total,
+      color: CATEGORY_COLORS[index % CATEGORY_COLORS.length],
+    }))
+    .sort((a, b) => b.total - a.total)
+    .slice(0, 4);
+}
 
 function DonutChart({ data }: { data: ResponseCategory[] }) {
   // Calculate angles for each segment
   const total = data.reduce((sum, item) => sum + item.value, 0);
-  let currentAngle = -90; // Start from top
 
-  const segments = data.map((item) => {
+  const segments = data.reduce<Array<ResponseCategory & { startAngle: number; endAngle: number }>>((acc, item, index) => {
     const angle = (item.value / total) * 360;
-    const startAngle = currentAngle;
-    currentAngle += angle;
-    return {
-      ...item,
-      startAngle,
-      endAngle: currentAngle,
-    };
-  });
+    const startAngle = index === 0 ? -90 : acc[index - 1].endAngle;
+    const endAngle = startAngle + angle;
+
+    return [...acc, { ...item, startAngle, endAngle }];
+  }, []);
 
   function polarToCartesian(
     cx: number,
@@ -114,13 +166,65 @@ function TopResponseItem({ item }: { item: TopResponse }) {
         </span>
       </div>
       <span className="text-sm font-medium tracking-[-0.02em] text-neutral-700">
-        {item.count}
+        {item.responded}/{item.total}
       </span>
     </div>
   );
 }
 
+function ResponseSummarySkeleton() {
+  return (
+    <div className="flex flex-1 gap-8">
+      <div className="flex flex-1 flex-col gap-3">
+        <div className="h-5 w-48 animate-pulse rounded bg-cream-100" />
+        <div className="flex items-center gap-10 px-5">
+          <div className="h-[120px] w-[120px] animate-pulse rounded-full bg-cream-100" />
+          <div className="flex flex-col gap-3">
+            <div className="h-4 w-24 animate-pulse rounded bg-cream-100" />
+            <div className="h-4 w-24 animate-pulse rounded bg-cream-100" />
+            <div className="h-4 w-24 animate-pulse rounded bg-cream-100" />
+          </div>
+        </div>
+      </div>
+      <div className="w-px bg-[#E5DFD1]" />
+      <div className="flex flex-1 flex-col gap-3">
+        <div className="h-5 w-32 animate-pulse rounded bg-cream-100" />
+        <div className="flex flex-col gap-3">
+          <div className="h-4 w-full animate-pulse rounded bg-cream-100" />
+          <div className="h-4 w-full animate-pulse rounded bg-cream-100" />
+          <div className="h-4 w-full animate-pulse rounded bg-cream-100" />
+          <div className="h-4 w-full animate-pulse rounded bg-cream-100" />
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export function ResponseSummary() {
+  const { data: guestsData, isLoading } = useGuestsList();
+
+  const stats = guestsData?.stats;
+  const guests = guestsData?.data;
+
+  const responseData = useMemo(() => {
+    if (!stats) {
+      return calculateResponseData(0, 0, 0, 0);
+    }
+    const { total, responded, declined, pending } = stats;
+    return calculateResponseData(total, responded, declined, pending);
+  }, [stats]);
+
+  const topResponses = useMemo(() => {
+    if (!guests) {
+      return [];
+    }
+    return calculateTopResponses(guests);
+  }, [guests]);
+
+  if (isLoading) {
+    return <ResponseSummarySkeleton />;
+  }
+
   return (
     <div className="flex flex-1 gap-8">
       {/* Donut Chart Section */}
@@ -147,9 +251,13 @@ export function ResponseSummary() {
           Top réponses
         </h6>
         <div className="flex flex-col gap-3">
-          {topResponses.map((item) => (
-            <TopResponseItem key={item.label} item={item} />
-          ))}
+          {topResponses.length > 0 ? (
+            topResponses.map((item) => (
+              <TopResponseItem key={item.label} item={item} />
+            ))
+          ) : (
+            <p className="text-sm text-neutral-400">Aucune catégorie</p>
+          )}
         </div>
       </div>
     </div>
