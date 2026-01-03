@@ -80,13 +80,18 @@ function calculateTopResponses(guests: ExtendedGuest[]): TopResponse[] {
     .slice(0, 4);
 }
 
+const GAP_ANGLE = 4; // Gap between segments in degrees
+
 function DonutChart({ data }: { data: ResponseCategory[] }) {
   // Calculate angles for each segment
   const total = data.reduce((sum, item) => sum + item.value, 0);
+  const segmentCount = data.filter((item) => item.value > 0).length;
+  const totalGap = GAP_ANGLE * segmentCount;
+  const availableAngle = 360 - totalGap;
 
   const segments = data.reduce<Array<ResponseCategory & { startAngle: number; endAngle: number }>>((acc, item, index) => {
-    const angle = (item.value / total) * 360;
-    const startAngle = index === 0 ? -90 : acc[index - 1].endAngle;
+    const angle = total > 0 ? (item.value / total) * availableAngle : 0;
+    const startAngle = index === 0 ? -90 : acc[index - 1].endAngle + GAP_ANGLE;
     const endAngle = startAngle + angle;
 
     return [...acc, { ...item, startAngle, endAngle }];
@@ -127,7 +132,7 @@ function DonutChart({ data }: { data: ResponseCategory[] }) {
           fill="none"
           stroke={segment.color}
           strokeWidth="20"
-          strokeLinecap="round"
+          strokeLinecap="butt"
         />
       ))}
     </svg>

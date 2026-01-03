@@ -12,6 +12,8 @@ type ExpenseCategory = {
   icon: string;
 };
 
+const GAP_ANGLE = 4; // Gap between segments in degrees
+
 function DonutChart({ data }: { data: ExpenseCategory[] }) {
   const total = data.reduce((sum, item) => sum + item.value, 0);
 
@@ -30,9 +32,13 @@ function DonutChart({ data }: { data: ExpenseCategory[] }) {
     );
   }
 
+  const segmentCount = data.filter((item) => item.value > 0).length;
+  const totalGap = GAP_ANGLE * segmentCount;
+  const availableAngle = 360 - totalGap;
+
   const segments = data.reduce<Array<ExpenseCategory & { startAngle: number; endAngle: number; percentage: number }>>((acc, item, index) => {
-    const angle = (item.value / total) * 360;
-    const startAngle = index === 0 ? -90 : acc[index - 1].endAngle;
+    const angle = (item.value / total) * availableAngle;
+    const startAngle = index === 0 ? -90 : acc[index - 1].endAngle + GAP_ANGLE;
     const endAngle = startAngle + angle;
     const percentage = Math.round((item.value / total) * 1000) / 10;
 
@@ -74,7 +80,7 @@ function DonutChart({ data }: { data: ExpenseCategory[] }) {
           fill="none"
           stroke={segment.color}
           strokeWidth="20"
-          strokeLinecap="round"
+          strokeLinecap="butt"
         />
       ))}
     </svg>
