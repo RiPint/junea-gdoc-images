@@ -3,7 +3,7 @@
 import { useState, useMemo, useRef, useEffect } from "react";
 import { createPortal } from "react-dom";
 import { useTranslations, useLocale } from "next-intl";
-import { Link, useRouter } from "@/i18n/routing";
+import { Link } from "@/i18n/routing";
 import { useBudgetItems, useOptimisticBudgetUpdate, useInvalidateBudget } from "@/hooks/use-budget";
 import { formatCurrency } from "@/lib/format";
 import { updateBudgetItem } from "@actions/budget";
@@ -19,16 +19,15 @@ const BUDGET_STATUSES: BudgetItemStatus[] = ["pending", "to_pay", "deposit_paid"
 export function BudgetList() {
   const t = useTranslations("budget");
   const locale = useLocale();
-  const router = useRouter();
   const { data, isLoading, error } = useBudgetItems();
   const { updateItemStatus } = useOptimisticBudgetUpdate();
   const { invalidateAll } = useInvalidateBudget();
-  const [menuOpenId, setMenuOpenId] = useState<number | null>(null);
-  const [menuPosition, setMenuPosition] = useState<MenuPosition | null>(null);
+  const [statusMenuOpenId, setStatusMenuOpenId] = useState<number | null>(null);
+  const [statusMenuPosition, setStatusMenuPosition] = useState<MenuPosition | null>(null);
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
   const [filterOpen, setFilterOpen] = useState(false);
   const [filterPosition, setFilterPosition] = useState<MenuPosition | null>(null);
-  const menuRef = useRef<HTMLDivElement>(null);
+  const statusMenuRef = useRef<HTMLDivElement>(null);
   const filterRef = useRef<HTMLDivElement>(null);
 
   const allItems = useMemo(() => data?.data ?? [], [data?.data]);
@@ -39,35 +38,35 @@ export function BudgetList() {
     return allItems.filter((item) => item.status === statusFilter);
   }, [allItems, statusFilter]);
 
-  // Close menu when clicking outside
+  // Close menus when clicking outside
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
-      if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
-        setMenuOpenId(null);
+      if (statusMenuRef.current && !statusMenuRef.current.contains(event.target as Node)) {
+        setStatusMenuOpenId(null);
       }
       if (filterRef.current && !filterRef.current.contains(event.target as Node)) {
         setFilterOpen(false);
       }
     }
-    if (menuOpenId !== null || filterOpen) {
+    if (statusMenuOpenId !== null || filterOpen) {
       document.addEventListener("mousedown", handleClickOutside);
     }
     return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, [menuOpenId, filterOpen]);
+  }, [statusMenuOpenId, filterOpen]);
 
-  function handleMenuClick(e: React.MouseEvent, itemId: number) {
+  function handleStatusClick(e: React.MouseEvent, itemId: number) {
     e.stopPropagation();
     e.preventDefault();
-    if (menuOpenId === itemId) {
-      setMenuOpenId(null);
+    if (statusMenuOpenId === itemId) {
+      setStatusMenuOpenId(null);
       return;
     }
     const rect = e.currentTarget.getBoundingClientRect();
-    setMenuPosition({
+    setStatusMenuPosition({
       top: rect.bottom + 4,
-      left: rect.right - 160,
+      left: rect.left,
     });
-    setMenuOpenId(itemId);
+    setStatusMenuOpenId(itemId);
   }
 
   function handleFilterClick(e: React.MouseEvent) {
@@ -83,14 +82,10 @@ export function BudgetList() {
     setFilterOpen(true);
   }
 
-  function handleRowClick(itemId: number) {
-    router.push(`/budget/items/${itemId}/payments`);
-  }
-
   async function handleStatusChange(itemId: number, newStatus: BudgetItemStatus) {
     // Optimistic update - instantly update the UI
     updateItemStatus(itemId, newStatus);
-    setMenuOpenId(null);
+    setStatusMenuOpenId(null);
 
     try {
       await updateBudgetItem(itemId, { status: newStatus });
@@ -200,8 +195,7 @@ export function BudgetList() {
                 items.map((item) => (
                   <tr
                     key={item.id}
-                    className="group cursor-pointer bg-[#FFFCF5] transition-colors hover:bg-[#F6F2E9]"
-                    onClick={() => handleRowClick(item.id)}
+                    className="bg-[#FFFCF5] transition-colors hover:bg-[#F6F2E9]"
                   >
                     <td className="px-4 py-3">
                       <span className="font-medium text-neutral-900">
@@ -209,16 +203,17 @@ export function BudgetList() {
                       </span>
                     </td>
                     <td className="px-4 py-3">
-                      <span
-                        className={`rounded-full px-3 py-0.5 text-[11px] font-medium ${statusStyles[item.status]}`}
+                      <button
+                        onClick={(e) => handleStatusClick(e, item.id)}
+                        className={`rounded-full px-3 py-0.5 text-[11px] font-medium transition-opacity hover:opacity-80 ${statusStyles[item.status]}`}
+                        title={t("change_status")}
                       >
                         {statusLabels[item.status]}
-                      </span>
+                      </button>
                     </td>
                     <td className="px-4 py-3">
                       <Link
                         href={`/budget/items/${item.id}/edit-amount`}
-                        onClick={(e) => e.stopPropagation()}
                         className="inline-flex items-baseline gap-1 rounded-lg px-2 py-1 -mx-2 -my-1 transition-colors hover:bg-cream-100"
                       >
                         <span className="font-bold text-neutral-900">
@@ -231,7 +226,7 @@ export function BudgetList() {
                     </td>
                     <td className="px-4 py-3">
                       <div className="flex items-center gap-3">
-                        <div className="h-2 flex-1 overflow-hidden rounded-full bg-[#F6F2E9] transition-colors group-hover:bg-[#E5DFD1]">
+                        <div className="h-2 flex-1 overflow-hidden rounded-full bg-[#F6F2E9]">
                           <div
                             className="h-full rounded-full bg-[#FFDC8E]"
                             style={{ width: `${item.percentage}%` }}
@@ -243,15 +238,26 @@ export function BudgetList() {
                       </div>
                     </td>
                     <td className="px-4 py-3">
-                      <button
-                        className="text-neutral-400 transition-colors hover:text-neutral-600"
-                        title={t("modify")}
-                        onClick={(e) => handleMenuClick(e, item.id)}
-                      >
-                        <span className="material-symbols-outlined">
-                          more_horiz
-                        </span>
-                      </button>
+                      <div className="flex items-center gap-1">
+                        <Link
+                          href={`/budget/items/${item.id}/payments`}
+                          className="rounded-lg p-1.5 text-neutral-400 transition-colors hover:bg-cream-100 hover:text-neutral-600"
+                          title={t("payments.view")}
+                        >
+                          <span className="material-symbols-outlined text-[20px]">
+                            payments
+                          </span>
+                        </Link>
+                        <Link
+                          href={`/budget/items/${item.id}/edit-amount`}
+                          className="rounded-lg p-1.5 text-neutral-400 transition-colors hover:bg-cream-100 hover:text-neutral-600"
+                          title={t("form.edit_amount_title")}
+                        >
+                          <span className="material-symbols-outlined text-[20px]">
+                            edit
+                          </span>
+                        </Link>
+                      </div>
                     </td>
                   </tr>
                 ))
@@ -261,47 +267,23 @@ export function BudgetList() {
         </div>
       </div>
 
-      {menuOpenId !== null &&
-        menuPosition &&
+      {statusMenuOpenId !== null &&
+        statusMenuPosition &&
         createPortal(
           <div
-            ref={menuRef}
-            className="fixed z-50 min-w-[180px] rounded-lg border border-[#E5DFD1] bg-white py-1 shadow-medium"
-            style={{ top: menuPosition.top, left: menuPosition.left }}
+            ref={statusMenuRef}
+            className="fixed z-50 min-w-[160px] rounded-lg border border-[#E5DFD1] bg-white py-1 shadow-medium"
+            style={{ top: statusMenuPosition.top, left: statusMenuPosition.left }}
           >
-            <Link
-              href={`/budget/items/${menuOpenId}/payments`}
-              className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm text-neutral-700 hover:bg-cream-50"
-              onClick={() => setMenuOpenId(null)}
-            >
-              <span className="material-symbols-outlined text-[18px]">
-                payments
-              </span>
-              {t("payments.view")}
-            </Link>
-            <Link
-              href={`/budget/items/${menuOpenId}/edit-amount`}
-              className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm text-neutral-700 hover:bg-cream-50"
-              onClick={() => setMenuOpenId(null)}
-            >
-              <span className="material-symbols-outlined text-[18px]">
-                edit
-              </span>
-              {t("form.edit_amount_title")}
-            </Link>
-            <div className="my-1 border-t border-[#E5DFD1]" />
-            <div className="px-3 py-1.5 text-xs font-medium text-neutral-400">
-              {t("change_status")}
-            </div>
             {BUDGET_STATUSES.map((status) => {
-              const isCurrentStatus = getCurrentItemStatus(menuOpenId) === status;
+              const isCurrentStatus = getCurrentItemStatus(statusMenuOpenId) === status;
               return (
                 <button
                   key={status}
                   className={`flex w-full items-center gap-2 px-3 py-2 text-left text-sm transition-colors hover:bg-cream-50 ${
                     isCurrentStatus ? "text-neutral-900 font-medium" : "text-neutral-700"
                   }`}
-                  onClick={() => handleStatusChange(menuOpenId, status)}
+                  onClick={() => handleStatusChange(statusMenuOpenId, status)}
                   disabled={isCurrentStatus}
                 >
                   {isCurrentStatus && (
