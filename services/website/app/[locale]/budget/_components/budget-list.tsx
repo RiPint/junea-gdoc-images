@@ -214,40 +214,40 @@ export function BudgetList() {
           <table className="w-full text-left text-sm">
             <thead className="bg-cream-50 text-neutral-400">
               <tr>
-                <th className="min-w-[200px] px-4 py-3 font-normal">
+                <th className="min-w-[200px] font-normal p-0">
                   <button
                     type="button"
-                    className="flex items-center gap-1 select-none hover:text-neutral-600 transition-colors"
+                    className="flex w-full items-center gap-1 px-4 py-3 select-none hover:text-neutral-600 transition-colors"
                     onClick={() => handleSort("title")}
                   >
                     {t("title")}
                     <SortIcon columnKey="title" sortConfig={sortConfig} />
                   </button>
                 </th>
-                <th className="min-w-[150px] px-4 py-3 font-normal">
+                <th className="min-w-[150px] font-normal p-0">
                   <button
                     type="button"
-                    className="flex items-center gap-1 select-none hover:text-neutral-600 transition-colors"
+                    className="flex w-full items-center gap-1 px-4 py-3 select-none hover:text-neutral-600 transition-colors"
                     onClick={() => handleSort("status")}
                   >
                     {t("status")}
                     <SortIcon columnKey="status" sortConfig={sortConfig} />
                   </button>
                 </th>
-                <th className="min-w-[180px] px-4 py-3 font-normal">
+                <th className="min-w-[180px] font-normal p-0">
                   <button
                     type="button"
-                    className="flex items-center gap-1 select-none hover:text-neutral-600 transition-colors"
+                    className="flex w-full items-center gap-1 px-4 py-3 select-none hover:text-neutral-600 transition-colors"
                     onClick={() => handleSort("amount")}
                   >
                     {t("amount")}
                     <SortIcon columnKey="amount" sortConfig={sortConfig} />
                   </button>
                 </th>
-                <th className="min-w-[200px] px-4 py-3 font-normal">
+                <th className="min-w-[200px] font-normal p-0">
                   <button
                     type="button"
-                    className="flex items-center gap-1 select-none hover:text-neutral-600 transition-colors"
+                    className="flex w-full items-center gap-1 px-4 py-3 select-none hover:text-neutral-600 transition-colors"
                     onClick={() => handleSort("progress")}
                   >
                     {t("progress")}
@@ -272,13 +272,14 @@ export function BudgetList() {
                   <tr
                     key={item.id}
                     className="bg-[#FFFCF5] transition-colors hover:bg-[#F6F2E9]"
+                    style={{ viewTransitionName: `budget-item-${item.id}` }}
                   >
-                    <td className="px-4 py-3">
+                    <td className="px-4 py-3" style={{ viewTransitionName: `budget-title-${item.id}` }}>
                       <span className="font-medium text-neutral-900">
                         {item.title}
                       </span>
                     </td>
-                    <td className="px-4 py-3">
+                    <td className="px-4 py-3" style={{ viewTransitionName: `budget-status-${item.id}` }}>
                       <button
                         onClick={(e) => handleStatusClick(e, item.id)}
                         className={`rounded-full px-3 py-0.5 text-[11px] font-medium transition-opacity hover:opacity-80 ${statusStyles[item.status]}`}
@@ -287,7 +288,7 @@ export function BudgetList() {
                         {statusLabels[item.status]}
                       </button>
                     </td>
-                    <td className="px-4 py-3">
+                    <td className="px-4 py-3" style={{ viewTransitionName: `budget-amount-${item.id}` }}>
                       <Link
                         href={buildHref(`/budget/items/${item.id}/edit-amount`)}
                         className="inline-flex items-baseline gap-1 rounded-lg px-2 py-1 -mx-2 -my-1 transition-colors hover:bg-cream-100"
@@ -301,7 +302,7 @@ export function BudgetList() {
                         </span>
                       </Link>
                     </td>
-                    <td className="px-4 py-3">
+                    <td className="px-4 py-3" style={{ viewTransitionName: `budget-progress-${item.id}` }}>
                       <div className="flex items-center gap-3">
                         <div className="h-2 flex-1 overflow-hidden rounded-full bg-[#F6F2E9]">
                           <div
@@ -314,7 +315,7 @@ export function BudgetList() {
                         </span>
                       </div>
                     </td>
-                    <td className="px-4 py-3">
+                    <td className="px-4 py-3" style={{ viewTransitionName: `budget-actions-${item.id}` }}>
                       <div className="flex items-center gap-1">
                         <Link
                           href={buildHref(`/budget/items/${item.id}/payments`)}

@@ -166,15 +166,6 @@ export function sortBudgetItems(items: BudgetItem[], sortConfig: BudgetSortConfi
   return [...items].sort((a, b) => compareBudgetItems(a, b, sortConfig));
 }
 
-function findSortedInsertIndex(items: BudgetItem[], newItem: BudgetItem, sortConfig: BudgetSortConfig): number {
-  if (!sortConfig) return items.length; // Insert at end if no sort
-  for (let i = 0; i < items.length; i++) {
-    if (compareBudgetItems(newItem, items[i], sortConfig) < 0) {
-      return i;
-    }
-  }
-  return items.length;
-}
 
 export function useOptimisticBudgetUpdate() {
   const queryClient = useQueryClient();
@@ -222,7 +213,9 @@ export function useOptimisticBudgetUpdate() {
   }
 
   return {
-    addItem: (itemData: NewBudgetItemData, sortConfig?: BudgetSortConfig) => {
+    // Note: sortConfig parameter kept for API compatibility but no longer used
+    // The component handles sorting via sortBudgetItems() after filtering
+    addItem: (itemData: NewBudgetItemData, _sortConfig?: BudgetSortConfig) => {
       const tempId = -Date.now();
       const newItem: BudgetItem = {
         id: tempId,
@@ -235,17 +228,13 @@ export function useOptimisticBudgetUpdate() {
         payments: [],
       };
 
-      // Update items list cache - insert in sorted position based on current sort
+      // Update items list cache - append at end, component will sort for display
       queryClient.setQueryData<BudgetItemsResponse>(budgetKeys.items(), (old) => {
         if (!old) return { data: [newItem], total: 1 };
 
-        const newData = [...old.data];
-        const insertIndex = findSortedInsertIndex(newData, newItem, sortConfig ?? null);
-        newData.splice(insertIndex, 0, newItem);
-
         return {
           ...old,
-          data: newData,
+          data: [...old.data, newItem],
           total: old.total + 1,
         };
       });
