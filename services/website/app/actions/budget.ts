@@ -32,7 +32,9 @@ type CreateBudgetItemWithDepositInput = {
   depositAmount?: number;
 };
 
-type UpdateBudgetItemInput = Partial<CreateBudgetItemInput>;
+type UpdateBudgetItemInput = Partial<CreateBudgetItemInput> & {
+  depositAmount?: number;
+};
 
 type CreatePaymentInput = {
   budgetItemId: number;
@@ -81,23 +83,11 @@ export async function createBudgetItemWithDeposit(input: CreateBudgetItemWithDep
     title: input.title,
     vendor: input.vendor,
     estimatedAmount: input.estimatedAmount,
-    depositAmount: input.depositAmount, // Save the deposit threshold
+    depositAmount: input.depositAmount, // Save the deposit threshold (not a payment)
     status: input.status ?? "pending",
   };
 
   const item = await dbCreateBudgetItem(db, newItem);
-
-  // If a deposit amount is provided and user wants to record an initial payment,
-  // create a payment record (this is separate from storing the threshold)
-  if (input.depositAmount && input.depositAmount > 0) {
-    const newPayment: NewPayment = {
-      budgetItemId: item.id,
-      amount: input.depositAmount,
-      paidAt: new Date(),
-    };
-
-    await dbCreatePayment(db, newPayment);
-  }
 
   return item;
 }
@@ -121,6 +111,7 @@ export async function updateBudgetItem(id: number, input: UpdateBudgetItemInput)
     title: input.title,
     vendor: input.vendor,
     estimatedAmount: input.estimatedAmount,
+    depositAmount: input.depositAmount,
     status: input.status,
     notes: input.notes,
     dueDate: input.dueDate,

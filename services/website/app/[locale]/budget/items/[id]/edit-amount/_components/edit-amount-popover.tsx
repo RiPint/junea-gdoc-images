@@ -4,8 +4,8 @@ import { useState, useMemo } from "react";
 import { useRouter } from "@/i18n/routing";
 import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { updateBudgetItem, addPayment } from "@actions/budget";
-import { useBudgetItem, useInvalidateBudget, useOptimisticBudgetUpdate } from "@/hooks/use-budget";
+import { updateBudgetItem } from "@actions/budget";
+import { useBudgetItem, useInvalidateBudget } from "@/hooks/use-budget";
 
 type EditAmountPopoverProps = {
   budgetItemId: number;
@@ -18,14 +18,14 @@ export function EditAmountPopover({ budgetItemId }: EditAmountPopoverProps) {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const { data: budgetItem, isLoading } = useBudgetItem(budgetItemId);
   const { invalidateAll } = useInvalidateBudget();
-  const { addPayment: optimisticAddPayment } = useOptimisticBudgetUpdate();
 
   // Track if user has modified fields
   const [titleModified, setTitleModified] = useState(false);
   const [titleValue, setTitleValue] = useState("");
   const [totalAmountModified, setTotalAmountModified] = useState(false);
   const [totalAmountValue, setTotalAmountValue] = useState("");
-  const [depositAmount, setDepositAmount] = useState("");
+  const [depositAmountModified, setDepositAmountModified] = useState(false);
+  const [depositAmountValue, setDepositAmountValue] = useState("");
 
   // Use the stored value if modified, otherwise use the data from the query
   const displayTitle = titleModified
@@ -34,6 +34,9 @@ export function EditAmountPopover({ budgetItemId }: EditAmountPopoverProps) {
   const displayTotalAmount = totalAmountModified
     ? totalAmountValue
     : (budgetItem?.totalAmount?.toString() ?? "");
+  const displayDepositAmount = depositAmountModified
+    ? depositAmountValue
+    : (budgetItem?.depositAmount?.toString() ?? "");
 
   // Preserve search params when navigating back
   const budgetHref = useMemo(() => {
@@ -56,7 +59,8 @@ export function EditAmountPopover({ budgetItemId }: EditAmountPopoverProps) {
   }
 
   function handleDepositChange(e: React.ChangeEvent<HTMLInputElement>) {
-    setDepositAmount(e.target.value);
+    setDepositAmountModified(true);
+    setDepositAmountValue(e.target.value);
   }
 
   async function handleSubmit(e: React.FormEvent) {
@@ -67,47 +71,31 @@ export function EditAmountPopover({ budgetItemId }: EditAmountPopoverProps) {
     const newTotalAmount = displayTotalAmount
       ? parseFloat(displayTotalAmount)
       : undefined;
-    const newDepositAmount = depositAmount
-      ? parseFloat(depositAmount)
+    const newDepositAmount = displayDepositAmount
+      ? parseFloat(displayDepositAmount)
       : undefined;
 
-    // Optimistic update for deposit if provided
-    if (newDepositAmount && newDepositAmount > 0) {
-      optimisticAddPayment(budgetItemId, {
-        budgetItemId,
-        amount: newDepositAmount,
-        paidAt: new Date().toISOString(),
-        method: null,
-        reference: null,
-        notes: null,
-      });
-    }
-
     // Build update object only with changed fields
-    const updates: { title?: string; estimatedAmount?: number } = {};
+    const updates: { title?: string; estimatedAmount?: number; depositAmount?: number } = {};
     if (newTitle && newTitle !== budgetItem?.title) {
       updates.title = newTitle;
     }
     if (newTotalAmount !== budgetItem?.totalAmount) {
       updates.estimatedAmount = newTotalAmount;
     }
+    if (newDepositAmount !== budgetItem?.depositAmount) {
+      updates.depositAmount = newDepositAmount;
+    }
 
     // Fire and forget - don't await, navigate immediately
-    Promise.all([
-      // Update budget item if any fields changed
-      Object.keys(updates).length > 0
-        ? updateBudgetItem(budgetItemId, updates)
-        : Promise.resolve(),
-      // Add deposit payment if provided
-      newDepositAmount && newDepositAmount > 0
-        ? addPayment({ budgetItemId, amount: newDepositAmount })
-        : Promise.resolve(),
-    ])
-      .then(() => invalidateAll())
-      .catch((err) => {
-        console.error("Failed to update budget item:", err);
-        invalidateAll();
-      });
+    if (Object.keys(updates).length > 0) {
+      updateBudgetItem(budgetItemId, updates)
+        .then(() => invalidateAll())
+        .catch((err) => {
+          console.error("Failed to update budget item:", err);
+          invalidateAll();
+        });
+    }
 
     // Navigate immediately
     handleClose();
@@ -199,7 +187,7 @@ export function EditAmountPopover({ budgetItemId }: EditAmountPopoverProps) {
                   type="number"
                   id="depositAmount"
                   name="depositAmount"
-                  value={depositAmount}
+                  value={displayDepositAmount}
                   onChange={handleDepositChange}
                   placeholder={t("form.amount_placeholder")}
                   min="0"
@@ -210,9 +198,6 @@ export function EditAmountPopover({ budgetItemId }: EditAmountPopoverProps) {
                   €
                 </span>
               </div>
-              <p className="mt-1 text-xs text-neutral-400">
-                {t("payments.add")}
-              </p>
             </div>
 
             <div className="flex justify-end gap-3 pt-2">
