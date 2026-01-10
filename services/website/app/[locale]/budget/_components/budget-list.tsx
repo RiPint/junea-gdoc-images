@@ -198,11 +198,11 @@ export function BudgetList() {
 
   if (isLoading) {
     return (
-      <div className="flex flex-col gap-4">
-        <div className="flex items-center gap-2 pb-2">
+      <div className="flex flex-col gap-4" style={{ viewTransitionName: "budget-list-container" }}>
+        <div className="flex items-center gap-2 pb-2" style={{ viewTransitionName: "budget-filter-bar" }}>
           <div className="h-8 w-32 animate-pulse rounded-2xl bg-cream-100" />
         </div>
-        <div className="rounded-2xl border border-[#E5DFD1] bg-cream-50 p-8">
+        <div className="rounded-2xl border border-[#E5DFD1] bg-cream-50 p-8" style={{ viewTransitionName: "budget-table" }}>
           <div className="flex items-center justify-center">
             <div className="h-6 w-6 animate-spin rounded-full border-2 border-neutral-300 border-t-neutral-600" />
           </div>
@@ -214,15 +214,17 @@ export function BudgetList() {
   if (error) {
     const errorKey = error instanceof Error ? error.message : "generic";
     return (
-      <div className="rounded-2xl border border-red-200 bg-red-50 p-4 text-red-600">
-        {t(`errors.${errorKey}`)}
+      <div className="flex flex-col gap-4" style={{ viewTransitionName: "budget-list-container" }}>
+        <div className="rounded-2xl border border-red-200 bg-red-50 p-4 text-red-600" style={{ viewTransitionName: "budget-table" }}>
+          {t(`errors.${errorKey}`)}
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="flex flex-col gap-4">
-      <div className="flex items-center gap-2 pb-2">
+    <div className="flex flex-col gap-4" style={{ viewTransitionName: "budget-list-container" }}>
+      <div className="flex items-center gap-2 pb-2" style={{ viewTransitionName: "budget-filter-bar" }}>
         <button
           className="flex items-center gap-1 rounded-2xl border border-[#E5DFD1] bg-cream-50 px-3 py-1.5 text-xs text-neutral-900 transition-colors hover:bg-cream-100"
           onClick={handleFilterClick}
@@ -236,7 +238,7 @@ export function BudgetList() {
         </button>
       </div>
 
-      <div className="overflow-hidden rounded-2xl border border-[#E5DFD1] bg-cream-50">
+      <div className="overflow-hidden rounded-2xl border border-[#E5DFD1] bg-cream-50" style={{ viewTransitionName: "budget-table" }}>
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
             <thead className="bg-cream-50 text-neutral-400">
