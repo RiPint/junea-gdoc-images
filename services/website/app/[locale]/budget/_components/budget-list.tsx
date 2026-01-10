@@ -1,10 +1,11 @@
 "use client";
 
-import { useState, useMemo, useRef, useEffect } from "react";
+import { useState, useMemo, useRef, useEffect, useCallback } from "react";
 import { createPortal } from "react-dom";
 import { useTranslations, useLocale } from "next-intl";
-import { Link } from "@/i18n/routing";
-import { useBudgetItems, useOptimisticBudgetUpdate, useInvalidateBudget } from "@/hooks/use-budget";
+import { Link, useRouter, usePathname } from "@/i18n/routing";
+import { useSearchParams } from "next/navigation";
+import { useBudgetItems, useOptimisticBudgetUpdate, useInvalidateBudget, sortBudgetItems, parseBudgetSortFromParams, type BudgetSortKey, type BudgetSortConfig } from "@/hooks/use-budget";
 import { formatCurrency } from "@/lib/format";
 import { updateBudgetItem } from "@actions/budget";
 import type { BudgetItemStatus } from "@junea/database";
@@ -16,9 +17,21 @@ const STATUS_OPTIONS: StatusFilter[] = ["all", "pending", "to_pay", "deposit_pai
 
 const BUDGET_STATUSES: BudgetItemStatus[] = ["pending", "to_pay", "deposit_paid", "paid"];
 
+function SortIcon({ columnKey, sortConfig }: { columnKey: BudgetSortKey; sortConfig: BudgetSortConfig }) {
+  if (sortConfig?.key !== columnKey) return null;
+  return (
+    <span className="material-symbols-outlined" style={{ fontSize: '12px' }}>
+      {sortConfig.direction === 'asc' ? 'arrow_upward' : 'arrow_downward'}
+    </span>
+  );
+}
+
 export function BudgetList() {
   const t = useTranslations("budget");
   const locale = useLocale();
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
   const { data, isLoading, error } = useBudgetItems();
   const { updateItemStatus } = useOptimisticBudgetUpdate();
   const { invalidateAll } = useInvalidateBudget();
@@ -30,13 +43,42 @@ export function BudgetList() {
   const statusMenuRef = useRef<HTMLDivElement>(null);
   const filterRef = useRef<HTMLDivElement>(null);
 
+  // Get sort config from URL params
+  const sortConfig = useMemo(() => parseBudgetSortFromParams(searchParams), [searchParams]);
+
   const allItems = useMemo(() => data?.data ?? [], [data?.data]);
 
   // Filter items by status
-  const items = useMemo(() => {
+  const filteredItems = useMemo(() => {
     if (statusFilter === "all") return allItems;
     return allItems.filter((item) => item.status === statusFilter);
   }, [allItems, statusFilter]);
+
+  // Sort filtered items
+  const items = useMemo(() => {
+    return sortBudgetItems(filteredItems, sortConfig);
+  }, [filteredItems, sortConfig]);
+
+  const handleSort = useCallback((key: BudgetSortKey) => {
+    const params = new URLSearchParams(searchParams.toString());
+    const currentKey = params.get("sort");
+    const currentOrder = params.get("order");
+
+    if (currentKey === key) {
+      if (currentOrder === "asc") {
+        params.set("order", "desc");
+      } else {
+        // Remove sort params to go back to default
+        params.delete("sort");
+        params.delete("order");
+      }
+    } else {
+      params.set("sort", key);
+      params.set("order", "asc");
+    }
+
+    router.replace(`${pathname}?${params.toString()}`);
+  }, [searchParams, router, pathname]);
 
   // Close menus when clicking outside
   useEffect(() => {
@@ -167,16 +209,44 @@ export function BudgetList() {
             <thead className="bg-cream-50 text-neutral-400">
               <tr>
                 <th className="min-w-[200px] px-4 py-3 font-normal">
-                  {t("title")}
+                  <button
+                    type="button"
+                    className="flex items-center gap-1 select-none hover:text-neutral-600 transition-colors"
+                    onClick={() => handleSort("title")}
+                  >
+                    {t("title")}
+                    <SortIcon columnKey="title" sortConfig={sortConfig} />
+                  </button>
                 </th>
                 <th className="min-w-[150px] px-4 py-3 font-normal">
-                  {t("status")}
+                  <button
+                    type="button"
+                    className="flex items-center gap-1 select-none hover:text-neutral-600 transition-colors"
+                    onClick={() => handleSort("status")}
+                  >
+                    {t("status")}
+                    <SortIcon columnKey="status" sortConfig={sortConfig} />
+                  </button>
                 </th>
                 <th className="min-w-[180px] px-4 py-3 font-normal">
-                  {t("amount")}
+                  <button
+                    type="button"
+                    className="flex items-center gap-1 select-none hover:text-neutral-600 transition-colors"
+                    onClick={() => handleSort("amount")}
+                  >
+                    {t("amount")}
+                    <SortIcon columnKey="amount" sortConfig={sortConfig} />
+                  </button>
                 </th>
                 <th className="min-w-[200px] px-4 py-3 font-normal">
-                  {t("progress")}
+                  <button
+                    type="button"
+                    className="flex items-center gap-1 select-none hover:text-neutral-600 transition-colors"
+                    onClick={() => handleSort("progress")}
+                  >
+                    {t("progress")}
+                    <SortIcon columnKey="progress" sortConfig={sortConfig} />
+                  </button>
                 </th>
                 <th className="w-10 px-4 py-3 font-normal"></th>
               </tr>

@@ -113,6 +113,69 @@ type NewBudgetItemData = {
   status: BudgetItemStatus;
 };
 
+export type BudgetSortKey = "title" | "status" | "amount" | "progress";
+export type BudgetSortConfig = { key: BudgetSortKey; direction: "asc" | "desc" } | null;
+
+const VALID_SORT_KEYS: BudgetSortKey[] = ["title", "status", "amount", "progress"];
+
+export function parseBudgetSortFromParams(searchParams: URLSearchParams): BudgetSortConfig {
+  const sort = searchParams.get("sort");
+  const order = searchParams.get("order");
+
+  if (sort && VALID_SORT_KEYS.includes(sort as BudgetSortKey)) {
+    return {
+      key: sort as BudgetSortKey,
+      direction: order === "desc" ? "desc" : "asc",
+    };
+  }
+  return null;
+}
+
+// Status priority for sorting (lower = higher priority when ascending)
+const STATUS_PRIORITY: Record<BudgetItemStatus, number> = {
+  pending: 0,
+  to_pay: 1,
+  deposit_paid: 2,
+  paid: 3,
+};
+
+function compareBudgetItems(a: BudgetItem, b: BudgetItem, sortConfig: NonNullable<BudgetSortConfig>): number {
+  const { key, direction } = sortConfig;
+  let comparison = 0;
+
+  switch (key) {
+    case "title":
+      comparison = a.title.localeCompare(b.title);
+      break;
+    case "status":
+      comparison = STATUS_PRIORITY[a.status] - STATUS_PRIORITY[b.status];
+      break;
+    case "amount":
+      comparison = a.currentAmount - b.currentAmount;
+      break;
+    case "progress":
+      comparison = a.percentage - b.percentage;
+      break;
+  }
+
+  return direction === "asc" ? comparison : -comparison;
+}
+
+export function sortBudgetItems(items: BudgetItem[], sortConfig: BudgetSortConfig): BudgetItem[] {
+  if (!sortConfig) return items;
+  return [...items].sort((a, b) => compareBudgetItems(a, b, sortConfig));
+}
+
+function findSortedInsertIndex(items: BudgetItem[], newItem: BudgetItem, sortConfig: BudgetSortConfig): number {
+  if (!sortConfig) return items.length; // Insert at end if no sort
+  for (let i = 0; i < items.length; i++) {
+    if (compareBudgetItems(newItem, items[i], sortConfig) < 0) {
+      return i;
+    }
+  }
+  return items.length;
+}
+
 export function useOptimisticBudgetUpdate() {
   const queryClient = useQueryClient();
 
@@ -159,7 +222,7 @@ export function useOptimisticBudgetUpdate() {
   }
 
   return {
-    addItem: (itemData: NewBudgetItemData) => {
+    addItem: (itemData: NewBudgetItemData, sortConfig?: BudgetSortConfig) => {
       const tempId = -Date.now();
       const newItem: BudgetItem = {
         id: tempId,
@@ -172,22 +235,13 @@ export function useOptimisticBudgetUpdate() {
         payments: [],
       };
 
-      // Update items list cache - insert in sorted position (by title ascending)
+      // Update items list cache - insert in sorted position based on current sort
       queryClient.setQueryData<BudgetItemsResponse>(budgetKeys.items(), (old) => {
         if (!old) return { data: [newItem], total: 1 };
 
-        // Find the correct position to insert (sorted by title ascending)
         const newData = [...old.data];
-        const insertIndex = newData.findIndex(
-          (item) => item.title.localeCompare(newItem.title) > 0
-        );
-
-        if (insertIndex === -1) {
-          // Insert at end if no item comes after alphabetically
-          newData.push(newItem);
-        } else {
-          newData.splice(insertIndex, 0, newItem);
-        }
+        const insertIndex = findSortedInsertIndex(newData, newItem, sortConfig ?? null);
+        newData.splice(insertIndex, 0, newItem);
 
         return {
           ...old,

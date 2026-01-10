@@ -1,19 +1,24 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { useRouter } from "@/i18n/routing";
+import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { createBudgetItemWithDeposit } from "@actions/budget";
-import { useInvalidateBudget, useOptimisticBudgetUpdate } from "@/hooks/use-budget";
+import { useInvalidateBudget, useOptimisticBudgetUpdate, parseBudgetSortFromParams } from "@/hooks/use-budget";
 import type { BudgetItemStatus } from "@junea/database";
 
 export function NewBudgetItemPopover() {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const t = useTranslations("budget");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const { invalidateAll } = useInvalidateBudget();
   const { addItem: optimisticAddItem } = useOptimisticBudgetUpdate();
+
+  // Get current sort config to insert new item at correct position
+  const sortConfig = useMemo(() => parseBudgetSortFromParams(searchParams), [searchParams]);
 
   const [formData, setFormData] = useState({
     title: "",
@@ -54,13 +59,13 @@ export function NewBudgetItemPopover() {
       depositAmount,
     };
 
-    // Optimistic update
+    // Optimistic update - insert at correct sorted position
     optimisticAddItem({
       title: itemData.title,
       vendor: itemData.vendor || null,
       totalAmount: totalAmount || 0,
       status: itemData.status,
-    });
+    }, sortConfig);
 
     // Fire and forget - don't await, navigate immediately
     createBudgetItemWithDeposit(itemData)
