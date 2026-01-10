@@ -8,6 +8,14 @@ import { createBudgetItemWithDeposit } from "@actions/budget";
 import { useInvalidateBudget, useOptimisticBudgetUpdate, parseBudgetSortFromParams } from "@/hooks/use-budget";
 import type { BudgetItemStatus } from "@junea/database";
 
+const INITIAL_FORM_DATA = {
+  title: "",
+  vendor: "",
+  totalAmount: "",
+  depositAmount: "",
+  status: "pending" as BudgetItemStatus,
+};
+
 export function NewBudgetItemPopover() {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -20,13 +28,7 @@ export function NewBudgetItemPopover() {
   // Get current sort config to insert new item at correct position
   const sortConfig = useMemo(() => parseBudgetSortFromParams(searchParams), [searchParams]);
 
-  const [formData, setFormData] = useState({
-    title: "",
-    vendor: "",
-    totalAmount: "",
-    depositAmount: "",
-    status: "pending" as BudgetItemStatus,
-  });
+  const [formData, setFormData] = useState(INITIAL_FORM_DATA);
 
   // Preserve search params when navigating back
   const budgetHref = useMemo(() => {
@@ -81,6 +83,11 @@ export function NewBudgetItemPopover() {
         console.error("Failed to create budget item:", err);
         invalidateAll();
       });
+
+    // Reset form before navigating
+    setFormData(INITIAL_FORM_DATA);
+    setIsSubmitting(false);
+    setError(null);
 
     // Navigate immediately
     handleClose();
