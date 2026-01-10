@@ -216,14 +216,18 @@ export function BudgetList() {
                       </span>
                     </td>
                     <td className="px-4 py-3">
-                      <div className="flex items-baseline gap-1">
+                      <Link
+                        href={`/budget/items/${item.id}/edit-amount`}
+                        onClick={(e) => e.stopPropagation()}
+                        className="inline-flex items-baseline gap-1 rounded-lg px-2 py-1 -mx-2 -my-1 transition-colors hover:bg-cream-100"
+                      >
                         <span className="font-bold text-neutral-900">
                           {formatCurrency(item.currentAmount, locale)}
                         </span>
                         <span className="text-neutral-400">
                           / {item.totalAmount ? formatCurrency(item.totalAmount, locale) : "-"}
                         </span>
-                      </div>
+                      </Link>
                     </td>
                     <td className="px-4 py-3">
                       <div className="flex items-center gap-3">
@@ -274,6 +278,16 @@ export function BudgetList() {
                 payments
               </span>
               {t("payments.view")}
+            </Link>
+            <Link
+              href={`/budget/items/${menuOpenId}/edit-amount`}
+              className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm text-neutral-700 hover:bg-cream-50"
+              onClick={() => setMenuOpenId(null)}
+            >
+              <span className="material-symbols-outlined text-[18px]">
+                edit
+              </span>
+              {t("form.edit_amount_title")}
             </Link>
             <div className="my-1 border-t border-[#E5DFD1]" />
             <div className="px-3 py-1.5 text-xs font-medium text-neutral-400">

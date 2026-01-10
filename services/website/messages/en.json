@@ -188,7 +188,8 @@
       "status_label": "Status",
       "save": "Save",
       "cancel": "Cancel",
-      "saving": "Saving..."
+      "saving": "Saving...",
+      "edit_amount_title": "Edit amount"
     },
     "payments": {
       "title": "Payments",

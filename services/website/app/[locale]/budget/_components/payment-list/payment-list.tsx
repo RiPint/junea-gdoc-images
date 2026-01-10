@@ -75,7 +75,7 @@ export function PaymentList({ payments, budgetItemId }: PaymentListProps) {
         return (
           <div
             key={payment.id}
-            className="group flex items-center justify-between rounded-lg border border-[#E5DFD1] bg-white p-3 transition-shadow hover:shadow-xsmall"
+            className="flex items-center justify-between rounded-lg border border-[#E5DFD1] bg-white p-3 transition-shadow hover:shadow-xsmall"
           >
             <div className="flex-1">
               <div className="flex items-center gap-3">
@@ -99,7 +99,7 @@ export function PaymentList({ payments, budgetItemId }: PaymentListProps) {
             <button
               onClick={() => handleDelete(payment.id)}
               disabled={isDeleting}
-              className="text-neutral-400 opacity-0 transition-opacity hover:text-red-500 group-hover:opacity-100 disabled:opacity-50"
+              className="flex items-center justify-center text-neutral-400 transition-colors hover:text-red-500 disabled:opacity-50"
               title={t("delete_confirm")}
             >
               <span className="material-symbols-outlined text-[20px]">

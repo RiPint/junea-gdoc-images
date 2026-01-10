@@ -188,7 +188,8 @@
       "status_label": "Statut",
       "save": "Enregistrer",
       "cancel": "Annuler",
-      "saving": "Enregistrement..."
+      "saving": "Enregistrement...",
+      "edit_amount_title": "Modifier le montant"
     },
     "payments": {
       "title": "Versements",
