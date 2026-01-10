@@ -6,7 +6,7 @@ import { TableauDeBord } from "../_components/tableau-de-bord/tableau-de-bord";
 import { CagnotteSection } from "../_components/cagnotte-section/cagnotte-section";
 import { NextStepsSection } from "../_components/next-steps-section/next-steps-section";
 import { TodoSidebar } from "../_components/todo-sidebar/todo-sidebar";
-import { EditDatePopover } from "../@popover/(.)edit-date/_components/edit-date-popover";
+import { EditDatePopoverStandalone } from "./_components/edit-date-popover-standalone";
 
 function DashboardSkeleton() {
   return (
@@ -54,7 +54,7 @@ export default async function EditDatePage({ params }: PageProps) {
         <DashboardContent />
       </Suspense>
       <Suspense fallback={null}>
-        <EditDatePopover />
+        <EditDatePopoverStandalone />
       </Suspense>
     </ViewTransition>
   );

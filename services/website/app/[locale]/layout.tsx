@@ -27,11 +27,9 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 
 export default async function LocaleLayout({
   children,
-  popover,
   params,
 }: {
   children: ReactNode;
-  popover: ReactNode;
   params: Promise<{ locale: string }>;
 }) {
   const { locale } = await params;
@@ -87,7 +85,6 @@ export default async function LocaleLayout({
                 <PostHogIdentifier />
                 <AppSidebarLayout>
                   {children}
-                  {popover}
                 </AppSidebarLayout>
               </ThemeProvider>
             </NextIntlClientProvider>

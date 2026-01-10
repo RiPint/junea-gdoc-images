@@ -6,7 +6,7 @@ import { TableauDeBord } from "../_components/tableau-de-bord/tableau-de-bord";
 import { CagnotteSection } from "../_components/cagnotte-section/cagnotte-section";
 import { NextStepsSection } from "../_components/next-steps-section/next-steps-section";
 import { TodoSidebar } from "../_components/todo-sidebar/todo-sidebar";
-import { EditLocationPopover } from "../@popover/(.)edit-location/_components/edit-location-popover";
+import { EditLocationPopoverStandalone } from "./_components/edit-location-popover-standalone";
 
 function DashboardSkeleton() {
   return (
@@ -54,7 +54,7 @@ export default async function EditLocationPage({ params }: PageProps) {
         <DashboardContent />
       </Suspense>
       <Suspense fallback={null}>
-        <EditLocationPopover />
+        <EditLocationPopoverStandalone />
       </Suspense>
     </ViewTransition>
   );

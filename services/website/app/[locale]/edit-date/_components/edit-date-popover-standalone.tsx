@@ -5,23 +5,20 @@ import { useRouter } from "@/i18n/routing";
 import { useWedding, useInvalidateWedding } from "@/hooks/use-wedding";
 import { updateWeddingDetails } from "@actions/wedding";
 
-export function EditLocationPopover() {
+export function EditDatePopoverStandalone() {
   const router = useRouter();
   const { data: wedding } = useWedding();
   const { invalidateAll } = useInvalidateWedding();
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const [location, setLocation] = useState(wedding?.location ?? "");
+  const currentDate = wedding?.weddingDate
+    ? new Date(wedding.weddingDate).toISOString().split("T")[0]
+    : "";
+
+  const [date, setDate] = useState(currentDate);
 
   function handleClose() {
-    const referrer = document.referrer;
-    const hasInternalReferrer = referrer && referrer.includes(window.location.host);
-
-    if (hasInternalReferrer) {
-      router.back();
-    } else {
-      router.push("/");
-    }
+    router.push("/");
   }
 
   async function handleSubmit(e: React.FormEvent) {
@@ -30,12 +27,12 @@ export function EditLocationPopover() {
 
     try {
       await updateWeddingDetails({
-        location: location || null,
+        weddingDate: date ? new Date(date) : null,
       });
       invalidateAll();
       handleClose();
     } catch (err) {
-      console.error("Failed to update location:", err);
+      console.error("Failed to update date:", err);
     } finally {
       setIsSubmitting(false);
     }
@@ -52,7 +49,7 @@ export function EditLocationPopover() {
       <div className="relative z-10 w-full max-w-sm rounded-2xl bg-cream-50 p-6 shadow-xlarge animate-[fadeIn_100ms_ease-out]">
         <div className="mb-4 flex items-center justify-between">
           <h2 className="font-heading text-lg font-bold text-neutral-900">
-            Lieu du mariage
+            Date du mariage
           </h2>
           <button
             onClick={handleClose}
@@ -66,18 +63,18 @@ export function EditLocationPopover() {
         <form onSubmit={handleSubmit}>
           <div className="mb-6">
             <label
-              htmlFor="wedding-location"
+              htmlFor="wedding-date"
               className="mb-2 block text-sm font-medium text-neutral-700"
             >
-              Entrez le lieu
+              Sélectionnez une date
             </label>
             <input
-              type="text"
-              id="wedding-location"
-              value={location}
-              onChange={(e) => setLocation(e.target.value)}
-              placeholder="Ex: Provence, Paris, Bordeaux..."
-              className="w-full rounded-lg border border-[#E5DFD1] bg-white px-3 py-2 text-sm text-neutral-900 placeholder:text-neutral-400 focus:border-neutral-500 focus:outline-none focus:ring-1 focus:ring-neutral-500"
+              type="date"
+              id="wedding-date"
+              lang="fr-FR"
+              value={date}
+              onChange={(e) => setDate(e.target.value)}
+              className="w-full rounded-lg border border-[#E5DFD1] bg-white px-3 py-2 text-sm text-neutral-900 focus:border-neutral-500 focus:outline-none focus:ring-1 focus:ring-neutral-500"
             />
           </div>
 

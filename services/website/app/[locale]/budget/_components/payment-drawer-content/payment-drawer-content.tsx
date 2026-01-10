@@ -32,14 +32,7 @@ export function PaymentDrawerContent({ budgetItemId }: PaymentDrawerContentProps
   const { invalidateAll } = useInvalidateBudget();
 
   function handleClose() {
-    const referrer = document.referrer;
-    const hasInternalReferrer = referrer && referrer.includes(window.location.host);
-
-    if (hasInternalReferrer) {
-      router.back();
-    } else {
-      router.push("/budget");
-    }
+    router.push("/budget");
   }
 
   async function handleStatusChange(newStatus: BudgetItemStatus) {
