@@ -18,7 +18,10 @@ export function EditDatePopover() {
   const [date, setDate] = useState(currentDate);
 
   function handleClose() {
-    if (window.history.length > 1) {
+    const referrer = document.referrer;
+    const hasInternalReferrer = referrer && referrer.includes(window.location.host);
+
+    if (hasInternalReferrer) {
       router.back();
     } else {
       router.push("/");
