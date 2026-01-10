@@ -23,6 +23,14 @@ type CreateBudgetItemInput = {
   dueDate?: Date;
 };
 
+type CreateBudgetItemWithDepositInput = {
+  title: string;
+  vendor?: string;
+  estimatedAmount?: number;
+  status?: BudgetItemStatus;
+  depositAmount?: number;
+};
+
 type UpdateBudgetItemInput = Partial<CreateBudgetItemInput>;
 
 type CreatePaymentInput = {
@@ -54,6 +62,39 @@ export async function createBudgetItem(input: CreateBudgetItemInput) {
   };
 
   const item = await dbCreateBudgetItem(db, newItem);
+
+  return item;
+}
+
+export async function createBudgetItemWithDeposit(input: CreateBudgetItemWithDepositInput) {
+  const weddingId = await getOrCreateWeddingId();
+
+  if (!weddingId) {
+    throw new Error("Unauthorized or no wedding found");
+  }
+
+  const db = getDatabase();
+
+  const newItem: NewBudgetItem = {
+    weddingId,
+    title: input.title,
+    vendor: input.vendor,
+    estimatedAmount: input.estimatedAmount,
+    status: input.status ?? "pending",
+  };
+
+  const item = await dbCreateBudgetItem(db, newItem);
+
+  // If a deposit amount is provided, create a payment record
+  if (input.depositAmount && input.depositAmount > 0) {
+    const newPayment: NewPayment = {
+      budgetItemId: item.id,
+      amount: input.depositAmount,
+      paidAt: new Date(),
+    };
+
+    await dbCreatePayment(db, newPayment);
+  }
 
   return item;
 }

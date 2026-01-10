@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "@/i18n/routing";
 import { useTranslations } from "next-intl";
-import { createBudgetItem } from "@actions/budget";
+import { createBudgetItemWithDeposit } from "@actions/budget";
 import { useInvalidateBudget, useOptimisticBudgetUpdate } from "@/hooks/use-budget";
 import type { BudgetItemStatus } from "@junea/database";
 
@@ -18,10 +18,9 @@ export function NewBudgetItemPopover() {
   const [formData, setFormData] = useState({
     title: "",
     vendor: "",
-    estimatedAmount: "",
+    totalAmount: "",
+    depositAmount: "",
     status: "pending" as BudgetItemStatus,
-    notes: "",
-    dueDate: "",
   });
 
   function handleClose() {
@@ -40,27 +39,31 @@ export function NewBudgetItemPopover() {
     setIsSubmitting(true);
     setError(null);
 
+    const totalAmount = formData.totalAmount
+      ? parseFloat(formData.totalAmount)
+      : undefined;
+    const depositAmount = formData.depositAmount
+      ? parseFloat(formData.depositAmount)
+      : undefined;
+
     const itemData = {
       title: formData.title,
       vendor: formData.vendor || undefined,
-      estimatedAmount: formData.estimatedAmount
-        ? parseFloat(formData.estimatedAmount)
-        : undefined,
+      estimatedAmount: totalAmount,
       status: formData.status,
-      notes: formData.notes || undefined,
-      dueDate: formData.dueDate ? new Date(formData.dueDate) : undefined,
+      depositAmount,
     };
 
     // Optimistic update
     optimisticAddItem({
       title: itemData.title,
       vendor: itemData.vendor || null,
-      totalAmount: itemData.estimatedAmount || 0,
+      totalAmount: totalAmount || 0,
       status: itemData.status,
     });
 
     // Fire and forget - don't await, navigate immediately
-    createBudgetItem(itemData)
+    createBudgetItemWithDeposit(itemData)
       .then(() => invalidateAll())
       .catch((err) => {
         console.error("Failed to create budget item:", err);
@@ -137,20 +140,41 @@ export function NewBudgetItemPopover() {
             />
           </div>
 
+          <div>
+            <label
+              htmlFor="status"
+              className="mb-1 block text-sm font-medium text-neutral-700"
+            >
+              {t("form.status_label")}
+            </label>
+            <select
+              id="status"
+              name="status"
+              value={formData.status}
+              onChange={handleChange}
+              className="w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm focus:border-neutral-500 focus:outline-none focus:ring-1 focus:ring-neutral-500"
+            >
+              <option value="pending">{t("pending")}</option>
+              <option value="to_pay">{t("to_pay")}</option>
+              <option value="deposit_paid">{t("deposit_paid")}</option>
+              <option value="paid">{t("paid")}</option>
+            </select>
+          </div>
+
           <div className="grid grid-cols-2 gap-4">
             <div>
               <label
-                htmlFor="estimatedAmount"
+                htmlFor="totalAmount"
                 className="mb-1 block text-sm font-medium text-neutral-700"
               >
-                {t("form.amount_label")}
+                {t("form.total_amount_label")}
               </label>
               <div className="relative">
                 <input
                   type="number"
-                  id="estimatedAmount"
-                  name="estimatedAmount"
-                  value={formData.estimatedAmount}
+                  id="totalAmount"
+                  name="totalAmount"
+                  value={formData.totalAmount}
                   onChange={handleChange}
                   placeholder={t("form.amount_placeholder")}
                   min="0"
@@ -165,60 +189,28 @@ export function NewBudgetItemPopover() {
 
             <div>
               <label
-                htmlFor="status"
+                htmlFor="depositAmount"
                 className="mb-1 block text-sm font-medium text-neutral-700"
               >
-                {t("form.status_label")}
+                {t("form.deposit_amount_label")}
               </label>
-              <select
-                id="status"
-                name="status"
-                value={formData.status}
-                onChange={handleChange}
-                className="w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm focus:border-neutral-500 focus:outline-none focus:ring-1 focus:ring-neutral-500"
-              >
-                <option value="pending">{t("pending")}</option>
-                <option value="to_pay">{t("to_pay")}</option>
-                <option value="deposit_paid">{t("deposit_paid")}</option>
-                <option value="paid">{t("paid")}</option>
-              </select>
+              <div className="relative">
+                <input
+                  type="number"
+                  id="depositAmount"
+                  name="depositAmount"
+                  value={formData.depositAmount}
+                  onChange={handleChange}
+                  placeholder={t("form.amount_placeholder")}
+                  min="0"
+                  step="0.01"
+                  className="w-full rounded-lg border border-neutral-300 px-3 py-2 pr-8 text-sm focus:border-neutral-500 focus:outline-none focus:ring-1 focus:ring-neutral-500"
+                />
+                <span className="absolute right-3 top-1/2 -translate-y-1/2 text-sm text-neutral-400">
+                  €
+                </span>
+              </div>
             </div>
-          </div>
-
-          <div>
-            <label
-              htmlFor="dueDate"
-              className="mb-1 block text-sm font-medium text-neutral-700"
-            >
-              {t("form.due_date_label")}
-            </label>
-            <input
-              type="date"
-              id="dueDate"
-              name="dueDate"
-              lang="fr-FR"
-              value={formData.dueDate}
-              onChange={handleChange}
-              className="w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm focus:border-neutral-500 focus:outline-none focus:ring-1 focus:ring-neutral-500"
-            />
-          </div>
-
-          <div>
-            <label
-              htmlFor="notes"
-              className="mb-1 block text-sm font-medium text-neutral-700"
-            >
-              {t("form.notes_label")}
-            </label>
-            <textarea
-              id="notes"
-              name="notes"
-              value={formData.notes}
-              onChange={handleChange}
-              placeholder={t("form.notes_placeholder")}
-              rows={3}
-              className="w-full resize-none rounded-lg border border-neutral-300 px-3 py-2 text-sm focus:border-neutral-500 focus:outline-none focus:ring-1 focus:ring-neutral-500"
-            />
           </div>
 
           <div className="flex justify-end gap-3 pt-2">
