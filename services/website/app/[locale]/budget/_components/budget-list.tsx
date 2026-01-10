@@ -302,6 +302,10 @@ export function BudgetList() {
                     key={item.id}
                     className="bg-[#FFFCF5] transition-colors hover:bg-[#F6F2E9]"
                     style={{ viewTransitionName: `budget-item-${item.id}` }}
+                    onMouseEnter={() => {
+                      router.prefetch(buildHref(`/budget/items/${item.id}/payments`));
+                      router.prefetch(buildHref(`/budget/items/${item.id}/edit-amount`));
+                    }}
                   >
                     <td className="px-4 py-3" style={{ viewTransitionName: `budget-title-${item.id}` }}>
                       <span className="font-medium text-neutral-900">
@@ -322,6 +326,7 @@ export function BudgetList() {
                       <Tooltip content={t("form.edit_amount_title")}>
                         <Link
                           href={buildHref(`/budget/items/${item.id}/edit-amount`)}
+                          prefetch={false}
                           className="inline-flex items-baseline gap-1 rounded-lg px-2 py-1 -mx-2 -my-1 transition-colors hover:bg-cream-100"
                         >
                           <span className="font-bold text-neutral-900">
@@ -351,6 +356,7 @@ export function BudgetList() {
                         <Tooltip content={t("payments.view")}>
                           <Link
                             href={buildHref(`/budget/items/${item.id}/payments`)}
+                            prefetch={false}
                             className="rounded-lg p-1.5 text-neutral-400 transition-colors hover:bg-cream-100 hover:text-neutral-600"
                           >
                             <span className="material-symbols-outlined text-[20px]">
@@ -361,6 +367,7 @@ export function BudgetList() {
                         <Tooltip content={t("form.edit_amount_title")}>
                           <Link
                             href={buildHref(`/budget/items/${item.id}/edit-amount`)}
+                            prefetch={false}
                             className="rounded-lg p-1.5 text-neutral-400 transition-colors hover:bg-cream-100 hover:text-neutral-600"
                           >
                             <span className="material-symbols-outlined text-[20px]">
