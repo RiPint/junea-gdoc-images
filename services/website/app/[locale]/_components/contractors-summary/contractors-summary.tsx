@@ -1,4 +1,4 @@
-type VendorStatus = "waiting_quote" | "contract_to_sign" | "follow_up_needed";
+type VendorStatus = "waiting_quote" | "contract_to_sign" | "blocked";
 
 type Vendor = {
   name: string;
@@ -10,7 +10,7 @@ const statusConfig: Record<
   { label: string; bgColor: string; textColor: string }
 > = {
   waiting_quote: {
-    label: "En attente de devis",
+    label: "Devis en attente",
     bgColor: "#F6F2E9",
     textColor: "#58544C",
   },
@@ -19,17 +19,17 @@ const statusConfig: Record<
     bgColor: "#FFF8E1",
     textColor: "#FF9F43",
   },
-  follow_up_needed: {
-    label: "Relance nécessaire",
-    bgColor: "#FFE0E1",
-    textColor: "#FF696C",
+  blocked: {
+    label: "Bloqué",
+    bgColor: "#DDFFCB",
+    textColor: "#48782E",
   },
 };
 
 const mockVendors: Vendor[] = [
   { name: "Traiteur Le Gourmet", status: "waiting_quote" },
   { name: "Photographe Studio Pro", status: "contract_to_sign" },
-  { name: "Fleuriste Les Roses", status: "follow_up_needed" },
+  { name: "Fleuriste Les Roses", status: "blocked" },
 ];
 
 function VendorListItem({ vendor }: { vendor: Vendor }) {
@@ -54,7 +54,7 @@ export function ContractorsSummary() {
   return (
     <div className="flex flex-1 flex-col gap-3">
       <h6 className="text-base font-bold tracking-[-0.02em] text-neutral-700">
-        Prestataires bloqués
+        Prestataires
       </h6>
       <div className="flex flex-col gap-2">
         {mockVendors.map((vendor) => (
