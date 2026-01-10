@@ -189,6 +189,7 @@
       "save": "Enregistrer",
       "cancel": "Annuler",
       "saving": "Enregistrement...",
+      "edit_title": "Modifier la dépense",
       "edit_amount_title": "Modifier le montant"
     },
     "payments": {

@@ -215,6 +215,7 @@ export function BudgetList() {
                       <Link
                         href={`/budget/items/${item.id}/edit-amount`}
                         className="inline-flex items-baseline gap-1 rounded-lg px-2 py-1 -mx-2 -my-1 transition-colors hover:bg-cream-100"
+                        title={t("form.edit_amount_title")}
                       >
                         <span className="font-bold text-neutral-900">
                           {formatCurrency(item.currentAmount, locale)}

@@ -189,6 +189,7 @@
       "save": "Save",
       "cancel": "Cancel",
       "saving": "Saving...",
+      "edit_title": "Edit expense",
       "edit_amount_title": "Edit amount"
     },
     "payments": {

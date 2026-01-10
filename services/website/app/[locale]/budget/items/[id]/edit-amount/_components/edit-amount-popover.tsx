@@ -18,18 +18,28 @@ export function EditAmountPopover({ budgetItemId }: EditAmountPopoverProps) {
   const { invalidateAll } = useInvalidateBudget();
   const { addPayment: optimisticAddPayment } = useOptimisticBudgetUpdate();
 
-  // Track if user has modified the total amount field
+  // Track if user has modified fields
+  const [titleModified, setTitleModified] = useState(false);
+  const [titleValue, setTitleValue] = useState("");
   const [totalAmountModified, setTotalAmountModified] = useState(false);
   const [totalAmountValue, setTotalAmountValue] = useState("");
   const [depositAmount, setDepositAmount] = useState("");
 
   // Use the stored value if modified, otherwise use the data from the query
+  const displayTitle = titleModified
+    ? titleValue
+    : (budgetItem?.title ?? "");
   const displayTotalAmount = totalAmountModified
     ? totalAmountValue
     : (budgetItem?.totalAmount?.toString() ?? "");
 
   function handleClose() {
     router.push("/budget");
+  }
+
+  function handleTitleChange(e: React.ChangeEvent<HTMLInputElement>) {
+    setTitleModified(true);
+    setTitleValue(e.target.value);
   }
 
   function handleTotalAmountChange(e: React.ChangeEvent<HTMLInputElement>) {
@@ -45,6 +55,7 @@ export function EditAmountPopover({ budgetItemId }: EditAmountPopoverProps) {
     e.preventDefault();
     setIsSubmitting(true);
 
+    const newTitle = displayTitle.trim();
     const newTotalAmount = displayTotalAmount
       ? parseFloat(displayTotalAmount)
       : undefined;
@@ -64,11 +75,20 @@ export function EditAmountPopover({ budgetItemId }: EditAmountPopoverProps) {
       });
     }
 
+    // Build update object only with changed fields
+    const updates: { title?: string; estimatedAmount?: number } = {};
+    if (newTitle && newTitle !== budgetItem?.title) {
+      updates.title = newTitle;
+    }
+    if (newTotalAmount !== budgetItem?.totalAmount) {
+      updates.estimatedAmount = newTotalAmount;
+    }
+
     // Fire and forget - don't await, navigate immediately
     Promise.all([
-      // Update total amount if changed
-      newTotalAmount !== budgetItem?.totalAmount
-        ? updateBudgetItem(budgetItemId, { estimatedAmount: newTotalAmount })
+      // Update budget item if any fields changed
+      Object.keys(updates).length > 0
+        ? updateBudgetItem(budgetItemId, updates)
         : Promise.resolve(),
       // Add deposit payment if provided
       newDepositAmount && newDepositAmount > 0
@@ -95,16 +115,9 @@ export function EditAmountPopover({ budgetItemId }: EditAmountPopoverProps) {
 
       <div className="relative z-10 w-full max-w-md rounded-2xl bg-white p-6 shadow-xlarge animate-[fadeIn_100ms_ease-out]">
         <div className="mb-6 flex items-center justify-between">
-          <div>
-            <h2 className="font-heading text-xl font-bold text-neutral-900">
-              {t("form.edit_amount_title")}
-            </h2>
-            {isLoading ? (
-              <div className="mt-1 h-4 w-32 animate-pulse rounded bg-cream-100" />
-            ) : (
-              <p className="text-sm text-neutral-500">{budgetItem?.title}</p>
-            )}
-          </div>
+          <h2 className="font-heading text-xl font-bold text-neutral-900">
+            {t("form.edit_title")}
+          </h2>
           <button
             onClick={handleClose}
             className="rounded-lg p-1 text-neutral-400 transition-colors hover:bg-cream-100 hover:text-neutral-600"
@@ -118,9 +131,29 @@ export function EditAmountPopover({ budgetItemId }: EditAmountPopoverProps) {
           <div className="space-y-4">
             <div className="h-16 animate-pulse rounded-lg bg-cream-100" />
             <div className="h-16 animate-pulse rounded-lg bg-cream-100" />
+            <div className="h-16 animate-pulse rounded-lg bg-cream-100" />
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="space-y-4">
+            <div>
+              <label
+                htmlFor="title"
+                className="mb-1 block text-sm font-medium text-neutral-700"
+              >
+                {t("form.title_label")}
+              </label>
+              <input
+                type="text"
+                id="title"
+                name="title"
+                value={displayTitle}
+                onChange={handleTitleChange}
+                placeholder={t("form.title_placeholder")}
+                required
+                className="w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm focus:border-neutral-500 focus:outline-none focus:ring-1 focus:ring-neutral-500"
+              />
+            </div>
+
             <div>
               <label
                 htmlFor="totalAmount"
