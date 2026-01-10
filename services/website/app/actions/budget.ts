@@ -146,6 +146,25 @@ export async function deleteBudgetItem(id: number) {
   return item;
 }
 
+function calculateNewStatus(
+  totalPaid: number,
+  estimatedAmount: number | null
+): BudgetItemStatus {
+  if (!estimatedAmount || estimatedAmount <= 0) {
+    return totalPaid > 0 ? "deposit_paid" : "to_pay";
+  }
+
+  const percentage = (totalPaid / estimatedAmount) * 100;
+
+  if (percentage >= 100) {
+    return "paid";
+  } else if (totalPaid > 0) {
+    return "deposit_paid";
+  } else {
+    return "to_pay";
+  }
+}
+
 export async function addPayment(input: CreatePaymentInput) {
   const weddingId = await getWeddingId();
 
@@ -172,6 +191,15 @@ export async function addPayment(input: CreatePaymentInput) {
 
   const payment = await dbCreatePayment(db, newPayment);
 
+  // Calculate new total paid and update status if needed
+  const currentPaid = budgetItem.payments.reduce((sum, p) => sum + p.amount, 0);
+  const newTotalPaid = currentPaid + input.amount;
+  const newStatus = calculateNewStatus(newTotalPaid, budgetItem.estimatedAmount);
+
+  if (newStatus !== budgetItem.status) {
+    await dbUpdateBudgetItem(db, input.budgetItemId, { status: newStatus });
+  }
+
   return payment;
 }
 
@@ -190,7 +218,20 @@ export async function deletePayment(id: number, budgetItemId: number) {
     throw new Error("Budget item not found");
   }
 
+  // Find the payment being deleted to get its amount
+  const paymentToDelete = budgetItem.payments.find((p) => p.id === id);
+  const deletedAmount = paymentToDelete?.amount ?? 0;
+
   const payment = await softDeletePayment(db, id);
+
+  // Calculate new total paid and update status if needed
+  const currentPaid = budgetItem.payments.reduce((sum, p) => sum + p.amount, 0);
+  const newTotalPaid = currentPaid - deletedAmount;
+  const newStatus = calculateNewStatus(newTotalPaid, budgetItem.estimatedAmount);
+
+  if (newStatus !== budgetItem.status) {
+    await dbUpdateBudgetItem(db, budgetItemId, { status: newStatus });
+  }
 
   return payment;
 }

@@ -116,12 +116,36 @@ type NewBudgetItemData = {
 export function useOptimisticBudgetUpdate() {
   const queryClient = useQueryClient();
 
-  function recalculateItem(item: BudgetItem): BudgetItem {
+  function calculateNewStatus(
+    totalPaid: number,
+    estimatedAmount: number
+  ): BudgetItemStatus {
+    if (estimatedAmount <= 0) {
+      return totalPaid > 0 ? "deposit_paid" : "to_pay";
+    }
+
+    const percentage = (totalPaid / estimatedAmount) * 100;
+
+    if (percentage >= 100) {
+      return "paid";
+    } else if (totalPaid > 0) {
+      return "deposit_paid";
+    } else {
+      return "to_pay";
+    }
+  }
+
+  function recalculateItem(item: BudgetItem, updateStatus = false): BudgetItem {
     const currentAmount = item.payments.reduce((sum, p) => sum + p.amount, 0);
     const percentage = item.totalAmount > 0
       ? Math.round((currentAmount / item.totalAmount) * 100)
       : 0;
-    return { ...item, currentAmount, percentage };
+
+    const newStatus = updateStatus
+      ? calculateNewStatus(currentAmount, item.totalAmount)
+      : item.status;
+
+    return { ...item, currentAmount, percentage, status: newStatus };
   }
 
   function recalculateSummary(items: BudgetItem[]): Partial<BudgetSummaryData> {
@@ -209,7 +233,7 @@ export function useOptimisticBudgetUpdate() {
       queryClient.setQueryData<BudgetItem>(budgetKeys.item(itemId), (old) => {
         if (!old) return old;
         const updated = { ...old, payments: [...old.payments, newPayment] };
-        return recalculateItem(updated);
+        return recalculateItem(updated, true);
       });
 
       // Update items list cache
@@ -218,7 +242,7 @@ export function useOptimisticBudgetUpdate() {
         const updatedData = old.data.map((item) => {
           if (item.id !== itemId) return item;
           const updated = { ...item, payments: [...item.payments, newPayment] };
-          return recalculateItem(updated);
+          return recalculateItem(updated, true);
         });
         return { ...old, data: updatedData };
       });
@@ -239,7 +263,7 @@ export function useOptimisticBudgetUpdate() {
         const payment = old.payments.find((p) => p.id === paymentId);
         if (payment) removedAmount = payment.amount;
         const updated = { ...old, payments: old.payments.filter((p) => p.id !== paymentId) };
-        return recalculateItem(updated);
+        return recalculateItem(updated, true);
       });
 
       // Update items list cache
@@ -250,7 +274,7 @@ export function useOptimisticBudgetUpdate() {
           const payment = item.payments.find((p) => p.id === paymentId);
           if (payment && removedAmount === 0) removedAmount = payment.amount;
           const updated = { ...item, payments: item.payments.filter((p) => p.id !== paymentId) };
-          return recalculateItem(updated);
+          return recalculateItem(updated, true);
         });
         return { ...old, data: updatedData };
       });
