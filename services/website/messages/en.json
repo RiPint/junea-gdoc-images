@@ -193,7 +193,7 @@
     "payments": {
       "title": "Payments",
       "view": "View payments",
-      "add": "Add a payment",
+      "add": "New payment",
       "no_payments": "No payments recorded",
       "amount": "Amount",
       "date": "Date",
@@ -210,7 +210,8 @@
       "submit": "Add",
       "submitting": "Adding...",
       "total_paid": "Total paid",
-      "of_total": "of"
+      "of_total": "of",
+      "list_title": "Payment history"
     }
   },
   "auth": {

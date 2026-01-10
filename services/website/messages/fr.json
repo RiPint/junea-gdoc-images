@@ -191,10 +191,10 @@
       "saving": "Enregistrement..."
     },
     "payments": {
-      "title": "Paiements",
-      "view": "Voir les paiements",
-      "add": "Ajouter un paiement",
-      "no_payments": "Aucun paiement enregistré",
+      "title": "Versements",
+      "view": "Voir les versements",
+      "add": "Nouveau versement",
+      "no_payments": "Aucun versement enregistré",
       "amount": "Montant",
       "date": "Date",
       "method": "Moyen de paiement",
@@ -206,11 +206,12 @@
         "check": "Chèque",
         "cash": "Espèces"
       },
-      "delete_confirm": "Supprimer ce paiement ?",
+      "delete_confirm": "Supprimer ce versement ?",
       "submit": "Ajouter",
       "submitting": "Ajout...",
-      "total_paid": "Total payé",
-      "of_total": "sur"
+      "total_paid": "Total versé",
+      "of_total": "sur",
+      "list_title": "Historique des versements"
     }
   },
   "auth": {
