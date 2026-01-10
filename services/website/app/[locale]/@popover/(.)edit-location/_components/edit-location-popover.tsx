@@ -14,7 +14,11 @@ export function EditLocationPopover() {
   const [location, setLocation] = useState(wedding?.location ?? "");
 
   function handleClose() {
-    router.back();
+    if (window.history.length > 1) {
+      router.back();
+    } else {
+      router.push("/");
+    }
   }
 
   async function handleSubmit(e: React.FormEvent) {
@@ -26,7 +30,7 @@ export function EditLocationPopover() {
         location: location || null,
       });
       invalidateAll();
-      router.back();
+      handleClose();
     } catch (err) {
       console.error("Failed to update location:", err);
     } finally {

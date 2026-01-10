@@ -18,7 +18,11 @@ export function EditDatePopover() {
   const [date, setDate] = useState(currentDate);
 
   function handleClose() {
-    router.back();
+    if (window.history.length > 1) {
+      router.back();
+    } else {
+      router.push("/");
+    }
   }
 
   async function handleSubmit(e: React.FormEvent) {
@@ -30,7 +34,7 @@ export function EditDatePopover() {
         weddingDate: date ? new Date(date) : null,
       });
       invalidateAll();
-      router.back();
+      handleClose();
     } catch (err) {
       console.error("Failed to update date:", err);
     } finally {

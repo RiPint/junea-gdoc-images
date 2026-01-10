@@ -32,7 +32,11 @@ export function PaymentDrawerContent({ budgetItemId }: PaymentDrawerContentProps
   const { invalidateAll } = useInvalidateBudget();
 
   function handleClose() {
-    router.back();
+    if (window.history.length > 1) {
+      router.back();
+    } else {
+      router.push("/budget");
+    }
   }
 
   async function handleStatusChange(newStatus: BudgetItemStatus) {
