@@ -1,7 +1,9 @@
 "use client";
 
+import { useMemo } from "react";
 import { useTranslations, useLocale } from "next-intl";
 import { useRouter } from "@/i18n/routing";
+import { useSearchParams } from "next/navigation";
 import { useBudgetItem } from "@/hooks/use-budget";
 import { formatCurrency } from "@/lib/format";
 import { PaymentList } from "../payment-list/payment-list";
@@ -15,10 +17,17 @@ export function PaymentDrawerContent({ budgetItemId }: PaymentDrawerContentProps
   const t = useTranslations("budget.payments");
   const locale = useLocale();
   const router = useRouter();
+  const searchParams = useSearchParams();
   const { data: budgetItem, isLoading } = useBudgetItem(budgetItemId);
 
+  // Preserve search params when navigating back
+  const budgetHref = useMemo(() => {
+    const params = searchParams.toString();
+    return params ? `/budget?${params}` : "/budget";
+  }, [searchParams]);
+
   function handleClose() {
-    router.push("/budget");
+    router.push(budgetHref);
   }
 
   return (

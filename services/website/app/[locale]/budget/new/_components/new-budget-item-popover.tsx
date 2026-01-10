@@ -28,8 +28,14 @@ export function NewBudgetItemPopover() {
     status: "pending" as BudgetItemStatus,
   });
 
+  // Preserve search params when navigating back
+  const budgetHref = useMemo(() => {
+    const params = searchParams.toString();
+    return params ? `/budget?${params}` : "/budget";
+  }, [searchParams]);
+
   function handleClose() {
-    router.push("/budget");
+    router.push(budgetHref);
   }
 
   function handleChange(

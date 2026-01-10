@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { useRouter } from "@/i18n/routing";
+import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { updateBudgetItem, addPayment } from "@actions/budget";
 import { useBudgetItem, useInvalidateBudget, useOptimisticBudgetUpdate } from "@/hooks/use-budget";
@@ -12,6 +13,7 @@ type EditAmountPopoverProps = {
 
 export function EditAmountPopover({ budgetItemId }: EditAmountPopoverProps) {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const t = useTranslations("budget");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const { data: budgetItem, isLoading } = useBudgetItem(budgetItemId);
@@ -33,8 +35,14 @@ export function EditAmountPopover({ budgetItemId }: EditAmountPopoverProps) {
     ? totalAmountValue
     : (budgetItem?.totalAmount?.toString() ?? "");
 
+  // Preserve search params when navigating back
+  const budgetHref = useMemo(() => {
+    const params = searchParams.toString();
+    return params ? `/budget?${params}` : "/budget";
+  }, [searchParams]);
+
   function handleClose() {
-    router.push("/budget");
+    router.push(budgetHref);
   }
 
   function handleTitleChange(e: React.ChangeEvent<HTMLInputElement>) {

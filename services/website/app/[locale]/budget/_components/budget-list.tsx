@@ -46,6 +46,12 @@ export function BudgetList() {
   // Get sort config from URL params
   const sortConfig = useMemo(() => parseBudgetSortFromParams(searchParams), [searchParams]);
 
+  // Helper to build hrefs that preserve search params
+  const buildHref = useCallback((path: string) => {
+    const params = searchParams.toString();
+    return params ? `${path}?${params}` : path;
+  }, [searchParams]);
+
   const allItems = useMemo(() => data?.data ?? [], [data?.data]);
 
   // Filter items by status
@@ -283,7 +289,7 @@ export function BudgetList() {
                     </td>
                     <td className="px-4 py-3">
                       <Link
-                        href={`/budget/items/${item.id}/edit-amount`}
+                        href={buildHref(`/budget/items/${item.id}/edit-amount`)}
                         className="inline-flex items-baseline gap-1 rounded-lg px-2 py-1 -mx-2 -my-1 transition-colors hover:bg-cream-100"
                         title={t("form.edit_amount_title")}
                       >
@@ -311,7 +317,7 @@ export function BudgetList() {
                     <td className="px-4 py-3">
                       <div className="flex items-center gap-1">
                         <Link
-                          href={`/budget/items/${item.id}/payments`}
+                          href={buildHref(`/budget/items/${item.id}/payments`)}
                           className="rounded-lg p-1.5 text-neutral-400 transition-colors hover:bg-cream-100 hover:text-neutral-600"
                           title={t("payments.view")}
                         >
@@ -320,7 +326,7 @@ export function BudgetList() {
                           </span>
                         </Link>
                         <Link
-                          href={`/budget/items/${item.id}/edit-amount`}
+                          href={buildHref(`/budget/items/${item.id}/edit-amount`)}
                           className="rounded-lg p-1.5 text-neutral-400 transition-colors hover:bg-cream-100 hover:text-neutral-600"
                           title={t("form.edit_amount_title")}
                         >
