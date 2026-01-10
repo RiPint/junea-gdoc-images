@@ -4,6 +4,7 @@ import {
   getDatabase,
   findWeddingsByOrganizer,
   createWedding,
+  updateWedding,
 } from "@junea/database";
 
 export async function GET() {
@@ -16,7 +17,11 @@ export async function GET() {
   const db = getDatabase();
   const weddings = await findWeddingsByOrganizer(db, session.user.id);
 
-  return NextResponse.json({ data: weddings });
+  if (weddings.length === 0) {
+    return NextResponse.json({ data: null });
+  }
+
+  return NextResponse.json({ data: weddings[0] });
 }
 
 export async function POST(request: Request) {
@@ -48,4 +53,40 @@ export async function POST(request: Request) {
   });
 
   return NextResponse.json({ data: wedding }, { status: 201 });
+}
+
+export async function PATCH(request: Request) {
+  const session = await auth();
+
+  if (!session?.user?.id) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
+  const db = getDatabase();
+  const weddings = await findWeddingsByOrganizer(db, session.user.id);
+
+  if (weddings.length === 0) {
+    return NextResponse.json({ error: "No wedding found" }, { status: 404 });
+  }
+
+  const weddingId = weddings[0].id;
+  const body = await request.json();
+
+  const updateData: { weddingDate?: Date; location?: string; name?: string } = {};
+
+  if (body.weddingDate !== undefined) {
+    updateData.weddingDate = body.weddingDate ? new Date(body.weddingDate) : undefined;
+  }
+
+  if (body.location !== undefined) {
+    updateData.location = body.location;
+  }
+
+  if (body.name !== undefined) {
+    updateData.name = body.name;
+  }
+
+  const updatedWedding = await updateWedding(db, weddingId, updateData);
+
+  return NextResponse.json({ data: updatedWedding });
 }

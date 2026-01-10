@@ -20,21 +20,10 @@ function DashboardSkeleton() {
 }
 
 function DashboardContent() {
-  // In real implementation, this would come from user's wedding data
-  const weddingData = {
-    coupleName: "Yohan & Léa",
-    weddingDate: new Date("2026-07-11"),
-    location: "Provence",
-  };
-
   return (
     <div className="flex min-h-full flex-1 flex-col gap-4 p-6">
       {/* Header Section */}
-      <DashboardHeader
-        coupleName={weddingData.coupleName}
-        weddingDate={weddingData.weddingDate}
-        location={weddingData.location}
-      />
+      <DashboardHeader />
 
       {/* Main Dashboard Cards */}
       <div className="flex gap-4">

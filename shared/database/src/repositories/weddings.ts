@@ -12,6 +12,15 @@ export const findWeddingsByOrganizer = async (db: Database, organizerId: string)
   });
 };
 
+export const findWeddingById = async (db: Database, id: number) => {
+  return db.query.weddings.findFirst({
+    where: (weddings, { eq, isNull, and }) => and(
+      eq(weddings.id, id),
+      isNull(weddings.deletedAt)
+    ),
+  });
+};
+
 export const createWedding = async (
   db: Database,
   input: typeof schema.weddings.$inferInsert

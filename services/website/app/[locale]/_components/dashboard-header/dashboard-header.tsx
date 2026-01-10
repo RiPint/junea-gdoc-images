@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useState, useCallback } from "react";
+import { Link } from "@/i18n/routing";
+import { useWedding } from "@/hooks/use-wedding";
 
 type CountdownUnit = {
   value: number;
@@ -78,22 +80,23 @@ function CountdownTimer({ targetDate }: { targetDate: Date }) {
   );
 }
 
-type DashboardHeaderProps = {
-  coupleName: string;
-  weddingDate: Date;
-  location: string;
-};
+export function DashboardHeader() {
+  const { data: wedding } = useWedding();
 
-export function DashboardHeader({
-  coupleName,
-  weddingDate,
-  location,
-}: DashboardHeaderProps) {
-  const formattedDate = weddingDate.toLocaleDateString("fr-FR", {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-  });
+  const weddingDate = wedding?.weddingDate
+    ? new Date(wedding.weddingDate)
+    : null;
+
+  const formattedDate = weddingDate
+    ? weddingDate.toLocaleDateString("fr-FR", {
+        day: "numeric",
+        month: "long",
+        year: "numeric",
+      })
+    : "Date à définir";
+
+  const location = wedding?.location || "Lieu à définir";
+  const coupleName = wedding?.name || "";
 
   return (
     <div className="flex flex-col gap-6 rounded-2xl bg-cream-50 p-6">
@@ -143,26 +146,34 @@ export function DashboardHeader({
       {/* Middle Row - Date, Location, Countdown */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2.5">
-          <div className="flex items-center gap-1.5 rounded-full bg-cream-100 px-3 py-0.5">
+          <Link
+            href="/edit-date"
+            className="flex items-center gap-1.5 rounded-full bg-cream-100 px-3 py-0.5 transition-colors hover:bg-cream-100/80"
+            title="Modifier la date"
+          >
             <span className="material-symbols-outlined text-lg text-neutral-700">
               calendar_today
             </span>
             <span className="text-sm font-medium tracking-[-0.02em] text-neutral-700">
               {formattedDate}
             </span>
-          </div>
+          </Link>
 
-          <div className="flex items-center gap-1.5 rounded-full bg-cream-100 px-3 py-0.5">
+          <Link
+            href="/edit-location"
+            className="flex items-center gap-1.5 rounded-full bg-cream-100 px-3 py-0.5 transition-colors hover:bg-cream-100/80"
+            title="Modifier le lieu"
+          >
             <span className="material-symbols-outlined text-lg text-neutral-700">
               location_on
             </span>
             <span className="text-sm font-medium tracking-[-0.02em] text-neutral-700">
               {location}
             </span>
-          </div>
+          </Link>
         </div>
 
-        <CountdownTimer targetDate={weddingDate} />
+        {weddingDate && <CountdownTimer targetDate={weddingDate} />}
       </div>
 
     </div>

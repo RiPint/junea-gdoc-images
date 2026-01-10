@@ -22,6 +22,13 @@
       "when": 1767296918711,
       "tag": "0002_add_telephone_to_guests",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1768015006142,
+      "tag": "0003_add-wedding-date-location",
+      "breakpoints": true
     }
   ]
 }
