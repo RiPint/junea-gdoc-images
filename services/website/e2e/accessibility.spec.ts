@@ -6,7 +6,6 @@ test.describe('Accessibility Testing', () => {
     await gotoLocale(page, '/', 'fr');
     await page.waitForLoadState('networkidle');
 
-    // @ts-expect-error - Type mismatch between @axe-core/playwright and @playwright/test versions
     const accessibilityScanResults = await new AxeBuilder({ page })
       .analyze();
 
@@ -17,7 +16,6 @@ test.describe('Accessibility Testing', () => {
     await gotoLocale(page, '/', 'en');
     await page.waitForLoadState('networkidle');
 
-    // @ts-expect-error - Type mismatch between @axe-core/playwright and @playwright/test versions
     const accessibilityScanResults = await new AxeBuilder({ page })
       .analyze();
 
@@ -33,7 +31,6 @@ test.describe('Accessibility Testing', () => {
     expect(h1Count).toBeGreaterThan(0);
 
     // Run accessibility scan with focus on heading structure
-    // @ts-expect-error - Type mismatch between @axe-core/playwright and @playwright/test versions
     const accessibilityScanResults = await new AxeBuilder({ page })
       .withTags(['wcag2a', 'wcag2aa'])
       .analyze();
@@ -58,7 +55,6 @@ test.describe('Accessibility Testing', () => {
     }
 
     // Run accessibility scan focusing on keyboard navigation
-    // @ts-expect-error - Type mismatch between @axe-core/playwright and @playwright/test versions
     const accessibilityScanResults = await new AxeBuilder({ page })
       .withTags(['wcag2a', 'wcag21a'])
       .analyze();
@@ -70,7 +66,6 @@ test.describe('Accessibility Testing', () => {
     await gotoLocale(page, '/');
     await page.waitForLoadState('networkidle');
 
-    // @ts-expect-error - Type mismatch between @axe-core/playwright and @playwright/test versions
     const accessibilityScanResults = await new AxeBuilder({ page })
       .withTags(['wcag2aa'])
       .analyze();
@@ -87,7 +82,6 @@ test.describe('Accessibility Testing', () => {
     await gotoLocale(page, '/');
     await page.waitForLoadState('networkidle');
 
-    // @ts-expect-error - Type mismatch between @axe-core/playwright and @playwright/test versions
     const accessibilityScanResults = await new AxeBuilder({ page })
       .withTags(['wcag2a'])
       .analyze();
@@ -106,7 +100,6 @@ test.describe('Accessibility Testing', () => {
     await gotoLocale(page, '/');
     await page.waitForLoadState('networkidle');
 
-    // @ts-expect-error - Type mismatch between @axe-core/playwright and @playwright/test versions
     const accessibilityScanResults = await new AxeBuilder({ page })
       .withTags(['wcag2a'])
       .analyze();
@@ -128,7 +121,6 @@ test.describe('Accessibility Testing', () => {
     await expect(mainElement).toBeVisible();
 
     // Run full accessibility scan
-    // @ts-expect-error - Type mismatch between @axe-core/playwright and @playwright/test versions
     const accessibilityScanResults = await new AxeBuilder({ page })
       .withTags(['wcag2a', 'wcag2aa'])
       .analyze();
