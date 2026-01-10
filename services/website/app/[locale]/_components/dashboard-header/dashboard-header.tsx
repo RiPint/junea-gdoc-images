@@ -101,7 +101,7 @@ export function DashboardHeader() {
   return (
     <div
       className="flex flex-col gap-6 rounded-2xl bg-cream-50 p-6"
-      style={{ viewTransitionName: "dashboard-header" }}
+      style={{ viewTransitionName: "page-header" }}
     >
       <PageHeader />
 

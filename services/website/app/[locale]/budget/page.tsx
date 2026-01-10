@@ -16,7 +16,10 @@ export default async function BudgetPage({ params }: PageProps) {
   return (
     <ViewTransition>
       <div className="flex flex-col gap-6 p-6 h-full">
-        <div className="rounded-2xl bg-cream-50 p-6">
+        <div
+          className="rounded-2xl bg-cream-50 p-6"
+          style={{ viewTransitionName: "page-header" }}
+        >
           <PageHeader />
         </div>
         <BudgetHeader />
