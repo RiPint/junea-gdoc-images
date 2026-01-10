@@ -1,0 +1,1 @@
+ALTER TABLE "budget_items" ADD COLUMN "deposit_amount" double precision;

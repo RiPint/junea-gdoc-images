@@ -80,12 +80,14 @@ export async function createBudgetItemWithDeposit(input: CreateBudgetItemWithDep
     title: input.title,
     vendor: input.vendor,
     estimatedAmount: input.estimatedAmount,
+    depositAmount: input.depositAmount, // Save the deposit threshold
     status: input.status ?? "pending",
   };
 
   const item = await dbCreateBudgetItem(db, newItem);
 
-  // If a deposit amount is provided, create a payment record
+  // If a deposit amount is provided and user wants to record an initial payment,
+  // create a payment record (this is separate from storing the threshold)
   if (input.depositAmount && input.depositAmount > 0) {
     const newPayment: NewPayment = {
       budgetItemId: item.id,
@@ -146,23 +148,38 @@ export async function deleteBudgetItem(id: number) {
   return item;
 }
 
+/**
+ * Calculate the new status based on payment rules:
+ * - If paid >= totalAmount → "paid"
+ * - If paid >= depositAmount AND paid < totalAmount → "deposit_paid"
+ * - If paid < depositAmount → null (no status change)
+ * - If no depositAmount set, any payment > 0 triggers "deposit_paid"
+ */
 function calculateNewStatus(
   totalPaid: number,
-  estimatedAmount: number | null
-): BudgetItemStatus {
-  if (!estimatedAmount || estimatedAmount <= 0) {
-    return totalPaid > 0 ? "deposit_paid" : "to_pay";
-  }
-
-  const percentage = (totalPaid / estimatedAmount) * 100;
-
-  if (percentage >= 100) {
+  totalAmount: number | null,
+  depositAmount: number | null
+): BudgetItemStatus | null {
+  // If paid >= total amount → "paid" (fully paid)
+  if (totalAmount && totalAmount > 0 && totalPaid >= totalAmount) {
     return "paid";
-  } else if (totalPaid > 0) {
-    return "deposit_paid";
-  } else {
-    return "to_pay";
   }
+
+  // If no deposit amount is set, use old behavior: any payment triggers "deposit_paid"
+  if (depositAmount === null || depositAmount === undefined || depositAmount <= 0) {
+    if (totalPaid > 0) {
+      return "deposit_paid";
+    }
+    return null; // No change if no payments
+  }
+
+  // If paid >= deposit amount → "deposit_paid"
+  if (totalPaid >= depositAmount) {
+    return "deposit_paid";
+  }
+
+  // If paid < deposit amount → no status change (just progress bar update)
+  return null;
 }
 
 export async function addPayment(input: CreatePaymentInput) {
@@ -194,9 +211,9 @@ export async function addPayment(input: CreatePaymentInput) {
   // Calculate new total paid and update status if needed
   const currentPaid = budgetItem.payments.reduce((sum, p) => sum + p.amount, 0);
   const newTotalPaid = currentPaid + input.amount;
-  const newStatus = calculateNewStatus(newTotalPaid, budgetItem.estimatedAmount);
+  const newStatus = calculateNewStatus(newTotalPaid, budgetItem.estimatedAmount, budgetItem.depositAmount);
 
-  if (newStatus !== budgetItem.status) {
+  if (newStatus !== null && newStatus !== budgetItem.status) {
     await dbUpdateBudgetItem(db, input.budgetItemId, { status: newStatus });
   }
 
@@ -227,9 +244,9 @@ export async function deletePayment(id: number, budgetItemId: number) {
   // Calculate new total paid and update status if needed
   const currentPaid = budgetItem.payments.reduce((sum, p) => sum + p.amount, 0);
   const newTotalPaid = currentPaid - deletedAmount;
-  const newStatus = calculateNewStatus(newTotalPaid, budgetItem.estimatedAmount);
+  const newStatus = calculateNewStatus(newTotalPaid, budgetItem.estimatedAmount, budgetItem.depositAmount);
 
-  if (newStatus !== budgetItem.status) {
+  if (newStatus !== null && newStatus !== budgetItem.status) {
     await dbUpdateBudgetItem(db, budgetItemId, { status: newStatus });
   }
 

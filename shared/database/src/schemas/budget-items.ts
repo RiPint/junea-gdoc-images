@@ -29,6 +29,7 @@ export const budgetItems = pgTable("budget_items", {
   title: varchar("title", { length: 255 }).notNull(),
   vendor: varchar("vendor", { length: 255 }),
   estimatedAmount: doublePrecision("estimated_amount"),
+  depositAmount: doublePrecision("deposit_amount"),
   status: budgetItemStatusEnum("status").default("pending").notNull(),
   notes: text("notes"),
   dueDate: timestamp("due_date"),

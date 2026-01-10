@@ -16,6 +16,7 @@ export type BudgetItem = {
   id: number;
   title: string;
   vendor?: string | null;
+  depositAmount?: number | null;
   currentAmount: number;
   totalAmount: number;
   status: BudgetItemStatus;
@@ -110,6 +111,7 @@ type NewBudgetItemData = {
   title: string;
   vendor?: string | null;
   totalAmount: number;
+  depositAmount?: number | null;
   status: BudgetItemStatus;
 };
 
@@ -170,23 +172,38 @@ export function sortBudgetItems(items: BudgetItem[], sortConfig: BudgetSortConfi
 export function useOptimisticBudgetUpdate() {
   const queryClient = useQueryClient();
 
+  /**
+   * Calculate the new status based on payment rules:
+   * - If paid < depositAmount → null (no status change, just progress bar update)
+   * - If paid >= depositAmount AND paid < totalAmount → "deposit_paid"
+   * - If paid >= totalAmount → "paid"
+   * - If no depositAmount set, any payment > 0 triggers "deposit_paid"
+   */
   function calculateNewStatus(
     totalPaid: number,
-    estimatedAmount: number
-  ): BudgetItemStatus {
-    if (estimatedAmount <= 0) {
-      return totalPaid > 0 ? "deposit_paid" : "to_pay";
-    }
-
-    const percentage = (totalPaid / estimatedAmount) * 100;
-
-    if (percentage >= 100) {
+    totalAmount: number,
+    depositAmount: number | null | undefined
+  ): BudgetItemStatus | null {
+    // If paid >= total amount → "paid" (fully paid)
+    if (totalAmount > 0 && totalPaid >= totalAmount) {
       return "paid";
-    } else if (totalPaid > 0) {
-      return "deposit_paid";
-    } else {
-      return "to_pay";
     }
+
+    // If no deposit amount is set, use old behavior: any payment triggers "deposit_paid"
+    if (depositAmount === null || depositAmount === undefined || depositAmount <= 0) {
+      if (totalPaid > 0) {
+        return "deposit_paid";
+      }
+      return null; // No change if no payments
+    }
+
+    // If paid >= deposit amount → "deposit_paid"
+    if (totalPaid >= depositAmount) {
+      return "deposit_paid";
+    }
+
+    // If paid < deposit amount → no status change (just progress bar update)
+    return null;
   }
 
   function recalculateItem(item: BudgetItem, updateStatus = false): BudgetItem {
@@ -195,9 +212,13 @@ export function useOptimisticBudgetUpdate() {
       ? Math.round((currentAmount / item.totalAmount) * 100)
       : 0;
 
-    const newStatus = updateStatus
-      ? calculateNewStatus(currentAmount, item.totalAmount)
-      : item.status;
+    let newStatus = item.status;
+    if (updateStatus) {
+      const calculatedStatus = calculateNewStatus(currentAmount, item.totalAmount, item.depositAmount);
+      if (calculatedStatus !== null) {
+        newStatus = calculatedStatus;
+      }
+    }
 
     return { ...item, currentAmount, percentage, status: newStatus };
   }
@@ -221,6 +242,7 @@ export function useOptimisticBudgetUpdate() {
         id: tempId,
         title: itemData.title,
         vendor: itemData.vendor,
+        depositAmount: itemData.depositAmount,
         totalAmount: itemData.totalAmount,
         currentAmount: 0,
         status: itemData.status,

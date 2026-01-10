@@ -70,6 +70,7 @@ export function NewBudgetItemPopover() {
       title: itemData.title,
       vendor: itemData.vendor || null,
       totalAmount: totalAmount || 0,
+      depositAmount: depositAmount || null,
       status: itemData.status,
     }, sortConfig);
 

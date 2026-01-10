@@ -29,6 +29,13 @@
       "when": 1768015006142,
       "tag": "0003_add-wedding-date-location",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1768026698061,
+      "tag": "0004_add-deposit-amount",
+      "breakpoints": true
     }
   ]
 }
