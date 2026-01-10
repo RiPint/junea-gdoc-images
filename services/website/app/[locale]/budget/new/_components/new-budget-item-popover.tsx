@@ -59,18 +59,16 @@ export function NewBudgetItemPopover() {
       status: itemData.status,
     });
 
-    // Close immediately
-    handleClose();
+    // Fire and forget - don't await, navigate immediately
+    createBudgetItem(itemData)
+      .then(() => invalidateAll())
+      .catch((err) => {
+        console.error("Failed to create budget item:", err);
+        invalidateAll();
+      });
 
-    try {
-      await createBudgetItem(itemData);
-      invalidateAll();
-    } catch (err) {
-      console.error("Failed to create budget item:", err);
-      invalidateAll();
-    } finally {
-      setIsSubmitting(false);
-    }
+    // Navigate immediately
+    handleClose();
   }
 
   return (
