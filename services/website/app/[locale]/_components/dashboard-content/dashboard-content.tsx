@@ -24,10 +24,10 @@ export function DashboardContent() {
       <DashboardHeader />
 
       <div className="flex gap-4">
-        <div style={{ viewTransitionName: "tableau-de-bord" }}>
+        <div className="flex-[2]" style={{ viewTransitionName: "tableau-de-bord" }}>
           <TableauDeBord />
         </div>
-        <div style={{ viewTransitionName: "todo-sidebar" }}>
+        <div className="flex-[1]" style={{ viewTransitionName: "todo-sidebar" }}>
           <TodoSidebar />
         </div>
       </div>
