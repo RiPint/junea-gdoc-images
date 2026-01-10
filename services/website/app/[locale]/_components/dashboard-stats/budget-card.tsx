@@ -28,17 +28,9 @@ export function BudgetCard({ isSelected = false, onClick }: BudgetCardProps) {
       )}
 
       <div className="relative flex flex-col gap-2.5 p-4">
-        <div className="flex items-center justify-between">
+        <div className="flex items-center">
           <span className="material-symbols-outlined text-xl text-neutral-700">
             payments
-          </span>
-          <span
-            className="flex h-6 w-6 items-center justify-center"
-            title="More options"
-          >
-            <span className="material-symbols-outlined text-base text-neutral-700">
-              more_horiz
-            </span>
           </span>
         </div>
 
