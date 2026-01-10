@@ -302,10 +302,6 @@ export function BudgetList() {
                     key={item.id}
                     className="bg-[#FFFCF5] transition-colors hover:bg-[#F6F2E9]"
                     style={{ viewTransitionName: `budget-item-${item.id}` }}
-                    onMouseEnter={() => {
-                      router.prefetch(buildHref(`/budget/items/${item.id}/payments`));
-                      router.prefetch(buildHref(`/budget/items/${item.id}/edit-amount`));
-                    }}
                   >
                     <td className="px-4 py-3" style={{ viewTransitionName: `budget-title-${item.id}` }}>
                       <span className="font-medium text-neutral-900">
