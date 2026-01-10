@@ -22,24 +22,22 @@ function DashboardSkeleton() {
 function DashboardContent() {
   return (
     <div className="flex min-h-full flex-1 flex-col gap-4 p-6">
-      {/* Header Section */}
       <DashboardHeader />
 
-      {/* Main Dashboard Cards */}
       <div className="flex gap-4">
-        {/* Left Column - Tableau de bord */}
-        <TableauDeBord />
-
-        {/* Right Column - Todo Sidebar */}
-        <TodoSidebar />
+        <div style={{ viewTransitionName: "tableau-de-bord" }}>
+          <TableauDeBord />
+        </div>
+        <div style={{ viewTransitionName: "todo-sidebar" }}>
+          <TodoSidebar />
+        </div>
       </div>
 
-      {/* Bottom Row - Cagnotte and Next Steps */}
       <div className="flex flex-1 gap-4">
-        <div className="flex flex-1">
+        <div className="flex flex-1" style={{ viewTransitionName: "cagnotte" }}>
           <CagnotteSection />
         </div>
-        <div className="flex flex-1">
+        <div className="flex flex-1" style={{ viewTransitionName: "next-steps" }}>
           <NextStepsSection />
         </div>
       </div>

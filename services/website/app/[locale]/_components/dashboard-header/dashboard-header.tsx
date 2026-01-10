@@ -99,7 +99,10 @@ export function DashboardHeader() {
   const coupleName = wedding?.name || "";
 
   return (
-    <div className="flex flex-col gap-6 rounded-2xl bg-cream-50 p-6">
+    <div
+      className="flex flex-col gap-6 rounded-2xl bg-cream-50 p-6"
+      style={{ viewTransitionName: "dashboard-header" }}
+    >
       {/* Top Row - Greeting and Actions */}
       <div className="flex items-center justify-between">
         <h2 className="text-[40px] font-medium leading-[120%] tracking-[-0.03em]">
@@ -149,6 +152,7 @@ export function DashboardHeader() {
           <Link
             href="/edit-date"
             className="flex items-center gap-1.5 rounded-full bg-cream-100 px-3 py-0.5 transition-colors hover:bg-cream-100/80"
+            style={{ viewTransitionName: "date-pill" }}
             title="Modifier la date"
           >
             <span className="material-symbols-outlined text-lg text-neutral-700">
@@ -162,6 +166,7 @@ export function DashboardHeader() {
           <Link
             href="/edit-location"
             className="flex items-center gap-1.5 rounded-full bg-cream-100 px-3 py-0.5 transition-colors hover:bg-cream-100/80"
+            style={{ viewTransitionName: "location-pill" }}
             title="Modifier le lieu"
           >
             <span className="material-symbols-outlined text-lg text-neutral-700">

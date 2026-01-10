@@ -24,15 +24,21 @@ function DashboardContent() {
   return (
     <div className="flex min-h-full flex-1 flex-col gap-4 p-6">
       <DashboardHeader />
+
       <div className="flex gap-4">
-        <TableauDeBord />
-        <TodoSidebar />
+        <div style={{ viewTransitionName: "tableau-de-bord" }}>
+          <TableauDeBord />
+        </div>
+        <div style={{ viewTransitionName: "todo-sidebar" }}>
+          <TodoSidebar />
+        </div>
       </div>
+
       <div className="flex flex-1 gap-4">
-        <div className="flex flex-1">
+        <div className="flex flex-1" style={{ viewTransitionName: "cagnotte" }}>
           <CagnotteSection />
         </div>
-        <div className="flex flex-1">
+        <div className="flex flex-1" style={{ viewTransitionName: "next-steps" }}>
           <NextStepsSection />
         </div>
       </div>
