@@ -1,6 +1,6 @@
 import { ViewTransition } from 'react';
 import { setRequestLocale } from 'next-intl/server';
-import { PageHeader } from './_components/page-header';
+import { PageHeader } from '../_components/page-header/page-header';
 import { BudgetHeader } from './_components/budget-header';
 import { BudgetList } from './_components/budget-list';
 import { BudgetSummary } from './_components/budget-summary';
@@ -15,8 +15,10 @@ export default async function BudgetPage({ params }: PageProps) {
 
   return (
     <ViewTransition>
-      <div className="flex flex-col gap-6 p-8 h-full">
-        <PageHeader />
+      <div className="flex flex-col gap-6 p-6 h-full">
+        <div className="rounded-2xl bg-cream-50 p-6">
+          <PageHeader />
+        </div>
         <BudgetHeader />
         <div className="flex gap-6">
           <div className="flex-1">

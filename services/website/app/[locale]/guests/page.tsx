@@ -1,10 +1,10 @@
 import { Suspense } from 'react';
 import { ViewTransition } from 'react';
 import { setRequestLocale } from 'next-intl/server';
+import { PageHeader } from '../_components/page-header/page-header';
 import { GuestsHeader } from './_components/guests-header';
 import { StatsOverview } from './_components/stats-overview';
 import { GuestTable } from './_components/guest-table';
-import { PageHeader } from './_components/page-header';
 
 type PageProps = {
   params: Promise<{ locale: string }>;
@@ -27,7 +27,9 @@ export default async function GuestsPage({ params }: PageProps) {
   return (
     <ViewTransition>
       <div className="flex flex-col gap-[22px] p-6 h-full">
-        <PageHeader />
+        <div className="rounded-2xl bg-cream-50 p-6">
+          <PageHeader />
+        </div>
         <GuestsHeader />
 
         <div className="flex flex-col gap-3">
