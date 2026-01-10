@@ -160,6 +160,9 @@
     "no_items": "Aucune dépense pour le moment",
     "no_items_filter": "Aucune dépense avec ce statut",
     "change_status": "Changer le statut",
+    "delete": "Supprimer",
+    "delete_confirm": "Êtes-vous sûr de vouloir supprimer cette dépense ? Les versements associés seront également supprimés.",
+    "deleting": "Suppression...",
     "total": {
       "title": "Budget total",
       "subtitle": "Dernières mises à jour",

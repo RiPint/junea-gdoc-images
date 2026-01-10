@@ -8,6 +8,7 @@ import {
   softDeleteBudgetItem,
   createPayment as dbCreatePayment,
   softDeletePayment,
+  softDeletePaymentsByBudgetItem,
   type NewBudgetItem,
   type NewPayment,
   type BudgetItemStatus,
@@ -143,6 +144,10 @@ export async function deleteBudgetItem(id: number) {
     throw new Error("Budget item not found");
   }
 
+  // Soft delete all payments associated with this budget item first
+  await softDeletePaymentsByBudgetItem(db, id);
+
+  // Then soft delete the budget item itself
   const item = await softDeleteBudgetItem(db, id);
 
   return item;

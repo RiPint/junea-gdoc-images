@@ -160,6 +160,9 @@
     "no_items": "No expenses yet",
     "no_items_filter": "No expenses with this status",
     "change_status": "Change status",
+    "delete": "Delete",
+    "delete_confirm": "Are you sure you want to delete this expense? All associated payments will also be deleted.",
+    "deleting": "Deleting...",
     "total": {
       "title": "Total Budget",
       "subtitle": "Last updated",

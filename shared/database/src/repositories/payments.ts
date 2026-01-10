@@ -55,3 +55,13 @@ export async function softDeletePayment(db: Database, id: number) {
 
   return payment;
 }
+
+export async function softDeletePaymentsByBudgetItem(db: Database, budgetItemId: number) {
+  const payments = await db
+    .update(schema.payments)
+    .set({ deletedAt: new Date() })
+    .where(eq(schema.payments.budgetItemId, budgetItemId))
+    .returning();
+
+  return payments;
+}

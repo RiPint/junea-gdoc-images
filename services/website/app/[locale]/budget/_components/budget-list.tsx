@@ -7,7 +7,7 @@ import { Link, useRouter, usePathname } from "@/i18n/routing";
 import { useSearchParams } from "next/navigation";
 import { useBudgetItems, useOptimisticBudgetUpdate, useInvalidateBudget, sortBudgetItems, parseBudgetSortFromParams, type BudgetSortKey, type BudgetSortConfig } from "@/hooks/use-budget";
 import { formatCurrency } from "@/lib/format";
-import { updateBudgetItem } from "@actions/budget";
+import { updateBudgetItem, deleteBudgetItem } from "@actions/budget";
 import { Tooltip } from "@/components/tooltip/tooltip";
 import type { BudgetItemStatus } from "@junea/database";
 
@@ -34,15 +34,18 @@ export function BudgetList() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const { data, isLoading, error } = useBudgetItems();
-  const { updateItemStatus } = useOptimisticBudgetUpdate();
+  const { updateItemStatus, deleteItem: optimisticDeleteItem } = useOptimisticBudgetUpdate();
   const { invalidateAll } = useInvalidateBudget();
   const [statusMenuOpenId, setStatusMenuOpenId] = useState<number | null>(null);
   const [statusMenuPosition, setStatusMenuPosition] = useState<MenuPosition | null>(null);
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
   const [filterOpen, setFilterOpen] = useState(false);
   const [filterPosition, setFilterPosition] = useState<MenuPosition | null>(null);
+  const [deleteConfirmId, setDeleteConfirmId] = useState<number | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
   const statusMenuRef = useRef<HTMLDivElement>(null);
   const filterRef = useRef<HTMLDivElement>(null);
+  const deleteDialogRef = useRef<HTMLDivElement>(null);
 
   // Get sort config from URL params
   const sortConfig = useMemo(() => parseBudgetSortFromParams(searchParams), [searchParams]);
@@ -96,12 +99,15 @@ export function BudgetList() {
       if (filterRef.current && !filterRef.current.contains(event.target as Node)) {
         setFilterOpen(false);
       }
+      if (deleteDialogRef.current && !deleteDialogRef.current.contains(event.target as Node)) {
+        setDeleteConfirmId(null);
+      }
     }
-    if (statusMenuOpenId !== null || filterOpen) {
+    if (statusMenuOpenId !== null || filterOpen || deleteConfirmId !== null) {
       document.addEventListener("mousedown", handleClickOutside);
     }
     return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, [statusMenuOpenId, filterOpen]);
+  }, [statusMenuOpenId, filterOpen, deleteConfirmId]);
 
   function handleStatusClick(e: React.MouseEvent, itemId: number) {
     e.stopPropagation();
@@ -144,6 +150,26 @@ export function BudgetList() {
       console.error("Failed to update status:", err);
       // On error, invalidate to restore correct state
       invalidateAll();
+    }
+  }
+
+  async function handleDelete(itemId: number) {
+    setIsDeleting(true);
+
+    // Optimistic update - instantly remove from UI
+    optimisticDeleteItem(itemId);
+    setDeleteConfirmId(null);
+
+    try {
+      await deleteBudgetItem(itemId);
+      // Sync with server
+      invalidateAll();
+    } catch (err) {
+      console.error("Failed to delete budget item:", err);
+      // On error, invalidate to restore correct state
+      invalidateAll();
+    } finally {
+      setIsDeleting(false);
     }
   }
 
@@ -340,6 +366,16 @@ export function BudgetList() {
                             </span>
                           </Link>
                         </Tooltip>
+                        <Tooltip content={t("delete")}>
+                          <button
+                            onClick={() => setDeleteConfirmId(item.id)}
+                            className="rounded-lg p-1.5 text-neutral-400 transition-colors hover:bg-red-50 hover:text-red-500"
+                          >
+                            <span className="material-symbols-outlined text-[20px]">
+                              delete
+                            </span>
+                          </button>
+                        </Tooltip>
                       </div>
                     </td>
                   </tr>
@@ -417,6 +453,52 @@ export function BudgetList() {
                 </span>
               </button>
             ))}
+          </div>,
+          document.body
+        )}
+
+      {deleteConfirmId !== null &&
+        createPortal(
+          <div className="fixed inset-0 z-50 flex items-center justify-center">
+            <div
+              className="absolute inset-0 bg-black/50 animate-[fadeIn_100ms_ease-out]"
+              onClick={() => setDeleteConfirmId(null)}
+              aria-hidden="true"
+            />
+            <div
+              ref={deleteDialogRef}
+              className="relative z-10 w-full max-w-sm rounded-2xl bg-white p-6 shadow-xlarge animate-[fadeIn_100ms_ease-out]"
+            >
+              <div className="mb-4 flex items-center gap-3">
+                <div className="flex h-10 w-10 items-center justify-center rounded-full bg-red-100">
+                  <span className="material-symbols-outlined text-red-500">
+                    warning
+                  </span>
+                </div>
+                <h3 className="font-heading text-lg font-bold text-neutral-900">
+                  {t("delete")}
+                </h3>
+              </div>
+              <p className="mb-6 text-sm text-neutral-600">
+                {t("delete_confirm")}
+              </p>
+              <div className="flex justify-end gap-3">
+                <button
+                  onClick={() => setDeleteConfirmId(null)}
+                  disabled={isDeleting}
+                  className="rounded-lg border border-neutral-300 px-4 py-2 text-sm font-medium text-neutral-700 transition-colors hover:bg-neutral-50 disabled:opacity-50"
+                >
+                  {t("form.cancel")}
+                </button>
+                <button
+                  onClick={() => handleDelete(deleteConfirmId)}
+                  disabled={isDeleting}
+                  className="rounded-lg bg-red-500 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-red-600 disabled:opacity-50"
+                >
+                  {isDeleting ? t("deleting") : t("delete")}
+                </button>
+              </div>
+            </div>
           </div>,
           document.body
         )}

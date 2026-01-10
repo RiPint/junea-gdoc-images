@@ -350,5 +350,37 @@ export function useOptimisticBudgetUpdate() {
         return { ...old, totalPaid: old.totalPaid - removedAmount, totalRemaining: old.totalRemaining + removedAmount };
       });
     },
+
+    deleteItem: (itemId: number) => {
+      let deletedItem: BudgetItem | null = null;
+
+      // Update items list cache - remove the item
+      queryClient.setQueryData<BudgetItemsResponse>(budgetKeys.items(), (old) => {
+        if (!old) return old;
+        deletedItem = old.data.find((item) => item.id === itemId) ?? null;
+        return {
+          ...old,
+          data: old.data.filter((item) => item.id !== itemId),
+          total: old.total - 1,
+        };
+      });
+
+      // Remove single item cache
+      queryClient.removeQueries({ queryKey: budgetKeys.item(itemId) });
+
+      // Update summary cache
+      if (deletedItem) {
+        queryClient.setQueryData<BudgetSummaryData>(budgetKeys.summary(), (old) => {
+          if (!old || !deletedItem) return old;
+          return {
+            ...old,
+            totalEstimated: old.totalEstimated - deletedItem.totalAmount,
+            totalPaid: old.totalPaid - deletedItem.currentAmount,
+            totalRemaining: old.totalRemaining - (deletedItem.totalAmount - deletedItem.currentAmount),
+            itemCount: old.itemCount - 1,
+          };
+        });
+      }
+    },
   };
 }
