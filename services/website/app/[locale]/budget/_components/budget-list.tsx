@@ -8,6 +8,7 @@ import { useSearchParams } from "next/navigation";
 import { useBudgetItems, useOptimisticBudgetUpdate, useInvalidateBudget, sortBudgetItems, parseBudgetSortFromParams, type BudgetSortKey, type BudgetSortConfig } from "@/hooks/use-budget";
 import { formatCurrency } from "@/lib/format";
 import { updateBudgetItem } from "@actions/budget";
+import { Tooltip } from "@/components/tooltip/tooltip";
 import type { BudgetItemStatus } from "@junea/database";
 
 type MenuPosition = { top: number; left: number };
@@ -280,27 +281,29 @@ export function BudgetList() {
                       </span>
                     </td>
                     <td className="px-4 py-3" style={{ viewTransitionName: `budget-status-${item.id}` }}>
-                      <button
-                        onClick={(e) => handleStatusClick(e, item.id)}
-                        className={`rounded-full px-3 py-0.5 text-[11px] font-medium transition-opacity hover:opacity-80 ${statusStyles[item.status]}`}
-                        title={t("change_status")}
-                      >
-                        {statusLabels[item.status]}
-                      </button>
+                      <Tooltip content={t("change_status")}>
+                        <button
+                          onClick={(e) => handleStatusClick(e, item.id)}
+                          className={`rounded-full px-3 py-0.5 text-[11px] font-medium transition-opacity hover:opacity-80 ${statusStyles[item.status]}`}
+                        >
+                          {statusLabels[item.status]}
+                        </button>
+                      </Tooltip>
                     </td>
                     <td className="px-4 py-3" style={{ viewTransitionName: `budget-amount-${item.id}` }}>
-                      <Link
-                        href={buildHref(`/budget/items/${item.id}/edit-amount`)}
-                        className="inline-flex items-baseline gap-1 rounded-lg px-2 py-1 -mx-2 -my-1 transition-colors hover:bg-cream-100"
-                        title={t("form.edit_amount_title")}
-                      >
-                        <span className="font-bold text-neutral-900">
-                          {formatCurrency(item.currentAmount, locale)}
-                        </span>
-                        <span className="text-neutral-400">
-                          / {item.totalAmount ? formatCurrency(item.totalAmount, locale) : "-"}
-                        </span>
-                      </Link>
+                      <Tooltip content={t("form.edit_amount_title")}>
+                        <Link
+                          href={buildHref(`/budget/items/${item.id}/edit-amount`)}
+                          className="inline-flex items-baseline gap-1 rounded-lg px-2 py-1 -mx-2 -my-1 transition-colors hover:bg-cream-100"
+                        >
+                          <span className="font-bold text-neutral-900">
+                            {formatCurrency(item.currentAmount, locale)}
+                          </span>
+                          <span className="text-neutral-400">
+                            / {item.totalAmount ? formatCurrency(item.totalAmount, locale) : "-"}
+                          </span>
+                        </Link>
+                      </Tooltip>
                     </td>
                     <td className="px-4 py-3" style={{ viewTransitionName: `budget-progress-${item.id}` }}>
                       <div className="flex items-center gap-3">
@@ -317,24 +320,26 @@ export function BudgetList() {
                     </td>
                     <td className="px-4 py-3" style={{ viewTransitionName: `budget-actions-${item.id}` }}>
                       <div className="flex items-center gap-1">
-                        <Link
-                          href={buildHref(`/budget/items/${item.id}/payments`)}
-                          className="rounded-lg p-1.5 text-neutral-400 transition-colors hover:bg-cream-100 hover:text-neutral-600"
-                          title={t("payments.view")}
-                        >
-                          <span className="material-symbols-outlined text-[20px]">
-                            payments
-                          </span>
-                        </Link>
-                        <Link
-                          href={buildHref(`/budget/items/${item.id}/edit-amount`)}
-                          className="rounded-lg p-1.5 text-neutral-400 transition-colors hover:bg-cream-100 hover:text-neutral-600"
-                          title={t("form.edit_amount_title")}
-                        >
-                          <span className="material-symbols-outlined text-[20px]">
-                            edit
-                          </span>
-                        </Link>
+                        <Tooltip content={t("payments.view")}>
+                          <Link
+                            href={buildHref(`/budget/items/${item.id}/payments`)}
+                            className="rounded-lg p-1.5 text-neutral-400 transition-colors hover:bg-cream-100 hover:text-neutral-600"
+                          >
+                            <span className="material-symbols-outlined text-[20px]">
+                              payments
+                            </span>
+                          </Link>
+                        </Tooltip>
+                        <Tooltip content={t("form.edit_amount_title")}>
+                          <Link
+                            href={buildHref(`/budget/items/${item.id}/edit-amount`)}
+                            className="rounded-lg p-1.5 text-neutral-400 transition-colors hover:bg-cream-100 hover:text-neutral-600"
+                          >
+                            <span className="material-symbols-outlined text-[20px]">
+                              edit
+                            </span>
+                          </Link>
+                        </Tooltip>
                       </div>
                     </td>
                   </tr>
