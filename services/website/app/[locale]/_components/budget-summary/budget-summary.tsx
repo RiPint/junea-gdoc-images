@@ -153,10 +153,10 @@ export function BudgetSummary() {
   const totalPaid = budgetSummary?.totalPaid ?? 0;
   const totalRemaining = budgetSummary?.totalRemaining ?? 0;
 
-  const expenseData: ExpenseCategory[] = [
+  const detailData: ExpenseCategory[] = [
     {
-      label: "Engagé",
-      subtitle: "Montant total des contrats",
+      label: "Prévisionnel",
+      subtitle: "Budget total prévisionnel",
       value: totalEstimated,
       color: "#FF9F43",
       icon: "hourglass_top",
@@ -177,7 +177,25 @@ export function BudgetSummary() {
     },
   ];
 
-  const total = totalEstimated + totalPaid + totalRemaining;
+  // For the donut chart: Payé and Reste à payer as % of Prévisionnel
+  const chartData: ExpenseCategory[] = [
+    {
+      label: "Payé",
+      subtitle: "",
+      value: totalPaid,
+      color: "#48782E",
+      icon: "credit_card",
+    },
+    {
+      label: "Reste à payer",
+      subtitle: "",
+      value: totalRemaining,
+      color: "#FF696C",
+      icon: "hourglass_bottom",
+    },
+  ];
+
+  const chartTotal = totalEstimated;
 
   if (isLoading) {
     return (
@@ -205,10 +223,10 @@ export function BudgetSummary() {
     <div className="flex flex-1 gap-8">
       <div className="flex flex-1 flex-col gap-3">
         <h6 className="text-base font-bold tracking-[-0.02em] text-neutral-700">
-          Détail des dépenses
+          Détail
         </h6>
         <div className="flex flex-col gap-2">
-          {expenseData.map((item) => (
+          {detailData.map((item) => (
             <ExpenseDetailItem key={item.label} item={item} locale={locale} />
           ))}
         </div>
@@ -221,10 +239,10 @@ export function BudgetSummary() {
           Répartition du budget
         </h6>
         <div className="flex items-center gap-10 px-5">
-          <DonutChart data={expenseData} />
+          <DonutChart data={chartData} />
           <div className="flex flex-col gap-3">
-            {expenseData.map((item) => (
-              <LegendItem key={item.label} item={item} total={total} />
+            {chartData.map((item) => (
+              <LegendItem key={item.label} item={item} total={chartTotal} />
             ))}
           </div>
         </div>
