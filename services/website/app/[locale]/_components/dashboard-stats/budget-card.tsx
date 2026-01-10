@@ -44,7 +44,7 @@ export function BudgetCard({ isSelected = false, onClick }: BudgetCardProps) {
 
         <div className="flex flex-col gap-0.5">
           <span className="text-sm font-medium tracking-[-0.02em] text-neutral-700">
-            Budget engagé
+            Budget
           </span>
 
           <div className="flex items-center justify-between gap-1">

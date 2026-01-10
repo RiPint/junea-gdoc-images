@@ -95,7 +95,7 @@ export function DashboardStats({ selectedTab, onTabChange }: DashboardStatsProps
       />
       <StatCard
         icon="handshake"
-        label="Prestataires bloqués"
+        label="Prestataires"
         value={3}
         isSelected={selectedTab === "contractors"}
         onClick={() => onTabChange("contractors")}

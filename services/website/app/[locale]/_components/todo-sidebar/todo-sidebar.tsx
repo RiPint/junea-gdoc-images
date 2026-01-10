@@ -52,15 +52,15 @@ function TodoItemRow({ item, isFirst }: { item: TodoItem; isFirst: boolean }) {
   return (
     <div
       className={`flex items-center gap-10 ${
-        !isFirst ? "border-t border-neutral-500" : ""
+        !isFirst ? "border-t border-[#E5DFD1]" : ""
       }`}
     >
       <div className="flex flex-1 flex-col gap-0.5 py-2">
         <span
           className={`text-sm font-medium tracking-[-0.02em] ${
             isCompleted
-              ? "text-cream-50/80 line-through"
-              : "text-cream-50"
+              ? "text-black/40 line-through"
+              : "text-black"
           }`}
         >
           {item.title}
@@ -68,7 +68,7 @@ function TodoItemRow({ item, isFirst }: { item: TodoItem; isFirst: boolean }) {
         <div className="flex items-center gap-1.5">
           <span
             className={`text-[11px] tracking-[-0.02em] ${
-              isCompleted ? "text-cream-100/80" : "text-cream-100"
+              isCompleted ? "text-black/40" : "text-black/60"
             }`}
           >
             {item.date}
@@ -84,7 +84,7 @@ function TodoItemRow({ item, isFirst }: { item: TodoItem; isFirst: boolean }) {
           </span>
         </div>
       ) : (
-        <div className="h-[17px] w-[17px] rounded-full bg-neutral-500" />
+        <div className="h-[17px] w-[17px] rounded-full border border-[#E5DFD1] bg-cream-100" />
       )}
     </div>
   );
@@ -97,14 +97,14 @@ export function TodoSidebar() {
   const totalCount = todoItems.length;
 
   return (
-    <aside className="flex h-fit w-[342px] flex-col rounded-2xl bg-neutral-700 p-6">
+    <aside className="flex h-fit w-[342px] flex-col rounded-2xl bg-cream-50 p-5">
       {/* Header */}
       <div className="mb-4 flex items-center gap-1.5">
-        <h4 className="flex-1 text-[25px] font-bold leading-[120%] tracking-[-0.03em] text-cream-50">
+        <h4 className="flex-1 text-[25px] font-bold leading-[120%] tracking-[-0.03em] text-neutral-700">
           À faire
         </h4>
 
-        <button className="flex items-center gap-0.5 rounded-2xl border border-[#E5DFD1] bg-cream-50 px-3 py-1">
+        <button className="flex items-center gap-0.5 rounded-2xl border border-[#E5DFD1] bg-white px-3 py-1">
           <span className="text-xs tracking-[-0.02em] text-neutral-700">
             Vue d&apos;ensemble
           </span>
@@ -113,13 +113,13 @@ export function TodoSidebar() {
           </span>
         </button>
 
-        <span className="text-[25px] font-normal leading-[120%] tracking-[-0.03em] text-cream-50">
+        <span className="text-[25px] font-normal leading-[120%] tracking-[-0.03em] text-neutral-400">
           {completedCount}/{totalCount}
         </span>
       </div>
 
       {/* Add Task Button */}
-      <button className="mb-6 flex items-center justify-center gap-2.5 rounded-2xl border border-dashed border-[#E5DFD1] bg-cream-50/50 px-[74px] py-4">
+      <button className="mb-6 flex items-center justify-center gap-2.5 rounded-2xl border border-dashed border-[#E5DFD1] bg-cream-100 px-[74px] py-4">
         <span className="text-sm font-medium tracking-[-0.02em] text-neutral-700">
           + Ajouter une tâche
         </span>

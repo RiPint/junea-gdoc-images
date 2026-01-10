@@ -14,7 +14,7 @@ function DashboardSkeleton() {
         <div className="h-[296px] rounded-2xl bg-cream-100" />
         <div className="h-[400px] rounded-2xl bg-cream-100" />
       </div>
-      <div className="h-[431px] w-[342px] rounded-2xl bg-neutral-700" />
+      <div className="h-[431px] w-[342px] rounded-2xl bg-cream-100" />
     </div>
   );
 }

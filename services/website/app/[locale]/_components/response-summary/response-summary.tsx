@@ -1,22 +1,13 @@
 "use client";
 
 import { useMemo } from "react";
-import { useGuestsList, type ExtendedGuest } from "@/hooks/use-guests";
+import { useGuestsList } from "@/hooks/use-guests";
 
 type ResponseCategory = {
   label: string;
   value: number;
   color: string;
 };
-
-type TopResponse = {
-  label: string;
-  responded: number;
-  total: number;
-  color: string;
-};
-
-const CATEGORY_COLORS = ["#CDEDFF", "#FFDC8E", "#FF696C", "#FFE0E1"];
 
 function calculateResponseData(
   total: number,
@@ -26,58 +17,29 @@ function calculateResponseData(
 ): ResponseCategory[] {
   if (total === 0) {
     return [
-      { label: "OUI", value: 0, color: "#FFDC8E" },
-      { label: "NON", value: 0, color: "#FF696C" },
-      { label: "EN ATTENTE", value: 0, color: "#FFE0E1" },
+      { label: "Oui", value: 0, color: "#48782E" },
+      { label: "Non", value: 0, color: "#FF696C" },
+      { label: "En attente", value: 0, color: "#FFDC8E" },
     ];
   }
 
   return [
     {
-      label: "OUI",
+      label: "Oui",
       value: Math.round((responded / total) * 1000) / 10,
-      color: "#FFDC8E",
+      color: "#48782E",
     },
     {
-      label: "NON",
+      label: "Non",
       value: Math.round((declined / total) * 1000) / 10,
       color: "#FF696C",
     },
     {
-      label: "EN ATTENTE",
+      label: "En attente",
       value: Math.round((pending / total) * 1000) / 10,
-      color: "#FFE0E1",
+      color: "#FFDC8E",
     },
   ];
-}
-
-function calculateTopResponses(guests: ExtendedGuest[]): TopResponse[] {
-  const categoryMap = new Map<
-    string,
-    { responded: number; total: number }
-  >();
-
-  for (const guest of guests) {
-    const categoryName = guest.category?.name ?? "Sans catégorie";
-    const current = categoryMap.get(categoryName) ?? { responded: 0, total: 0 };
-
-    current.total += 1;
-    if (guest.attendanceStatus === "rsvp_accepted") {
-      current.responded += 1;
-    }
-
-    categoryMap.set(categoryName, current);
-  }
-
-  return Array.from(categoryMap.entries())
-    .map(([label, { responded, total }], index) => ({
-      label,
-      responded,
-      total,
-      color: CATEGORY_COLORS[index % CATEGORY_COLORS.length],
-    }))
-    .sort((a, b) => b.total - a.total)
-    .slice(0, 4);
 }
 
 const GAP_ANGLE = 4; // Gap between segments in degrees
@@ -158,47 +120,16 @@ function LegendItem({ item }: { item: ResponseCategory }) {
   );
 }
 
-function TopResponseItem({ item }: { item: TopResponse }) {
-  return (
-    <div className="flex items-center justify-between">
-      <div className="flex items-center gap-2 rounded-lg px-1 py-0.5">
-        <div
-          className="h-4 w-4 rounded-full"
-          style={{ backgroundColor: item.color }}
-        />
-        <span className="text-sm font-medium tracking-[-0.02em] text-neutral-700">
-          {item.label}
-        </span>
-      </div>
-      <span className="text-sm font-medium tracking-[-0.02em] text-neutral-700">
-        {item.responded}/{item.total}
-      </span>
-    </div>
-  );
-}
-
 function ResponseSummarySkeleton() {
   return (
-    <div className="flex flex-1 gap-8">
-      <div className="flex flex-1 flex-col gap-3">
-        <div className="h-5 w-48 animate-pulse rounded bg-cream-100" />
-        <div className="flex items-center gap-10 px-5">
-          <div className="h-[120px] w-[120px] animate-pulse rounded-full bg-cream-100" />
-          <div className="flex flex-col gap-3">
-            <div className="h-4 w-24 animate-pulse rounded bg-cream-100" />
-            <div className="h-4 w-24 animate-pulse rounded bg-cream-100" />
-            <div className="h-4 w-24 animate-pulse rounded bg-cream-100" />
-          </div>
-        </div>
-      </div>
-      <div className="w-px bg-[#E5DFD1]" />
-      <div className="flex flex-1 flex-col gap-3">
-        <div className="h-5 w-32 animate-pulse rounded bg-cream-100" />
+    <div className="flex flex-1 flex-col gap-3">
+      <div className="h-5 w-48 animate-pulse rounded bg-cream-100" />
+      <div className="flex items-center gap-10 px-5">
+        <div className="h-[120px] w-[120px] animate-pulse rounded-full bg-cream-100" />
         <div className="flex flex-col gap-3">
-          <div className="h-4 w-full animate-pulse rounded bg-cream-100" />
-          <div className="h-4 w-full animate-pulse rounded bg-cream-100" />
-          <div className="h-4 w-full animate-pulse rounded bg-cream-100" />
-          <div className="h-4 w-full animate-pulse rounded bg-cream-100" />
+          <div className="h-4 w-24 animate-pulse rounded bg-cream-100" />
+          <div className="h-4 w-24 animate-pulse rounded bg-cream-100" />
+          <div className="h-4 w-24 animate-pulse rounded bg-cream-100" />
         </div>
       </div>
     </div>
@@ -209,7 +140,6 @@ export function ResponseSummary() {
   const { data: guestsData, isLoading } = useGuestsList();
 
   const stats = guestsData?.stats;
-  const guests = guestsData?.data;
 
   const responseData = useMemo(() => {
     if (!stats) {
@@ -219,50 +149,21 @@ export function ResponseSummary() {
     return calculateResponseData(total, responded, declined, pending);
   }, [stats]);
 
-  const topResponses = useMemo(() => {
-    if (!guests) {
-      return [];
-    }
-    return calculateTopResponses(guests);
-  }, [guests]);
-
   if (isLoading) {
     return <ResponseSummarySkeleton />;
   }
 
   return (
-    <div className="flex flex-1 gap-8">
-      {/* Donut Chart Section */}
-      <div className="flex flex-1 flex-col gap-3">
-        <h6 className="text-base font-bold tracking-[-0.02em] text-neutral-700">
-          Récapitulatif des réponses
-        </h6>
-        <div className="flex items-center gap-10 px-5">
-          <DonutChart data={responseData} />
-          <div className="flex flex-col gap-3">
-            {responseData.map((item) => (
-              <LegendItem key={item.label} item={item} />
-            ))}
-          </div>
-        </div>
-      </div>
-
-      {/* Vertical Divider */}
-      <div className="w-px bg-[#E5DFD1]" />
-
-      {/* Top Responses Section */}
-      <div className="flex flex-1 flex-col gap-3">
-        <h6 className="text-base font-bold tracking-[-0.02em] text-neutral-700">
-          Top réponses
-        </h6>
+    <div className="flex flex-1 flex-col gap-3">
+      <h6 className="text-base font-bold tracking-[-0.02em] text-neutral-700">
+        Récapitulatif des réponses
+      </h6>
+      <div className="flex items-center gap-10 px-5">
+        <DonutChart data={responseData} />
         <div className="flex flex-col gap-3">
-          {topResponses.length > 0 ? (
-            topResponses.map((item) => (
-              <TopResponseItem key={item.label} item={item} />
-            ))
-          ) : (
-            <p className="text-sm text-neutral-400">Aucune catégorie</p>
-          )}
+          {responseData.map((item) => (
+            <LegendItem key={item.label} item={item} />
+          ))}
         </div>
       </div>
     </div>
