@@ -353,38 +353,38 @@ export function GuestTable() {
                     {isAllSelected && <span className="material-symbols-outlined text-[12px] text-white">check</span>}
                   </button>
                 </th>
-                <th className="w-[168px] px-3 py-2 font-normal text-xs text-black/40">
-                  <button type="button" className="flex items-center gap-1 select-none" onClick={() => handleSort('name')}>
+                <th className="w-[168px] font-normal text-xs text-black/40 p-0">
+                  <button type="button" className="flex w-full items-center gap-1 px-3 py-2 select-none hover:text-black/60 transition-colors" onClick={() => handleSort('name')}>
                     {t('table.name')}
                     <SortIcon columnKey="name" sortConfig={sortConfig} />
                   </button>
                 </th>
-                <th className="min-w-[88px] max-w-[240px] px-3 py-2 font-normal text-xs text-black/40">
-                  <button type="button" className="flex items-center gap-1 select-none" onClick={() => handleSort('attendanceStatus')}>
+                <th className="min-w-[88px] max-w-[240px] font-normal text-xs text-black/40 p-0">
+                  <button type="button" className="flex w-full items-center gap-1 px-3 py-2 select-none hover:text-black/60 transition-colors" onClick={() => handleSort('attendanceStatus')}>
                     {t('table.attendance')}
                     <SortIcon columnKey="attendanceStatus" sortConfig={sortConfig} />
                   </button>
                 </th>
-                <th className="min-w-[88px] max-w-[240px] px-3 py-2 font-normal text-xs text-black/40">
-                  <button type="button" className="flex items-center gap-1 select-none" onClick={() => handleSort('menu')}>
+                <th className="min-w-[88px] max-w-[240px] font-normal text-xs text-black/40 p-0">
+                  <button type="button" className="flex w-full items-center gap-1 px-3 py-2 select-none hover:text-black/60 transition-colors" onClick={() => handleSort('menu')}>
                     {t('table.menu')}
                     <SortIcon columnKey="menu" sortConfig={sortConfig} />
                   </button>
                 </th>
-                <th className="min-w-[88px] max-w-[400px] px-3 py-2 font-normal text-xs text-black/40">
-                  <button type="button" className="flex items-center gap-1 select-none" onClick={() => handleSort('address')}>
+                <th className="min-w-[88px] max-w-[400px] font-normal text-xs text-black/40 p-0">
+                  <button type="button" className="flex w-full items-center gap-1 px-3 py-2 select-none hover:text-black/60 transition-colors" onClick={() => handleSort('address')}>
                     {t('table.address')}
                     <SortIcon columnKey="address" sortConfig={sortConfig} />
                   </button>
                 </th>
-                <th className="w-[168px] px-3 py-2 font-normal text-xs text-black/40">
-                  <button type="button" className="flex items-center gap-1 select-none" onClick={() => handleSort('category')}>
+                <th className="w-[168px] font-normal text-xs text-black/40 p-0">
+                  <button type="button" className="flex w-full items-center gap-1 px-3 py-2 select-none hover:text-black/60 transition-colors" onClick={() => handleSort('category')}>
                     {t('table.infos')}
                     <SortIcon columnKey="category" sortConfig={sortConfig} />
                   </button>
                 </th>
-                <th className="min-w-[80px] max-w-[220px] px-3 py-2 font-normal text-xs text-black/40">
-                  <button type="button" className="flex items-center gap-1 select-none" onClick={() => handleSort('table')}>
+                <th className="min-w-[80px] max-w-[220px] font-normal text-xs text-black/40 p-0">
+                  <button type="button" className="flex w-full items-center gap-1 px-3 py-2 select-none hover:text-black/60 transition-colors" onClick={() => handleSort('table')}>
                     {t('table.table')}
                     <SortIcon columnKey="table" sortConfig={sortConfig} />
                   </button>
