@@ -13,7 +13,6 @@ const INITIAL_FORM_DATA = {
   vendor: "",
   totalAmount: "",
   depositAmount: "",
-  status: "pending" as BudgetItemStatus,
 };
 
 export function NewBudgetItemPopover() {
@@ -63,9 +62,14 @@ export function NewBudgetItemPopover() {
       title: formData.title,
       vendor: formData.vendor || undefined,
       estimatedAmount: totalAmount,
-      status: formData.status,
       depositAmount,
     };
+
+    // Determine the optimistic status based on amounts:
+    // - If no amount is set → "pending" (Devis en attente)
+    // - If amount is set → "to_pay" (A regler)
+    const hasAmount = totalAmount !== undefined && totalAmount > 0;
+    const optimisticStatus: BudgetItemStatus = hasAmount ? "to_pay" : "pending";
 
     // Optimistic update - insert at correct sorted position
     optimisticAddItem({
@@ -73,7 +77,7 @@ export function NewBudgetItemPopover() {
       vendor: itemData.vendor || null,
       totalAmount: totalAmount || 0,
       depositAmount: depositAmount || null,
-      status: itemData.status,
+      status: optimisticStatus,
     }, sortConfig);
 
     // Fire and forget - don't await, navigate immediately
@@ -157,27 +161,6 @@ export function NewBudgetItemPopover() {
               placeholder={t("form.vendor_placeholder")}
               className="w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm focus:border-neutral-500 focus:outline-none focus:ring-1 focus:ring-neutral-500"
             />
-          </div>
-
-          <div>
-            <label
-              htmlFor="status"
-              className="mb-1 block text-sm font-medium text-neutral-700"
-            >
-              {t("form.status_label")}
-            </label>
-            <select
-              id="status"
-              name="status"
-              value={formData.status}
-              onChange={handleChange}
-              className="w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm focus:border-neutral-500 focus:outline-none focus:ring-1 focus:ring-neutral-500"
-            >
-              <option value="pending">{t("pending")}</option>
-              <option value="to_pay">{t("to_pay")}</option>
-              <option value="deposit_paid">{t("deposit_paid")}</option>
-              <option value="paid">{t("paid")}</option>
-            </select>
           </div>
 
           <div className="grid grid-cols-2 gap-4">

@@ -45,6 +45,16 @@ type CreatePaymentInput = {
   notes?: string;
 };
 
+/**
+ * Determine the default status for a new budget item based on amounts:
+ * - If no estimatedAmount is set → "pending" (Devis en attente)
+ * - If estimatedAmount is set → "to_pay" (A regler)
+ */
+function getDefaultStatus(estimatedAmount?: number): BudgetItemStatus {
+  const hasAmount = estimatedAmount !== undefined && estimatedAmount > 0;
+  return hasAmount ? "to_pay" : "pending";
+}
+
 export async function createBudgetItem(input: CreateBudgetItemInput) {
   const weddingId = await getOrCreateWeddingId();
 
@@ -59,7 +69,7 @@ export async function createBudgetItem(input: CreateBudgetItemInput) {
     title: input.title,
     vendor: input.vendor,
     estimatedAmount: input.estimatedAmount,
-    status: input.status ?? "pending",
+    status: input.status ?? getDefaultStatus(input.estimatedAmount),
     notes: input.notes,
     dueDate: input.dueDate,
   };
@@ -83,8 +93,8 @@ export async function createBudgetItemWithDeposit(input: CreateBudgetItemWithDep
     title: input.title,
     vendor: input.vendor,
     estimatedAmount: input.estimatedAmount,
-    depositAmount: input.depositAmount, // Save the deposit threshold (not a payment)
-    status: input.status ?? "pending",
+    depositAmount: input.depositAmount,
+    status: input.status ?? getDefaultStatus(input.estimatedAmount),
   };
 
   const item = await dbCreateBudgetItem(db, newItem);
