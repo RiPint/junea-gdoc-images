@@ -14,8 +14,8 @@
     "test:e2e:ui": "bun run --filter '*' test:e2e:ui",
     "test:e2e:headed": "bun run --filter '*' test:e2e:headed",
     "test:e2e:report": "bun run --filter '*' test:e2e:report",
-    "db:generate": "bun --filter @junea/database run db:generate",
-    "db:migrate": "bun --filter @junea/database run db:migrate",
+    "db:generate": "bun --filter='@junea/database' run db:generate",
+    "db:migrate": "bun --filter='@junea/database' run db:migrate",
     "db:up": "docker compose up -d postgres",
     "db:down": "docker compose down --remove-orphans",
     "db:logs": "docker compose logs -f postgres"

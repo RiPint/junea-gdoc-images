@@ -8,8 +8,15 @@ description: "Use when implementing analytics, event tracking, or user behavior 
 ## Overview
 
 - PostHog for analytics and user behavior tracking
+- Disabled in development (returns null / skips init)
 - User identification handled automatically via `PostHogIdentifier` component
-- Track important user actions as events
+
+## Environment Variables
+
+```bash
+NEXT_PUBLIC_POSTHOG_KEY=phc_xxx
+NEXT_PUBLIC_POSTHOG_HOST=https://eu.i.posthog.com
+```
 
 ## When to Track
 
@@ -22,23 +29,27 @@ Track events for:
 ## Server-Side Tracking
 
 ```typescript
-import PostHogClient from '@/app/posthog';
+import PostHogClient from '@/lib/posthog';
 
 export async function myServerAction() {
-  const { user } = await withAuth();
+  const session = await auth();
+  if (!session?.user) return;
 
   const posthog = PostHogClient();
 
-  posthog.capture({
-    distinctId: user.id,
-    event: 'descriptive_event_name',
-    properties: {
-      key: 'value',
-    },
-  });
+  // PostHogClient returns null in development
+  if (posthog) {
+    posthog.capture({
+      distinctId: session.user.id,
+      event: 'descriptive_event_name',
+      properties: {
+        key: 'value',
+      },
+    });
 
-  // CRITICAL: Ensure event is sent before function completes
-  await posthog.shutdown();
+    // CRITICAL: Ensure event is sent before function completes
+    await posthog.shutdown();
+  }
 }
 ```
 
@@ -50,6 +61,9 @@ import posthog from 'posthog-js';
 
 function MyComponent() {
   const handleAction = () => {
+    // Skip in development (posthog not initialized)
+    if (process.env.NODE_ENV === 'development') return;
+
     posthog.capture('descriptive_event_name', {
       key: 'value',
     });
@@ -69,14 +83,20 @@ function MyComponent() {
 ## User Identification
 
 - Automatic via `PostHogIdentifier` in root layout
-- Sign-in: Users identified with Authentik ID + properties
+- Sign-in: Users identified with Authentik ID + properties (email, name)
 - Sign-out: Session reset via `posthog.reset()`
-- **Do NOT manually call** `posthog.identify()` or `posthog.reset()`
+- **Do NOT manually call** `posthog.identify()` or `posthog.reset()` - handled by `PostHogIdentifier`
+
+## File Locations
+
+- Server client: `src/lib/posthog.ts`
+- Client initialization: `instrumentation-client.ts`
+- User identifier: `app/providers/posthog-provider.tsx`
 
 ## Best Practices
 
+- Always check for null when using `PostHogClient()` (returns null in dev)
 - Always call `await posthog.shutdown()` in server actions
 - Include relevant context in event properties
 - Track both success and failure states
 - Avoid tracking PII beyond user properties
-- Debug mode enabled in `instrumentation-client.ts`

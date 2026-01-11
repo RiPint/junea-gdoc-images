@@ -24,8 +24,6 @@ bun dev                  # Run all services
 bun lint                 # Lint workspace (run after changes)
 bun test                 # Run tests
 bun db:up / db:down      # Start/stop local Postgres
-bun db:migrate           # Apply migrations
-bun db:generate -- --name=X  # Generate migration
 ```
 
 ### Per-Service
@@ -34,7 +32,6 @@ bun db:generate -- --name=X  # Generate migration
 bun --filter @junea/website run dev
 bun --filter @junea/website run build
 bun --filter @junea/admin-website run dev
-bun --filter @junea/database run db:generate -- --name=X
 ```
 
 ## Development Practices
@@ -167,9 +164,8 @@ When working on these topics, **read the corresponding file** for detailed patte
 | Schema, migrations, repository pattern | `.claude/skills/junea-database/SKILL.md` |
 | Auth, sessions, protected routes | `.claude/skills/junea-auth/SKILL.md` |
 | PostHog, event tracking | `.claude/skills/junea-analytics/SKILL.md` |
-| TanStack Query, prefetch, hydration | `.claude/skills/junea-query/SKILL.md` |
+| Components, data fetching, forms, UI patterns | `.claude/skills/junea-patterns/SKILL.md` |
 | Coolify, Docker, PPR, deployment | `.claude/skills/junea-deploy/SKILL.md` |
-| Components, design system, styling | `.claude/skills/junea-frontend/SKILL.md` |
 
 These files contain detailed implementation patterns. Read them before implementing features in those domains.
 

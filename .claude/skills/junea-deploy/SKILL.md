@@ -7,10 +7,18 @@ description: "Use when deploying to Coolify, configuring Docker, or troubleshoot
 
 ## Overview
 
-- Website deployed to Coolify via Docker
-- Build: Coolify builds from `services/website/Dockerfile`
+- Website deployed to Coolify via GitHub webhook
+- Build: Coolify pulls from GitHub, builds `services/website/Dockerfile`
 - Migrations: Run at container startup via `docker-entrypoint.sh`
 - Health Check: `/api/health` for zero-downtime deployments
+
+## Deployment Flow
+
+1. Push to GitHub (main branch)
+2. Coolify receives webhook, pulls code
+3. Docker build runs (`services/website/Dockerfile`)
+4. Container starts, runs migrations via entrypoint
+5. Health check passes → old container replaced
 
 ## Required Environment Variables (Coolify)
 
@@ -18,35 +26,36 @@ description: "Use when deploying to Coolify, configuring Docker, or troubleshoot
 |----------|-------------|
 | `DATABASE_URL` | PostgreSQL connection string |
 | `AUTH_SECRET` | NextAuth secret (`openssl rand -base64 32`) |
-| `AUTH_AUTHENTIK_ID` | Authentik OAuth client ID |
-| `AUTH_AUTHENTIK_SECRET` | Authentik OAuth client secret |
+| `AUTH_URL` | Public app URL (e.g., `https://app.junea.fr`) |
 | `AUTH_AUTHENTIK_ISSUER` | Authentik issuer URL |
-| `NEXTAUTH_URL` | Public app URL |
+| `AUTH_AUTHENTIK_CLIENT_ID` | Authentik OAuth client ID |
+| `AUTH_AUTHENTIK_CLIENT_SECRET` | Authentik OAuth client secret |
+| `AUTH_AUTHENTIK_API_TOKEN` | Authentik API token (for user registration) |
+| `NEXT_PUBLIC_APP_URL` | Public app URL (exposed to browser) |
+| `NEXT_PUBLIC_POSTHOG_KEY` | PostHog project API key |
+| `NEXT_PUBLIC_POSTHOG_HOST` | PostHog host (`https://eu.i.posthog.com`) |
 
-## Dockerfile Requirements
+## Dockerfile Structure
 
-1. **Install curl** (for healthcheck):
 ```dockerfile
+# Key requirements in services/website/Dockerfile:
+
+# 1. Install curl for healthcheck
 RUN apt-get update && apt-get install -y --no-install-recommends curl && rm -rf /var/lib/apt/lists/*
-```
 
-2. **Copy database package** (for migrations):
-```dockerfile
+# 2. Copy database package for migrations
 COPY --from=builder /app/shared/database/src ./shared/database/src
 COPY --from=builder /app/shared/database/migrations ./shared/database/migrations
 COPY --from=builder /app/shared/database/package.json ./shared/database/package.json
+COPY --from=builder /app/shared/database/drizzle.config.ts ./shared/database/drizzle.config.ts
 RUN cd /app/shared/database && bun install --production
-```
 
-3. **Use entrypoint**:
-```dockerfile
+# 3. Entrypoint for migrations
 COPY services/website/docker-entrypoint.sh /app/docker-entrypoint.sh
 RUN chmod +x /app/docker-entrypoint.sh
 ENTRYPOINT ["/app/docker-entrypoint.sh"]
-```
 
-4. **Include healthcheck**:
-```dockerfile
+# 4. Health check
 HEALTHCHECK --interval=30s --timeout=10s --start-period=60s --retries=3 \
   CMD curl -f http://localhost:3000/api/health || exit 1
 ```
@@ -54,8 +63,10 @@ HEALTHCHECK --interval=30s --timeout=10s --start-period=60s --retries=3 \
 ## Health Check Endpoint
 
 `app/api/health/route.ts` returns:
-- `200 OK` with `{ status: "healthy", timestamp: "..." }`
-- Used for zero-downtime rolling deployments
+- `200 OK`: `{ status: "healthy", database: "connected", timestamp: "..." }`
+- `500 Error`: `{ status: "unhealthy", database: "disconnected", error: "...", timestamp: "..." }`
+
+Used for zero-downtime rolling deployments.
 
 ---
 
@@ -92,9 +103,9 @@ export default function Page() {
 **"Math.random() cannot be used in this context"**
 
 ```tsx
-// WRONG
+// WRONG - component uses Math.random() internally
 export default function Page() {
-  return <FormBuilder />;  // Uses Math.random()
+  return <FormBuilder />;
 }
 
 // CORRECT
@@ -119,11 +130,15 @@ function ComponentSkeleton() {
 }
 ```
 
-## Deployment Troubleshooting
+---
+
+# Troubleshooting
 
 | Issue | Cause | Solution |
 |-------|-------|----------|
-| `curl: not found` | oven/bun missing curl | Add `apt-get install curl` |
-| Migrations fail | DATABASE_URL wrong | Check Coolify env vars |
-| Container exits | Migration failed | Check container logs |
-| Suspense error | Dynamic data without Suspense | Wrap in `<Suspense>` |
+| `curl: not found` | oven/bun image missing curl | Add `apt-get install curl` to Dockerfile |
+| Migrations fail | DATABASE_URL wrong or DB unreachable | Check Coolify env vars, DB network |
+| Container exits immediately | Migration script failed | Check container logs for error |
+| Suspense error in build | Dynamic data without Suspense | Wrap component in `<Suspense>` |
+| Health check failing | App not starting on port 3000 | Check PORT env, app logs |
+| Auth not working | AUTH_URL mismatch | Ensure AUTH_URL matches public URL |
