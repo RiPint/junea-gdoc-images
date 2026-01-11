@@ -23,11 +23,11 @@ export function DashboardContent() {
     <div className="flex min-h-full flex-1 flex-col gap-4 p-6">
       <DashboardHeader />
 
-      <div className="flex gap-4">
+      <div className="flex items-stretch gap-4">
         <div className="flex-[2]" style={{ viewTransitionName: "tableau-de-bord" }}>
           <TableauDeBord />
         </div>
-        <div className="flex-[1]" style={{ viewTransitionName: "todo-sidebar" }}>
+        <div className="flex flex-[1]" style={{ viewTransitionName: "todo-sidebar" }}>
           <TodoSidebar />
         </div>
       </div>

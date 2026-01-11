@@ -97,7 +97,7 @@ export function TodoSidebar() {
   const totalCount = todoItems.length;
 
   return (
-    <aside className="flex h-[465px] w-full flex-col rounded-2xl bg-cream-50 p-5">
+    <aside className="flex h-full w-full flex-col rounded-2xl bg-cream-50 p-5">
       {/* Header */}
       <div className="mb-4 flex shrink-0 items-center gap-1.5">
         <h4 className="flex-1 text-[25px] font-bold leading-[120%] tracking-[-0.03em] text-neutral-700">
