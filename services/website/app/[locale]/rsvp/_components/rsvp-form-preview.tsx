@@ -200,7 +200,7 @@ function QuestionSection({
             </span>
           )}
           {!isDefault && (
-            <div className="opacity-0 group-hover:opacity-100 flex items-center gap-1 transition-opacity">
+            <div className="flex items-center gap-1">
               {onEditQuestion && (
                 <button
                   onClick={() => onEditQuestion(question)}
