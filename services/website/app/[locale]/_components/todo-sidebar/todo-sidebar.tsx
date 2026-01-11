@@ -97,9 +97,9 @@ export function TodoSidebar() {
   const totalCount = todoItems.length;
 
   return (
-    <aside className="flex h-fit w-[342px] flex-col rounded-2xl bg-cream-50 p-5">
+    <aside className="flex h-[465px] w-full flex-col rounded-2xl bg-cream-50 p-5">
       {/* Header */}
-      <div className="mb-4 flex items-center gap-1.5">
+      <div className="mb-4 flex shrink-0 items-center gap-1.5">
         <h4 className="flex-1 text-[25px] font-bold leading-[120%] tracking-[-0.03em] text-neutral-700">
           À faire
         </h4>
@@ -119,14 +119,14 @@ export function TodoSidebar() {
       </div>
 
       {/* Add Task Button */}
-      <button className="mb-6 flex items-center justify-center gap-2.5 rounded-2xl border border-dashed border-[#E5DFD1] bg-cream-100 px-[74px] py-4">
+      <button className="mb-4 flex shrink-0 items-center justify-center gap-2.5 rounded-2xl border border-dashed border-[#E5DFD1] bg-cream-100 px-[74px] py-4">
         <span className="text-sm font-medium tracking-[-0.02em] text-neutral-700">
           + Ajouter une tâche
         </span>
       </button>
 
       {/* Todo List */}
-      <div className="flex flex-col">
+      <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
         {todoItems.map((item, index) => (
           <TodoItemRow
             key={`${item.title}-${index}`}

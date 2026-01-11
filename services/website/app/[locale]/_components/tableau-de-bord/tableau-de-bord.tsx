@@ -39,7 +39,7 @@ export function TableauDeBord() {
   const currentConfig = tabConfig[selectedTab];
 
   return (
-    <div className="flex flex-1 flex-col gap-5 rounded-2xl bg-cream-50 p-5">
+    <div className="flex h-[465px] flex-col gap-5 rounded-2xl bg-cream-50 p-5">
       <div className="flex items-start justify-between">
         <div className="flex flex-col gap-1">
           <h4 className="text-[25px] font-bold leading-[120%] tracking-[-0.03em] text-neutral-700">
