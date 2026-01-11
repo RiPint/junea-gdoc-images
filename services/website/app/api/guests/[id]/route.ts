@@ -1,10 +1,38 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getDatabase, updateGuest, softDeleteGuest, findGuestById } from '@junea/database';
+import { getDatabase, updateGuest, softDeleteGuest, findGuestById, findGuestWithRelationsById } from '@junea/database';
 import { auth } from '@/lib/auth';
 
 type RouteContext = {
   params: Promise<{ id: string }>;
 };
+
+export async function GET(_request: NextRequest, context: RouteContext) {
+  try {
+    const session = await auth();
+    if (!session?.user?.id) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
+
+    const { id } = await context.params;
+    const guestId = parseInt(id, 10);
+
+    if (isNaN(guestId)) {
+      return NextResponse.json({ error: 'Invalid guest ID' }, { status: 400 });
+    }
+
+    const db = getDatabase();
+
+    const guest = await findGuestWithRelationsById(db, guestId);
+    if (!guest) {
+      return NextResponse.json({ error: 'Guest not found' }, { status: 404 });
+    }
+
+    return NextResponse.json(guest);
+  } catch (error) {
+    console.error('Error fetching guest:', error);
+    return NextResponse.json({ error: 'Failed to fetch guest' }, { status: 500 });
+  }
+}
 
 export async function PATCH(request: NextRequest, context: RouteContext) {
   try {

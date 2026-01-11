@@ -8,6 +8,10 @@ export type ExtendedGuest = Guest & {
   category?: { name: string };
 };
 
+export type GuestSortKey = "name" | "attendanceStatus" | "menu" | "address" | "category" | "table";
+export type GuestSortConfig = { key: GuestSortKey; direction: "asc" | "desc" } | null;
+export type GuestFilterConfig = { status: string[]; menu: string[] };
+
 export type GuestFilters = {
   sort?: string;
   order?: "asc" | "desc";
@@ -28,6 +32,33 @@ export type GuestStats = {
   pending: number;
   declined: number;
 };
+
+// Valid sort keys for validation
+const VALID_SORT_KEYS: GuestSortKey[] = ["name", "attendanceStatus", "menu", "address", "category", "table"];
+
+// URL parsing helpers
+export function parseGuestSortFromParams(searchParams: URLSearchParams): GuestSortConfig {
+  const sort = searchParams.get("sort");
+  const order = searchParams.get("order");
+
+  if (sort && VALID_SORT_KEYS.includes(sort as GuestSortKey)) {
+    return {
+      key: sort as GuestSortKey,
+      direction: order === "desc" ? "desc" : "asc",
+    };
+  }
+  return null;
+}
+
+export function parseGuestFiltersFromParams(searchParams: URLSearchParams): GuestFilterConfig {
+  const status = searchParams.get("status");
+  const menu = searchParams.get("menu");
+
+  return {
+    status: status ? status.split(",").filter(Boolean) : [],
+    menu: menu ? menu.split(",").filter(Boolean) : [],
+  };
+}
 
 // Query keys
 export const guestKeys = {
@@ -66,11 +97,29 @@ async function fetchGuests(filters?: GuestFilters): Promise<GuestsResponse> {
   return response.json();
 }
 
+// Fetch a single guest
+async function fetchGuest(id: number): Promise<ExtendedGuest> {
+  const response = await fetch(`/api/guests/${id}`);
+
+  if (!response.ok) {
+    throw new Error("fetch_failed");
+  }
+
+  return response.json();
+}
+
 // Hooks
 export function useGuestsList(filters?: GuestFilters) {
   return useQuery({
     queryKey: guestKeys.list(filters),
     queryFn: () => fetchGuests(filters),
+  });
+}
+
+export function useGuest(id: number) {
+  return useQuery({
+    queryKey: guestKeys.guest(id),
+    queryFn: () => fetchGuest(id),
   });
 }
 
@@ -111,43 +160,54 @@ function getFiltersFromQueryKey(queryKey: readonly unknown[]): GuestFilters | un
   return undefined;
 }
 
-// Helper to sort guests based on filters (mirrors server-side sorting)
-function sortGuests(guests: ExtendedGuest[], filters?: GuestFilters): ExtendedGuest[] {
-  // Default to sorting by name ascending if no sort specified
-  const sortKey = filters?.sort || "name";
-  const sortOrder = filters?.order || "asc";
+// Sort comparison function
+function compareGuests(a: ExtendedGuest, b: ExtendedGuest, sortConfig: NonNullable<GuestSortConfig>): number {
+  const { key, direction } = sortConfig;
 
-  return [...guests].sort((a, b) => {
-    let aValue: unknown = (a as Record<string, unknown>)[sortKey];
-    let bValue: unknown = (b as Record<string, unknown>)[sortKey];
+  let aValue: unknown = (a as Record<string, unknown>)[key];
+  let bValue: unknown = (b as Record<string, unknown>)[key];
 
-    if (sortKey === "menu") {
-      aValue = a.menu?.name;
-      bValue = b.menu?.name;
-    }
+  if (key === "menu") {
+    aValue = a.menu?.name;
+    bValue = b.menu?.name;
+  }
 
-    if (sortKey === "category") {
-      aValue = a.category?.name;
-      bValue = b.category?.name;
-    }
+  if (key === "category") {
+    aValue = a.category?.name;
+    bValue = b.category?.name;
+  }
 
-    if (aValue == null && bValue == null) return 0;
-    if (aValue == null) return sortOrder === "asc" ? -1 : 1;
-    if (bValue == null) return sortOrder === "asc" ? 1 : -1;
+  if (aValue == null && bValue == null) return 0;
+  if (aValue == null) return direction === "asc" ? -1 : 1;
+  if (bValue == null) return direction === "asc" ? 1 : -1;
 
-    if (typeof aValue === "string" && typeof bValue === "string") {
-      return sortOrder === "asc"
-        ? aValue.localeCompare(bValue)
-        : bValue.localeCompare(aValue);
-    }
-
-    // For non-null, non-string values
+  let comparison = 0;
+  if (typeof aValue === "string" && typeof bValue === "string") {
+    comparison = aValue.localeCompare(bValue);
+  } else {
     const aNum = aValue as number | Date;
     const bNum = bValue as number | Date;
-    if (aNum < bNum) return sortOrder === "asc" ? -1 : 1;
-    if (aNum > bNum) return sortOrder === "asc" ? 1 : -1;
-    return 0;
-  });
+    if (aNum < bNum) comparison = -1;
+    else if (aNum > bNum) comparison = 1;
+  }
+
+  return direction === "asc" ? comparison : -comparison;
+}
+
+// Exported sorting function for component use
+export function sortGuests(guests: ExtendedGuest[], sortConfig: GuestSortConfig): ExtendedGuest[] {
+  if (!sortConfig) return guests;
+  return [...guests].sort((a, b) => compareGuests(a, b, sortConfig));
+}
+
+// Internal sorting helper that works with GuestFilters (for optimistic updates)
+function sortGuestsWithFilters(guests: ExtendedGuest[], filters?: GuestFilters): ExtendedGuest[] {
+  if (!filters?.sort) return guests;
+  const sortConfig: GuestSortConfig = {
+    key: filters.sort as GuestSortKey,
+    direction: filters.order || "asc",
+  };
+  return sortGuests(guests, sortConfig);
 }
 
 export function useOptimisticGuestUpdate() {
@@ -225,7 +285,7 @@ export function useOptimisticGuestUpdate() {
           const filters = getFiltersFromQueryKey(queryKey);
           queryClient.setQueryData<GuestsResponse>(queryKey, (old) => {
             if (!old) return old;
-            const newData = sortGuests([...old.data, tempGuest], filters);
+            const newData = sortGuestsWithFilters([...old.data, tempGuest], filters);
             return {
               ...old,
               data: newData,

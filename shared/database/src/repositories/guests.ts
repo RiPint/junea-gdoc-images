@@ -11,6 +11,19 @@ export const findGuestById = async (db: Database, id: number) => {
   });
 };
 
+export const findGuestWithRelationsById = async (db: Database, id: number) => {
+  return db.query.guests.findFirst({
+    where: (guests, { eq, isNull, and }) => and(
+      eq(guests.id, id),
+      isNull(guests.deletedAt)
+    ),
+    with: {
+      category: true,
+      menu: true,
+    },
+  });
+};
+
 export const findGuestsByWedding = async (db: Database, weddingId: number) => {
   return db.query.guests.findMany({
     where: (guests, { eq, isNull, and }) => and(

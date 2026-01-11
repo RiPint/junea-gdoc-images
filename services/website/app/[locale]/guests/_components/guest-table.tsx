@@ -3,10 +3,20 @@
 import { useTranslations } from 'next-intl';
 import { useState, useEffect, useRef, useMemo, useCallback } from 'react';
 import { createPortal } from 'react-dom';
-import { useSearchParams, useRouter, usePathname } from 'next/navigation';
+import { useRouter, usePathname } from '@/i18n/routing';
+import { useSearchParams } from 'next/navigation';
 import { GuestRowActions } from './guest-row-actions';
-import { EditGuestModal } from './edit-guest-modal';
-import { useGuestsList, useOptimisticGuestUpdate, useInvalidateGuests, type ExtendedGuest } from '@/hooks/use-guests';
+import {
+  useGuestsList,
+  useOptimisticGuestUpdate,
+  useInvalidateGuests,
+  parseGuestSortFromParams,
+  parseGuestFiltersFromParams,
+  sortGuests,
+  type ExtendedGuest,
+  type GuestSortKey,
+  type GuestSortConfig,
+} from '@/hooks/use-guests';
 import { deleteGuest } from '@actions/guests';
 
 // Helper components moved outside GuestTable to avoid re-creation during render
@@ -66,9 +76,7 @@ function InfoBadge({ label }: { label?: string }) {
   );
 }
 
-type SortConfig = { key: string; direction: 'asc' | 'desc' } | null;
-
-function SortIcon({ columnKey, sortConfig }: { columnKey: string; sortConfig: SortConfig }) {
+function SortIcon({ columnKey, sortConfig }: { columnKey: GuestSortKey; sortConfig: GuestSortConfig }) {
   if (sortConfig?.key !== columnKey) return null;
   return (
     <span className="material-symbols-outlined" style={{ fontSize: '12px' }}>
@@ -82,33 +90,64 @@ export function GuestTable() {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const [sortConfig, setSortConfig] = useState<{ key: string; direction: 'asc' | 'desc' } | null>(null);
-  const [searchQuery, setSearchQuery] = useState(searchParams.get('q') || '');
+
+  // URL-derived state (sort and filters)
+  const sortConfig = useMemo(() => parseGuestSortFromParams(searchParams), [searchParams]);
+  const activeFilters = useMemo(() => parseGuestFiltersFromParams(searchParams), [searchParams]);
+  const searchQuery = searchParams.get('q') || '';
+
+  // Local UI state
   const [showFilterModal, setShowFilterModal] = useState(false);
   const [filterPosition, setFilterPosition] = useState({ top: 0, left: 0 });
-  const [activeFilters, setActiveFilters] = useState<{ status: string[]; menu: string[] }>({
-    status: [],
-    menu: []
-  });
-  const [editingGuest, setEditingGuest] = useState<ExtendedGuest | null>(null);
   const [selectedIds, setSelectedIds] = useState<Set<number>>(new Set());
+  const [deleteConfirmId, setDeleteConfirmId] = useState<number | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
+
   const filterButtonRef = useRef<HTMLButtonElement>(null);
   const filterDropdownRef = useRef<HTMLDivElement>(null);
+  const deleteDialogRef = useRef<HTMLDivElement>(null);
 
-  // React Query hooks
-  const filters = useMemo(() => ({
-    sort: sortConfig?.key,
-    order: sortConfig?.direction,
-    q: searchQuery || undefined,
-    status: activeFilters.status.length > 0 ? activeFilters.status : undefined,
-    menu: activeFilters.menu.length > 0 ? activeFilters.menu : undefined,
-  }), [sortConfig, searchQuery, activeFilters]);
+  // Helper to build hrefs that preserve search params
+  const buildHref = useCallback((path: string) => {
+    const params = searchParams.toString();
+    return params ? `${path}?${params}` : path;
+  }, [searchParams]);
 
-  const { data, isLoading } = useGuestsList(filters);
+  // React Query hooks - fetch all data, sort/filter client-side
+  const { data, isLoading } = useGuestsList();
   const { removeGuest: optimisticRemoveGuest } = useOptimisticGuestUpdate();
   const { invalidateAll } = useInvalidateGuests();
 
-  const guests = data?.data ?? [];
+  // Client-side filtering
+  const filteredGuests = useMemo(() => {
+    let result = data?.data ?? [];
+
+    // Apply search filter
+    if (searchQuery) {
+      const query = searchQuery.toLowerCase();
+      result = result.filter((guest) =>
+        guest.name?.toLowerCase().includes(query) ||
+        guest.address?.toLowerCase().includes(query) ||
+        guest.menu?.name?.toLowerCase().includes(query) ||
+        guest.category?.name?.toLowerCase().includes(query)
+      );
+    }
+
+    // Apply status filter
+    if (activeFilters.status.length > 0) {
+      result = result.filter((guest) => activeFilters.status.includes(guest.attendanceStatus));
+    }
+
+    // Apply menu filter
+    if (activeFilters.menu.length > 0) {
+      result = result.filter((guest) => guest.menu?.name && activeFilters.menu.includes(guest.menu.name));
+    }
+
+    return result;
+  }, [data?.data, searchQuery, activeFilters]);
+
+  // Client-side sorting
+  const guests = useMemo(() => sortGuests(filteredGuests, sortConfig), [filteredGuests, sortConfig]);
 
   const updateFilterPosition = useCallback(() => {
     if (filterButtonRef.current) {
@@ -143,26 +182,45 @@ export function GuestTable() {
       ) {
         setShowFilterModal(false);
       }
+      if (
+        deleteDialogRef.current &&
+        !deleteDialogRef.current.contains(target)
+      ) {
+        setDeleteConfirmId(null);
+      }
     }
 
-    document.addEventListener('mousedown', handleClickOutside);
+    if (showFilterModal || deleteConfirmId !== null) {
+      document.addEventListener('mousedown', handleClickOutside);
+    }
     return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, []);
+  }, [showFilterModal, deleteConfirmId]);
 
-  const handleFilterChange = (type: 'status' | 'menu', value: string) => {
-    setActiveFilters(prev => {
-      const current = prev[type];
-      const next = current.includes(value)
-        ? current.filter(item => item !== value)
-        : [...current, value];
-      return { ...prev, [type]: next };
-    });
-  };
+  const handleFilterChange = useCallback((type: 'status' | 'menu', value: string) => {
+    const params = new URLSearchParams(searchParams.toString());
+    const current = activeFilters[type];
+    const next = current.includes(value)
+      ? current.filter(item => item !== value)
+      : [...current, value];
+
+    if (next.length > 0) {
+      params.set(type, next.join(','));
+    } else {
+      params.delete(type);
+    }
+    router.replace(`${pathname}?${params.toString()}`);
+  }, [searchParams, activeFilters, router, pathname]);
+
+  const clearAllFilters = useCallback(() => {
+    const params = new URLSearchParams(searchParams.toString());
+    params.delete('status');
+    params.delete('menu');
+    router.replace(`${pathname}?${params.toString()}`);
+  }, [searchParams, router, pathname]);
 
   const activeFilterCount = activeFilters.status.length + activeFilters.menu.length;
 
-  const handleSearch = (value: string) => {
-    setSearchQuery(value);
+  const handleSearch = useCallback((value: string) => {
     const params = new URLSearchParams(searchParams.toString());
     if (value) {
       params.set('q', value);
@@ -170,11 +228,11 @@ export function GuestTable() {
       params.delete('q');
     }
     router.replace(`${pathname}?${params.toString()}`);
-  };
+  }, [searchParams, router, pathname]);
 
-  const clearSearch = () => {
+  const clearSearch = useCallback(() => {
     handleSearch('');
-  };
+  }, [handleSearch]);
 
   const isAllSelected = guests.length > 0 && guests.every(g => selectedIds.has(g.id));
 
@@ -198,22 +256,33 @@ export function GuestTable() {
     });
   };
 
-  const handleSort = (key: string) => {
-    setSortConfig(current => {
-      if (current?.key === key) {
-        return current.direction === 'asc' 
-          ? { key, direction: 'desc' } 
-          : null;
-      }
-      return { key, direction: 'asc' };
-    });
-  };
+  const handleSort = useCallback((key: GuestSortKey) => {
+    const params = new URLSearchParams(searchParams.toString());
+    const currentKey = params.get('sort');
+    const currentOrder = params.get('order');
 
-  const handleDeleteGuest = async (guestId: number) => {
-    if (!confirm(t('actions.confirm_delete'))) return;
+    if (currentKey === key) {
+      if (currentOrder === 'asc') {
+        params.set('order', 'desc');
+      } else {
+        // Remove sort params to go back to default
+        params.delete('sort');
+        params.delete('order');
+      }
+    } else {
+      params.set('sort', key);
+      params.set('order', 'asc');
+    }
+
+    router.replace(`${pathname}?${params.toString()}`);
+  }, [searchParams, router, pathname]);
+
+  async function handleDelete(guestId: number) {
+    setIsDeleting(true);
 
     // Optimistic update - instantly remove from UI
     optimisticRemoveGuest(guestId);
+    setDeleteConfirmId(null);
 
     try {
       await deleteGuest(guestId);
@@ -223,12 +292,14 @@ export function GuestTable() {
       console.error('Error deleting guest:', error);
       // On error, invalidate to restore correct state
       invalidateAll();
+    } finally {
+      setIsDeleting(false);
     }
-  };
+  }
 
   return (
     <>
-      <div className="rounded-2xl border border-[#E5DFD1] bg-[#FFFCF5] p-5 flex flex-col gap-3">
+      <div className="rounded-2xl border border-[#E5DFD1] bg-[#FFFCF5] p-5 flex flex-col gap-3" style={{ viewTransitionName: "guest-table" }}>
         {/* Toolbar */}
         <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-[#F6F2E9] p-2">
           <div className="flex flex-wrap items-center gap-2">
@@ -358,6 +429,7 @@ export function GuestTable() {
                 <tr
                   key={guest.id}
                   className={`group h-10 transition-colors ${isSelected ? 'bg-black/[0.04] rounded-xl' : 'border-b border-black/[0.04] hover:bg-black/[0.04]'}`}
+                  style={{ viewTransitionName: `guest-item-${guest.id}` }}
                 >
                   <td className="px-2 py-2">
                     <button
@@ -369,7 +441,7 @@ export function GuestTable() {
                       {isSelected && <span className="material-symbols-outlined text-[12px] text-white">check</span>}
                     </button>
                   </td>
-                  <td className="px-3 py-2">
+                  <td className="px-3 py-2" style={{ viewTransitionName: `guest-name-${guest.id}` }}>
                     <div className="flex items-center gap-2">
                       <div className="h-6 w-6 rounded-full bg-black/[0.04] flex items-center justify-center overflow-hidden">
                         <span className="text-[10px] font-medium text-neutral-600">
@@ -381,10 +453,10 @@ export function GuestTable() {
                       </span>
                     </div>
                   </td>
-                  <td className="px-3 py-2 whitespace-nowrap">
+                  <td className="px-3 py-2 whitespace-nowrap" style={{ viewTransitionName: `guest-status-${guest.id}` }}>
                     <StatusBadge status={guest.attendanceStatus} />
                   </td>
-                  <td className="px-3 py-2">
+                  <td className="px-3 py-2" style={{ viewTransitionName: `guest-menu-${guest.id}` }}>
                     <MenuBadge menuName={guest.menu?.name} />
                   </td>
                   <td className="px-3 py-2">
@@ -404,11 +476,12 @@ export function GuestTable() {
                       </span>
                     )}
                   </td>
-                  <td className="px-2 py-1">
+                  <td className="px-2 py-1" style={{ viewTransitionName: `guest-actions-${guest.id}` }}>
                     <div className="opacity-0 group-hover:opacity-100 transition-opacity">
                       <GuestRowActions
-                        onEdit={() => setEditingGuest(guest)}
-                        onDelete={() => handleDeleteGuest(guest.id)}
+                        guestId={guest.id}
+                        buildHref={buildHref}
+                        onDelete={() => setDeleteConfirmId(guest.id)}
                       />
                     </div>
                   </td>
@@ -492,9 +565,9 @@ export function GuestTable() {
             </div>
 
             {(activeFilters.status.length > 0 || activeFilters.menu.length > 0) && (
-              <button 
+              <button
                 type="button"
-                onClick={() => setActiveFilters({ status: [], menu: [] })}
+                onClick={clearAllFilters}
                 className="w-full mt-2 rounded-lg bg-[#F6F2E9] py-2 text-xs font-medium text-neutral-900 hover:bg-[#E5DFD1] transition-colors"
               >
                 {t('actions.clear_filters')}
@@ -505,12 +578,52 @@ export function GuestTable() {
         document.body
       )}
 
-      <EditGuestModal
-        isOpen={!!editingGuest}
-        guest={editingGuest}
-        onClose={() => setEditingGuest(null)}
-        onSuccess={invalidateAll}
-      />
+      {/* Delete Confirmation Modal */}
+      {deleteConfirmId !== null &&
+        createPortal(
+          <div className="fixed inset-0 z-50 flex items-center justify-center">
+            <div
+              className="absolute inset-0 bg-black/50 animate-[fadeIn_100ms_ease-out]"
+              onClick={() => setDeleteConfirmId(null)}
+              aria-hidden="true"
+            />
+            <div
+              ref={deleteDialogRef}
+              className="relative z-10 w-full max-w-sm rounded-2xl bg-white p-6 shadow-xlarge animate-[fadeIn_100ms_ease-out]"
+            >
+              <div className="mb-4 flex items-center gap-3">
+                <div className="flex h-10 w-10 items-center justify-center rounded-full bg-red-100">
+                  <span className="material-symbols-outlined text-red-500">
+                    warning
+                  </span>
+                </div>
+                <h3 className="font-heading text-lg font-bold text-neutral-900">
+                  {t('actions.delete')}
+                </h3>
+              </div>
+              <p className="mb-6 text-sm text-neutral-600">
+                {t('actions.confirm_delete')}
+              </p>
+              <div className="flex justify-end gap-3">
+                <button
+                  onClick={() => setDeleteConfirmId(null)}
+                  disabled={isDeleting}
+                  className="rounded-lg border border-neutral-300 px-4 py-2 text-sm font-medium text-neutral-700 transition-colors hover:bg-neutral-50 disabled:opacity-50"
+                >
+                  {t('actions.cancel')}
+                </button>
+                <button
+                  onClick={() => handleDelete(deleteConfirmId)}
+                  disabled={isDeleting}
+                  className="rounded-lg bg-red-500 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-red-600 disabled:opacity-50"
+                >
+                  {isDeleting ? t('actions.deleting') : t('actions.delete')}
+                </button>
+              </div>
+            </div>
+          </div>,
+          document.body
+        )}
     </>
   );
 }

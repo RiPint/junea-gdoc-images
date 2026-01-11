@@ -52,8 +52,15 @@
       "clear_filters": "Réinitialiser les filtres",
       "edit": "Modifier",
       "delete": "Supprimer",
+      "deleting": "Suppression...",
+      "cancel": "Annuler",
       "more_options": "Plus d'options",
       "confirm_delete": "Êtes-vous sûr de vouloir supprimer cet invité ?"
+    },
+    "errors": {
+      "guest_not_found": "Invité introuvable",
+      "fetch_failed": "Impossible de charger les invités",
+      "generic": "Une erreur est survenue"
     },
     "table": {
       "name": "Nom",
