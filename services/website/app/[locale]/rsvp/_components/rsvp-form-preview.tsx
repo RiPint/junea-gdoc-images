@@ -158,18 +158,18 @@ function QuestionSection({
   }
 
   return (
-    <div className="w-full max-w-[486px] group">
+    <div className="w-full max-w-[486px] group relative">
+      {dragHandleProps && (
+        <div
+          {...dragHandleProps.attributes}
+          {...dragHandleProps.listeners}
+          className="absolute -left-6 top-0 cursor-grab active:cursor-grabbing p-1 hover:bg-white/30 rounded transition-colors"
+          title="Glisser pour réordonner"
+        >
+          <DragHandleIcon color={theme.dragHandleColor} />
+        </div>
+      )}
       <div className="flex items-center gap-2 mb-3">
-        {dragHandleProps && (
-          <div
-            {...dragHandleProps.attributes}
-            {...dragHandleProps.listeners}
-            className="cursor-grab active:cursor-grabbing p-1 -ml-1 hover:bg-white/30 rounded transition-colors"
-            title="Glisser pour réordonner"
-          >
-            <DragHandleIcon color={theme.dragHandleColor} />
-          </div>
-        )}
         <h4
           className={`${headingFontClass} ${theme.sectionHeadingSize} font-normal leading-[100%] tracking-[-0.02em]`}
           style={{ color: theme.headingColor }}
