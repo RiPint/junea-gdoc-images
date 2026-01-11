@@ -76,3 +76,13 @@ export async function getRsvpFormConfig(): Promise<RsvpFormConfigResult> {
     questions: config.questions,
   };
 }
+
+export async function getWeddingShareToken(): Promise<string | null> {
+  const weddingId = await getWeddingId();
+
+  if (!weddingId) {
+    return null;
+  }
+
+  return encodeId(weddingId);
+}

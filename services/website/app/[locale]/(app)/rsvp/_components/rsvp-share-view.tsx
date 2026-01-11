@@ -1,16 +1,20 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { useState } from 'react';
+import { useState, useCallback } from 'react';
+import { QRCodeSVG } from 'qrcode.react';
 
 type RsvpShareViewProps = {
   showPanel: boolean;
+  weddingToken: string | null;
 };
 
-export function RsvpShareView({ showPanel }: RsvpShareViewProps) {
+export function RsvpShareView({ showPanel, weddingToken }: RsvpShareViewProps) {
   const t = useTranslations('rsvp.share');
   const [copied, setCopied] = useState(false);
-  const shareLink = 'https://junea/r/LZ9pE1';
+
+  const baseUrl = typeof window !== 'undefined' ? window.location.origin : '';
+  const shareLink = weddingToken ? `${baseUrl}/r/${weddingToken}` : '';
 
   const handleCopyLink = async () => {
     try {
@@ -21,6 +25,33 @@ export function RsvpShareView({ showPanel }: RsvpShareViewProps) {
       console.error('Failed to copy:', err);
     }
   };
+
+  const handleDownloadQR = useCallback(() => {
+    const svg = document.getElementById('rsvp-qr-code');
+    if (!svg) return;
+
+    const svgData = new XMLSerializer().serializeToString(svg);
+    const canvas = document.createElement('canvas');
+    const ctx = canvas.getContext('2d');
+    const img = new Image();
+
+    img.onload = () => {
+      canvas.width = 400;
+      canvas.height = 400;
+      if (ctx) {
+        ctx.fillStyle = '#FFFCF5';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(img, 0, 0, 400, 400);
+      }
+
+      const link = document.createElement('a');
+      link.download = 'rsvp-qr-code.png';
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+    };
+
+    img.src = 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(svgData)));
+  }, []);
 
   const socialLinks = [
     { id: 'messenger', label: 'Messenger', icon: 'messenger' },
@@ -64,15 +95,26 @@ export function RsvpShareView({ showPanel }: RsvpShareViewProps) {
         <div className="flex items-center gap-2 mb-6">
           {/* QR Code */}
           <div className="w-[123px] h-[123px] bg-cream-50 rounded-lg border border-[#E5DFD1] flex items-center justify-center">
-            {/* Placeholder QR Code */}
-            <div className="w-[107px] h-[107px] bg-neutral-900 rounded" style={{
-              backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect fill='%23FFFCF5' width='100' height='100'/%3E%3Cg fill='%232A2825'%3E%3Crect x='10' y='10' width='25' height='25'/%3E%3Crect x='65' y='10' width='25' height='25'/%3E%3Crect x='10' y='65' width='25' height='25'/%3E%3Crect x='40' y='40' width='20' height='20'/%3E%3Crect x='15' y='15' width='15' height='15' fill='%23FFFCF5'/%3E%3Crect x='70' y='15' width='15' height='15' fill='%23FFFCF5'/%3E%3Crect x='15' y='70' width='15' height='15' fill='%23FFFCF5'/%3E%3Crect x='20' y='20' width='5' height='5'/%3E%3Crect x='75' y='20' width='5' height='5'/%3E%3Crect x='20' y='75' width='5' height='5'/%3E%3C/g%3E%3C/svg%3E")`,
-              backgroundSize: 'cover'
-            }} />
+            {shareLink ? (
+              <QRCodeSVG
+                id="rsvp-qr-code"
+                value={shareLink}
+                size={107}
+                bgColor="#FFFCF5"
+                fgColor="#2A2825"
+                level="M"
+              />
+            ) : (
+              <div className="w-[107px] h-[107px] bg-cream-100 rounded animate-pulse" />
+            )}
           </div>
 
           {/* Download Button */}
-          <button className="flex items-center justify-center px-2.5 py-2 border border-[#E5DFD1] rounded-xl min-w-[118px]">
+          <button
+            onClick={handleDownloadQR}
+            disabled={!shareLink}
+            className="flex items-center justify-center px-2.5 py-2 border border-[#E5DFD1] rounded-xl min-w-[118px] disabled:opacity-50"
+          >
             <span className="text-sm font-medium text-neutral-500">{t('download')}</span>
           </button>
         </div>

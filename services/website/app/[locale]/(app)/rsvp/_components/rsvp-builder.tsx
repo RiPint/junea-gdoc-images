@@ -6,7 +6,7 @@ import { RsvpFormPreview } from './rsvp-form-preview';
 import { RsvpCustomizePanel } from './rsvp-customize-panel';
 import { RsvpShareView } from './rsvp-share-view';
 import { FormConfig, createDefaultQuestions, Question } from './rsvp-types';
-import { getRsvpFormConfig, saveRsvpFormConfig } from '@actions/rsvp-form';
+import { getRsvpFormConfig, saveRsvpFormConfig, getWeddingShareToken } from '@actions/rsvp-form';
 
 function createDefaultConfig(): FormConfig {
   return {
@@ -25,12 +25,16 @@ export function RsvpBuilder() {
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
   const [formConfig, setFormConfig] = useState<FormConfig>(createDefaultConfig());
+  const [weddingToken, setWeddingToken] = useState<string | null>(null);
   const isInitialLoad = useRef(true);
 
   useEffect(() => {
     async function loadConfig() {
       try {
-        const savedConfig = await getRsvpFormConfig();
+        const [savedConfig, token] = await Promise.all([
+          getRsvpFormConfig(),
+          getWeddingShareToken(),
+        ]);
         if (savedConfig) {
           setFormConfig({
             theme: savedConfig.theme,
@@ -40,6 +44,7 @@ export function RsvpBuilder() {
             questions: savedConfig.questions as Question[],
           });
         }
+        setWeddingToken(token);
       } catch (error) {
         console.error('Failed to load RSVP config:', error);
       } finally {
@@ -180,7 +185,7 @@ export function RsvpBuilder() {
         ) : (
           <>
             {/* Share View - Preview/Aperçu Mode */}
-            <RsvpShareView showPanel={showPanel} />
+            <RsvpShareView showPanel={showPanel} weddingToken={weddingToken} />
           </>
         )}
       </div>
