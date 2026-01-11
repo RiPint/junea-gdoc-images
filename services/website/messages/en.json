@@ -108,6 +108,7 @@
     "title": "RSVP",
     "builder": {
       "description": "Create and customize your response form for your guests",
+      "saving": "Saving...",
       "tabs": {
         "customize": "Customize",
         "preview": "Preview"

@@ -40,6 +40,28 @@ type SortableFieldProps = {
   theme: RsvpTheme;
 };
 
+function SingleChoiceField({ field, theme }: { field: FormField; theme: RsvpTheme }) {
+  const options = field.options || [];
+
+  return (
+    <div className="relative flex-1">
+      <div className="flex flex-col gap-2">
+        {options.map((option, index) => (
+          <label key={index} className={`flex items-center gap-2 px-2.5 py-2 border rounded-xl cursor-pointer ${theme.inputBackground} ${theme.inputBorder}`}>
+            <div className="w-4 h-4 rounded-full border-2 border-neutral-300 flex-shrink-0" />
+            <span className="text-sm text-neutral-600">{option}</span>
+          </label>
+        ))}
+      </div>
+      {field.required && (
+        <div className={`absolute -top-1.5 -right-1.5 w-2.5 h-2.5 rounded-full flex items-center justify-center ${theme.requiredBadgeBackground}`}>
+          <span className={`text-[10px] font-medium ${theme.requiredBadgeTextColor}`}>*</span>
+        </div>
+      )}
+    </div>
+  );
+}
+
 function SortableField({ field, theme }: SortableFieldProps) {
   const {
     attributes,
@@ -56,12 +78,23 @@ function SortableField({ field, theme }: SortableFieldProps) {
     opacity: isDragging ? 0.5 : 1,
   };
 
+  if (field.type === 'single_choice') {
+    return (
+      <div ref={setNodeRef} style={style} className="flex items-start gap-1.5">
+        <div {...attributes} {...listeners} className="pt-2.5">
+          <DragHandleIcon color={theme.dragHandleColor} />
+        </div>
+        <SingleChoiceField field={field} theme={theme} />
+      </div>
+    );
+  }
+
   return (
     <div ref={setNodeRef} style={style} className="flex items-center gap-1.5">
       <div {...attributes} {...listeners}>
         <DragHandleIcon color={theme.dragHandleColor} />
       </div>
-      
+
       <div className="relative flex-1">
         <div className={`flex items-center px-2.5 py-2 border rounded-xl ${theme.inputBackground} ${theme.inputBorder}`}>
           <span className="text-sm text-neutral-400 font-medium">{field.placeholder}</span>
@@ -87,15 +120,26 @@ type QuestionSectionProps = {
   theme: RsvpTheme;
   headingFontClass: string;
   onFieldsReorder: (questionId: string, fields: FormField[]) => void;
+  onEditQuestion?: (question: Question) => void;
+  onDeleteQuestion?: (questionId: string) => void;
 };
 
-function QuestionSection({ question, theme, headingFontClass, onFieldsReorder }: QuestionSectionProps) {
+function QuestionSection({
+  question,
+  theme,
+  headingFontClass,
+  onFieldsReorder,
+  onEditQuestion,
+  onDeleteQuestion,
+}: QuestionSectionProps) {
   const sensors = useSensors(
     useSensor(PointerSensor),
     useSensor(KeyboardSensor, {
       coordinateGetter: sortableKeyboardCoordinates,
     })
   );
+
+  const isDefault = question.isDefault === true;
 
   function handleDragEnd(event: DragEndEvent) {
     const { active, over } = event;
@@ -109,13 +153,45 @@ function QuestionSection({ question, theme, headingFontClass, onFieldsReorder }:
   }
 
   return (
-    <div className="w-full max-w-[486px]">
-      <h4 
-        className={`${headingFontClass} ${theme.sectionHeadingSize} font-normal leading-[100%] tracking-[-0.02em] mb-3`}
-        style={{ color: theme.headingColor }}
-      >
-        {question.title}
-      </h4>
+    <div className="w-full max-w-[486px] group">
+      <div className="flex items-center gap-2 mb-3">
+        <h4
+          className={`${headingFontClass} ${theme.sectionHeadingSize} font-normal leading-[100%] tracking-[-0.02em]`}
+          style={{ color: theme.headingColor }}
+        >
+          {question.title}
+        </h4>
+        {isDefault && (
+          <span
+            className="material-symbols-outlined text-[16px] text-neutral-400"
+            title="Question obligatoire"
+          >
+            lock
+          </span>
+        )}
+        {!isDefault && (
+          <div className="opacity-0 group-hover:opacity-100 flex items-center gap-1 transition-opacity">
+            {onEditQuestion && (
+              <button
+                onClick={() => onEditQuestion(question)}
+                className="p-1 hover:bg-white/50 rounded transition-colors"
+                title="Modifier cette question"
+              >
+                <span className="material-symbols-outlined text-[16px] text-neutral-500">edit</span>
+              </button>
+            )}
+            {onDeleteQuestion && (
+              <button
+                onClick={() => onDeleteQuestion(question.id)}
+                className="p-1 hover:bg-white/50 rounded transition-colors"
+                title="Supprimer cette question"
+              >
+                <span className="material-symbols-outlined text-[16px] text-neutral-500">delete</span>
+              </button>
+            )}
+          </div>
+        )}
+      </div>
       <DndContext
         sensors={sensors}
         collisionDetection={closestCenter}
@@ -139,6 +215,7 @@ function QuestionSection({ question, theme, headingFontClass, onFieldsReorder }:
 export function RsvpFormPreview({ config, onConfigChange }: RsvpFormPreviewProps) {
   const theme = getTheme(config.theme);
   const [showAddQuestionModal, setShowAddQuestionModal] = useState(false);
+  const [editingQuestion, setEditingQuestion] = useState<Question | null>(null);
   const headingFontClass = theme.headingFont;
 
   function handleFieldsReorder(questionId: string, newFields: FormField[]) {
@@ -148,7 +225,7 @@ export function RsvpFormPreview({ config, onConfigChange }: RsvpFormPreviewProps
     onConfigChange({ ...config, questions: updatedQuestions });
   }
 
-  function handleAddQuestion(title: string, fields: Array<{ type: FieldType; placeholder: string; required: boolean }>) {
+  function handleAddQuestion(title: string, fields: Array<{ type: FieldType; placeholder: string; required: boolean; options?: string[] }>) {
     const newQuestion: Question = {
       id: generateId(),
       title,
@@ -157,10 +234,40 @@ export function RsvpFormPreview({ config, onConfigChange }: RsvpFormPreviewProps
         type: f.type,
         placeholder: f.placeholder,
         required: f.required,
+        options: f.options,
       })),
     };
     onConfigChange({ ...config, questions: [...config.questions, newQuestion] });
     setShowAddQuestionModal(false);
+  }
+
+  function handleEditQuestion(title: string, fields: Array<{ type: FieldType; placeholder: string; required: boolean; options?: string[] }>) {
+    if (!editingQuestion) return;
+
+    const updatedQuestions = config.questions.map((q) => {
+      if (q.id === editingQuestion.id) {
+        return {
+          ...q,
+          title,
+          fields: fields.map((f, index) => ({
+            id: editingQuestion.fields[index]?.id || generateId(),
+            type: f.type,
+            placeholder: f.placeholder,
+            required: f.required,
+            options: f.options,
+          })),
+        };
+      }
+      return q;
+    });
+
+    onConfigChange({ ...config, questions: updatedQuestions });
+    setEditingQuestion(null);
+  }
+
+  function handleDeleteQuestion(questionId: string) {
+    const updatedQuestions = config.questions.filter((q) => q.id !== questionId);
+    onConfigChange({ ...config, questions: updatedQuestions });
   }
 
   return (
@@ -200,6 +307,8 @@ export function RsvpFormPreview({ config, onConfigChange }: RsvpFormPreviewProps
                 theme={theme}
                 headingFontClass={headingFontClass}
                 onFieldsReorder={handleFieldsReorder}
+                onEditQuestion={setEditingQuestion}
+                onDeleteQuestion={handleDeleteQuestion}
               />
             ))}
 
@@ -219,6 +328,14 @@ export function RsvpFormPreview({ config, onConfigChange }: RsvpFormPreviewProps
         <AddQuestionModal
           onClose={() => setShowAddQuestionModal(false)}
           onAdd={handleAddQuestion}
+        />
+      )}
+
+      {editingQuestion && (
+        <AddQuestionModal
+          onClose={() => setEditingQuestion(null)}
+          onAdd={handleEditQuestion}
+          editQuestion={editingQuestion}
         />
       )}
     </>

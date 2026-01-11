@@ -7,4 +7,5 @@ export * from "./guests";
 export * from "./rsvp-history";
 export * from "./budget-items";
 export * from "./payments";
+export * from "./rsvp-form-configs";
 

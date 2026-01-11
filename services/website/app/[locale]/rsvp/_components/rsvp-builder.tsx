@@ -1,34 +1,108 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { useState } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { RsvpFormPreview } from './rsvp-form-preview';
 import { RsvpCustomizePanel } from './rsvp-customize-panel';
 import { RsvpShareView } from './rsvp-share-view';
-import { FormConfig, createDefaultQuestions } from './rsvp-types';
+import { FormConfig, createDefaultQuestions, Question } from './rsvp-types';
+import { getRsvpFormConfig, saveRsvpFormConfig } from '@actions/rsvp-form';
 
-export function RsvpBuilder() {
-  const t = useTranslations('rsvp');
-  const [activeTab, setActiveTab] = useState<'customize' | 'preview'>('customize');
-  const [showPanel, setShowPanel] = useState(true);
-  const [formConfig, setFormConfig] = useState<FormConfig>({
+function createDefaultConfig(): FormConfig {
+  return {
     theme: 'elegant',
     coverImage: null,
     title: 'Mariage de [Prénom1] & [Prénom2]',
     subtitle: 'MERCI DE CONFIRMER VOTRE PRÉSENCE',
     questions: createDefaultQuestions(),
-  });
+  };
+}
+
+export function RsvpBuilder() {
+  const t = useTranslations('rsvp');
+  const [activeTab, setActiveTab] = useState<'customize' | 'preview'>('customize');
+  const [showPanel, setShowPanel] = useState(true);
+  const [isLoading, setIsLoading] = useState(true);
+  const [isSaving, setIsSaving] = useState(false);
+  const [formConfig, setFormConfig] = useState<FormConfig>(createDefaultConfig());
+  const isInitialLoad = useRef(true);
+
+  useEffect(() => {
+    async function loadConfig() {
+      try {
+        const savedConfig = await getRsvpFormConfig();
+        if (savedConfig) {
+          setFormConfig({
+            theme: savedConfig.theme,
+            coverImage: savedConfig.coverImage,
+            title: savedConfig.title,
+            subtitle: savedConfig.subtitle,
+            questions: savedConfig.questions as Question[],
+          });
+        }
+      } catch (error) {
+        console.error('Failed to load RSVP config:', error);
+      } finally {
+        setIsLoading(false);
+        isInitialLoad.current = false;
+      }
+    }
+    loadConfig();
+  }, []);
+
+  const saveConfig = useCallback(async (config: FormConfig) => {
+    setIsSaving(true);
+    try {
+      await saveRsvpFormConfig({
+        theme: config.theme,
+        coverImage: config.coverImage,
+        title: config.title,
+        subtitle: config.subtitle,
+        questions: config.questions,
+      });
+    } catch (error) {
+      console.error('Failed to save RSVP config:', error);
+    } finally {
+      setIsSaving(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (isLoading || isInitialLoad.current) return;
+
+    const timeoutId = setTimeout(() => {
+      saveConfig(formConfig);
+    }, 1000);
+
+    return () => clearTimeout(timeoutId);
+  }, [formConfig, isLoading, saveConfig]);
 
   const isCustomizeMode = activeTab === 'customize';
+
+  if (isLoading) {
+    return (
+      <div className="flex flex-col flex-1 px-8 pt-6 items-center justify-center">
+        <div className="h-6 w-6 animate-spin rounded-full border-2 border-neutral-300 border-t-neutral-600" />
+      </div>
+    );
+  }
 
   return (
     <div className="flex flex-col flex-1 px-8 pt-6">
       {/* Section Header */}
       <div className="flex items-end justify-between mb-4">
         <div>
-          <h2 className="font-heading text-[32px] font-bold leading-[130%] tracking-[-0.03em] text-neutral-900">
-            {t('title')}
-          </h2>
+          <div className="flex items-center gap-2">
+            <h2 className="font-heading text-[32px] font-bold leading-[130%] tracking-[-0.03em] text-neutral-900">
+              {t('title')}
+            </h2>
+            {isSaving && (
+              <span className="text-xs text-neutral-500 flex items-center gap-1">
+                <span className="material-symbols-outlined text-[14px] animate-spin">sync</span>
+                {t('builder.saving')}
+              </span>
+            )}
+          </div>
           <p className="text-xs text-neutral-900 tracking-[-0.02em] uppercase">
             {t('builder.description')}
           </p>

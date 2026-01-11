@@ -1,0 +1,64 @@
+import { eq, isNull, and } from "drizzle-orm";
+import type { Database } from "../client";
+import * as schema from "../schemas";
+import type { RsvpQuestionConfig } from "../schemas/rsvp-form-configs";
+
+export function findRsvpFormConfigByWeddingId(db: Database, weddingId: number) {
+  return db.query.rsvpFormConfigs.findFirst({
+    where: (configs, { eq, isNull, and }) =>
+      and(eq(configs.weddingId, weddingId), isNull(configs.deletedAt)),
+  });
+}
+
+export type UpsertRsvpFormConfigInput = {
+  theme: string;
+  coverImage: string | null;
+  title: string;
+  subtitle: string;
+  questions: RsvpQuestionConfig[];
+};
+
+export async function upsertRsvpFormConfig(
+  db: Database,
+  weddingId: number,
+  input: UpsertRsvpFormConfigInput
+) {
+  const existing = await findRsvpFormConfigByWeddingId(db, weddingId);
+
+  if (existing) {
+    const [updated] = await db
+      .update(schema.rsvpFormConfigs)
+      .set({
+        theme: input.theme,
+        coverImage: input.coverImage,
+        title: input.title,
+        subtitle: input.subtitle,
+        questions: input.questions,
+      })
+      .where(eq(schema.rsvpFormConfigs.id, existing.id))
+      .returning();
+    return updated;
+  }
+
+  const [created] = await db
+    .insert(schema.rsvpFormConfigs)
+    .values({
+      weddingId,
+      theme: input.theme,
+      coverImage: input.coverImage,
+      title: input.title,
+      subtitle: input.subtitle,
+      questions: input.questions,
+    })
+    .returning();
+  return created;
+}
+
+export async function softDeleteRsvpFormConfig(db: Database, id: number) {
+  const [config] = await db
+    .update(schema.rsvpFormConfigs)
+    .set({ deletedAt: new Date() })
+    .where(eq(schema.rsvpFormConfigs.id, id))
+    .returning();
+  return config;
+}

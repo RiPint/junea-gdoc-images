@@ -36,6 +36,13 @@
       "when": 1768026698061,
       "tag": "0004_add-deposit-amount",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1768130862946,
+      "tag": "0005_add-rsvp-form-configs",
+      "breakpoints": true
     }
   ]
 }
