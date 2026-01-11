@@ -90,7 +90,7 @@ export function PaymentDrawerContent({ budgetItemId }: PaymentDrawerContentProps
           <PaymentForm budgetItemId={budgetItemId} />
         </div>
 
-        <div className="max-h-[240px] overflow-y-auto border-t border-[#E5DFD1] px-6 py-4">
+        <div className="max-h-[240px] overflow-y-auto border-t border-[#E5DFD1] p-6 pt-4">
           <h3 className="mb-3 text-sm font-medium text-neutral-700">
             {t("list_title")}
           </h3>
