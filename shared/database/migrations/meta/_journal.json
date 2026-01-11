@@ -43,6 +43,13 @@
       "when": 1768130862946,
       "tag": "0005_add-rsvp-form-configs",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1768140186118,
+      "tag": "0006_add-rsvp-responses",
+      "breakpoints": true
     }
   ]
 }

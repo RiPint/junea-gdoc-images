@@ -1,0 +1,134 @@
+"use server";
+
+import {
+  getDatabase,
+  decodeId,
+  findWeddingById,
+  findGuestByEmailAndWedding,
+  createGuest,
+  updateGuest,
+  createRsvpHistory,
+  createRsvpResponses,
+  softDeleteRsvpResponsesByGuest,
+} from "@junea/database";
+
+const DEFAULT_QUESTION_IDS = {
+  COORDINATES: "default-coordinates",
+  ATTENDANCE: "default-attendance",
+} as const;
+
+const DEFAULT_FIELD_IDS = {
+  PRENOM: "default-field-prenom",
+  NOM: "default-field-nom",
+  EMAIL: "default-field-email",
+  TELEPHONE: "default-field-telephone",
+  ATTENDANCE: "default-field-attendance",
+} as const;
+
+type RsvpSubmissionInput = {
+  weddingToken: string;
+  responses: Array<{
+    questionId: string;
+    fieldId: string;
+    value: string;
+  }>;
+};
+
+type RsvpSubmissionResult = {
+  success: boolean;
+  error?: string;
+  isNewGuest?: boolean;
+};
+
+export async function submitPublicRsvp(
+  input: RsvpSubmissionInput
+): Promise<RsvpSubmissionResult> {
+  const { weddingToken, responses } = input;
+
+  const weddingId = decodeId(weddingToken);
+  if (weddingId === null) {
+    return { success: false, error: "Lien invalide" };
+  }
+
+  const db = getDatabase();
+
+  const wedding = await findWeddingById(db, weddingId);
+  if (!wedding) {
+    return { success: false, error: "Mariage introuvable" };
+  }
+
+  function getFieldValue(fieldId: string): string | undefined {
+    return responses.find((r) => r.fieldId === fieldId)?.value;
+  }
+
+  const firstName = getFieldValue(DEFAULT_FIELD_IDS.PRENOM);
+  const lastName = getFieldValue(DEFAULT_FIELD_IDS.NOM);
+  const email = getFieldValue(DEFAULT_FIELD_IDS.EMAIL);
+  const telephone = getFieldValue(DEFAULT_FIELD_IDS.TELEPHONE);
+  const attendanceValue = getFieldValue(DEFAULT_FIELD_IDS.ATTENDANCE);
+
+  if (!firstName?.trim() || !lastName?.trim() || !email?.trim()) {
+    return { success: false, error: "Veuillez remplir tous les champs obligatoires" };
+  }
+
+  if (!attendanceValue) {
+    return { success: false, error: "Veuillez indiquer si vous venez" };
+  }
+
+  const attendanceStatus =
+    attendanceValue === "Oui, avec plaisir" ? "rsvp_accepted" : "rsvp_declined";
+
+  const existingGuest = await findGuestByEmailAndWedding(db, email.trim(), weddingId);
+
+  let guestId: number;
+  let isNewGuest = false;
+
+  if (existingGuest) {
+    const updated = await updateGuest(db, existingGuest.id, {
+      name: `${firstName.trim()} ${lastName.trim()}`,
+      contact: email.trim(),
+      telephone: telephone?.trim() || null,
+      attendanceStatus,
+    });
+    guestId = updated.id;
+
+    await softDeleteRsvpResponsesByGuest(db, guestId);
+  } else {
+    const newGuest = await createGuest(db, {
+      name: `${firstName.trim()} ${lastName.trim()}`,
+      contact: email.trim(),
+      telephone: telephone?.trim() || null,
+      weddingId,
+      attendanceStatus,
+    });
+    guestId = newGuest.id;
+    isNewGuest = true;
+  }
+
+  const customResponses = responses.filter(
+    (r) =>
+      r.questionId !== DEFAULT_QUESTION_IDS.COORDINATES &&
+      r.questionId !== DEFAULT_QUESTION_IDS.ATTENDANCE
+  );
+
+  if (customResponses.length > 0) {
+    await createRsvpResponses(
+      db,
+      customResponses.map((r) => ({
+        guestId,
+        weddingId,
+        questionId: r.questionId,
+        fieldId: r.fieldId,
+        value: r.value,
+      }))
+    );
+  }
+
+  await createRsvpHistory(db, {
+    guestId,
+    weddingId,
+    eventType: attendanceStatus,
+  });
+
+  return { success: true, isNewGuest };
+}

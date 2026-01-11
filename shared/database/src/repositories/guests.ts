@@ -55,6 +55,21 @@ export const findGuestsByWeddingLight = async (db: Database, weddingId: number) 
   });
 };
 
+export async function findGuestByEmailAndWedding(
+  db: Database,
+  email: string,
+  weddingId: number
+) {
+  return db.query.guests.findFirst({
+    where: (guests, { eq, and, isNull }) =>
+      and(
+        eq(guests.contact, email),
+        eq(guests.weddingId, weddingId),
+        isNull(guests.deletedAt)
+      ),
+  });
+}
+
 export const createGuest = async (
   db: Database,
   input: typeof schema.guests.$inferInsert

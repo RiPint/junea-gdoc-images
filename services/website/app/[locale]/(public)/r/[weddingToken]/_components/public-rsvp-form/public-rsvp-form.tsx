@@ -1,0 +1,212 @@
+"use client";
+
+import { useState } from "react";
+import { getTheme } from "../../../../../(app)/rsvp/_components/rsvp-themes";
+import type { RsvpQuestionConfig } from "@junea/database";
+import { RsvpFieldInput } from "../rsvp-field-input/rsvp-field-input";
+import { RsvpSuccessMessage } from "../rsvp-success-message/rsvp-success-message";
+import { submitPublicRsvp } from "@actions/public-rsvp";
+
+type FormConfig = {
+  theme: string;
+  coverImage: string | null;
+  title: string;
+  subtitle: string;
+  questions: RsvpQuestionConfig[];
+};
+
+type PublicRsvpFormProps = {
+  weddingToken: string;
+  config: FormConfig;
+};
+
+type FormState = Record<string, string>;
+
+const DEFAULT_FIELD_IDS = {
+  ATTENDANCE: "default-field-attendance",
+} as const;
+
+export function PublicRsvpForm({ weddingToken, config }: PublicRsvpFormProps) {
+  const theme = getTheme(config.theme);
+  const [formState, setFormState] = useState<FormState>({});
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isSubmitted, setIsSubmitted] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const attendanceValue = formState[DEFAULT_FIELD_IDS.ATTENDANCE];
+  const isAccepted = attendanceValue === "Oui, avec plaisir";
+
+  function handleFieldChange(fieldId: string, value: string) {
+    setFormState((prev) => ({ ...prev, [fieldId]: value }));
+  }
+
+  function resetForm() {
+    setFormState({});
+    setIsSubmitted(false);
+    setError(null);
+  }
+
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    setError(null);
+    setIsSubmitting(true);
+
+    const responses = Object.entries(formState).map(([fieldId, value]) => {
+      const question = config.questions.find((q) =>
+        q.fields.some((f) => f.id === fieldId)
+      );
+      return {
+        questionId: question?.id || "",
+        fieldId,
+        value,
+      };
+    });
+
+    const result = await submitPublicRsvp({
+      weddingToken,
+      responses,
+    });
+
+    setIsSubmitting(false);
+
+    if (result.success) {
+      setIsSubmitted(true);
+    } else {
+      setError(result.error || "Une erreur est survenue");
+    }
+  }
+
+  if (isSubmitted) {
+    return (
+      <div
+        className="min-h-screen flex flex-col"
+        style={{ backgroundColor: theme.background }}
+      >
+        {config.coverImage && (
+          <div
+            className="w-full h-[142px] bg-cover bg-center"
+            style={{ backgroundImage: `url(${config.coverImage})` }}
+          />
+        )}
+
+        <div className="flex-1 flex items-center justify-center p-8">
+          <div className="w-full max-w-[480px]">
+            <RsvpSuccessMessage
+              theme={theme}
+              isAccepted={isAccepted}
+              onModify={resetForm}
+            />
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div
+      className="min-h-screen flex flex-col"
+      style={{ backgroundColor: theme.background }}
+    >
+      {config.coverImage && (
+        <div
+          className="w-full h-[142px] bg-cover bg-center"
+          style={{ backgroundImage: `url(${config.coverImage})` }}
+        />
+      )}
+
+      <div className="flex-1 flex justify-center items-start pt-8 px-4">
+        <form onSubmit={handleSubmit} className="w-full max-w-[480px] pb-8">
+          <div className="w-full text-center mb-8">
+            <h3
+              className={`${theme.headingFont} ${theme.headingSize} font-normal leading-[130%] tracking-[-0.02em]`}
+              style={{ color: theme.headingColor }}
+            >
+              {config.title}
+            </h3>
+            <p
+              className={`${theme.subtitleFont} text-xs font-normal uppercase tracking-[-0.02em] mt-1`}
+              style={{ color: theme.subtitleColor }}
+            >
+              {config.subtitle}
+            </p>
+          </div>
+
+          <div className="flex flex-col gap-8">
+            {config.questions.map((question) => (
+              <QuestionSection
+                key={question.id}
+                question={question}
+                theme={theme}
+                formState={formState}
+                onFieldChange={handleFieldChange}
+              />
+            ))}
+          </div>
+
+          {error && (
+            <div className="mt-6 p-3 bg-red-50 border border-red-200 rounded-xl text-sm text-red-600">
+              {error}
+            </div>
+          )}
+
+          <button
+            type="submit"
+            disabled={isSubmitting}
+            className="mt-8 w-full py-3 rounded-xl text-white font-medium transition-opacity hover:opacity-90 disabled:opacity-50"
+            style={{ backgroundColor: theme.headingColor }}
+          >
+            {isSubmitting ? (
+              <span className="flex items-center justify-center gap-2">
+                <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/30 border-t-white" />
+                Envoi en cours...
+              </span>
+            ) : (
+              "Confirmer ma réponse"
+            )}
+          </button>
+        </form>
+      </div>
+    </div>
+  );
+}
+
+type QuestionSectionProps = {
+  question: RsvpQuestionConfig;
+  theme: ReturnType<typeof getTheme>;
+  formState: FormState;
+  onFieldChange: (fieldId: string, value: string) => void;
+};
+
+function QuestionSection({
+  question,
+  theme,
+  formState,
+  onFieldChange,
+}: QuestionSectionProps) {
+  return (
+    <div className="w-full">
+      <h4
+        className={`${theme.headingFont} ${theme.sectionHeadingSize} font-normal leading-[100%] tracking-[-0.02em] mb-3`}
+        style={{ color: theme.headingColor }}
+      >
+        {question.title}
+      </h4>
+
+      <div className="flex flex-col gap-1.5">
+        {question.fields.map((field) => (
+          <RsvpFieldInput
+            key={field.id}
+            id={field.id}
+            type={field.type}
+            placeholder={field.placeholder}
+            required={field.required}
+            options={field.options}
+            value={formState[field.id] || ""}
+            onChange={(value) => onFieldChange(field.id, value)}
+            theme={theme}
+          />
+        ))}
+      </div>
+    </div>
+  );
+}

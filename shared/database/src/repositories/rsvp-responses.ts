@@ -1,0 +1,38 @@
+import { eq } from "drizzle-orm";
+import type { Database } from "../client";
+import * as schema from "../schemas";
+
+export async function createRsvpResponses(
+  db: Database,
+  responses: Array<typeof schema.rsvpResponses.$inferInsert>
+) {
+  if (responses.length === 0) return [];
+
+  return db.insert(schema.rsvpResponses).values(responses).returning();
+}
+
+export async function findRsvpResponsesByGuest(db: Database, guestId: number) {
+  return db.query.rsvpResponses.findMany({
+    where: (r, { eq, isNull, and }) =>
+      and(eq(r.guestId, guestId), isNull(r.deletedAt)),
+    orderBy: (r, { asc }) => [asc(r.questionId), asc(r.fieldId)],
+  });
+}
+
+export async function findRsvpResponsesByWedding(db: Database, weddingId: number) {
+  return db.query.rsvpResponses.findMany({
+    where: (r, { eq, isNull, and }) =>
+      and(eq(r.weddingId, weddingId), isNull(r.deletedAt)),
+    with: {
+      guest: true,
+    },
+  });
+}
+
+export async function softDeleteRsvpResponsesByGuest(db: Database, guestId: number) {
+  return db
+    .update(schema.rsvpResponses)
+    .set({ deletedAt: new Date() })
+    .where(eq(schema.rsvpResponses.guestId, guestId))
+    .returning();
+}
