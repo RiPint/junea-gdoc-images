@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { decodeId } from "@junea/database";
 import { fetchBudgetItemByIdServer } from "@/lib/budget-queries";
 
 type RouteContext = {
@@ -7,9 +8,9 @@ type RouteContext = {
 
 export async function GET(_request: Request, context: RouteContext) {
   const { id } = await context.params;
-  const budgetItemId = parseInt(id, 10);
+  const budgetItemId = decodeId(id);
 
-  if (isNaN(budgetItemId)) {
+  if (budgetItemId === null) {
     return NextResponse.json({ error: "Invalid ID" }, { status: 400 });
   }
 

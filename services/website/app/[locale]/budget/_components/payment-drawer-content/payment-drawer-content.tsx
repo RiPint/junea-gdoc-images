@@ -10,7 +10,7 @@ import { PaymentList } from "../payment-list/payment-list";
 import { PaymentForm } from "../payment-form/payment-form";
 
 type PaymentDrawerContentProps = {
-  budgetItemId: number;
+  budgetItemId: string;
 };
 
 export function PaymentDrawerContent({ budgetItemId }: PaymentDrawerContentProps) {

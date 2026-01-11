@@ -4,6 +4,7 @@ import {
   getDatabase,
   findBudgetItemsByWedding,
   findWeddingsByOrganizer,
+  transformBudgetItemForResponse,
 } from "@junea/database";
 
 export async function GET() {
@@ -43,7 +44,7 @@ export async function GET() {
   });
 
   return NextResponse.json({
-    data: itemsWithCalculatedAmounts,
+    data: itemsWithCalculatedAmounts.map(transformBudgetItemForResponse),
     total: itemsWithCalculatedAmounts.length,
   });
 }

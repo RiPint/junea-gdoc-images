@@ -92,6 +92,142 @@ export async function getBudgetItemsByWeddingId(weddingId: number) {
 }
 ```
 
+### ID Encoding with Sqids
+
+The frontend **NEVER receives or sends raw numeric database IDs**. All IDs are encoded using Sqids before being sent to the frontend, and decoded when received from the frontend. This provides URL-friendly IDs (e.g., `/guests/K3Tf9/edit` instead of `/guests/26/edit`) and prevents enumeration attacks.
+
+#### Core Principle
+
+- **Frontend**: Always works with `string` IDs (encoded)
+- **Database**: Always works with `number` IDs (raw)
+- **Encoding/decoding happens exclusively on the backend**
+
+#### Available Functions
+
+Import from `@junea/database`:
+
+```typescript
+import { encodeId, decodeId, decodeIdOrThrow } from "@junea/database";
+
+encodeId(42)           // → "K3Tf9" (number → string)
+decodeId("K3Tf9")      // → 42 (string → number | null)
+decodeIdOrThrow("K3Tf9", "guest")  // → 42 or throws Error
+```
+
+#### API Routes - Encoding Responses
+
+Always encode IDs before returning to frontend:
+
+```typescript
+// app/api/guests/route.ts
+import { encodeId } from "@junea/database";
+
+export async function GET() {
+  const guests = await findGuestsByWedding(db, weddingId);
+
+  // Transform all IDs before sending to frontend
+  const transformed = guests.map(guest => ({
+    ...guest,
+    id: encodeId(guest.id),
+    menuId: guest.menuId ? encodeId(guest.menuId) : null,
+    categoryId: guest.categoryId ? encodeId(guest.categoryId) : null,
+  }));
+
+  return NextResponse.json({ data: transformed });
+}
+```
+
+#### Server Actions - Decoding Inputs, Encoding Outputs
+
+Server actions receive encoded IDs from the frontend and must decode them:
+
+```typescript
+// app/actions/guests.ts
+"use server";
+import { decodeId, encodeId } from "@junea/database";
+
+export async function updateGuest(id: string, input: UpdateGuestInput) {
+  const weddingId = await getWeddingId();
+
+  // Decode the ID received from frontend
+  const numericId = decodeId(id);
+  if (numericId === null) {
+    throw new Error("Invalid guest ID");
+  }
+
+  // Decode any related IDs in the input
+  const numericMenuId = input.menuId ? decodeId(input.menuId) : null;
+
+  // Perform database operation with numeric IDs
+  const guest = await dbUpdateGuest(db, numericId, {
+    ...input,
+    menuId: numericMenuId,
+  });
+
+  // Encode IDs before returning (even if not used)
+  return {
+    ...guest,
+    id: encodeId(guest.id),
+    menuId: guest.menuId ? encodeId(guest.menuId) : null,
+    categoryId: guest.categoryId ? encodeId(guest.categoryId) : null,
+  };
+}
+```
+
+#### Page Routes - Decoding URL Parameters
+
+For pages with dynamic routes, decode the ID from the URL:
+
+```typescript
+// app/[locale]/guests/[id]/edit/page.tsx
+import { decodeIdOrThrow } from "@junea/database";
+
+export default async function EditGuestPage({ params }: PageProps) {
+  const { id } = await params;
+
+  // Decode URL parameter - throws if invalid
+  const numericId = decodeIdOrThrow(id, "guest");
+
+  // Use numeric ID for database query
+  const guest = await findGuestById(db, numericId);
+  // ...
+}
+```
+
+#### Frontend Types
+
+Frontend types should use `string` for all IDs:
+
+```typescript
+// In hooks or components
+export type ExtendedGuest = Omit<Guest, "id" | "menuId" | "categoryId"> & {
+  id: string;
+  menuId: string | null;
+  categoryId: string | null;
+};
+
+// Props always use string IDs
+type ComponentProps = {
+  guestId: string;
+  budgetItemId: string;
+};
+```
+
+#### Checklist for New Endpoints
+
+When creating new API routes or server actions:
+
+1. **API GET routes**: Encode all IDs in the response
+2. **API POST/PATCH routes**: Decode IDs from request body, encode in response
+3. **Server actions (mutations)**: Decode input IDs, encode output IDs
+4. **Page routes**: Use `decodeIdOrThrow` for URL parameters
+5. **Frontend components**: Use `string` type for all ID props
+6. **Query hooks**: Transform types to use `string` IDs
+
+#### Security Note
+
+Sqids is **obfuscation, not encryption**. The primary security layer is server-side authorization (checking weddingId ownership). ID encoding prevents casual enumeration and provides cleaner URLs.
+
 ### Runtime Migrations (Production)
 
 Migrations run at container startup, NOT at build time. This is because:

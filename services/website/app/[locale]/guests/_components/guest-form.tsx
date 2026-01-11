@@ -4,7 +4,7 @@ import { useTranslations } from 'next-intl';
 import { useState, useEffect } from 'react';
 
 type Menu = {
-  id: number;
+  id: string;
   name: string;
 };
 
@@ -13,7 +13,7 @@ type GuestFormData = {
   telephone: string;
   address: string;
   table: string;
-  menuId: number | null;
+  menuId: string | null;
 };
 
 type GuestFormProps = {
@@ -74,7 +74,7 @@ export function GuestForm({
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
     const { name, value } = e.target;
     if (name === 'menuId') {
-      setFormData(prev => ({ ...prev, menuId: value ? parseInt(value, 10) : null }));
+      setFormData(prev => ({ ...prev, menuId: value || null }));
     } else {
       setFormData(prev => ({ ...prev, [name]: value }));
     }

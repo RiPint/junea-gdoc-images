@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getDatabase, updateGuest, softDeleteGuest, findGuestById, findGuestWithRelationsById } from '@junea/database';
+import { getDatabase, updateGuest, softDeleteGuest, findGuestById, findGuestWithRelationsById, decodeId, transformGuestForResponse, encodeId } from '@junea/database';
 import { auth } from '@/lib/auth';
 
 type RouteContext = {
@@ -14,9 +14,9 @@ export async function GET(_request: NextRequest, context: RouteContext) {
     }
 
     const { id } = await context.params;
-    const guestId = parseInt(id, 10);
+    const guestId = decodeId(id);
 
-    if (isNaN(guestId)) {
+    if (guestId === null) {
       return NextResponse.json({ error: 'Invalid guest ID' }, { status: 400 });
     }
 
@@ -27,7 +27,7 @@ export async function GET(_request: NextRequest, context: RouteContext) {
       return NextResponse.json({ error: 'Guest not found' }, { status: 404 });
     }
 
-    return NextResponse.json(guest);
+    return NextResponse.json(transformGuestForResponse(guest));
   } catch (error) {
     console.error('Error fetching guest:', error);
     return NextResponse.json({ error: 'Failed to fetch guest' }, { status: 500 });
@@ -42,9 +42,9 @@ export async function PATCH(request: NextRequest, context: RouteContext) {
     }
 
     const { id } = await context.params;
-    const guestId = parseInt(id, 10);
-    
-    if (isNaN(guestId)) {
+    const guestId = decodeId(id);
+
+    if (guestId === null) {
       return NextResponse.json({ error: 'Invalid guest ID' }, { status: 400 });
     }
 
@@ -73,7 +73,7 @@ export async function PATCH(request: NextRequest, context: RouteContext) {
 
     const guest = await updateGuest(db, guestId, updateData);
 
-    return NextResponse.json({ data: guest });
+    return NextResponse.json({ data: transformGuestForResponse(guest) });
   } catch (error) {
     console.error('Error updating guest:', error);
     return NextResponse.json({ error: 'Failed to update guest' }, { status: 500 });
@@ -88,9 +88,9 @@ export async function DELETE(request: NextRequest, context: RouteContext) {
     }
 
     const { id } = await context.params;
-    const guestId = parseInt(id, 10);
-    
-    if (isNaN(guestId)) {
+    const guestId = decodeId(id);
+
+    if (guestId === null) {
       return NextResponse.json({ error: 'Invalid guest ID' }, { status: 400 });
     }
 

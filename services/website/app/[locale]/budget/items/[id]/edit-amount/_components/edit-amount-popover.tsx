@@ -8,7 +8,7 @@ import { updateBudgetItem } from "@actions/budget";
 import { useBudgetItem, useInvalidateBudget } from "@/hooks/use-budget";
 
 type EditAmountPopoverProps = {
-  budgetItemId: number;
+  budgetItemId: string;
 };
 
 export function EditAmountPopover({ budgetItemId }: EditAmountPopoverProps) {

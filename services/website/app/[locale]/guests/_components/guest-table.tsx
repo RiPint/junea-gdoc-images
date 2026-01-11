@@ -99,8 +99,8 @@ export function GuestTable() {
   // Local UI state
   const [showFilterModal, setShowFilterModal] = useState(false);
   const [filterPosition, setFilterPosition] = useState({ top: 0, left: 0 });
-  const [selectedIds, setSelectedIds] = useState<Set<number>>(new Set());
-  const [deleteConfirmId, setDeleteConfirmId] = useState<number | null>(null);
+  const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
+  const [deleteConfirmId, setDeleteConfirmId] = useState<string | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
 
   const filterButtonRef = useRef<HTMLButtonElement>(null);
@@ -244,7 +244,7 @@ export function GuestTable() {
     }
   };
 
-  const toggleSelection = (id: number) => {
+  const toggleSelection = (id: string) => {
     setSelectedIds(prev => {
       const next = new Set(prev);
       if (next.has(id)) {
@@ -277,7 +277,7 @@ export function GuestTable() {
     router.replace(`${pathname}?${params.toString()}`);
   }, [searchParams, router, pathname]);
 
-  async function handleDelete(guestId: number) {
+  async function handleDelete(guestId: string) {
     setIsDeleting(true);
 
     // Optimistic update - instantly remove from UI

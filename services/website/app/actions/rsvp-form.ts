@@ -4,6 +4,7 @@ import {
   getDatabase,
   findRsvpFormConfigByWeddingId,
   upsertRsvpFormConfig as dbUpsertRsvpFormConfig,
+  encodeId,
   type RsvpQuestionConfig,
 } from "@junea/database";
 import { getWeddingId, getOrCreateWeddingId } from "@/lib/wedding";
@@ -17,7 +18,7 @@ export type SaveRsvpFormConfigInput = {
 };
 
 export type RsvpFormConfigResult = {
-  id: number;
+  id: string;
   theme: string;
   coverImage: string | null;
   title: string;
@@ -67,7 +68,7 @@ export async function getRsvpFormConfig(): Promise<RsvpFormConfigResult> {
   }
 
   return {
-    id: config.id,
+    id: encodeId(config.id),
     theme: config.theme,
     coverImage: config.coverImage,
     title: config.title,

@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { ViewTransition } from "react";
 import { setRequestLocale } from "next-intl/server";
+import { decodeId } from "@junea/database";
 import { PageHeader } from "../../../_components/page-header/page-header";
 import { GuestsHeader } from "../../_components/guests-header";
 import { StatsOverview } from "../../_components/stats-overview";
@@ -30,7 +31,8 @@ export default async function EditGuestPage({ params }: PageProps) {
   const { locale, id } = await params;
   setRequestLocale(locale);
 
-  const guestId = parseInt(id, 10);
+  // Validate the ID is decodable, but pass the encoded ID to components
+  const isValidId = decodeId(id) !== null;
 
   return (
     <ViewTransition>
@@ -51,9 +53,9 @@ export default async function EditGuestPage({ params }: PageProps) {
         </div>
       </div>
 
-      {!isNaN(guestId) && (
+      {isValidId && (
         <Suspense fallback={null}>
-          <EditGuestPopover guestId={guestId} />
+          <EditGuestPopover guestId={id} />
         </Suspense>
       )}
     </ViewTransition>

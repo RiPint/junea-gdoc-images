@@ -6,6 +6,8 @@ import {
   createGuest as dbCreateGuest,
   updateGuest as dbUpdateGuest,
   softDeleteGuest,
+  decodeId,
+  encodeId,
 } from "@junea/database";
 import { getWeddingId, getOrCreateWeddingId } from "@/lib/wedding";
 
@@ -14,7 +16,7 @@ type CreateGuestInput = {
   telephone?: string;
   address?: string;
   table?: string;
-  menuId?: number | null;
+  menuId?: string | null;
 };
 
 type UpdateGuestInput = {
@@ -22,7 +24,7 @@ type UpdateGuestInput = {
   telephone?: string;
   address?: string;
   table?: string;
-  menuId?: number | null;
+  menuId?: string | null;
 };
 
 export async function createGuest(input: CreateGuestInput) {
@@ -38,29 +40,42 @@ export async function createGuest(input: CreateGuestInput) {
 
   const db = getDatabase();
 
+  // Decode menuId if provided (it's encoded in the frontend)
+  const numericMenuId = input.menuId ? decodeId(input.menuId) : null;
+
   const guest = await dbCreateGuest(db, {
     weddingId,
     name: input.name.trim(),
     telephone: input.telephone?.trim() || null,
     address: input.address?.trim() || null,
     table: input.table?.trim() || null,
-    menuId: input.menuId || null,
+    menuId: numericMenuId,
     attendanceStatus: "created",
   });
 
-  return guest;
+  return {
+    ...guest,
+    id: encodeId(guest.id),
+    menuId: guest.menuId ? encodeId(guest.menuId) : null,
+    categoryId: guest.categoryId ? encodeId(guest.categoryId) : null,
+  };
 }
 
-export async function updateGuest(id: number, input: UpdateGuestInput) {
+export async function updateGuest(id: string, input: UpdateGuestInput) {
   const weddingId = await getWeddingId();
 
   if (!weddingId) {
     throw new Error("Unauthorized or no wedding found");
   }
 
+  const numericId = decodeId(id);
+  if (numericId === null) {
+    throw new Error("Invalid guest ID");
+  }
+
   const db = getDatabase();
 
-  const existingGuest = await findGuestById(db, id);
+  const existingGuest = await findGuestById(db, numericId);
 
   if (!existingGuest || existingGuest.weddingId !== weddingId) {
     throw new Error("Guest not found");
@@ -76,29 +91,40 @@ export async function updateGuest(id: number, input: UpdateGuestInput) {
   if (input.telephone !== undefined) updateData.telephone = input.telephone?.trim() || null;
   if (input.address !== undefined) updateData.address = input.address?.trim() || null;
   if (input.table !== undefined) updateData.table = input.table?.trim() || null;
-  if (input.menuId !== undefined) updateData.menuId = input.menuId || null;
+  // Decode menuId if provided (it's encoded in the frontend)
+  if (input.menuId !== undefined) updateData.menuId = input.menuId ? decodeId(input.menuId) : null;
 
-  const guest = await dbUpdateGuest(db, id, updateData);
+  const guest = await dbUpdateGuest(db, numericId, updateData);
 
-  return guest;
+  return {
+    ...guest,
+    id: encodeId(guest.id),
+    menuId: guest.menuId ? encodeId(guest.menuId) : null,
+    categoryId: guest.categoryId ? encodeId(guest.categoryId) : null,
+  };
 }
 
-export async function deleteGuest(id: number) {
+export async function deleteGuest(id: string) {
   const weddingId = await getWeddingId();
 
   if (!weddingId) {
     throw new Error("Unauthorized or no wedding found");
   }
 
+  const numericId = decodeId(id);
+  if (numericId === null) {
+    throw new Error("Invalid guest ID");
+  }
+
   const db = getDatabase();
 
-  const existingGuest = await findGuestById(db, id);
+  const existingGuest = await findGuestById(db, numericId);
 
   if (!existingGuest || existingGuest.weddingId !== weddingId) {
     throw new Error("Guest not found");
   }
 
-  await softDeleteGuest(db, id);
+  await softDeleteGuest(db, numericId);
 
   return { success: true };
 }

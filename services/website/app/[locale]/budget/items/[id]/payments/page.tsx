@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { ViewTransition } from "react";
 import { setRequestLocale } from "next-intl/server";
+import { decodeId } from "@junea/database";
 import { PageHeader } from "../../../../_components/page-header/page-header";
 import { BudgetHeader } from "../../../_components/budget-header";
 import { BudgetList } from "../../../_components/budget-list";
@@ -21,7 +22,8 @@ export default async function PaymentFullPage({ params }: PageProps) {
   const { locale, id } = await params;
   setRequestLocale(locale);
 
-  const budgetItemId = parseInt(id, 10);
+  // Validate the ID is decodable, but pass the encoded ID to components
+  const isValidId = decodeId(id) !== null;
 
   return (
     <ViewTransition>
@@ -47,9 +49,9 @@ export default async function PaymentFullPage({ params }: PageProps) {
         </div>
       </div>
 
-      {!isNaN(budgetItemId) && (
+      {isValidId && (
         <Suspense fallback={null}>
-          <PaymentDrawerContent budgetItemId={budgetItemId} />
+          <PaymentDrawerContent budgetItemId={id} />
         </Suspense>
       )}
     </ViewTransition>

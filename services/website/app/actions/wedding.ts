@@ -1,6 +1,6 @@
 "use server";
 
-import { getDatabase, updateWedding } from "@junea/database";
+import { getDatabase, updateWedding, encodeId } from "@junea/database";
 import { getWeddingId } from "@/lib/wedding";
 
 type UpdateWeddingDetailsInput = {
@@ -34,5 +34,9 @@ export async function updateWeddingDetails(input: UpdateWeddingDetailsInput) {
 
   const wedding = await updateWedding(db, weddingId, updateData);
 
-  return wedding;
+  // Encode the ID before returning to frontend
+  return {
+    ...wedding,
+    id: encodeId(wedding.id),
+  };
 }

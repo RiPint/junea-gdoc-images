@@ -1,10 +1,13 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import type { Guest } from "@junea/database";
 
-// Types
-export type ExtendedGuest = Guest & {
+// Types - Override id/menuId/categoryId to string since API returns encoded IDs
+export type ExtendedGuest = Omit<Guest, "id" | "menuId" | "categoryId"> & {
+  id: string;
+  menuId: string | null;
+  categoryId: string | null;
   selected?: boolean;
-  menu?: { id: number; name: string };
+  menu?: { id: string; name: string };
   category?: { name: string };
 };
 
@@ -65,7 +68,7 @@ export const guestKeys = {
   all: ["guests"] as const,
   list: (filters?: GuestFilters) => [...guestKeys.all, "list", filters] as const,
   stats: () => [...guestKeys.all, "stats"] as const,
-  guest: (id: number) => [...guestKeys.all, "guest", id] as const,
+  guest: (id: string) => [...guestKeys.all, "guest", id] as const,
 };
 
 // Fetch functions
@@ -98,7 +101,7 @@ async function fetchGuests(filters?: GuestFilters): Promise<GuestsResponse> {
 }
 
 // Fetch a single guest
-async function fetchGuest(id: number): Promise<ExtendedGuest> {
+async function fetchGuest(id: string): Promise<ExtendedGuest> {
   const response = await fetch(`/api/guests/${id}`);
 
   if (!response.ok) {
@@ -116,7 +119,7 @@ export function useGuestsList(filters?: GuestFilters) {
   });
 }
 
-export function useGuest(id: number) {
+export function useGuest(id: string) {
   return useQuery({
     queryKey: guestKeys.guest(id),
     queryFn: () => fetchGuest(id),
@@ -214,7 +217,7 @@ export function useOptimisticGuestUpdate() {
   const queryClient = useQueryClient();
 
   return {
-    updateGuest: (guestId: number, updates: Partial<ExtendedGuest>) => {
+    updateGuest: (guestId: string, updates: Partial<ExtendedGuest>) => {
       // Update all list queries that might contain this guest
       queryClient.setQueriesData<GuestsResponse>(
         { predicate: (query) => isGuestListQuery(query.queryKey) },
@@ -230,7 +233,7 @@ export function useOptimisticGuestUpdate() {
       );
     },
 
-    removeGuest: (guestId: number) => {
+    removeGuest: (guestId: string) => {
       // Remove from all list queries
       queryClient.setQueriesData<GuestsResponse>(
         { predicate: (query) => isGuestListQuery(query.queryKey) },
@@ -260,10 +263,10 @@ export function useOptimisticGuestUpdate() {
       });
     },
 
-    addGuest: (guestData: { name: string; telephone?: string | null; address?: string | null; table?: string | null; menuId?: number | null }) => {
+    addGuest: (guestData: { name: string; telephone?: string | null; address?: string | null; table?: string | null; menuId?: string | null }) => {
       // Create a temporary guest object for optimistic update
       const tempGuest: ExtendedGuest = {
-        id: -Date.now(),
+        id: `temp-${Date.now()}`,
         name: guestData.name,
         telephone: guestData.telephone ?? null,
         address: guestData.address ?? null,

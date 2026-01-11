@@ -36,12 +36,12 @@ export function BudgetList() {
   const { data, isLoading, error } = useBudgetItems();
   const { updateItemStatus, deleteItem: optimisticDeleteItem } = useOptimisticBudgetUpdate();
   const { invalidateAll } = useInvalidateBudget();
-  const [statusMenuOpenId, setStatusMenuOpenId] = useState<number | null>(null);
+  const [statusMenuOpenId, setStatusMenuOpenId] = useState<string | null>(null);
   const [statusMenuPosition, setStatusMenuPosition] = useState<MenuPosition | null>(null);
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
   const [filterOpen, setFilterOpen] = useState(false);
   const [filterPosition, setFilterPosition] = useState<MenuPosition | null>(null);
-  const [deleteConfirmId, setDeleteConfirmId] = useState<number | null>(null);
+  const [deleteConfirmId, setDeleteConfirmId] = useState<string | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
   const statusMenuRef = useRef<HTMLDivElement>(null);
   const filterRef = useRef<HTMLDivElement>(null);
@@ -109,7 +109,7 @@ export function BudgetList() {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, [statusMenuOpenId, filterOpen, deleteConfirmId]);
 
-  function handleStatusClick(e: React.MouseEvent, itemId: number) {
+  function handleStatusClick(e: React.MouseEvent, itemId: string) {
     e.stopPropagation();
     e.preventDefault();
     if (statusMenuOpenId === itemId) {
@@ -137,7 +137,7 @@ export function BudgetList() {
     setFilterOpen(true);
   }
 
-  async function handleStatusChange(itemId: number, newStatus: BudgetItemStatus) {
+  async function handleStatusChange(itemId: string, newStatus: BudgetItemStatus) {
     // Optimistic update - instantly update the UI
     updateItemStatus(itemId, newStatus);
     setStatusMenuOpenId(null);
@@ -153,7 +153,7 @@ export function BudgetList() {
     }
   }
 
-  async function handleDelete(itemId: number) {
+  async function handleDelete(itemId: string) {
     setIsDeleting(true);
 
     // Optimistic update - instantly remove from UI
@@ -173,7 +173,7 @@ export function BudgetList() {
     }
   }
 
-  function getCurrentItemStatus(itemId: number): BudgetItemStatus | null {
+  function getCurrentItemStatus(itemId: string): BudgetItemStatus | null {
     const item = allItems.find((i) => i.id === itemId);
     return item?.status ?? null;
   }

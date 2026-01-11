@@ -25,7 +25,7 @@ export function EditGuestModal({ isOpen, guest, onClose, onSuccess }: EditGuestM
     telephone: string;
     address: string;
     table: string;
-    menuId: number | null;
+    menuId: string | null;
   }) => {
     setIsSubmitting(true);
 

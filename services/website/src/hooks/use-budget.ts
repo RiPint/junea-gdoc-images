@@ -3,8 +3,8 @@ import type { BudgetItemStatus } from "@junea/database";
 
 // Types
 export type Payment = {
-  id: number;
-  budgetItemId: number;
+  id: string;
+  budgetItemId: string;
   amount: number;
   paidAt: string;
   method: string | null;
@@ -13,7 +13,7 @@ export type Payment = {
 };
 
 export type BudgetItem = {
-  id: number;
+  id: string;
   title: string;
   vendor?: string | null;
   depositAmount?: number | null;
@@ -40,7 +40,7 @@ export type BudgetSummaryData = {
 export const budgetKeys = {
   all: ["budget"] as const,
   items: () => [...budgetKeys.all, "items"] as const,
-  item: (id: number) => [...budgetKeys.all, "item", id] as const,
+  item: (id: string) => [...budgetKeys.all, "item", id] as const,
   summary: () => [...budgetKeys.all, "summary"] as const,
 };
 
@@ -65,7 +65,7 @@ async function fetchBudgetSummary(): Promise<BudgetSummaryData> {
   return response.json();
 }
 
-async function fetchBudgetItem(id: number): Promise<BudgetItem> {
+async function fetchBudgetItem(id: string): Promise<BudgetItem> {
   const response = await fetch(`/api/budget/${id}`);
 
   if (!response.ok) {
@@ -90,7 +90,7 @@ export function useBudgetSummary() {
   });
 }
 
-export function useBudgetItem(id: number) {
+export function useBudgetItem(id: string) {
   return useQuery({
     queryKey: budgetKeys.item(id),
     queryFn: () => fetchBudgetItem(id),
@@ -237,7 +237,7 @@ export function useOptimisticBudgetUpdate() {
     // Note: sortConfig parameter kept for API compatibility but no longer used
     // The component handles sorting via sortBudgetItems() after filtering
     addItem: (itemData: NewBudgetItemData, _sortConfig?: BudgetSortConfig) => {
-      const tempId = -Date.now();
+      const tempId = `temp-${Date.now()}`;
       const newItem: BudgetItem = {
         id: tempId,
         title: itemData.title,
@@ -273,7 +273,7 @@ export function useOptimisticBudgetUpdate() {
       });
     },
 
-    updateItemStatus: (itemId: number, newStatus: BudgetItemStatus) => {
+    updateItemStatus: (itemId: string, newStatus: BudgetItemStatus) => {
       queryClient.setQueryData<BudgetItemsResponse>(budgetKeys.items(), (old) => {
         if (!old) return old;
         return {
@@ -290,8 +290,8 @@ export function useOptimisticBudgetUpdate() {
       });
     },
 
-    addPayment: (itemId: number, payment: Omit<Payment, "id">) => {
-      const tempId = -Date.now(); // Temporary negative ID
+    addPayment: (itemId: string, payment: Omit<Payment, "id">) => {
+      const tempId = `temp-${Date.now()}`; // Temporary ID
       const newPayment: Payment = { ...payment, id: tempId };
 
       // Update single item cache
@@ -319,7 +319,7 @@ export function useOptimisticBudgetUpdate() {
       });
     },
 
-    removePayment: (itemId: number, paymentId: number) => {
+    removePayment: (itemId: string, paymentId: string) => {
       let removedAmount = 0;
 
       // Update single item cache
@@ -351,7 +351,7 @@ export function useOptimisticBudgetUpdate() {
       });
     },
 
-    deleteItem: (itemId: number) => {
+    deleteItem: (itemId: string) => {
       let deletedItem: BudgetItem | null = null;
 
       // Update items list cache - remove the item

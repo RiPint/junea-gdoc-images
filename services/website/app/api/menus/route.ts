@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getDatabase, findMenusByWedding, createMenu } from '@junea/database';
+import { getDatabase, findMenusByWedding, createMenu, encodeId } from '@junea/database';
 import { auth } from '@/lib/auth';
 
 export async function GET() {
@@ -16,9 +16,15 @@ export async function GET() {
     
     const menus = await findMenusByWedding(db, weddingId);
 
+    // Transform menus to encode IDs
+    const transformedMenus = menus.map(menu => ({
+      ...menu,
+      id: encodeId(menu.id),
+    }));
+
     return NextResponse.json({
-      data: menus,
-      total: menus.length
+      data: transformedMenus,
+      total: transformedMenus.length
     });
   } catch (error) {
     console.error('Error fetching menus:', error);
@@ -50,7 +56,13 @@ export async function POST(request: NextRequest) {
       weddingId,
     });
 
-    return NextResponse.json({ data: menu }, { status: 201 });
+    // Transform menu to encode ID
+    const transformedMenu = {
+      ...menu,
+      id: encodeId(menu.id),
+    };
+
+    return NextResponse.json({ data: transformedMenu }, { status: 201 });
   } catch (error) {
     console.error('Error creating menu:', error);
     return NextResponse.json({ error: 'Failed to create menu' }, { status: 500 });

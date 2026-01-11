@@ -2,7 +2,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 
 // Types
 export type Wedding = {
-  id: number;
+  id: string;
   name: string;
   organizerId: string | null;
   weddingDate: string | null;

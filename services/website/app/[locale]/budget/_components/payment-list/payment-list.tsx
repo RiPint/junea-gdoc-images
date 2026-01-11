@@ -8,14 +8,14 @@ import { formatCurrency } from "@/lib/format";
 
 type PaymentListProps = {
   payments: Payment[];
-  budgetItemId: number;
+  budgetItemId: string;
 };
 
 export function PaymentList({ payments, budgetItemId }: PaymentListProps) {
   const t = useTranslations("budget.payments");
   const tMethods = useTranslations("budget.payments.methods");
   const locale = useLocale();
-  const [deletingId, setDeletingId] = useState<number | null>(null);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
   const { invalidateAll } = useInvalidateBudget();
   const { removePayment: optimisticRemovePayment } = useOptimisticBudgetUpdate();
 
@@ -39,7 +39,7 @@ export function PaymentList({ payments, budgetItemId }: PaymentListProps) {
     return methodMap[method] || method;
   }
 
-  async function handleDelete(paymentId: number) {
+  async function handleDelete(paymentId: string) {
     const confirmed = window.confirm(t("delete_confirm"));
     if (!confirmed) return;
 

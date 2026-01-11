@@ -5,7 +5,16 @@ import {
   findWeddingsByOrganizer,
   createWedding,
   updateWedding,
+  encodeId,
 } from "@junea/database";
+
+// Transform wedding object to encode ID before sending to frontend
+function transformWeddingForResponse<T extends { id: number }>(wedding: T) {
+  return {
+    ...wedding,
+    id: encodeId(wedding.id),
+  };
+}
 
 export async function GET() {
   const session = await auth();
@@ -21,7 +30,7 @@ export async function GET() {
     return NextResponse.json({ data: null });
   }
 
-  return NextResponse.json({ data: weddings[0] });
+  return NextResponse.json({ data: transformWeddingForResponse(weddings[0]) });
 }
 
 export async function POST(request: Request) {
@@ -38,7 +47,7 @@ export async function POST(request: Request) {
 
   if (existingWeddings.length > 0) {
     return NextResponse.json({
-      data: existingWeddings[0],
+      data: transformWeddingForResponse(existingWeddings[0]),
       message: "Wedding already exists"
     });
   }
@@ -52,7 +61,7 @@ export async function POST(request: Request) {
     organizerId: session.user.id,
   });
 
-  return NextResponse.json({ data: wedding }, { status: 201 });
+  return NextResponse.json({ data: transformWeddingForResponse(wedding) }, { status: 201 });
 }
 
 export async function PATCH(request: Request) {
@@ -88,5 +97,5 @@ export async function PATCH(request: Request) {
 
   const updatedWedding = await updateWedding(db, weddingId, updateData);
 
-  return NextResponse.json({ data: updatedWedding });
+  return NextResponse.json({ data: transformWeddingForResponse(updatedWedding) });
 }

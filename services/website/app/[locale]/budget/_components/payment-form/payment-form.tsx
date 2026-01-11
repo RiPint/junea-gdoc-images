@@ -6,7 +6,7 @@ import { addPayment } from "@actions/budget";
 import { useInvalidateBudget, useOptimisticBudgetUpdate } from "@/hooks/use-budget";
 
 type PaymentFormProps = {
-  budgetItemId: number;
+  budgetItemId: string;
 };
 
 export function PaymentForm({ budgetItemId }: PaymentFormProps) {

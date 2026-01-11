@@ -9,7 +9,7 @@ import { useGuest, useInvalidateGuests, useOptimisticGuestUpdate } from "@/hooks
 import { GuestForm } from "../../../_components/guest-form";
 
 type EditGuestPopoverProps = {
-  guestId: number;
+  guestId: string;
 };
 
 export function EditGuestPopover({ guestId }: EditGuestPopoverProps) {
@@ -36,7 +36,7 @@ export function EditGuestPopover({ guestId }: EditGuestPopoverProps) {
     telephone: string;
     address: string;
     table: string;
-    menuId: number | null;
+    menuId: string | null;
   }) {
     setIsSubmitting(true);
 

@@ -5,6 +5,7 @@ import {
   findBudgetItemsByWedding,
   findWeddingsByOrganizer,
   getBudgetSummary,
+  encodeId,
 } from "@junea/database";
 import type { BudgetItem, BudgetItemsResponse, BudgetSummaryData } from "@/hooks/use-budget";
 
@@ -35,7 +36,7 @@ export async function fetchBudgetItemsServer(): Promise<BudgetItemsResponse> {
       totalAmount > 0 ? Math.round((paidAmount / totalAmount) * 100) : 0;
 
     return {
-      id: item.id,
+      id: encodeId(item.id),
       title: item.title,
       vendor: item.vendor,
       depositAmount: item.depositAmount,
@@ -44,8 +45,8 @@ export async function fetchBudgetItemsServer(): Promise<BudgetItemsResponse> {
       status: item.status,
       percentage,
       payments: item.payments.map((payment) => ({
-        id: payment.id,
-        budgetItemId: payment.budgetItemId,
+        id: encodeId(payment.id),
+        budgetItemId: encodeId(payment.budgetItemId),
         amount: payment.amount,
         paidAt: payment.paidAt.toISOString(),
         method: payment.method,
@@ -112,7 +113,7 @@ export async function fetchBudgetItemByIdServer(id: number): Promise<BudgetItem 
     totalAmount > 0 ? Math.round((paidAmount / totalAmount) * 100) : 0;
 
   return {
-    id: item.id,
+    id: encodeId(item.id),
     title: item.title,
     vendor: item.vendor,
     depositAmount: item.depositAmount,
@@ -121,8 +122,8 @@ export async function fetchBudgetItemByIdServer(id: number): Promise<BudgetItem 
     status: item.status,
     percentage,
     payments: item.payments.map((payment) => ({
-      id: payment.id,
-      budgetItemId: payment.budgetItemId,
+      id: encodeId(payment.id),
+      budgetItemId: encodeId(payment.budgetItemId),
       amount: payment.amount,
       paidAt: payment.paidAt.toISOString(),
       method: payment.method,

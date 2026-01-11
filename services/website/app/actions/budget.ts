@@ -9,6 +9,8 @@ import {
   createPayment as dbCreatePayment,
   softDeletePayment,
   softDeletePaymentsByBudgetItem,
+  decodeId,
+  encodeId,
   type NewBudgetItem,
   type NewPayment,
   type BudgetItemStatus,
@@ -37,7 +39,7 @@ type UpdateBudgetItemInput = Partial<CreateBudgetItemInput> & {
 };
 
 type CreatePaymentInput = {
-  budgetItemId: number;
+  budgetItemId: string;
   amount: number;
   paidAt?: Date;
   method?: string;
@@ -76,7 +78,7 @@ export async function createBudgetItem(input: CreateBudgetItemInput) {
 
   const item = await dbCreateBudgetItem(db, newItem);
 
-  return item;
+  return { ...item, id: encodeId(item.id) };
 }
 
 export async function createBudgetItemWithDeposit(input: CreateBudgetItemWithDepositInput) {
@@ -99,25 +101,30 @@ export async function createBudgetItemWithDeposit(input: CreateBudgetItemWithDep
 
   const item = await dbCreateBudgetItem(db, newItem);
 
-  return item;
+  return { ...item, id: encodeId(item.id) };
 }
 
-export async function updateBudgetItem(id: number, input: UpdateBudgetItemInput) {
+export async function updateBudgetItem(id: string, input: UpdateBudgetItemInput) {
   const weddingId = await getWeddingId();
 
   if (!weddingId) {
     throw new Error("Unauthorized or no wedding found");
   }
 
+  const numericId = decodeId(id);
+  if (numericId === null) {
+    throw new Error("Invalid budget item ID");
+  }
+
   const db = getDatabase();
 
-  const existingItem = await findBudgetItemById(db, id);
+  const existingItem = await findBudgetItemById(db, numericId);
 
   if (!existingItem || existingItem.weddingId !== weddingId) {
     throw new Error("Budget item not found");
   }
 
-  const item = await dbUpdateBudgetItem(db, id, {
+  const item = await dbUpdateBudgetItem(db, numericId, {
     title: input.title,
     vendor: input.vendor,
     estimatedAmount: input.estimatedAmount,
@@ -127,31 +134,36 @@ export async function updateBudgetItem(id: number, input: UpdateBudgetItemInput)
     dueDate: input.dueDate,
   });
 
-  return item;
+  return { ...item, id: encodeId(item.id) };
 }
 
-export async function deleteBudgetItem(id: number) {
+export async function deleteBudgetItem(id: string) {
   const weddingId = await getWeddingId();
 
   if (!weddingId) {
     throw new Error("Unauthorized or no wedding found");
   }
 
+  const numericId = decodeId(id);
+  if (numericId === null) {
+    throw new Error("Invalid budget item ID");
+  }
+
   const db = getDatabase();
 
-  const existingItem = await findBudgetItemById(db, id);
+  const existingItem = await findBudgetItemById(db, numericId);
 
   if (!existingItem || existingItem.weddingId !== weddingId) {
     throw new Error("Budget item not found");
   }
 
   // Soft delete all payments associated with this budget item first
-  await softDeletePaymentsByBudgetItem(db, id);
+  await softDeletePaymentsByBudgetItem(db, numericId);
 
   // Then soft delete the budget item itself
-  const item = await softDeleteBudgetItem(db, id);
+  const item = await softDeleteBudgetItem(db, numericId);
 
-  return item;
+  return { ...item, id: encodeId(item.id) };
 }
 
 /**
@@ -195,16 +207,21 @@ export async function addPayment(input: CreatePaymentInput) {
     throw new Error("Unauthorized or no wedding found");
   }
 
+  const numericBudgetItemId = decodeId(input.budgetItemId);
+  if (numericBudgetItemId === null) {
+    throw new Error("Invalid budget item ID");
+  }
+
   const db = getDatabase();
 
-  const budgetItem = await findBudgetItemById(db, input.budgetItemId);
+  const budgetItem = await findBudgetItemById(db, numericBudgetItemId);
 
   if (!budgetItem || budgetItem.weddingId !== weddingId) {
     throw new Error("Budget item not found");
   }
 
   const newPayment: NewPayment = {
-    budgetItemId: input.budgetItemId,
+    budgetItemId: numericBudgetItemId,
     amount: input.amount,
     paidAt: input.paidAt ?? new Date(),
     method: input.method,
@@ -220,32 +237,42 @@ export async function addPayment(input: CreatePaymentInput) {
   const newStatus = calculateNewStatus(newTotalPaid, budgetItem.estimatedAmount, budgetItem.depositAmount);
 
   if (newStatus !== null && newStatus !== budgetItem.status) {
-    await dbUpdateBudgetItem(db, input.budgetItemId, { status: newStatus });
+    await dbUpdateBudgetItem(db, numericBudgetItemId, { status: newStatus });
   }
 
-  return payment;
+  return {
+    ...payment,
+    id: encodeId(payment.id),
+    budgetItemId: encodeId(payment.budgetItemId),
+  };
 }
 
-export async function deletePayment(id: number, budgetItemId: number) {
+export async function deletePayment(id: string, budgetItemId: string) {
   const weddingId = await getWeddingId();
 
   if (!weddingId) {
     throw new Error("Unauthorized or no wedding found");
   }
 
+  const numericId = decodeId(id);
+  const numericBudgetItemId = decodeId(budgetItemId);
+  if (numericId === null || numericBudgetItemId === null) {
+    throw new Error("Invalid ID");
+  }
+
   const db = getDatabase();
 
-  const budgetItem = await findBudgetItemById(db, budgetItemId);
+  const budgetItem = await findBudgetItemById(db, numericBudgetItemId);
 
   if (!budgetItem || budgetItem.weddingId !== weddingId) {
     throw new Error("Budget item not found");
   }
 
   // Find the payment being deleted to get its amount
-  const paymentToDelete = budgetItem.payments.find((p) => p.id === id);
+  const paymentToDelete = budgetItem.payments.find((p) => p.id === numericId);
   const deletedAmount = paymentToDelete?.amount ?? 0;
 
-  const payment = await softDeletePayment(db, id);
+  const payment = await softDeletePayment(db, numericId);
 
   // Calculate new total paid and update status if needed
   const currentPaid = budgetItem.payments.reduce((sum, p) => sum + p.amount, 0);
@@ -253,8 +280,12 @@ export async function deletePayment(id: number, budgetItemId: number) {
   const newStatus = calculateNewStatus(newTotalPaid, budgetItem.estimatedAmount, budgetItem.depositAmount);
 
   if (newStatus !== null && newStatus !== budgetItem.status) {
-    await dbUpdateBudgetItem(db, budgetItemId, { status: newStatus });
+    await dbUpdateBudgetItem(db, numericBudgetItemId, { status: newStatus });
   }
 
-  return payment;
+  return {
+    ...payment,
+    id: encodeId(payment.id),
+    budgetItemId: encodeId(payment.budgetItemId),
+  };
 }

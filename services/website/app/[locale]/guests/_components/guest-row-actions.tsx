@@ -6,7 +6,7 @@ import { createPortal } from 'react-dom';
 import { Link } from '@/i18n/routing';
 
 type GuestRowActionsProps = {
-  guestId: number;
+  guestId: string;
   buildHref: (path: string) => string;
   onDelete: () => void;
 };

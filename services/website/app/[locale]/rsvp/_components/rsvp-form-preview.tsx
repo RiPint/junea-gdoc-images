@@ -235,7 +235,7 @@ function QuestionSection({
             items={question.fields.map((f) => f.id)}
             strategy={verticalListSortingStrategy}
           >
-            <div className="flex flex-col gap-1.5 max-w-[358px]">
+            <div className="flex flex-col gap-1.5">
               {question.fields.map((field) => (
                 <SortableField key={field.id} field={field} theme={theme} />
               ))}

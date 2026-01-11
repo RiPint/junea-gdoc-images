@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getDatabase, findGuestsByWeddingLight, createGuest } from '@junea/database';
+import { getDatabase, findGuestsByWeddingLight, createGuest, transformGuestForResponse } from '@junea/database';
 import { getWeddingId, getOrCreateWeddingId } from '@/lib/wedding';
 
 export async function GET(request: NextRequest) {
@@ -104,7 +104,7 @@ export async function GET(request: NextRequest) {
     }
 
     return NextResponse.json({
-      data: guests,
+      data: guests.map(transformGuestForResponse),
       total: guests.length,
       stats,
     });
@@ -141,7 +141,7 @@ export async function POST(request: NextRequest) {
       attendanceStatus: 'created',
     });
 
-    return NextResponse.json({ data: guest }, { status: 201 });
+    return NextResponse.json({ data: transformGuestForResponse(guest) }, { status: 201 });
   } catch (error) {
     console.error('Error creating guest:', error);
     return NextResponse.json({ error: 'Failed to create guest' }, { status: 500 });
