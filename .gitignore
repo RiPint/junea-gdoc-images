@@ -35,5 +35,4 @@ logs/
 .direnv/
 .envrc
 
-.claude
 .cursor

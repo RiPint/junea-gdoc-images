@@ -158,18 +158,20 @@ Use `snake_case` for keys.
 
 ---
 
-## Available Skills
+## Extended References (Read When Relevant)
 
-Load detailed context by asking about the topic or using `/skill-name`:
+When working on these topics, **read the corresponding file** for detailed patterns:
 
-| Skill | Triggers |
-|-------|----------|
-| `junea-database` | schema, migration, drizzle, repository, pgTable |
-| `junea-auth` | auth, login, session, protected, NextAuth, Authentik |
-| `junea-analytics` | posthog, analytics, tracking, event, capture |
-| `junea-query` | tanstack, useQuery, prefetch, hydration, invalidate |
-| `junea-deploy` | coolify, docker, production, health, PPR, Suspense |
-| `junea-frontend` | component, design, color, shadow, icon, tailwind, structure |
+| Topic | File to Read |
+|-------|--------------|
+| Schema, migrations, repository pattern | `.claude/skills/junea-database/SKILL.md` |
+| Auth, sessions, protected routes | `.claude/skills/junea-auth/SKILL.md` |
+| PostHog, event tracking | `.claude/skills/junea-analytics/SKILL.md` |
+| TanStack Query, prefetch, hydration | `.claude/skills/junea-query/SKILL.md` |
+| Coolify, Docker, PPR, deployment | `.claude/skills/junea-deploy/SKILL.md` |
+| Components, design system, styling | `.claude/skills/junea-frontend/SKILL.md` |
+
+These files contain detailed implementation patterns. Read them before implementing features in those domains.
 
 ---
 
