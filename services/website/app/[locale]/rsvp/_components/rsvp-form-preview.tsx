@@ -122,6 +122,10 @@ type QuestionSectionProps = {
   onFieldsReorder: (questionId: string, fields: FormField[]) => void;
   onEditQuestion?: (question: Question) => void;
   onDeleteQuestion?: (questionId: string) => void;
+  dragHandleProps?: {
+    attributes: ReturnType<typeof useSortable>['attributes'];
+    listeners: ReturnType<typeof useSortable>['listeners'];
+  };
 };
 
 function QuestionSection({
@@ -131,6 +135,7 @@ function QuestionSection({
   onFieldsReorder,
   onEditQuestion,
   onDeleteQuestion,
+  dragHandleProps,
 }: QuestionSectionProps) {
   const sensors = useSensors(
     useSensor(PointerSensor),
@@ -155,6 +160,16 @@ function QuestionSection({
   return (
     <div className="w-full max-w-[486px] group">
       <div className="flex items-center gap-2 mb-3">
+        {dragHandleProps && (
+          <div
+            {...dragHandleProps.attributes}
+            {...dragHandleProps.listeners}
+            className="cursor-grab active:cursor-grabbing p-1 -ml-1 hover:bg-white/30 rounded transition-colors"
+            title="Glisser pour réordonner"
+          >
+            <DragHandleIcon color={theme.dragHandleColor} />
+          </div>
+        )}
         <h4
           className={`${headingFontClass} ${theme.sectionHeadingSize} font-normal leading-[100%] tracking-[-0.02em]`}
           style={{ color: theme.headingColor }}
@@ -212,11 +227,57 @@ function QuestionSection({
   );
 }
 
+type SortableQuestionProps = Omit<QuestionSectionProps, 'dragHandleProps'>;
+
+function SortableQuestion(props: SortableQuestionProps) {
+  const {
+    attributes,
+    listeners,
+    setNodeRef,
+    transform,
+    transition,
+    isDragging,
+  } = useSortable({ id: props.question.id });
+
+  const style = {
+    transform: CSS.Transform.toString(transform),
+    transition,
+    opacity: isDragging ? 0.5 : 1,
+  };
+
+  return (
+    <div ref={setNodeRef} style={style}>
+      <QuestionSection
+        {...props}
+        dragHandleProps={{ attributes, listeners }}
+      />
+    </div>
+  );
+}
+
 export function RsvpFormPreview({ config, onConfigChange }: RsvpFormPreviewProps) {
   const theme = getTheme(config.theme);
   const [showAddQuestionModal, setShowAddQuestionModal] = useState(false);
   const [editingQuestion, setEditingQuestion] = useState<Question | null>(null);
   const headingFontClass = theme.headingFont;
+
+  const questionSensors = useSensors(
+    useSensor(PointerSensor),
+    useSensor(KeyboardSensor, {
+      coordinateGetter: sortableKeyboardCoordinates,
+    })
+  );
+
+  function handleQuestionsReorder(event: DragEndEvent) {
+    const { active, over } = event;
+
+    if (over && active.id !== over.id) {
+      const oldIndex = config.questions.findIndex((q) => q.id === active.id);
+      const newIndex = config.questions.findIndex((q) => q.id === over.id);
+      const newQuestions = arrayMove(config.questions, oldIndex, newIndex);
+      onConfigChange({ ...config, questions: newQuestions });
+    }
+  }
 
   function handleFieldsReorder(questionId: string, newFields: FormField[]) {
     const updatedQuestions = config.questions.map((q) =>
@@ -300,17 +361,30 @@ export function RsvpFormPreview({ config, onConfigChange }: RsvpFormPreviewProps
               </p>
             </div>
 
-            {config.questions.map((question) => (
-              <QuestionSection
-                key={question.id}
-                question={question}
-                theme={theme}
-                headingFontClass={headingFontClass}
-                onFieldsReorder={handleFieldsReorder}
-                onEditQuestion={setEditingQuestion}
-                onDeleteQuestion={handleDeleteQuestion}
-              />
-            ))}
+            <DndContext
+              sensors={questionSensors}
+              collisionDetection={closestCenter}
+              onDragEnd={handleQuestionsReorder}
+            >
+              <SortableContext
+                items={config.questions.map((q) => q.id)}
+                strategy={verticalListSortingStrategy}
+              >
+                <div className="flex flex-col gap-8 w-full items-center">
+                  {config.questions.map((question) => (
+                    <SortableQuestion
+                      key={question.id}
+                      question={question}
+                      theme={theme}
+                      headingFontClass={headingFontClass}
+                      onFieldsReorder={handleFieldsReorder}
+                      onEditQuestion={setEditingQuestion}
+                      onDeleteQuestion={handleDeleteQuestion}
+                    />
+                  ))}
+                </div>
+              </SortableContext>
+            </DndContext>
 
             <button 
               onClick={() => setShowAddQuestionModal(true)}

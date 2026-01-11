@@ -94,11 +94,14 @@ Main container component. Manages:
 
 Live preview of the RSVP form with:
 - Form title and subtitle
-- Question sections with drag-and-drop reordering
+- **Drag-and-drop question reordering** via handle icon
+- **Drag-and-drop field reordering** within each question
 - **Lock icon on default questions**
 - **Edit/delete buttons on custom questions (hover)**
 - **Single choice field rendering as radio buttons**
 - Add question button
+
+Uses `@dnd-kit/core` and `@dnd-kit/sortable` for drag-and-drop functionality with nested contexts (questions and fields).
 
 ### `add-question-modal.tsx`
 
