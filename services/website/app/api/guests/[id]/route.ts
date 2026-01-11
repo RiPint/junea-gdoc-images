@@ -1,5 +1,14 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getDatabase, updateGuest, softDeleteGuest, findGuestById, findGuestWithRelationsById, decodeId, transformGuestForResponse, encodeId } from '@junea/database';
+import {
+  getDatabase,
+  updateGuest,
+  softDeleteGuest,
+  findGuestById,
+  findGuestWithRelationsById,
+  findWeddingsByOrganizer,
+  decodeId,
+  transformGuestForResponse,
+} from '@junea/database';
 import { auth } from '@/lib/auth';
 
 type RouteContext = {
@@ -22,8 +31,15 @@ export async function GET(_request: NextRequest, context: RouteContext) {
 
     const db = getDatabase();
 
+    const weddings = await findWeddingsByOrganizer(db, session.user.id);
+    if (weddings.length === 0) {
+      return NextResponse.json({ error: 'Guest not found' }, { status: 404 });
+    }
+
+    const weddingId = weddings[0].id;
+
     const guest = await findGuestWithRelationsById(db, guestId);
-    if (!guest) {
+    if (!guest || guest.weddingId !== weddingId) {
       return NextResponse.json({ error: 'Guest not found' }, { status: 404 });
     }
 
@@ -57,14 +73,20 @@ export async function PATCH(request: NextRequest, context: RouteContext) {
 
     const db = getDatabase();
 
-    // Verify guest exists
+    const weddings = await findWeddingsByOrganizer(db, session.user.id);
+    if (weddings.length === 0) {
+      return NextResponse.json({ error: 'Guest not found' }, { status: 404 });
+    }
+
+    const weddingId = weddings[0].id;
+
     const existingGuest = await findGuestById(db, guestId);
-    if (!existingGuest) {
+    if (!existingGuest || existingGuest.weddingId !== weddingId) {
       return NextResponse.json({ error: 'Guest not found' }, { status: 404 });
     }
 
     const updateData: Record<string, unknown> = {};
-    
+
     if (name !== undefined) updateData.name = name.trim();
     if (telephone !== undefined) updateData.telephone = telephone?.trim() || null;
     if (address !== undefined) updateData.address = address?.trim() || null;
@@ -80,7 +102,7 @@ export async function PATCH(request: NextRequest, context: RouteContext) {
   }
 }
 
-export async function DELETE(request: NextRequest, context: RouteContext) {
+export async function DELETE(_request: NextRequest, context: RouteContext) {
   try {
     const session = await auth();
     if (!session?.user?.id) {
@@ -96,9 +118,15 @@ export async function DELETE(request: NextRequest, context: RouteContext) {
 
     const db = getDatabase();
 
-    // Verify guest exists
+    const weddings = await findWeddingsByOrganizer(db, session.user.id);
+    if (weddings.length === 0) {
+      return NextResponse.json({ error: 'Guest not found' }, { status: 404 });
+    }
+
+    const weddingId = weddings[0].id;
+
     const existingGuest = await findGuestById(db, guestId);
-    if (!existingGuest) {
+    if (!existingGuest || existingGuest.weddingId !== weddingId) {
       return NextResponse.json({ error: 'Guest not found' }, { status: 404 });
     }
 
@@ -110,4 +138,3 @@ export async function DELETE(request: NextRequest, context: RouteContext) {
     return NextResponse.json({ error: 'Failed to delete guest' }, { status: 500 });
   }
 }
-

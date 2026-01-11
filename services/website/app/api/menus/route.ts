@@ -1,5 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getDatabase, findMenusByWedding, createMenu, encodeId } from '@junea/database';
+import {
+  getDatabase,
+  findMenusByWedding,
+  findWeddingsByOrganizer,
+  createMenu,
+  encodeId,
+} from '@junea/database';
 import { auth } from '@/lib/auth';
 
 export async function GET() {
@@ -10,13 +16,16 @@ export async function GET() {
     }
 
     const db = getDatabase();
-    
-    // TODO: Get weddingId from user's wedding association
-    const weddingId = 1;
-    
+
+    const weddings = await findWeddingsByOrganizer(db, session.user.id);
+    if (weddings.length === 0) {
+      return NextResponse.json({ data: [], total: 0 });
+    }
+
+    const weddingId = weddings[0].id;
+
     const menus = await findMenusByWedding(db, weddingId);
 
-    // Transform menus to encode IDs
     const transformedMenus = menus.map(menu => ({
       ...menu,
       id: encodeId(menu.id),
@@ -47,16 +56,19 @@ export async function POST(request: NextRequest) {
     }
 
     const db = getDatabase();
-    
-    // TODO: Get weddingId from user's wedding association
-    const weddingId = 1;
+
+    const weddings = await findWeddingsByOrganizer(db, session.user.id);
+    if (weddings.length === 0) {
+      return NextResponse.json({ error: 'No wedding found' }, { status: 404 });
+    }
+
+    const weddingId = weddings[0].id;
 
     const menu = await createMenu(db, {
       name: name.trim(),
       weddingId,
     });
 
-    // Transform menu to encode ID
     const transformedMenu = {
       ...menu,
       id: encodeId(menu.id),
@@ -68,4 +80,3 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'Failed to create menu' }, { status: 500 });
   }
 }
-
