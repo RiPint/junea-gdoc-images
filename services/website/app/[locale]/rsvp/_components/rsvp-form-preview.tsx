@@ -80,8 +80,12 @@ function SortableField({ field, theme }: SortableFieldProps) {
 
   if (field.type === 'single_choice') {
     return (
-      <div ref={setNodeRef} style={style} className="flex items-start gap-1.5">
-        <div {...attributes} {...listeners} className="pt-2.5">
+      <div ref={setNodeRef} style={style} className="relative">
+        <div
+          {...attributes}
+          {...listeners}
+          className="absolute -left-6 top-2 cursor-grab active:cursor-grabbing p-1 hover:bg-white/30 rounded transition-colors"
+        >
           <DragHandleIcon color={theme.dragHandleColor} />
         </div>
         <SingleChoiceField field={field} theme={theme} />
@@ -90,27 +94,29 @@ function SortableField({ field, theme }: SortableFieldProps) {
   }
 
   return (
-    <div ref={setNodeRef} style={style} className="flex items-center gap-1.5">
-      <div {...attributes} {...listeners}>
+    <div ref={setNodeRef} style={style} className="relative">
+      <div
+        {...attributes}
+        {...listeners}
+        className="absolute -left-6 top-1/2 -translate-y-1/2 cursor-grab active:cursor-grabbing p-1 hover:bg-white/30 rounded transition-colors"
+      >
         <DragHandleIcon color={theme.dragHandleColor} />
       </div>
 
-      <div className="relative flex-1">
-        <div className={`flex items-center px-2.5 py-2 border rounded-xl ${theme.inputBackground} ${theme.inputBorder}`}>
-          <span className="text-sm text-neutral-400 font-medium">{field.placeholder}</span>
-          <div className="ml-auto flex items-center gap-1">
-            <div className="flex flex-col gap-0.5">
-              <div className="w-2.5 h-px bg-neutral-400" />
-              <div className="w-2.5 h-px bg-neutral-400" />
-            </div>
+      <div className={`flex items-center px-2.5 py-2 border rounded-xl ${theme.inputBackground} ${theme.inputBorder}`}>
+        <span className="text-sm text-neutral-400 font-medium">{field.placeholder}</span>
+        <div className="ml-auto flex items-center gap-1">
+          <div className="flex flex-col gap-0.5">
+            <div className="w-2.5 h-px bg-neutral-400" />
+            <div className="w-2.5 h-px bg-neutral-400" />
           </div>
         </div>
-        {field.required && (
-          <div className={`absolute -top-1.5 -right-1.5 w-2.5 h-2.5 rounded-full flex items-center justify-center ${theme.requiredBadgeBackground}`}>
-            <span className={`text-[10px] font-medium ${theme.requiredBadgeTextColor}`}>*</span>
-          </div>
-        )}
       </div>
+      {field.required && (
+        <div className={`absolute -top-1.5 -right-1.5 w-2.5 h-2.5 rounded-full flex items-center justify-center ${theme.requiredBadgeBackground}`}>
+          <span className={`text-[10px] font-medium ${theme.requiredBadgeTextColor}`}>*</span>
+        </div>
+      )}
     </div>
   );
 }
