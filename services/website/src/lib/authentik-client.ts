@@ -37,6 +37,26 @@ function getAuthentikBaseUrl(): string {
   return match ? match[1] : 'http://localhost:9000';
 }
 
+// Timeout for individual fetch requests (10 seconds)
+const FETCH_TIMEOUT_MS = 10000;
+
+/**
+ * Fetch with timeout using AbortController
+ */
+function fetchWithTimeout(
+  url: string,
+  options: RequestInit = {},
+  timeoutMs: number = FETCH_TIMEOUT_MS
+): Promise<Response> {
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
+
+  return fetch(url, {
+    ...options,
+    signal: controller.signal,
+  }).finally(() => clearTimeout(timeoutId));
+}
+
 const AUTHENTIK_BASE_URL = getAuthentikBaseUrl();
 const AUTH_FLOW_SLUG = process.env.AUTH_AUTHENTIK_FLOW_SLUG || 'default-authentication-flow';
 
@@ -67,7 +87,7 @@ export async function authenticateUser(
     let cookies: string[] = [];
 
     // Step 1: Initiate the authentication flow
-    const initResponse = await fetch(
+    const initResponse = await fetchWithTimeout(
       `${AUTHENTIK_BASE_URL}/api/v3/flows/executor/${AUTH_FLOW_SLUG}/`,
       {
         method: 'GET',
@@ -90,7 +110,7 @@ export async function authenticateUser(
 
     // Step 2: Handle identification stage (submit username/email)
     if (initData.component === 'ak-stage-identification') {
-      const identResponse = await fetch(
+      const identResponse = await fetchWithTimeout(
         `${AUTHENTIK_BASE_URL}/api/v3/flows/executor/${AUTH_FLOW_SLUG}/`,
         {
           method: 'POST',
@@ -123,7 +143,7 @@ export async function authenticateUser(
 
       // Step 3: Handle password stage
       if (identData.component === 'ak-stage-password') {
-        const passwordResponse = await fetch(
+        const passwordResponse = await fetchWithTimeout(
           `${AUTHENTIK_BASE_URL}/api/v3/flows/executor/${AUTH_FLOW_SLUG}/`,
           {
             method: 'POST',
@@ -182,6 +202,11 @@ export async function authenticateUser(
 
     return { success: false, error: 'Authentication failed' };
   } catch (error) {
+    // Check for timeout/abort errors
+    if (error instanceof Error && error.name === 'AbortError') {
+      console.error('Authentication timeout - Authentik is not responding');
+      return { success: false, error: 'Authentication service timeout' };
+    }
     console.error('Authentication error:', error);
     return { success: false, error: 'Authentication failed' };
   }
@@ -197,7 +222,7 @@ async function getUserByEmail(email: string): Promise<AuthentikUser | null> {
   }
 
   try {
-    const response = await fetch(
+    const response = await fetchWithTimeout(
       `${AUTHENTIK_BASE_URL}/api/v3/core/users/?search=${encodeURIComponent(email)}`,
       {
         headers: {
