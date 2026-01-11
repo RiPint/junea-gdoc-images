@@ -232,14 +232,7 @@ export function GuestTable() {
         {/* Toolbar */}
         <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-[#F6F2E9] p-2">
           <div className="flex flex-wrap items-center gap-2">
-            <button 
-              type="button" 
-              className="flex h-7 w-7 items-center justify-center rounded-2xl hover:bg-white/80 text-black transition-colors"
-              title="Add"
-            >
-              <span className="material-symbols-outlined text-[16px]">add</span>
-            </button>
-            <button 
+            <button
               ref={filterButtonRef}
               type="button"
               className={`flex h-7 w-7 items-center justify-center rounded-2xl transition-colors relative ${showFilterModal || activeFilterCount > 0 ? 'bg-black text-white' : 'hover:bg-white/80 text-black'}`}
@@ -250,13 +243,6 @@ export function GuestTable() {
               {activeFilterCount > 0 && !showFilterModal && (
                 <div className="absolute -top-1 -right-1 h-3 w-3 rounded-full bg-[#CA390C] border border-white" />
               )}
-            </button>
-            <button 
-              type="button" 
-              className="flex h-7 w-7 items-center justify-center rounded-2xl hover:bg-white/80 text-black transition-colors"
-              title="Sort"
-            >
-              <span className="material-symbols-outlined text-[16px]">swap_vert</span>
             </button>
           </div>
           
