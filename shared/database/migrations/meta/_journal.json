@@ -50,6 +50,20 @@
       "when": 1768140186118,
       "tag": "0006_add-rsvp-responses",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1768521283700,
+      "tag": "0007_add-wedding-sites",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1768523929644,
+      "tag": "0008_add-wedding-site-theme-coverimage",
+      "breakpoints": true
     }
   ]
 }

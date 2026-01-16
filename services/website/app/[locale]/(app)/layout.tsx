@@ -1,9 +1,32 @@
 import type { ReactNode } from "react";
+import Script from 'next/script';
 import { SessionProvider } from 'next-auth/react';
 import { PostHogIdentifier } from '../../providers/posthog-provider';
 import { ThemeProvider } from '@/components/theme-provider/theme-provider';
 import { QueryProvider } from '@/providers/query-provider';
 import { AppSidebarLayout } from "@/components/layout/app-sidebar-layout";
+
+const themeInitScript = `
+(function() {
+  try {
+    var resolved = document.cookie.match(/theme-resolved=([^;]+)/);
+    var preference = document.cookie.match(/theme-preference=([^;]+)/);
+    preference = preference ? preference[1] : 'system';
+    var theme = resolved ? resolved[1] : null;
+    if (!theme || (theme !== 'light' && theme !== 'dark')) {
+      if (preference === 'system') {
+        theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      } else {
+        theme = preference;
+      }
+    }
+    var doc = document.documentElement;
+    doc.classList.remove('light', 'dark');
+    doc.classList.add(theme);
+    doc.style.backgroundColor = theme === 'dark' ? 'rgb(2 6 23)' : 'rgb(248 250 252)';
+  } catch (e) {}
+})();
+`;
 
 export default function AppLayout({
   children,
@@ -12,33 +35,9 @@ export default function AppLayout({
 }) {
   return (
     <>
-      <head>
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `
-              (function() {
-                try {
-                  var resolved = document.cookie.match(/theme-resolved=([^;]+)/);
-                  var preference = document.cookie.match(/theme-preference=([^;]+)/);
-                  preference = preference ? preference[1] : 'system';
-                  var theme = resolved ? resolved[1] : null;
-                  if (!theme || (theme !== 'light' && theme !== 'dark')) {
-                    if (preference === 'system') {
-                      theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-                    } else {
-                      theme = preference;
-                    }
-                  }
-                  var doc = document.documentElement;
-                  doc.classList.remove('light', 'dark');
-                  doc.classList.add(theme);
-                  doc.style.backgroundColor = theme === 'dark' ? 'rgb(2 6 23)' : 'rgb(248 250 252)';
-                } catch (e) {}
-              })();
-            `,
-          }}
-        />
-      </head>
+      <Script id="theme-init" strategy="beforeInteractive">
+        {themeInitScript}
+      </Script>
       <SessionProvider>
         <QueryProvider>
           <ThemeProvider>

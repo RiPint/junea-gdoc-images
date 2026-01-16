@@ -7,6 +7,7 @@ import { rsvpHistory } from "./rsvp-history";
 import { pots } from "./pots";
 import { budgetItems } from "./budget-items";
 import { rsvpFormConfigs } from "./rsvp-form-configs";
+import { weddingSites } from "./wedding-sites";
 
 export const weddings = pgTable("weddings", {
   id: serial("id").primaryKey(),
@@ -27,6 +28,10 @@ export const weddingsRelations = relations(weddings, ({ one, many }) => ({
   rsvpFormConfig: one(rsvpFormConfigs, {
     fields: [weddings.id],
     references: [rsvpFormConfigs.weddingId],
+  }),
+  weddingSite: one(weddingSites, {
+    fields: [weddings.id],
+    references: [weddingSites.weddingId],
   }),
   categories: many(categories),
   menus: many(menus),

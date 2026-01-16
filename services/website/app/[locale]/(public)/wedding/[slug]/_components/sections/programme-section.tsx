@@ -1,0 +1,131 @@
+import type { ThemeConfig } from '@/lib/wedding-site-themes';
+import type { WeddingSiteStructure } from '@junea/database';
+
+type ProgrammeSectionProps = {
+  config: WeddingSiteStructure['programme'];
+  theme: ThemeConfig;
+};
+
+export function ProgrammeSection({ config, theme }: ProgrammeSectionProps) {
+  const events = config.events || [];
+  const isLastEvent = (index: number) => index === events.length - 1;
+
+  return (
+    <section
+      id="programme"
+      className="w-full px-16 py-28 flex flex-col items-center gap-20"
+      style={{ backgroundColor: theme.colors.secondary }}
+    >
+      <div className="w-full max-w-[1280px] flex gap-20">
+        {/* Left Column - Title */}
+        <div className="w-[600px] flex flex-col gap-8 shrink-0">
+          <div className="flex flex-col gap-4">
+            <span
+              className="text-base font-medium uppercase"
+              style={{ 
+                fontFamily: theme.fonts.tagline,
+                color: theme.colors.primary,
+              }}
+            >
+              {config.tagline}
+            </span>
+            <h2
+              className="text-5xl leading-[120%] tracking-tight"
+              style={{ 
+                fontFamily: theme.fonts.heading,
+                color: theme.colors.primary,
+                letterSpacing: '-0.03em',
+              }}
+            >
+              {config.title}
+            </h2>
+          </div>
+
+          <button
+            className="w-fit px-6 py-3 text-base uppercase tracking-tight transition-opacity hover:opacity-90"
+            style={{ 
+              fontFamily: theme.fonts.heading,
+              backgroundColor: 'transparent',
+              color: theme.colors.primary,
+              border: `1px solid ${theme.colors.primary}`,
+            }}
+          >
+            {config.buttonText}
+          </button>
+        </div>
+
+        {/* Right Column - Timeline */}
+        <div className="flex-1 flex flex-col gap-4">
+          {events.map((event, index) => (
+            <TimelineItem
+              key={index}
+              time={event.time}
+              title={event.title}
+              description={event.description}
+              theme={theme}
+              showDivider={!isLastEvent(index)}
+            />
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+type TimelineItemProps = {
+  time: string;
+  title: string;
+  description: string;
+  theme: ThemeConfig;
+  showDivider: boolean;
+};
+
+function TimelineItem({ time, title, description, theme, showDivider }: TimelineItemProps) {
+  return (
+    <div className="flex gap-10">
+      {/* Time Column */}
+      <div className="w-[88px] flex flex-col items-center gap-4">
+        <span
+          className="text-3xl leading-[140%] text-center"
+          style={{ 
+            fontFamily: theme.fonts.heading,
+            color: theme.colors.primary,
+          }}
+        >
+          {time}
+        </span>
+        {showDivider && (
+          <div 
+            className="w-0.5 h-[100px]"
+            style={{ backgroundColor: theme.colors.primary }}
+          />
+        )}
+      </div>
+
+      {/* Content Column */}
+      <div className="flex-1 flex flex-col gap-4">
+        <h3
+          className="text-3xl leading-[140%]"
+          style={{ 
+            fontFamily: theme.fonts.heading,
+            color: theme.colors.primary,
+          }}
+        >
+          {title}
+        </h3>
+        {description && (
+          <p
+            className="text-base leading-[150%] uppercase tracking-tight"
+            style={{ 
+              fontFamily: theme.fonts.body,
+              color: theme.colors.primary,
+              letterSpacing: '-0.03em',
+            }}
+          >
+            {description}
+          </p>
+        )}
+      </div>
+    </div>
+  );
+}

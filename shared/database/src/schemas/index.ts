@@ -9,4 +9,5 @@ export * from "./budget-items";
 export * from "./payments";
 export * from "./rsvp-form-configs";
 export * from "./rsvp-responses";
+export * from "./wedding-sites";
 

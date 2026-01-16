@@ -24,6 +24,8 @@
     "@dnd-kit/utilities": "^3.2.2",
     "@junea/database": "workspace:*",
     "@tanstack/react-query": "^5.90.16",
+    "@types/leaflet": "^1.9.21",
+    "leaflet": "^1.9.4",
     "material-symbols": "^0.40.0",
     "next": "^16.0.0",
     "next-auth": "beta",

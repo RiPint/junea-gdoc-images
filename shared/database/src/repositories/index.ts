@@ -8,6 +8,7 @@ import * as budgetItemsRepository from "./budget-items";
 import * as paymentsRepository from "./payments";
 import * as rsvpFormConfigsRepository from "./rsvp-form-configs";
 import * as rsvpResponsesRepository from "./rsvp-responses";
+import * as weddingSitesRepository from "./wedding-sites";
 
 export * from "./weddings";
 export * from "./pots";
@@ -19,6 +20,7 @@ export * from "./budget-items";
 export * from "./payments";
 export * from "./rsvp-form-configs";
 export * from "./rsvp-responses";
+export * from "./wedding-sites";
 
 export const repositories = {
   ...weddingsRepository,
@@ -31,5 +33,6 @@ export const repositories = {
   ...paymentsRepository,
   ...rsvpFormConfigsRepository,
   ...rsvpResponsesRepository,
+  ...weddingSitesRepository,
 } as const;
 

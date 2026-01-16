@@ -4,6 +4,7 @@ import { potQueries } from './queries-pots'
 import { rsvpQueries } from './queries-rsvp'
 import { menuQueries } from './queries-menus'
 import { categoryQueries } from './queries-categories'
+import { weddingSiteQueries } from './queries-wedding-sites'
 
 // Re-export all types
 export type {
@@ -51,6 +52,15 @@ export type {
   UpdateCategoryRequest,
 } from './queries-categories'
 
+export type {
+  WeddingSite,
+  NewWeddingSite,
+  WeddingSiteStructure,
+  WeddingSiteTheme,
+  CreateWeddingSiteRequest,
+  UpdateWeddingSiteRequest,
+} from './queries-wedding-sites'
+
 // Unified queries object
 export const queries = {
   wedding: weddingQueries,
@@ -59,5 +69,6 @@ export const queries = {
   rsvp: rsvpQueries,
   menu: menuQueries,
   category: categoryQueries,
+  weddingSite: weddingSiteQueries,
 }
 
