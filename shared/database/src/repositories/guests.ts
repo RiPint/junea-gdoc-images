@@ -105,4 +105,3 @@ export const softDeleteGuest = async (db: Database, id: number) => {
 
   return guest;
 };
-

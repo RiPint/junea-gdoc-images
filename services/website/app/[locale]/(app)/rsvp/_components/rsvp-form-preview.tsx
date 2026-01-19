@@ -25,6 +25,7 @@ import { AddQuestionModal } from './add-question-modal';
 type RsvpFormPreviewProps = {
   config: FormConfig;
   onConfigChange: (config: FormConfig) => void;
+  onQuestionChange?: (config: FormConfig) => void; // Immediate save for question add/edit/delete
 };
 
 function DragHandleIcon({ color }: { color: string }) {
@@ -275,11 +276,14 @@ function SortableQuestion(props: SortableQuestionProps) {
   );
 }
 
-export function RsvpFormPreview({ config, onConfigChange }: RsvpFormPreviewProps) {
+export function RsvpFormPreview({ config, onConfigChange, onQuestionChange }: RsvpFormPreviewProps) {
   const theme = getTheme(config.theme);
   const [showAddQuestionModal, setShowAddQuestionModal] = useState(false);
   const [editingQuestion, setEditingQuestion] = useState<Question | null>(null);
   const headingFontClass = theme.headingFont;
+  
+  // Use onQuestionChange for question operations (immediate save), fallback to onConfigChange
+  const handleQuestionUpdate = onQuestionChange || onConfigChange;
 
   const questionSensors = useSensors(
     useSensor(PointerSensor),
@@ -318,7 +322,8 @@ export function RsvpFormPreview({ config, onConfigChange }: RsvpFormPreviewProps
         options: f.options,
       })),
     };
-    onConfigChange({ ...config, questions: [...config.questions, newQuestion] });
+    // Use handleQuestionUpdate for immediate save
+    handleQuestionUpdate({ ...config, questions: [...config.questions, newQuestion] });
     setShowAddQuestionModal(false);
   }
 
@@ -342,13 +347,15 @@ export function RsvpFormPreview({ config, onConfigChange }: RsvpFormPreviewProps
       return q;
     });
 
-    onConfigChange({ ...config, questions: updatedQuestions });
+    // Use handleQuestionUpdate for immediate save
+    handleQuestionUpdate({ ...config, questions: updatedQuestions });
     setEditingQuestion(null);
   }
 
   function handleDeleteQuestion(questionId: string) {
     const updatedQuestions = config.questions.filter((q) => q.id !== questionId);
-    onConfigChange({ ...config, questions: updatedQuestions });
+    // Use handleQuestionUpdate for immediate save
+    handleQuestionUpdate({ ...config, questions: updatedQuestions });
   }
 
   return (

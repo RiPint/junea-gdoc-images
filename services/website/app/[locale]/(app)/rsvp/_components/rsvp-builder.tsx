@@ -1,12 +1,15 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { useState, useEffect, useCallback, useRef } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { RsvpFormPreview } from './rsvp-form-preview';
 import { RsvpCustomizePanel } from './rsvp-customize-panel';
 import { RsvpShareView } from './rsvp-share-view';
+import { RsvpResponsesView } from './rsvp-responses-view';
 import { FormConfig, createDefaultQuestions, Question } from './rsvp-types';
 import { getRsvpFormConfig, saveRsvpFormConfig, getWeddingShareToken } from '@actions/rsvp-form';
+
+type TabType = 'customize' | 'preview' | 'responses';
 
 function createDefaultConfig(): FormConfig {
   return {
@@ -20,13 +23,12 @@ function createDefaultConfig(): FormConfig {
 
 export function RsvpBuilder() {
   const t = useTranslations('rsvp');
-  const [activeTab, setActiveTab] = useState<'customize' | 'preview'>('customize');
+  const [activeTab, setActiveTab] = useState<TabType>('customize');
   const [showPanel, setShowPanel] = useState(true);
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
-  const [formConfig, setFormConfig] = useState<FormConfig>(createDefaultConfig());
+  const [formConfig, setFormConfig] = useState<FormConfig | null>(null);
   const [weddingToken, setWeddingToken] = useState<string | null>(null);
-  const isInitialLoad = useRef(true);
 
   useEffect(() => {
     async function loadConfig() {
@@ -43,27 +45,31 @@ export function RsvpBuilder() {
             subtitle: savedConfig.subtitle,
             questions: savedConfig.questions as Question[],
           });
+        } else {
+          setFormConfig(createDefaultConfig());
         }
         setWeddingToken(token);
       } catch (error) {
         console.error('Failed to load RSVP config:', error);
+        setFormConfig(createDefaultConfig());
       } finally {
         setIsLoading(false);
-        isInitialLoad.current = false;
       }
     }
     loadConfig();
   }, []);
 
-  const saveConfig = useCallback(async (config: FormConfig) => {
+  // ANY change = immediate save
+  const handleConfigChange = useCallback(async (newConfig: FormConfig) => {
+    setFormConfig(newConfig);
     setIsSaving(true);
     try {
       await saveRsvpFormConfig({
-        theme: config.theme,
-        coverImage: config.coverImage,
-        title: config.title,
-        subtitle: config.subtitle,
-        questions: config.questions,
+        theme: newConfig.theme,
+        coverImage: newConfig.coverImage,
+        title: newConfig.title,
+        subtitle: newConfig.subtitle,
+        questions: newConfig.questions,
       });
     } catch (error) {
       console.error('Failed to save RSVP config:', error);
@@ -72,19 +78,11 @@ export function RsvpBuilder() {
     }
   }, []);
 
-  useEffect(() => {
-    if (isLoading || isInitialLoad.current) return;
+  const isCustomizeTab = activeTab === 'customize';
+  const isPreviewTab = activeTab === 'preview';
+  const isResponsesTab = activeTab === 'responses';
 
-    const timeoutId = setTimeout(() => {
-      saveConfig(formConfig);
-    }, 1000);
-
-    return () => clearTimeout(timeoutId);
-  }, [formConfig, isLoading, saveConfig]);
-
-  const isCustomizeMode = activeTab === 'customize';
-
-  if (isLoading) {
+  if (isLoading || !formConfig) {
     return (
       <div className="flex flex-col flex-1 px-8 pt-6 items-center justify-center">
         <div className="h-6 w-6 animate-spin rounded-full border-2 border-neutral-300 border-t-neutral-600" />
@@ -115,49 +113,49 @@ export function RsvpBuilder() {
 
         {/* Tab Switcher */}
         <div className="flex items-center gap-5">
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-1">
             <button
               onClick={() => setActiveTab('customize')}
-              className={`px-2 py-0.5 text-sm font-medium rounded-lg transition-colors ${
-                isCustomizeMode
+              className={`px-3 py-1 text-sm font-medium rounded-lg transition-colors ${
+                isCustomizeTab
                   ? 'bg-[#EBE6DB] text-neutral-900'
-                  : 'bg-[#F6F2E9] text-neutral-900'
+                  : 'bg-[#F6F2E9] text-neutral-900 hover:bg-[#EBE6DB]/50'
               }`}
             >
               {t('builder.tabs.customize')}
             </button>
             <button
               onClick={() => setActiveTab('preview')}
-              className={`px-2 py-0.5 text-sm font-medium rounded-lg transition-colors ${
-                !isCustomizeMode
+              className={`px-3 py-1 text-sm font-medium rounded-lg transition-colors ${
+                isPreviewTab
                   ? 'bg-[#EBE6DB] text-neutral-900'
-                  : 'bg-[#F6F2E9] text-neutral-900'
+                  : 'bg-[#F6F2E9] text-neutral-900 hover:bg-[#EBE6DB]/50'
               }`}
             >
               {t('builder.tabs.preview')}
             </button>
-            {/* Toggle - switches between modes */}
             <button
-              onClick={() => setActiveTab(isCustomizeMode ? 'preview' : 'customize')}
-              className="relative w-9 h-5.5 rounded-full border border-neutral-900 transition-colors"
-              title={isCustomizeMode ? t('builder.tabs.preview') : t('builder.tabs.customize')}
+              onClick={() => setActiveTab('responses')}
+              className={`px-3 py-1 text-sm font-medium rounded-lg transition-colors ${
+                isResponsesTab
+                  ? 'bg-[#EBE6DB] text-neutral-900'
+                  : 'bg-[#F6F2E9] text-neutral-900 hover:bg-[#EBE6DB]/50'
+              }`}
             >
-              <span
-                className={`absolute top-0.5 w-4 h-4 rounded-full bg-neutral-900 transition-all ${
-                  !isCustomizeMode ? 'right-0.5' : 'left-0.5'
-                }`}
-              />
+              {t('builder.tabs.responses')}
             </button>
           </div>
 
-          {/* Panel toggle button */}
-          <button 
-            onClick={() => setShowPanel(!showPanel)}
-            className={`px-1.5 pt-1.5 rounded-lg transition-colors ${showPanel ? 'bg-[#EBE6DB]' : 'hover:bg-cream-100'}`}
-            title={showPanel ? t('builder.panel.hide') : t('builder.panel.show')}
-          >
-            <span className="material-symbols-outlined text-neutral-900">tune</span>
-          </button>
+          {/* Panel toggle button - only show on customize tab */}
+          {isCustomizeTab && (
+            <button 
+              onClick={() => setShowPanel(!showPanel)}
+              className={`px-1.5 pt-1.5 rounded-lg transition-colors ${showPanel ? 'bg-[#EBE6DB]' : 'hover:bg-cream-100'}`}
+              title={showPanel ? t('builder.panel.hide') : t('builder.panel.show')}
+            >
+              <span className="material-symbols-outlined text-neutral-900">tune</span>
+            </button>
+          )}
         </div>
       </div>
 
@@ -166,27 +164,34 @@ export function RsvpBuilder() {
 
       {/* Main Content */}
       <div className="flex flex-1 gap-0 overflow-hidden">
-        {isCustomizeMode ? (
+        {isCustomizeTab && (
           <>
             {/* Form Preview - Customize Mode */}
             <div className="flex-1 overflow-y-auto">
-              <RsvpFormPreview config={formConfig} onConfigChange={setFormConfig} />
+              <RsvpFormPreview 
+                config={formConfig} 
+                onConfigChange={handleConfigChange}
+                onQuestionChange={handleConfigChange}
+              />
             </div>
 
             {/* Customize Panel */}
             {showPanel && (
               <RsvpCustomizePanel
                 config={formConfig}
-                onConfigChange={setFormConfig}
+                onConfigChange={handleConfigChange}
                 onClose={() => setShowPanel(false)}
               />
             )}
           </>
-        ) : (
-          <>
-            {/* Share View - Preview/Aperçu Mode */}
-            <RsvpShareView showPanel={showPanel} weddingToken={weddingToken} />
-          </>
+        )}
+
+        {isPreviewTab && (
+          <RsvpShareView showPanel={showPanel} weddingToken={weddingToken} />
+        )}
+
+        {isResponsesTab && (
+          <RsvpResponsesView showPanel={showPanel} />
         )}
       </div>
     </div>

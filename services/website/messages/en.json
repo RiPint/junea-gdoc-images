@@ -141,7 +141,8 @@
       "saving": "Saving...",
       "tabs": {
         "customize": "Customize",
-        "preview": "Preview"
+        "preview": "Preview",
+        "responses": "Responses"
       },
       "form": {
         "coordinates": "Your details",
@@ -167,8 +168,23 @@
         "cover_placeholder": "Click to choose an image or drag it here",
         "cover_help": "Choose a photo of you, or a visual of your wedding invitation to personalize your RSVP.",
         "show": "Show panel",
-        "hide": "Hide panel"
+        "hide": "Hide panel",
+        "save": "Save",
+        "saving": "Saving..."
       }
+    },
+    "responses": {
+      "title": "Received responses",
+      "empty": "No responses yet",
+      "empty_description": "Your guests' responses will appear here once they fill out the form.",
+      "loading": "Loading responses...",
+      "table": {
+        "guest": "Guest",
+        "email": "Email",
+        "submitted_at": "Submitted",
+        "answers": "Answers"
+      },
+      "count": "{count} response(s)"
     },
     "share": {
       "title": "Share the form",
