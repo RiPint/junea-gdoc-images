@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useTranslations } from 'next-intl';
 import type { WeddingSite, WeddingSiteStructure, TimelineEvent, FaqItem, AccommodationCard } from '@junea/database';
 import { getDefaultStructure } from '@/lib/wedding-site-themes';
@@ -9,9 +9,7 @@ type WeddingSiteFormProps = {
   initialData: WeddingSite | null | undefined;
   siteExists: boolean;
   onSubmit: (data: { slug: string; structure: WeddingSiteStructure }) => void;
-  isSaving: boolean;
-  isLoading: boolean;
-  isPreviewEnabled: boolean;
+  onChangeDetected?: (hasChanges: boolean) => void;
 };
 
 function getInitialStructure(site: WeddingSite | null | undefined): WeddingSiteStructure {
@@ -51,14 +49,46 @@ export function WeddingSiteForm({
   initialData, 
   siteExists, 
   onSubmit, 
-  isSaving, 
-  isLoading,
-  isPreviewEnabled,
+  onChangeDetected,
 }: WeddingSiteFormProps) {
   const t = useTranslations('wedding_site');
   const [slug, setSlug] = useState(initialData?.slug ?? '');
   const [structure, setStructure] = useState<WeddingSiteStructure>(() => getInitialStructure(initialData));
   const [expandedSection, setExpandedSection] = useState<string | null>('header');
+  
+  // Store initial values for change detection - track updatedAt to detect server refreshes
+  const lastSyncedAtRef = useRef(initialData?.updatedAt?.toString() ?? '');
+  const initialSlugRef = useRef(initialData?.slug ?? '');
+  const initialStructureRef = useRef<WeddingSiteStructure>(getInitialStructure(initialData));
+
+  // Sync refs when server data changes (after save or refetch)
+  useEffect(() => {
+    const serverUpdatedAt = initialData?.updatedAt?.toString() ?? '';
+    
+    if (serverUpdatedAt !== lastSyncedAtRef.current) {
+      // Server data changed - update our baseline for comparison
+      const newSlug = initialData?.slug ?? '';
+      const newStructure = getInitialStructure(initialData);
+      
+      initialSlugRef.current = newSlug;
+      initialStructureRef.current = newStructure;
+      lastSyncedAtRef.current = serverUpdatedAt;
+      
+      // Also sync form state with server state
+      setSlug(newSlug);
+      setStructure(newStructure);
+    }
+  }, [initialData]);
+
+  // Detect changes and notify parent
+  useEffect(() => {
+    if (!onChangeDetected) return;
+    
+    const slugChanged = slug !== initialSlugRef.current;
+    const structureChanged = JSON.stringify(structure) !== JSON.stringify(initialStructureRef.current);
+    
+    onChangeDetected(slugChanged || structureChanged);
+  }, [slug, structure, onChangeDetected]);
 
   function updateStructure<K extends keyof WeddingSiteStructure>(
     section: K, 
@@ -95,9 +125,8 @@ export function WeddingSiteForm({
           value={slug}
           onChange={(e) => setSlug(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, ''))}
           placeholder="my-wedding"
-          disabled={siteExists}
-          required={!siteExists}
-          className="px-2.5 py-2 text-[12px] leading-[150%] tracking-[-0.02em] text-neutral-800 bg-white/60 border border-[#E5DFD1] rounded-[12px] placeholder:text-neutral-400 focus:outline-none focus:border-neutral-400 disabled:bg-cream-50 disabled:cursor-not-allowed"
+          required
+          className="px-2.5 py-2 text-[12px] leading-[150%] tracking-[-0.02em] text-neutral-800 bg-white/60 border border-[#E5DFD1] rounded-[12px] placeholder:text-neutral-400 focus:outline-none focus:border-neutral-400"
         />
         {siteExists && (
           <span className="text-[10px] text-neutral-400 mt-1">/wedding/{slug}</span>
@@ -284,17 +313,6 @@ export function WeddingSiteForm({
           onChange={(items) => updateStructure('faq', { items })}
         />
       </ExpandableSection>
-
-      {/* Submit button when preview is hidden */}
-      {!isPreviewEnabled && (
-        <button
-          type="submit"
-          disabled={isSaving || isLoading}
-          className="mt-4 px-4 py-2 text-[14px] font-medium rounded-[8px] bg-neutral-800 text-cream-50 hover:bg-neutral-700 disabled:opacity-50 disabled:cursor-not-allowed"
-        >
-          {isSaving ? 'Saving...' : siteExists ? 'Save' : 'Create'}
-        </button>
-      )}
     </form>
   );
 }

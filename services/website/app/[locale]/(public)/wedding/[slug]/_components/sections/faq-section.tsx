@@ -15,14 +15,14 @@ export function FaqSection({ config, theme }: FaqSectionProps) {
   return (
     <section
       id="faq"
-      className="w-full px-16 py-28 flex flex-col items-center gap-20"
+      className="w-full px-5 md:px-16 py-16 md:py-28 flex flex-col items-center gap-8 md:gap-20"
       style={{ backgroundColor: theme.colors.background }}
     >
-      <div className="w-full max-w-[1280px] flex gap-20">
+      <div className="w-full max-w-[1280px] flex flex-col lg:flex-row gap-8 lg:gap-20">
         {/* Left Column - Title */}
-        <div className="w-[500px] shrink-0 flex flex-col gap-4">
+        <div className="w-full lg:w-[500px] shrink-0 flex flex-col gap-4">
           <span
-            className="text-base font-medium uppercase"
+            className="text-sm md:text-base font-medium uppercase"
             style={{ 
               fontFamily: theme.fonts.tagline,
               color: theme.colors.text,
@@ -31,7 +31,7 @@ export function FaqSection({ config, theme }: FaqSectionProps) {
             {config.tagline}
           </span>
           <h2
-            className="text-5xl leading-[120%] tracking-tight"
+            className="text-3xl md:text-4xl lg:text-5xl leading-[120%]"
             style={{ 
               fontFamily: theme.fonts.heading,
               color: theme.colors.text,
@@ -42,7 +42,7 @@ export function FaqSection({ config, theme }: FaqSectionProps) {
           </h2>
           {config.description && (
             <p
-              className="text-base leading-[150%] uppercase tracking-tight"
+              className="text-sm md:text-base leading-[150%] uppercase"
               style={{ 
                 fontFamily: theme.fonts.body,
                 color: theme.colors.text,
@@ -86,11 +86,11 @@ function FaqAccordionItem({ item, theme }: FaqAccordionItemProps) {
       <button
         type="button"
         onClick={() => setIsOpen(!isOpen)}
-        className="w-full flex items-center justify-between py-5 border-t"
+        className="w-full flex items-center justify-between py-4 md:py-5 border-t gap-4"
         style={{ borderColor: theme.colors.text }}
       >
         <h3
-          className="text-3xl leading-[130%] text-left"
+          className="text-xl md:text-2xl lg:text-3xl leading-[130%] text-left"
           style={{ 
             fontFamily: theme.fonts.heading,
             color: theme.colors.text,
@@ -99,7 +99,7 @@ function FaqAccordionItem({ item, theme }: FaqAccordionItemProps) {
           {item.question}
         </h3>
         <span 
-          className="material-symbols-outlined text-3xl transition-transform"
+          className="material-symbols-outlined text-2xl md:text-3xl transition-transform shrink-0"
           style={{ 
             color: theme.colors.text,
             transform: isOpen ? 'rotate(180deg)' : 'rotate(0deg)',
@@ -111,9 +111,9 @@ function FaqAccordionItem({ item, theme }: FaqAccordionItemProps) {
 
       {/* Answer */}
       {isOpen && (
-        <div className="pb-6">
+        <div className="pb-4 md:pb-6">
           <p
-            className="text-base leading-[150%] uppercase tracking-tight"
+            className="text-sm md:text-base leading-[150%] uppercase"
             style={{ 
               fontFamily: theme.fonts.body,
               color: theme.colors.text,

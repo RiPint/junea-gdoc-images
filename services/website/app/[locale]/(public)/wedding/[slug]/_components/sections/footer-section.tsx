@@ -9,10 +9,10 @@ type FooterSectionProps = {
 export function FooterSection({ config, theme }: FooterSectionProps) {
   return (
     <footer
-      className="w-full px-16 py-20 flex flex-col items-center gap-20"
+      className="w-full px-5 md:px-16 py-12 md:py-20 flex flex-col items-center gap-8 md:gap-20"
       style={{ backgroundColor: theme.colors.background }}
     >
-      <div className="w-full max-w-[1280px] flex flex-col items-center gap-8">
+      <div className="w-full max-w-[1280px] flex flex-col items-center gap-6 md:gap-8">
         {/* Divider */}
         <div 
           className="w-full h-px"
@@ -20,11 +20,10 @@ export function FooterSection({ config, theme }: FooterSectionProps) {
         />
 
         {/* Credits */}
-        <div className="flex items-center gap-6">
+        <div className="flex items-center gap-4 md:gap-6">
           {/* Junea Logo */}
           <svg 
-            width="21" 
-            height="29" 
+            className="w-4 h-6 md:w-[21px] md:h-[29px]"
             viewBox="0 0 21 29" 
             fill="none" 
             xmlns="http://www.w3.org/2000/svg"
@@ -36,7 +35,7 @@ export function FooterSection({ config, theme }: FooterSectionProps) {
           </svg>
           
           <span
-            className="text-2xl leading-[150%]"
+            className="text-lg md:text-2xl leading-[150%]"
             style={{ 
               fontFamily: theme.fonts.heading,
               color: theme.colors.text,

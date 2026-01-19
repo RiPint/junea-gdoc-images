@@ -13,15 +13,15 @@ export function ProgrammeSection({ config, theme }: ProgrammeSectionProps) {
   return (
     <section
       id="programme"
-      className="w-full px-16 py-28 flex flex-col items-center gap-20"
+      className="w-full px-5 md:px-16 py-16 md:py-28 flex flex-col items-center gap-8 md:gap-20"
       style={{ backgroundColor: theme.colors.secondary }}
     >
-      <div className="w-full max-w-[1280px] flex gap-20">
+      <div className="w-full max-w-[1280px] flex flex-col lg:flex-row gap-8 lg:gap-20">
         {/* Left Column - Title */}
-        <div className="w-[600px] flex flex-col gap-8 shrink-0">
+        <div className="w-full lg:w-[600px] flex flex-col gap-6 lg:gap-8 shrink-0">
           <div className="flex flex-col gap-4">
             <span
-              className="text-base font-medium uppercase"
+              className="text-sm md:text-base font-medium uppercase"
               style={{ 
                 fontFamily: theme.fonts.tagline,
                 color: theme.colors.primary,
@@ -30,7 +30,7 @@ export function ProgrammeSection({ config, theme }: ProgrammeSectionProps) {
               {config.tagline}
             </span>
             <h2
-              className="text-5xl leading-[120%] tracking-tight"
+              className="text-3xl md:text-4xl lg:text-5xl leading-[120%]"
               style={{ 
                 fontFamily: theme.fonts.heading,
                 color: theme.colors.primary,
@@ -42,9 +42,10 @@ export function ProgrammeSection({ config, theme }: ProgrammeSectionProps) {
           </div>
 
           <button
-            className="w-fit px-6 py-3 text-base uppercase tracking-tight transition-opacity hover:opacity-90"
+            className="w-fit px-6 py-3 text-sm md:text-base transition-opacity hover:opacity-90"
             style={{ 
               fontFamily: theme.fonts.heading,
+              fontStyle: 'italic',
               backgroundColor: 'transparent',
               color: theme.colors.primary,
               border: `1px solid ${theme.colors.primary}`,
@@ -82,11 +83,11 @@ type TimelineItemProps = {
 
 function TimelineItem({ time, title, description, theme, showDivider }: TimelineItemProps) {
   return (
-    <div className="flex gap-10">
+    <div className="flex gap-6 md:gap-10">
       {/* Time Column */}
-      <div className="w-[88px] flex flex-col items-center gap-4">
+      <div className="w-[60px] md:w-[88px] flex flex-col items-center gap-4">
         <span
-          className="text-3xl leading-[140%] text-center"
+          className="text-xl md:text-3xl leading-[140%] text-center"
           style={{ 
             fontFamily: theme.fonts.heading,
             color: theme.colors.primary,
@@ -96,16 +97,16 @@ function TimelineItem({ time, title, description, theme, showDivider }: Timeline
         </span>
         {showDivider && (
           <div 
-            className="w-0.5 h-[100px]"
+            className="w-0.5 h-[60px] md:h-[100px]"
             style={{ backgroundColor: theme.colors.primary }}
           />
         )}
       </div>
 
       {/* Content Column */}
-      <div className="flex-1 flex flex-col gap-4">
+      <div className="flex-1 flex flex-col gap-2 md:gap-4">
         <h3
-          className="text-3xl leading-[140%]"
+          className="text-xl md:text-3xl leading-[140%]"
           style={{ 
             fontFamily: theme.fonts.heading,
             color: theme.colors.primary,
@@ -115,7 +116,7 @@ function TimelineItem({ time, title, description, theme, showDivider }: Timeline
         </h3>
         {description && (
           <p
-            className="text-base leading-[150%] uppercase tracking-tight"
+            className="text-sm md:text-base leading-[150%] uppercase"
             style={{ 
               fontFamily: theme.fonts.body,
               color: theme.colors.primary,

@@ -26,22 +26,22 @@ export function LocationsSection({ config, theme }: LocationsSectionProps) {
   return (
     <section
       id="lieu-&-accès"
-      className="w-full px-16 py-28 flex flex-col items-center gap-20"
+      className="w-full px-5 md:px-16 py-16 md:py-28 flex flex-col items-center gap-8 md:gap-20"
       style={{ backgroundColor: theme.colors.background }}
     >
-      <div className="w-full max-w-[1280px] flex items-center gap-20">
+      <div className="w-full max-w-[1280px] flex flex-col lg:flex-row items-start lg:items-center gap-8 lg:gap-20">
         {/* Embedded Map */}
         {hasMapLocation && (
-          <div className="w-[600px] h-[640px] rounded-[20px] overflow-hidden shrink-0">
+          <div className="w-full lg:w-[600px] h-[300px] md:h-[400px] lg:h-[640px] rounded-[16px] md:rounded-[20px] overflow-hidden shrink-0">
             <LeafletMap location={mapLocation} />
           </div>
         )}
 
         {/* Content */}
-        <div className="flex-1 flex flex-col gap-8">
+        <div className="flex-1 flex flex-col gap-6 md:gap-8">
           <div className="flex flex-col gap-4">
             <span
-              className="text-base font-medium uppercase"
+              className="text-sm md:text-base font-medium uppercase"
               style={{ 
                 fontFamily: theme.fonts.tagline,
                 color: theme.colors.text,
@@ -50,7 +50,7 @@ export function LocationsSection({ config, theme }: LocationsSectionProps) {
               {config.tagline}
             </span>
             <h2
-              className="text-5xl leading-[120%] tracking-tight"
+              className="text-3xl md:text-4xl lg:text-5xl leading-[120%]"
               style={{ 
                 fontFamily: theme.fonts.heading,
                 color: theme.colors.text,
@@ -62,7 +62,7 @@ export function LocationsSection({ config, theme }: LocationsSectionProps) {
           </div>
 
           {/* Location Cards */}
-          <div className="flex gap-16">
+          <div className="flex flex-col md:flex-row gap-8 md:gap-16">
             <LocationCard 
               location={config.ceremony} 
               theme={theme}
