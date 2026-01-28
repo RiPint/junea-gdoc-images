@@ -16,6 +16,8 @@ export type UpsertRsvpFormConfigInput = {
   title: string;
   subtitle: string;
   questions: RsvpQuestionConfig[];
+  allowPlusOne: boolean;
+  allowChildren: boolean;
 };
 
 export async function upsertRsvpFormConfig(
@@ -34,6 +36,8 @@ export async function upsertRsvpFormConfig(
         title: input.title,
         subtitle: input.subtitle,
         questions: input.questions,
+        allowPlusOne: input.allowPlusOne,
+        allowChildren: input.allowChildren,
       })
       .where(eq(schema.rsvpFormConfigs.id, existing.id))
       .returning();
@@ -49,6 +53,8 @@ export async function upsertRsvpFormConfig(
       title: input.title,
       subtitle: input.subtitle,
       questions: input.questions,
+      allowPlusOne: input.allowPlusOne,
+      allowChildren: input.allowChildren,
     })
     .returning();
   return created;

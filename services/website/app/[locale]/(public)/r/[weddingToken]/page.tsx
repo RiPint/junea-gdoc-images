@@ -4,8 +4,10 @@ import { setRequestLocale } from "next-intl/server";
 import {
   getDatabase,
   decodeId,
+  encodeId,
   findWeddingById,
   findRsvpFormConfigByWeddingId,
+  findMenusByWedding,
 } from "@junea/database";
 import { PublicRsvpForm } from "./_components/public-rsvp-form/public-rsvp-form";
 
@@ -30,14 +32,21 @@ async function RsvpContent({ weddingToken }: { weddingToken: string }) {
 
   const db = getDatabase();
 
-  const [wedding, rsvpConfig] = await Promise.all([
+  const [wedding, rsvpConfig, menus] = await Promise.all([
     findWeddingById(db, weddingId),
     findRsvpFormConfigByWeddingId(db, weddingId),
+    findMenusByWedding(db, weddingId),
   ]);
 
   if (!wedding || !rsvpConfig) {
     notFound();
   }
+
+  // Encode menu IDs for frontend
+  const encodedMenus = menus.map((menu) => ({
+    id: encodeId(menu.id),
+    name: menu.name,
+  }));
 
   return (
     <PublicRsvpForm
@@ -48,7 +57,10 @@ async function RsvpContent({ weddingToken }: { weddingToken: string }) {
         title: rsvpConfig.title,
         subtitle: rsvpConfig.subtitle,
         questions: rsvpConfig.questions,
+        allowPlusOne: rsvpConfig.allowPlusOne,
+        allowChildren: rsvpConfig.allowChildren,
       }}
+      menus={encodedMenus}
     />
   );
 }

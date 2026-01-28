@@ -21,6 +21,8 @@ export type FormConfig = {
   title: string;
   subtitle: string;
   questions: Question[];
+  allowPlusOne: boolean;
+  allowChildren: boolean;
 };
 
 export const DEFAULT_QUESTION_IDS = {

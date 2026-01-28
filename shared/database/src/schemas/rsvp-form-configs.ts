@@ -6,6 +6,7 @@ import {
   text,
   jsonb,
   timestamp,
+  boolean,
 } from "drizzle-orm/pg-core";
 import { relations } from "drizzle-orm";
 import { weddings } from "./weddings";
@@ -36,6 +37,8 @@ export const rsvpFormConfigs = pgTable("rsvp_form_configs", {
   title: varchar("title", { length: 255 }).notNull(),
   subtitle: varchar("subtitle", { length: 255 }).notNull(),
   questions: jsonb("questions").$type<RsvpQuestionConfig[]>().notNull(),
+  allowPlusOne: boolean("allow_plus_one").default(true).notNull(),
+  allowChildren: boolean("allow_children").default(true).notNull(),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at")
     .defaultNow()

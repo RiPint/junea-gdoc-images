@@ -20,9 +20,9 @@ export default function WeddingSiteNotFound() {
 
         {/* Message */}
         <p className="text-[16px] leading-[150%] tracking-[-0.02em] text-neutral-600 mb-8">
-          Ce site de mariage n'existe pas ou est actuellement privé.
+          Ce site de mariage n&apos;existe pas ou est actuellement privé.
           <br />
-          Si vous pensez qu'il s'agit d'une erreur, contactez les mariés.
+          Si vous pensez qu&apos;il s&apos;agit d&apos;une erreur, contactez les mariés.
         </p>
 
         {/* CTA */}
@@ -31,7 +31,7 @@ export default function WeddingSiteNotFound() {
           className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-neutral-800 text-cream-50 text-[14px] font-medium leading-[150%] tracking-[-0.02em] hover:bg-neutral-700 transition-colors"
         >
           <span className="material-symbols-outlined text-[18px]">arrow_back</span>
-          Retour à l'accueil
+          Retour à l&apos;accueil
         </Link>
       </div>
 

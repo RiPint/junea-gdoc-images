@@ -1,18 +1,28 @@
 "use client";
 
+import { useState } from "react";
+import { Link } from "@/i18n/routing";
 import type { RsvpTheme } from "../../../../../(app)/rsvp/_components/rsvp-themes";
 
 type RsvpSuccessMessageProps = {
   theme: RsvpTheme;
   isAccepted: boolean;
   onModify: () => void;
+  allowPlusOne: boolean;
+  weddingToken: string;
 };
 
 export function RsvpSuccessMessage({
   theme,
   isAccepted,
   onModify,
+  allowPlusOne,
+  weddingToken,
 }: RsvpSuccessMessageProps) {
+  const [showPlusOneForm, setShowPlusOneForm] = useState(false);
+
+  const showPlusOneButton = isAccepted && allowPlusOne;
+
   return (
     <div className="w-full text-center flex flex-col items-center gap-6">
       <div
@@ -43,6 +53,18 @@ export function RsvpSuccessMessage({
             : "Nous comprenons et vous souhaitons une belle journée."}
         </p>
       </div>
+
+      {/* Add +1 Button - Only shown when accepted and allowPlusOne is true */}
+      {showPlusOneButton && !showPlusOneForm && (
+        <Link
+          href={`/r/${weddingToken}?plusone=true`}
+          className="flex items-center justify-center gap-2 px-6 py-3 rounded-xl text-white font-medium transition-opacity hover:opacity-90"
+          style={{ backgroundColor: theme.headingColor }}
+        >
+          <span className="material-symbols-outlined text-[20px]">person_add</span>
+          Ajouter un +1
+        </Link>
+      )}
 
       <button
         onClick={onModify}

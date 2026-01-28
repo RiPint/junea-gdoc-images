@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect } from 'react';
 import { useTranslations } from 'next-intl';
 import type { WeddingSite, WeddingSiteStructure, TimelineEvent, FaqItem, AccommodationCard } from '@junea/database';
 import { getDefaultStructure } from '@/lib/wedding-site-themes';
@@ -56,39 +56,37 @@ export function WeddingSiteForm({
   const [structure, setStructure] = useState<WeddingSiteStructure>(() => getInitialStructure(initialData));
   const [expandedSection, setExpandedSection] = useState<string | null>('header');
   
-  // Store initial values for change detection - track updatedAt to detect server refreshes
-  const lastSyncedAtRef = useRef(initialData?.updatedAt?.toString() ?? '');
-  const initialSlugRef = useRef(initialData?.slug ?? '');
-  const initialStructureRef = useRef<WeddingSiteStructure>(getInitialStructure(initialData));
+  // Track server data version for change detection and sync
+  const [lastSyncedAt, setLastSyncedAt] = useState(initialData?.updatedAt?.toString() ?? '');
+  const [initialSlug, setInitialSlug] = useState(initialData?.slug ?? '');
+  const [initialStructure, setInitialStructure] = useState<WeddingSiteStructure>(() => getInitialStructure(initialData));
 
-  // Sync refs when server data changes (after save or refetch)
-  useEffect(() => {
-    const serverUpdatedAt = initialData?.updatedAt?.toString() ?? '';
+  // Sync state when server data changes (after save or refetch)
+  // This pattern is recommended by React docs for resetting state when props change
+  const serverUpdatedAt = initialData?.updatedAt?.toString() ?? '';
+  if (serverUpdatedAt !== lastSyncedAt) {
+    const newSlug = initialData?.slug ?? '';
+    const newStructure = getInitialStructure(initialData);
     
-    if (serverUpdatedAt !== lastSyncedAtRef.current) {
-      // Server data changed - update our baseline for comparison
-      const newSlug = initialData?.slug ?? '';
-      const newStructure = getInitialStructure(initialData);
-      
-      initialSlugRef.current = newSlug;
-      initialStructureRef.current = newStructure;
-      lastSyncedAtRef.current = serverUpdatedAt;
-      
-      // Also sync form state with server state
-      setSlug(newSlug);
-      setStructure(newStructure);
-    }
-  }, [initialData]);
+    // Update baseline for change detection
+    setLastSyncedAt(serverUpdatedAt);
+    setInitialSlug(newSlug);
+    setInitialStructure(newStructure);
+    
+    // Sync form state with server state
+    setSlug(newSlug);
+    setStructure(newStructure);
+  }
 
   // Detect changes and notify parent
   useEffect(() => {
     if (!onChangeDetected) return;
     
-    const slugChanged = slug !== initialSlugRef.current;
-    const structureChanged = JSON.stringify(structure) !== JSON.stringify(initialStructureRef.current);
+    const slugChanged = slug !== initialSlug;
+    const structureChanged = JSON.stringify(structure) !== JSON.stringify(initialStructure);
     
     onChangeDetected(slugChanged || structureChanged);
-  }, [slug, structure, onChangeDetected]);
+  }, [slug, structure, onChangeDetected, initialSlug, initialStructure]);
 
   function updateStructure<K extends keyof WeddingSiteStructure>(
     section: K, 
@@ -113,7 +111,7 @@ export function WeddingSiteForm({
     <form 
       id="wedding-site-form"
       onSubmit={handleSubmit}
-      className="flex flex-col gap-3 w-[346px] shrink-0 max-h-[calc(100vh-200px)] overflow-y-auto pr-2"
+      className="flex flex-col gap-3 w-full"
     >
       {/* Slug field */}
       <div className="flex flex-col p-2 border border-[#E5DFD1] rounded-[12px]">

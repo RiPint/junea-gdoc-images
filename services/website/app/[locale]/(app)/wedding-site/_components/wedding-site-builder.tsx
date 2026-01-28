@@ -12,8 +12,6 @@ import {
 } from '@/hooks/use-wedding-site';
 import type { WeddingSiteStructure } from '@junea/database';
 
-type Tab = 'customize' | 'preview';
-
 const THEMES: { id: WeddingSiteTheme; name: string }[] = [
   { id: 'elegant', name: 'Élégant' },
   { id: 'dolce_vita', name: 'Dolce Vita' },
@@ -30,7 +28,6 @@ type DeviceMode = 'desktop' | 'mobile';
 
 export function WeddingSiteBuilder() {
   const t = useTranslations('wedding_site');
-  const [activeTab, setActiveTab] = useState<Tab>('customize');
   const [deviceMode, setDeviceMode] = useState<DeviceMode>('desktop');
   const [hasFormChanges, setHasFormChanges] = useState(false);
   const [previewRefreshKey, setPreviewRefreshKey] = useState(0);
@@ -54,7 +51,6 @@ export function WeddingSiteBuilder() {
 
   function handleVisibilityChange(makePrivate: boolean) {
     if (siteExists) {
-      // Visibility change doesn't affect content - no preview refresh needed
       updateSite({ private: makePrivate });
     }
   }
@@ -81,61 +77,83 @@ export function WeddingSiteBuilder() {
     }
   }
 
-  // Button row height: icon 24px + padding 2px*2 = 28px
-  // Gap between buttons and preview: 3px
-  // Total offset for form to align with preview: 28 + 3 = 31px
-  const formTopOffset = 31;
-
   // Use site ID as key to reset form when site loads
   const formKey = weddingSite?.id ?? 'new';
 
   return (
-    <div className="flex flex-col flex-1 p-8 pt-6">
-      <BuilderHeader
-        activeTab={activeTab}
-        onTabChange={setActiveTab}
-        isPrivate={isPrivate}
-        onVisibilityChange={handleVisibilityChange}
-        currentTheme={currentTheme}
-        onThemeChange={handleThemeChange}
-        siteExists={siteExists}
-        siteSlug={weddingSite?.slug}
-        t={t}
-      />
-
-      {/* Horizontal divider line */}
-      <div className="w-full h-px bg-[#E5DFD1] mt-5 mb-[3px]" />
-      
-      {/* Content area: Form left, Preview right */}
-      <div className="flex-1 flex gap-6">
-        {/* Left: Form - top aligned with preview panel (not with buttons) */}
-        <div className="w-[346px] shrink-0" style={{ paddingTop: `${formTopOffset}px` }}>
-          <WeddingSiteForm 
-            key={formKey}
-            initialData={weddingSite}
-            siteExists={siteExists}
-            onSubmit={handleSubmit}
-            onChangeDetected={setHasFormChanges}
-          />
+    <div className="flex flex-col flex-1 px-8 pt-6">
+      {/* Section Header */}
+      <div className="flex items-end justify-between mb-4">
+        <div>
+          <div className="flex items-center gap-2">
+            <h2 className="font-heading text-[32px] font-bold leading-[130%] tracking-[-0.03em] text-neutral-900">
+              {t('title')}
+            </h2>
+            {isSaving && (
+              <span className="text-xs text-neutral-500 flex items-center gap-1">
+                <span className="material-symbols-outlined text-[14px] animate-spin">sync</span>
+                Sauvegarde...
+              </span>
+            )}
+          </div>
+          <p className="text-xs text-neutral-900 tracking-[-0.02em] uppercase">
+            {t('description')}
+          </p>
         </div>
-        
-        {/* Right: Device buttons + Preview */}
-        <div className="flex-1 flex flex-col min-w-0">
-          {/* Top row: URL left, Device buttons centered, Submit button on right */}
-          <PreviewHeader 
+
+        {/* Controls */}
+        <div className="flex items-center gap-3">
+          {/* Device Mode Toggle */}
+          <div className="flex items-center gap-1 bg-cream-100 rounded-lg p-1">
+            <DeviceButton 
+              icon="desktop_windows" 
+              title="Desktop view" 
+              active={deviceMode === 'desktop'}
+              onClick={() => setDeviceMode('desktop')}
+            />
+            <DeviceButton 
+              icon="phone_android" 
+              title="Mobile view" 
+              active={deviceMode === 'mobile'}
+              onClick={() => setDeviceMode('mobile')}
+            />
+          </div>
+
+          {/* Preview Button */}
+          <button
+            type="button"
+            onClick={() => siteExists && weddingSite?.slug && window.open(`/wedding/${weddingSite.slug}`, '_blank')}
+            disabled={!siteExists}
+            className={`px-3 py-1 text-sm font-medium rounded-lg transition-colors ${
+              siteExists
+                ? 'bg-[#F6F2E9] text-neutral-900 hover:bg-[#EBE6DB]'
+                : 'bg-[#F6F2E9] text-neutral-400 cursor-not-allowed'
+            }`}
+            title={!siteExists ? 'Créez votre site pour voir l\'aperçu' : 'Ouvrir l\'aperçu dans un nouvel onglet'}
+          >
+            {t('tabs.preview')}
+          </button>
+
+          {/* Save Button */}
+          <SaveButton 
             siteExists={siteExists}
             isSaving={isSaving}
             isLoading={isLoading}
-            formId="wedding-site-form"
-            deviceMode={deviceMode}
-            onDeviceModeChange={setDeviceMode}
-            siteSlug={weddingSite?.slug}
             hasChanges={hasFormChanges}
+            formId="wedding-site-form"
             updatedAt={weddingSite?.updatedAt}
           />
+        </div>
+      </div>
 
-          {/* Preview panel */}
-          <div className="flex-1 min-h-0 bg-cream-100 rounded-[12px] overflow-hidden mt-[3px]">
+      {/* Divider */}
+      <div className="w-full h-px bg-[#E5DFD1] mb-6" />
+
+      {/* Main Content - Preview left, Fixed sidebar right */}
+      <div className="flex flex-1 gap-0 overflow-hidden">
+        {/* Left: Preview */}
+        <div className="flex-1 overflow-hidden">
+          <div className="h-full bg-cream-100 rounded-2xl overflow-hidden">
             <WeddingSitePreview 
               slug={weddingSite?.slug} 
               deviceMode={deviceMode} 
@@ -143,20 +161,113 @@ export function WeddingSiteBuilder() {
             />
           </div>
         </div>
+
+        {/* Right: Fixed Sidebar - matching RSVP customize panel */}
+        <WeddingSiteSidebar
+          formKey={formKey}
+          weddingSite={weddingSite}
+          siteExists={siteExists}
+          currentTheme={currentTheme}
+          isPrivate={isPrivate}
+          onThemeChange={handleThemeChange}
+          onVisibilityChange={handleVisibilityChange}
+          onSubmit={handleSubmit}
+          onChangeDetected={setHasFormChanges}
+        />
       </div>
     </div>
   );
 }
 
-type PreviewHeaderProps = {
+type WeddingSiteSidebarProps = {
+  formKey: string;
+  weddingSite: ReturnType<typeof useWeddingSite>['data'];
+  siteExists: boolean;
+  currentTheme: WeddingSiteTheme;
+  isPrivate: boolean;
+  onThemeChange: (theme: WeddingSiteTheme) => void;
+  onVisibilityChange: (isPrivate: boolean) => void;
+  onSubmit: (data: FormSubmitData) => void;
+  onChangeDetected: (hasChanges: boolean) => void;
+};
+
+function WeddingSiteSidebar({
+  formKey,
+  weddingSite,
+  siteExists,
+  currentTheme,
+  isPrivate,
+  onThemeChange,
+  onVisibilityChange,
+  onSubmit,
+  onChangeDetected,
+}: WeddingSiteSidebarProps) {
+  const t = useTranslations('rsvp.builder.panel');
+
+  return (
+    <div className="w-[314px] h-full bg-cream-50 border-l border-[#E5DFD1] flex flex-col">
+      {/* Panel Header */}
+      <div className="flex items-center px-5 py-3.5 border-b border-[#E5DFD1]">
+        <span className="text-sm font-medium text-neutral-900">{t('title')}</span>
+      </div>
+
+      {/* Panel Content */}
+      <div className="flex-1 px-4 py-4 space-y-4 overflow-y-auto">
+        {/* Theme Select */}
+        <div className="space-y-1">
+          <label className="text-[10px] font-medium text-neutral-900 tracking-[-0.02em]">
+            {t('theme')}
+          </label>
+          <div className="relative">
+            <select
+              value={currentTheme}
+              onChange={(e) => onThemeChange(e.target.value as WeddingSiteTheme)}
+              className="w-full px-2.5 py-2 bg-cream-50 border border-[#E5DFD1] rounded-xl text-sm text-neutral-400 font-medium appearance-none cursor-pointer focus:outline-none focus:ring-1 focus:ring-neutral-300"
+            >
+              {THEMES.map((theme) => (
+                <option key={theme.id} value={theme.id}>{theme.name}</option>
+              ))}
+            </select>
+            <span className="material-symbols-outlined absolute right-2.5 top-1/2 -translate-y-1/2 text-[12px] text-neutral-400 pointer-events-none">
+              keyboard_arrow_down
+            </span>
+          </div>
+        </div>
+
+        {/* Visibility Toggle */}
+        <div className="space-y-1">
+          <label className="text-[10px] font-medium text-neutral-900 tracking-[-0.02em]">
+            Visibilité
+          </label>
+          <VisibilitySwitch
+            isPrivate={isPrivate}
+            onChange={onVisibilityChange}
+            disabled={!siteExists}
+          />
+        </div>
+
+        {/* Divider */}
+        <div className="w-full h-px bg-[#E5DFD1]" />
+
+        {/* Form Sections */}
+        <WeddingSiteForm 
+          key={formKey}
+          initialData={weddingSite}
+          siteExists={siteExists}
+          onSubmit={onSubmit}
+          onChangeDetected={onChangeDetected}
+        />
+      </div>
+    </div>
+  );
+}
+
+type SaveButtonProps = {
   siteExists: boolean;
   isSaving: boolean;
   isLoading: boolean;
-  formId: string;
-  deviceMode: DeviceMode;
-  onDeviceModeChange: (mode: DeviceMode) => void;
-  siteSlug?: string;
   hasChanges: boolean;
+  formId: string;
   updatedAt?: Date | null;
 };
 
@@ -173,11 +284,7 @@ function formatRelativeTime(date: Date): string {
   return `il y a ${diffDays} jour${diffDays > 1 ? 's' : ''}`;
 }
 
-function PreviewHeader({ siteExists, isSaving, isLoading, formId, deviceMode, onDeviceModeChange, siteSlug, hasChanges, updatedAt }: PreviewHeaderProps) {
-  const baseUrl = typeof window !== 'undefined' ? window.location.origin : '';
-  const fullUrl = siteSlug ? `${baseUrl}/wedding/${siteSlug}` : null;
-
-  // Determine button state and text
+function SaveButton({ siteExists, isSaving, isLoading, hasChanges, formId, updatedAt }: SaveButtonProps) {
   const isUpToDate = siteExists && !hasChanges;
   const buttonDisabled = isSaving || isLoading || isUpToDate;
   
@@ -194,57 +301,19 @@ function PreviewHeader({ siteExists, isSaving, isLoading, formId, deviceMode, on
   }
 
   return (
-    <div className="relative flex items-center py-[2px]">
-      {/* URL display - absolute left */}
-      <div className="absolute left-0 flex items-center">
-        {fullUrl ? (
-          <a
-            href={fullUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-[12px] text-neutral-500 hover:text-neutral-700 transition-colors truncate max-w-[300px]"
-            title={fullUrl}
-          >
-            {fullUrl}
-          </a>
-        ) : (
-          <span className="text-[12px] text-neutral-400 italic">
-            URL will appear after creation
-          </span>
-        )}
-      </div>
-
-      {/* Device toggle buttons - centered */}
-      <div className="flex-1 flex justify-center items-center gap-8">
-        <DeviceButton 
-          icon="desktop_windows" 
-          title="Desktop view" 
-          active={deviceMode === 'desktop'}
-          onClick={() => onDeviceModeChange('desktop')}
-        />
-        <DeviceButton 
-          icon="phone_android" 
-          title="Mobile view" 
-          active={deviceMode === 'mobile'}
-          onClick={() => onDeviceModeChange('mobile')}
-        />
-      </div>
-      
-      {/* Submit button - absolute right */}
-      <button
-        type="submit"
-        form={formId}
-        disabled={buttonDisabled}
-        className={`absolute right-0 px-4 py-1 text-[14px] font-medium leading-[150%] tracking-[-0.02em] rounded-[8px] transition-colors ${
-          isUpToDate
-            ? 'bg-cream-100 text-neutral-500 cursor-default'
-            : 'bg-neutral-800 text-cream-50 hover:bg-neutral-700 disabled:opacity-50 disabled:cursor-not-allowed'
-        }`}
-        title={isUpToDate ? 'Aucune modification à sauvegarder' : hasChanges ? 'Sauvegarder les modifications' : 'Créer le site'}
-      >
-        {buttonText}
-      </button>
-    </div>
+    <button
+      type="submit"
+      form={formId}
+      disabled={buttonDisabled}
+      className={`px-4 py-1 text-[14px] font-medium leading-[150%] tracking-[-0.02em] rounded-[8px] transition-colors ${
+        isUpToDate
+          ? 'bg-cream-100 text-neutral-500 cursor-default'
+          : 'bg-neutral-800 text-cream-50 hover:bg-neutral-700 disabled:opacity-50 disabled:cursor-not-allowed'
+      }`}
+      title={isUpToDate ? 'Aucune modification à sauvegarder' : hasChanges ? 'Sauvegarder les modifications' : 'Créer le site'}
+    >
+      {buttonText}
+    </button>
   );
 }
 
@@ -260,140 +329,10 @@ function DeviceButton({ icon, title, active, onClick }: DeviceButtonProps) {
     <button
       type="button"
       onClick={onClick}
-      className={`p-[2px] rounded-[4px] ${active ? 'bg-cream-50' : ''}`}
+      className={`px-0.5 pt-0.5 rounded-[4px] ${active ? 'bg-cream-50' : ''}`}
       title={title}
     >
       <span className="material-symbols-outlined text-neutral-800">{icon}</span>
-    </button>
-  );
-}
-
-type BuilderHeaderProps = {
-  activeTab: Tab;
-  onTabChange: (tab: Tab) => void;
-  isPrivate: boolean;
-  onVisibilityChange: (isPrivate: boolean) => void;
-  currentTheme: WeddingSiteTheme;
-  onThemeChange: (theme: WeddingSiteTheme) => void;
-  siteExists: boolean;
-  siteSlug?: string;
-  t: ReturnType<typeof useTranslations<'wedding_site'>>;
-};
-
-function BuilderHeader({
-  activeTab,
-  onTabChange,
-  isPrivate,
-  onVisibilityChange,
-  currentTheme,
-  onThemeChange,
-  siteExists,
-  siteSlug,
-  t,
-}: BuilderHeaderProps) {
-  function handlePreviewClick() {
-    if (siteExists && siteSlug) {
-      window.open(`/wedding/${siteSlug}`, '_blank');
-    }
-  }
-
-  return (
-    <div className="flex items-end justify-between">
-      <div className="flex flex-col gap-3">
-        <h2 className="font-heading text-[32px] font-bold leading-[130%] tracking-[-0.03em] text-neutral-800">
-          {t('title')}
-        </h2>
-        <p className="text-[12px] leading-[150%] tracking-[-0.02em] text-black">
-          {t('description')}
-        </p>
-      </div>
-
-      <div className="flex items-center gap-5">
-        <div className="flex items-center gap-3">
-          <TabButton
-            active={activeTab === 'customize'}
-            onClick={() => onTabChange('customize')}
-          >
-            {t('tabs.customize')}
-          </TabButton>
-          <TabButton
-            active={false}
-            onClick={handlePreviewClick}
-            disabled={!siteExists}
-            title={!siteExists ? 'Create a site first to preview' : 'Open preview in new tab'}
-          >
-            {t('tabs.preview')}
-          </TabButton>
-        </div>
-
-        <ThemeDropdown
-          currentTheme={currentTheme}
-          onThemeChange={onThemeChange}
-        />
-
-        <VisibilitySwitch
-          isPrivate={isPrivate}
-          onChange={onVisibilityChange}
-          disabled={!siteExists}
-        />
-      </div>
-    </div>
-  );
-}
-
-type ThemeDropdownProps = {
-  currentTheme: WeddingSiteTheme;
-  onThemeChange: (theme: WeddingSiteTheme) => void;
-};
-
-function ThemeDropdown({ currentTheme, onThemeChange }: ThemeDropdownProps) {
-  const currentThemeName = THEMES.find(t => t.id === currentTheme)?.name || 'Élégant';
-
-  return (
-    <div className="relative">
-      <select
-        value={currentTheme}
-        onChange={(e) => onThemeChange(e.target.value as WeddingSiteTheme)}
-        className="appearance-none px-3 py-1 pr-8 text-[14px] font-medium leading-[150%] tracking-[-0.02em] rounded-[8px] bg-cream-100 text-neutral-800 border border-[#E5DFD1] cursor-pointer focus:outline-none focus:border-neutral-400"
-        title="Select theme"
-      >
-        {THEMES.map((theme) => (
-          <option key={theme.id} value={theme.id}>
-            {theme.name}
-          </option>
-        ))}
-      </select>
-      <span className="material-symbols-outlined absolute right-1 top-1/2 -translate-y-1/2 text-neutral-600 pointer-events-none text-[18px]">
-        expand_more
-      </span>
-    </div>
-  );
-}
-
-type TabButtonProps = {
-  active: boolean;
-  onClick: () => void;
-  disabled?: boolean;
-  title?: string;
-  children: React.ReactNode;
-};
-
-function TabButton({ active, onClick, disabled, title, children }: TabButtonProps) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      disabled={disabled}
-      title={title}
-      className={`px-2 py-0.5 text-[14px] font-medium leading-[150%] tracking-[-0.02em] rounded-[8px] transition-colors ${
-        disabled
-          ? 'bg-cream-100 text-neutral-400 cursor-not-allowed'
-          : active
-            ? 'bg-[#EBE6DB] text-neutral-800'
-            : 'bg-cream-100 text-neutral-800 hover:bg-[#EBE6DB]'
-      }`}
-    >
-      {children}
     </button>
   );
 }

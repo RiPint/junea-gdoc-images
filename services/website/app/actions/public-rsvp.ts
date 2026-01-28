@@ -25,6 +25,11 @@ const DEFAULT_FIELD_IDS = {
   ATTENDANCE: "default-field-attendance",
 } as const;
 
+type ChildInput = {
+  firstName: string;
+  menuId: string | null;
+};
+
 type RsvpSubmissionInput = {
   weddingToken: string;
   responses: Array<{
@@ -32,6 +37,7 @@ type RsvpSubmissionInput = {
     fieldId: string;
     value: string;
   }>;
+  children?: ChildInput[];
 };
 
 type RsvpSubmissionResult = {
@@ -43,7 +49,7 @@ type RsvpSubmissionResult = {
 export async function submitPublicRsvp(
   input: RsvpSubmissionInput
 ): Promise<RsvpSubmissionResult> {
-  const { weddingToken, responses } = input;
+  const { weddingToken, responses, children = [] } = input;
 
   const weddingId = decodeId(weddingToken);
   if (weddingId === null) {
@@ -103,6 +109,25 @@ export async function submitPublicRsvp(
     });
     guestId = newGuest.id;
     isNewGuest = true;
+  }
+
+  // Handle children - create them as child guests linked to the parent
+  if (children.length > 0 && attendanceStatus === "rsvp_accepted") {
+    for (const child of children) {
+      if (child.firstName.trim()) {
+        // Decode menuId if provided (it comes encoded from frontend)
+        const menuId = child.menuId ? decodeId(child.menuId) : null;
+        
+        await createGuest(db, {
+          name: child.firstName.trim(),
+          weddingId,
+          attendanceStatus: "rsvp_accepted",
+          parentGuestId: guestId,
+          isChild: true,
+          menuId,
+        });
+      }
+    }
   }
 
   const customResponses = responses.filter(

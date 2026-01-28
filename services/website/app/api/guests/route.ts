@@ -1,6 +1,26 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getDatabase, findGuestsByWeddingLight, createGuest, transformGuestForResponse } from '@junea/database';
+import { 
+  getDatabase, 
+  findGuestsByWedding, 
+  createGuest, 
+  transformGuestForResponse,
+  findAllRsvpResponsesByWedding,
+  findRsvpFormConfigByWeddingId,
+  encodeId,
+} from '@junea/database';
 import { getWeddingId, getOrCreateWeddingId } from '@/lib/wedding';
+
+export type CustomQuestion = {
+  id: string;
+  label: string;
+};
+
+export type RsvpSubmission = {
+  id: string;
+  eventType: string;
+  createdAt: string;
+  answers: Record<string, string>; // fieldId -> value
+};
 
 export async function GET(request: NextRequest) {
   const searchParams = request.nextUrl.searchParams;
@@ -19,31 +39,95 @@ export async function GET(request: NextRequest) {
         data: [],
         total: 0,
         stats: { total: 0, responded: 0, pending: 0, declined: 0 },
+        customQuestions: [],
       });
     }
 
     const db = getDatabase();
     
-    const allGuests = await findGuestsByWeddingLight(db, weddingId);
+    // Fetch guests (with rsvpHistory), ALL RSVP responses (including deleted), and form config in parallel
+    const [allGuests, allRsvpResponses, formConfig] = await Promise.all([
+      findGuestsByWedding(db, weddingId),
+      findAllRsvpResponsesByWedding(db, weddingId),
+      findRsvpFormConfigByWeddingId(db, weddingId),
+    ]);
+
+    // Build field labels from form config
+    const fieldLabels = new Map<string, string>();
+    if (formConfig?.questions) {
+      for (const question of formConfig.questions) {
+        // Skip default questions (coordinates and attendance)
+        if (question.id === "default-coordinates" || question.id === "default-attendance") {
+          continue;
+        }
+        for (const field of question.fields) {
+          fieldLabels.set(field.id, field.placeholder || question.title || field.id);
+        }
+      }
+    }
+
+    // Group ALL responses by guest, then by submission (deletedAt timestamp)
+    // - deletedAt = null → current submission
+    // - deletedAt = X → previous submission (grouped by X timestamp)
+    const allFieldIds = new Set<string>();
+    const responsesByGuestAndSubmission = new Map<number, Map<string, Record<string, string>>>();
     
-    // Compute stats from ALL guests (before filtering)
+    for (const response of allRsvpResponses) {
+      if (!responsesByGuestAndSubmission.has(response.guestId)) {
+        responsesByGuestAndSubmission.set(response.guestId, new Map());
+      }
+      
+      // Use deletedAt as submission key, 'current' for non-deleted
+      const submissionKey = response.deletedAt?.toISOString() || 'current';
+      const guestSubmissions = responsesByGuestAndSubmission.get(response.guestId)!;
+      
+      if (!guestSubmissions.has(submissionKey)) {
+        guestSubmissions.set(submissionKey, {});
+      }
+      guestSubmissions.get(submissionKey)![response.fieldId] = response.value;
+      allFieldIds.add(response.fieldId);
+    }
+
+    // Build custom questions list
+    const customQuestions: CustomQuestion[] = Array.from(allFieldIds).map((id) => ({
+      id,
+      label: fieldLabels.get(id) || id,
+    }));
+    
+    // Separate parent guests and child guests
+    const parentGuests = allGuests.filter(g => !g.isChild);
+    const childGuests = allGuests.filter(g => g.isChild);
+    
+    // Build a map of parentGuestId -> children
+    const childrenByParent = new Map<number, typeof childGuests>();
+    for (const child of childGuests) {
+      if (child.parentGuestId) {
+        if (!childrenByParent.has(child.parentGuestId)) {
+          childrenByParent.set(child.parentGuestId, []);
+        }
+        childrenByParent.get(child.parentGuestId)!.push(child);
+      }
+    }
+
+    // Compute stats from parent guests only (children don't count separately)
     const stats = {
-      total: allGuests.length,
-      responded: allGuests.filter(g => g.attendanceStatus === 'rsvp_accepted').length,
-      pending: allGuests.filter(g => 
+      total: parentGuests.length,
+      responded: parentGuests.filter(g => g.attendanceStatus === 'rsvp_accepted').length,
+      pending: parentGuests.filter(g => 
         g.attendanceStatus === 'created' || 
         g.attendanceStatus === 'rsvp_sent_sms' || 
         g.attendanceStatus === 'rsvp_sent_email' ||
         g.attendanceStatus === 'seen'
       ).length,
-      declined: allGuests.filter(g => 
+      declined: parentGuests.filter(g => 
         g.attendanceStatus === 'rsvp_declined' || 
         g.attendanceStatus === 'guest_cancelled' ||
         g.attendanceStatus === 'admin_cancelled'
       ).length,
     };
     
-    let guests = [...allGuests];
+    // Only work with parent guests for the list
+    let guests = [...parentGuests];
 
     // Apply search filter
     if (query) {
@@ -103,10 +187,71 @@ export async function GET(request: NextRequest) {
       });
     }
 
+    // Transform guests with custom answers, RSVP submissions, and children
+    const transformedGuests = guests.map((guest) => {
+      const transformed = transformGuestForResponse(guest);
+      const guestSubmissions = responsesByGuestAndSubmission.get(guest.id);
+      
+      // Transform rsvpHistory to submissions (already sorted by createdAt desc)
+      // Match each history entry with its answers
+      const submissions: RsvpSubmission[] = (guest.rsvpHistory || []).map((h, idx) => {
+        let answers: Record<string, string> = {};
+        
+        if (guestSubmissions) {
+          if (idx === 0) {
+            // Latest submission - use 'current' (non-deleted responses)
+            answers = guestSubmissions.get('current') || {};
+          } else {
+            // Previous submissions - find by deletedAt timestamp
+            // The deletedAt of old responses = when they were replaced (next submission time)
+            // So for history[1], we look for responses deleted around history[0].createdAt
+            const nextSubmissionTime = guest.rsvpHistory![idx - 1].createdAt;
+            
+            // Find the closest match in guestSubmissions by deletedAt
+            for (const [key, answers_] of guestSubmissions.entries()) {
+              if (key === 'current') continue;
+              const deletedAt = new Date(key);
+              // Allow 1 minute tolerance for matching
+              if (Math.abs(deletedAt.getTime() - nextSubmissionTime.getTime()) < 60000) {
+                answers = answers_;
+                break;
+              }
+            }
+          }
+        }
+        
+        return {
+          id: encodeId(h.id),
+          eventType: h.eventType,
+          createdAt: h.createdAt.toISOString(),
+          answers,
+        };
+      });
+      
+      // Current answers = latest submission's answers
+      const currentAnswers = guestSubmissions?.get('current') || {};
+      
+      // Get children for this guest
+      const guestChildren = childrenByParent.get(guest.id) || [];
+      const transformedChildren = guestChildren.map(child => ({
+        id: encodeId(child.id),
+        name: child.name,
+        menuName: child.menu?.name || null,
+      }));
+      
+      return {
+        ...transformed,
+        customAnswers: currentAnswers,
+        rsvpSubmissions: submissions,
+        children: transformedChildren,
+      };
+    });
+
     return NextResponse.json({
-      data: guests.map(transformGuestForResponse),
+      data: transformedGuests,
       total: guests.length,
       stats,
+      customQuestions,
     });
   } catch (error) {
     console.error('Error fetching guests:', error);

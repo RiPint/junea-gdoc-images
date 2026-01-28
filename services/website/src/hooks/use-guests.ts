@@ -1,6 +1,13 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import type { Guest } from "@junea/database";
 
+// Child guest type for display
+export type ChildGuest = {
+  id: string;
+  name: string;
+  menuName: string | null;
+};
+
 // Types - Override id/menuId/categoryId to string since API returns encoded IDs
 export type ExtendedGuest = Omit<Guest, "id" | "menuId" | "categoryId"> & {
   id: string;
@@ -9,6 +16,21 @@ export type ExtendedGuest = Omit<Guest, "id" | "menuId" | "categoryId"> & {
   selected?: boolean;
   menu?: { id: string; name: string };
   category?: { name: string };
+  customAnswers?: Record<string, string>;
+  rsvpSubmissions?: RsvpSubmission[];
+  children?: ChildGuest[];
+};
+
+export type CustomQuestion = {
+  id: string;
+  label: string;
+};
+
+export type RsvpSubmission = {
+  id: string;
+  eventType: string;
+  createdAt: string;
+  answers: Record<string, string>;
 };
 
 export type GuestSortKey = "name" | "attendanceStatus" | "menu" | "address" | "category" | "table";
@@ -27,6 +49,7 @@ export type GuestsResponse = {
   data: ExtendedGuest[];
   total: number;
   stats: GuestStats;
+  customQuestions: CustomQuestion[];
 };
 
 export type GuestStats = {
@@ -280,6 +303,8 @@ export function useOptimisticGuestUpdate() {
         categoryId: null,
         contact: null,
         plusOneName: null,
+        parentGuestId: null,
+        isChild: false,
       };
 
       // Add to list queries and apply proper sort

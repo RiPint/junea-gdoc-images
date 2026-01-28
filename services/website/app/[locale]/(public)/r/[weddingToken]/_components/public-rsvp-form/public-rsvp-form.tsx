@@ -13,22 +13,38 @@ type FormConfig = {
   title: string;
   subtitle: string;
   questions: RsvpQuestionConfig[];
+  allowPlusOne: boolean;
+  allowChildren: boolean;
+};
+
+type MenuOption = {
+  id: string;
+  name: string;
 };
 
 type PublicRsvpFormProps = {
   weddingToken: string;
   config: FormConfig;
+  menus: MenuOption[];
 };
 
 type FormState = Record<string, string>;
+
+type Child = {
+  id: string;
+  firstName: string;
+  menuId: string;
+};
 
 const DEFAULT_FIELD_IDS = {
   ATTENDANCE: "default-field-attendance",
 } as const;
 
-export function PublicRsvpForm({ weddingToken, config }: PublicRsvpFormProps) {
+export function PublicRsvpForm({ weddingToken, config, menus }: PublicRsvpFormProps) {
   const theme = getTheme(config.theme);
   const [formState, setFormState] = useState<FormState>({});
+  const [childGuests, setChildGuests] = useState<Child[]>([]);
+  const [showChildrenSection, setShowChildrenSection] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -42,8 +58,27 @@ export function PublicRsvpForm({ weddingToken, config }: PublicRsvpFormProps) {
 
   function resetForm() {
     setFormState({});
+    setChildGuests([]);
+    setShowChildrenSection(false);
     setIsSubmitted(false);
     setError(null);
+  }
+
+  function addChild() {
+    setChildGuests((prev) => [
+      ...prev,
+      { id: Math.random().toString(36).substring(2, 9), firstName: "", menuId: "" },
+    ]);
+  }
+
+  function removeChild(id: string) {
+    setChildGuests((prev) => prev.filter((c) => c.id !== id));
+  }
+
+  function updateChild(id: string, field: keyof Child, value: string) {
+    setChildGuests((prev) =>
+      prev.map((c) => (c.id === id ? { ...c, [field]: value } : c))
+    );
   }
 
   async function handleSubmit(e: React.FormEvent) {
@@ -62,9 +97,16 @@ export function PublicRsvpForm({ weddingToken, config }: PublicRsvpFormProps) {
       };
     });
 
+    // Filter out empty children
+    const validChildren = childGuests.filter((c) => c.firstName.trim());
+
     const result = await submitPublicRsvp({
       weddingToken,
       responses,
+      children: validChildren.map((c) => ({
+        firstName: c.firstName,
+        menuId: c.menuId || null,
+      })),
     });
 
     setIsSubmitting(false);
@@ -95,6 +137,8 @@ export function PublicRsvpForm({ weddingToken, config }: PublicRsvpFormProps) {
               theme={theme}
               isAccepted={isAccepted}
               onModify={resetForm}
+              allowPlusOne={config.allowPlusOne}
+              weddingToken={weddingToken}
             />
           </div>
         </div>
@@ -131,6 +175,37 @@ export function PublicRsvpForm({ weddingToken, config }: PublicRsvpFormProps) {
             </p>
           </div>
 
+          {/* Add Children Button - Top of form */}
+          {config.allowChildren && (
+            <div className="mb-6">
+              {!showChildrenSection ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowChildrenSection(true);
+                    if (childGuests.length === 0) {
+                      addChild();
+                    }
+                  }}
+                  className={`w-full flex items-center justify-center gap-2 px-4 py-2.5 border border-dashed rounded-xl text-sm font-medium transition-colors ${theme.inputBackground} ${theme.inputBorder}`}
+                  style={{ color: theme.headingColor }}
+                >
+                  <span className="material-symbols-outlined text-[18px]">child_care</span>
+                  Ajouter des enfants
+                </button>
+              ) : (
+              <ChildrenSection
+                theme={theme}
+                childGuests={childGuests}
+                menus={menus}
+                onAddChild={addChild}
+                onRemoveChild={removeChild}
+                onUpdateChild={updateChild}
+              />
+              )}
+            </div>
+          )}
+
           <div className="flex flex-col gap-8">
             {config.questions.map((question) => (
               <QuestionSection
@@ -166,6 +241,86 @@ export function PublicRsvpForm({ weddingToken, config }: PublicRsvpFormProps) {
           </button>
         </form>
       </div>
+    </div>
+  );
+}
+
+type ChildrenSectionProps = {
+  theme: ReturnType<typeof getTheme>;
+  childGuests: Child[];
+  menus: MenuOption[];
+  onAddChild: () => void;
+  onRemoveChild: (id: string) => void;
+  onUpdateChild: (id: string, field: keyof Child, value: string) => void;
+};
+
+function ChildrenSection({
+  theme,
+  childGuests,
+  menus,
+  onAddChild,
+  onRemoveChild,
+  onUpdateChild,
+}: ChildrenSectionProps) {
+  return (
+    <div className="space-y-3">
+      <div className="flex items-center justify-between">
+        <h4
+          className={`${theme.headingFont} text-base font-normal leading-[100%] tracking-[-0.02em]`}
+          style={{ color: theme.headingColor }}
+        >
+          Enfants
+        </h4>
+      </div>
+
+      <div className="space-y-3">
+        {childGuests.map((child, index) => (
+          <div
+            key={child.id}
+            className={`flex items-center gap-2 p-3 rounded-xl border ${theme.inputBackground} ${theme.inputBorder}`}
+          >
+            <div className="flex-1 flex gap-2">
+              <input
+                type="text"
+                placeholder={`Prénom de l'enfant ${index + 1}`}
+                value={child.firstName}
+                onChange={(e) => onUpdateChild(child.id, "firstName", e.target.value)}
+                className={`flex-1 px-2.5 py-2 border rounded-lg text-sm text-neutral-700 placeholder:text-neutral-400 focus:outline-none focus:ring-2 focus:ring-neutral-400 ${theme.inputBackground} ${theme.inputBorder}`}
+              />
+              <select
+                value={child.menuId}
+                onChange={(e) => onUpdateChild(child.id, "menuId", e.target.value)}
+                className={`w-32 px-2.5 py-2 border rounded-lg text-sm text-neutral-700 focus:outline-none focus:ring-2 focus:ring-neutral-400 ${theme.inputBackground} ${theme.inputBorder}`}
+              >
+                <option value="">Menu</option>
+                {menus.map((menu) => (
+                  <option key={menu.id} value={menu.id}>
+                    {menu.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <button
+              type="button"
+              onClick={() => onRemoveChild(child.id)}
+              className="p-1 hover:bg-neutral-100 rounded transition-colors"
+              title="Supprimer cet enfant"
+            >
+              <span className="material-symbols-outlined text-[18px] text-neutral-500">close</span>
+            </button>
+          </div>
+        ))}
+      </div>
+
+      <button
+        type="button"
+        onClick={onAddChild}
+        className="flex items-center gap-1 text-sm font-medium transition-opacity hover:opacity-80"
+        style={{ color: theme.headingColor }}
+      >
+        <span className="material-symbols-outlined text-[16px]">add</span>
+        Ajouter un autre enfant
+      </button>
     </div>
   );
 }

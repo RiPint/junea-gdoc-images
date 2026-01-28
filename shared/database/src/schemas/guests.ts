@@ -1,4 +1,4 @@
-import { pgTable, serial, varchar, timestamp, integer } from "drizzle-orm/pg-core";
+import { pgTable, serial, varchar, timestamp, integer, boolean } from "drizzle-orm/pg-core";
 import { relations } from "drizzle-orm";
 import { categories } from "./categories";
 import { menus } from "./menus";
@@ -18,6 +18,8 @@ export const guests = pgTable("guests", {
   plusOneName: varchar("plus_one_name", { length: 255 }),
   menuId: integer("menu_id").references(() => menus.id),
   weddingId: integer("wedding_id").references(() => weddings.id),
+  parentGuestId: integer("parent_guest_id"),
+  isChild: boolean("is_child").default(false).notNull(),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull().$onUpdate(() => new Date()),
   deletedAt: timestamp("deleted_at"),
@@ -35,6 +37,14 @@ export const guestsRelations = relations(guests, ({ one, many }) => ({
   wedding: one(weddings, {
     fields: [guests.weddingId],
     references: [weddings.id],
+  }),
+  parentGuest: one(guests, {
+    fields: [guests.parentGuestId],
+    references: [guests.id],
+    relationName: "parentChild",
+  }),
+  children: many(guests, {
+    relationName: "parentChild",
   }),
   rsvpHistory: many(rsvpHistory),
 }));

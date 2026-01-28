@@ -17,6 +17,8 @@ export type SaveRsvpFormConfigInput = {
   title: string;
   subtitle: string;
   questions: RsvpQuestionConfig[];
+  allowPlusOne?: boolean;
+  allowChildren?: boolean;
 };
 
 export type RsvpFormConfigResult = {
@@ -26,6 +28,8 @@ export type RsvpFormConfigResult = {
   title: string;
   subtitle: string;
   questions: RsvpQuestionConfig[];
+  allowPlusOne: boolean;
+  allowChildren: boolean;
 } | null;
 
 export async function saveRsvpFormConfig(
@@ -46,6 +50,8 @@ export async function saveRsvpFormConfig(
       title: input.title,
       subtitle: input.subtitle,
       questions: input.questions,
+      allowPlusOne: input.allowPlusOne ?? true,
+      allowChildren: input.allowChildren ?? true,
     });
 
     return { success: true };
@@ -76,6 +82,8 @@ export async function getRsvpFormConfig(): Promise<RsvpFormConfigResult> {
     title: config.title,
     subtitle: config.subtitle,
     questions: config.questions,
+    allowPlusOne: config.allowPlusOne,
+    allowChildren: config.allowChildren,
   };
 }
 
@@ -163,10 +171,8 @@ export async function getRsvpResponses(): Promise<RsvpResponsesData> {
     if (configLabel) {
       return { id, label: configLabel };
     }
-    // For unknown fields, show a hint based on the first answer
-    const firstValue = firstValueByField.get(id) || "";
-    const hint = firstValue.length > 20 ? firstValue.substring(0, 20) + "..." : firstValue;
-    return { id, label: `Question (ex: "${hint}")` };
+    // For unknown fields, use the field ID as label
+    return { id, label: id };
   });
 
   // Filter to only guests who responded via RSVP form

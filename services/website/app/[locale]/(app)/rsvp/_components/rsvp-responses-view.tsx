@@ -4,11 +4,7 @@ import { useTranslations } from 'next-intl';
 import { useState, useEffect } from 'react';
 import { getRsvpResponses, type RsvpResponsesData, type RsvpGuestResponse, type CustomQuestion } from '@actions/rsvp-form';
 
-type RsvpResponsesViewProps = {
-  showPanel: boolean;
-};
-
-export function RsvpResponsesView({ showPanel }: RsvpResponsesViewProps) {
+export function RsvpResponsesView() {
   const t = useTranslations('rsvp.responses');
   const [data, setData] = useState<RsvpResponsesData>({ customQuestions: [], guests: [] });
   const [isLoading, setIsLoading] = useState(true);
@@ -41,7 +37,7 @@ export function RsvpResponsesView({ showPanel }: RsvpResponsesViewProps) {
 
   return (
     <div className="flex flex-1 gap-6 overflow-hidden">
-      <div className={`flex-1 overflow-y-auto ${showPanel ? 'pr-6' : ''}`}>
+      <div className="flex-1 overflow-y-auto">
         <RsvpResponsesHeader 
           total={guests.length} 
           accepted={acceptedCount} 

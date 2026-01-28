@@ -9,7 +9,7 @@ import { RsvpResponsesView } from './rsvp-responses-view';
 import { FormConfig, createDefaultQuestions, Question } from './rsvp-types';
 import { getRsvpFormConfig, saveRsvpFormConfig, getWeddingShareToken } from '@actions/rsvp-form';
 
-type TabType = 'customize' | 'preview' | 'responses';
+type TabType = 'form' | 'share' | 'responses';
 
 function createDefaultConfig(): FormConfig {
   return {
@@ -18,13 +18,14 @@ function createDefaultConfig(): FormConfig {
     title: 'Mariage de [Prénom1] & [Prénom2]',
     subtitle: 'MERCI DE CONFIRMER VOTRE PRÉSENCE',
     questions: createDefaultQuestions(),
+    allowPlusOne: true,
+    allowChildren: true,
   };
 }
 
 export function RsvpBuilder() {
   const t = useTranslations('rsvp');
-  const [activeTab, setActiveTab] = useState<TabType>('customize');
-  const [showPanel, setShowPanel] = useState(true);
+  const [activeTab, setActiveTab] = useState<TabType>('form');
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
   const [formConfig, setFormConfig] = useState<FormConfig | null>(null);
@@ -44,6 +45,8 @@ export function RsvpBuilder() {
             title: savedConfig.title,
             subtitle: savedConfig.subtitle,
             questions: savedConfig.questions as Question[],
+            allowPlusOne: savedConfig.allowPlusOne ?? true,
+            allowChildren: savedConfig.allowChildren ?? true,
           });
         } else {
           setFormConfig(createDefaultConfig());
@@ -70,6 +73,8 @@ export function RsvpBuilder() {
         title: newConfig.title,
         subtitle: newConfig.subtitle,
         questions: newConfig.questions,
+        allowPlusOne: newConfig.allowPlusOne,
+        allowChildren: newConfig.allowChildren,
       });
     } catch (error) {
       console.error('Failed to save RSVP config:', error);
@@ -78,8 +83,8 @@ export function RsvpBuilder() {
     }
   }, []);
 
-  const isCustomizeTab = activeTab === 'customize';
-  const isPreviewTab = activeTab === 'preview';
+  const isFormTab = activeTab === 'form';
+  const isShareTab = activeTab === 'share';
   const isResponsesTab = activeTab === 'responses';
 
   if (isLoading || !formConfig) {
@@ -111,23 +116,23 @@ export function RsvpBuilder() {
           </p>
         </div>
 
-        {/* Tab Switcher */}
+        {/* Tab Switcher - Only Aperçu and Réponses */}
         <div className="flex items-center gap-5">
           <div className="flex items-center gap-1">
             <button
-              onClick={() => setActiveTab('customize')}
+              onClick={() => setActiveTab('form')}
               className={`px-3 py-1 text-sm font-medium rounded-lg transition-colors ${
-                isCustomizeTab
+                isFormTab
                   ? 'bg-[#EBE6DB] text-neutral-900'
                   : 'bg-[#F6F2E9] text-neutral-900 hover:bg-[#EBE6DB]/50'
               }`}
             >
-              {t('builder.tabs.customize')}
+              Formulaire
             </button>
             <button
-              onClick={() => setActiveTab('preview')}
+              onClick={() => setActiveTab('share')}
               className={`px-3 py-1 text-sm font-medium rounded-lg transition-colors ${
-                isPreviewTab
+                isShareTab
                   ? 'bg-[#EBE6DB] text-neutral-900'
                   : 'bg-[#F6F2E9] text-neutral-900 hover:bg-[#EBE6DB]/50'
               }`}
@@ -145,54 +150,36 @@ export function RsvpBuilder() {
               {t('builder.tabs.responses')}
             </button>
           </div>
-
-          {/* Panel toggle button - only show on customize tab */}
-          {isCustomizeTab && (
-            <button 
-              onClick={() => setShowPanel(!showPanel)}
-              className={`px-1.5 pt-1.5 rounded-lg transition-colors ${showPanel ? 'bg-[#EBE6DB]' : 'hover:bg-cream-100'}`}
-              title={showPanel ? t('builder.panel.hide') : t('builder.panel.show')}
-            >
-              <span className="material-symbols-outlined text-neutral-900">tune</span>
-            </button>
-          )}
         </div>
       </div>
 
       {/* Divider */}
       <div className="w-full h-px bg-[#E5DFD1] mb-6" />
 
-      {/* Main Content */}
+      {/* Main Content - Fixed sidebar always visible */}
       <div className="flex flex-1 gap-0 overflow-hidden">
-        {isCustomizeTab && (
-          <>
-            {/* Form Preview - Customize Mode */}
-            <div className="flex-1 overflow-y-auto">
-              <RsvpFormPreview 
-                config={formConfig} 
-                onConfigChange={handleConfigChange}
-                onQuestionChange={handleConfigChange}
-              />
-            </div>
+        {/* Left Content Area */}
+        <div className="flex-1 overflow-y-auto">
+          {isFormTab && (
+            <RsvpFormPreview 
+              config={formConfig} 
+              onConfigChange={handleConfigChange}
+              onQuestionChange={handleConfigChange}
+            />
+          )}
+          {isShareTab && (
+            <RsvpShareView weddingToken={weddingToken} />
+          )}
+          {isResponsesTab && (
+            <RsvpResponsesView />
+          )}
+        </div>
 
-            {/* Customize Panel */}
-            {showPanel && (
-              <RsvpCustomizePanel
-                config={formConfig}
-                onConfigChange={handleConfigChange}
-                onClose={() => setShowPanel(false)}
-              />
-            )}
-          </>
-        )}
-
-        {isPreviewTab && (
-          <RsvpShareView showPanel={showPanel} weddingToken={weddingToken} />
-        )}
-
-        {isResponsesTab && (
-          <RsvpResponsesView showPanel={showPanel} />
-        )}
+        {/* Fixed Customize Panel - Always visible */}
+        <RsvpCustomizePanel
+          config={formConfig}
+          onConfigChange={handleConfigChange}
+        />
       </div>
     </div>
   );

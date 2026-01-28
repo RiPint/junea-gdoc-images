@@ -29,6 +29,14 @@ export async function findRsvpResponsesByWedding(db: Database, weddingId: number
   });
 }
 
+// Fetch ALL responses including soft-deleted (for historical answers)
+export async function findAllRsvpResponsesByWedding(db: Database, weddingId: number) {
+  return db.query.rsvpResponses.findMany({
+    where: (r, { eq }) => eq(r.weddingId, weddingId),
+    orderBy: (r, { desc }) => [desc(r.createdAt)],
+  });
+}
+
 export async function softDeleteRsvpResponsesByGuest(db: Database, guestId: number) {
   return db
     .update(schema.rsvpResponses)

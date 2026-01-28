@@ -35,7 +35,14 @@ export const findGuestsByWedding = async (db: Database, weddingId: number) => {
       category: true,
       menu: true,
       rsvpHistory: {
+        where: (rsvpHistory, { isNull }) => isNull(rsvpHistory.deletedAt),
         orderBy: (rsvpHistory, { desc }) => [desc(rsvpHistory.createdAt)],
+      },
+      children: {
+        where: (children, { isNull }) => isNull(children.deletedAt),
+        with: {
+          menu: true,
+        },
       },
     },
   });

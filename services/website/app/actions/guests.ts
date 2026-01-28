@@ -25,6 +25,7 @@ type UpdateGuestInput = {
   address?: string;
   table?: string;
   menuId?: string | null;
+  attendanceStatus?: "created" | "rsvp_accepted" | "rsvp_declined";
 };
 
 export async function createGuest(input: CreateGuestInput) {
@@ -93,6 +94,7 @@ export async function updateGuest(id: string, input: UpdateGuestInput) {
   if (input.table !== undefined) updateData.table = input.table?.trim() || null;
   // Decode menuId if provided (it's encoded in the frontend)
   if (input.menuId !== undefined) updateData.menuId = input.menuId ? decodeId(input.menuId) : null;
+  if (input.attendanceStatus !== undefined) updateData.attendanceStatus = input.attendanceStatus;
 
   const guest = await dbUpdateGuest(db, numericId, updateData);
 
