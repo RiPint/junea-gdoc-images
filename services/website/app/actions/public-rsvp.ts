@@ -30,6 +30,10 @@ type ChildInput = {
   menuId: string | null;
 };
 
+type PlusOneInput = {
+  name: string;
+};
+
 type RsvpSubmissionInput = {
   weddingToken: string;
   responses: Array<{
@@ -38,6 +42,7 @@ type RsvpSubmissionInput = {
     value: string;
   }>;
   children?: ChildInput[];
+  plusOne?: PlusOneInput;
 };
 
 type RsvpSubmissionResult = {
@@ -49,7 +54,7 @@ type RsvpSubmissionResult = {
 export async function submitPublicRsvp(
   input: RsvpSubmissionInput
 ): Promise<RsvpSubmissionResult> {
-  const { weddingToken, responses, children = [] } = input;
+  const { weddingToken, responses, children = [], plusOne } = input;
 
   const weddingId = decodeId(weddingToken);
   if (weddingId === null) {
@@ -62,6 +67,7 @@ export async function submitPublicRsvp(
   if (!wedding) {
     return { success: false, error: "Mariage introuvable" };
   }
+
 
   function getFieldValue(fieldId: string): string | undefined {
     return responses.find((r) => r.fieldId === fieldId)?.value;
@@ -95,6 +101,7 @@ export async function submitPublicRsvp(
       contact: email.trim(),
       telephone: telephone?.trim() || null,
       attendanceStatus,
+      plusOneName: plusOne?.name?.trim() || null,
     });
     guestId = updated.id;
 
@@ -106,6 +113,7 @@ export async function submitPublicRsvp(
       telephone: telephone?.trim() || null,
       weddingId,
       attendanceStatus,
+      plusOneName: plusOne?.name?.trim() || null,
     });
     guestId = newGuest.id;
     isNewGuest = true;

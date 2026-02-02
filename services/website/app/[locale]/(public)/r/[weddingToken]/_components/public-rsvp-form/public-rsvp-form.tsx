@@ -36,6 +36,11 @@ type Child = {
   menuId: string;
 };
 
+type PlusOne = {
+  name: string;
+  menuId: string;
+};
+
 const DEFAULT_FIELD_IDS = {
   ATTENDANCE: "default-field-attendance",
 } as const;
@@ -45,6 +50,8 @@ export function PublicRsvpForm({ weddingToken, config, menus }: PublicRsvpFormPr
   const [formState, setFormState] = useState<FormState>({});
   const [childGuests, setChildGuests] = useState<Child[]>([]);
   const [showChildrenSection, setShowChildrenSection] = useState(false);
+  const [plusOne, setPlusOne] = useState<PlusOne | null>(null);
+  const [showPlusOneSection, setShowPlusOneSection] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -60,6 +67,8 @@ export function PublicRsvpForm({ weddingToken, config, menus }: PublicRsvpFormPr
     setFormState({});
     setChildGuests([]);
     setShowChildrenSection(false);
+    setPlusOne(null);
+    setShowPlusOneSection(false);
     setIsSubmitted(false);
     setError(null);
   }
@@ -100,6 +109,12 @@ export function PublicRsvpForm({ weddingToken, config, menus }: PublicRsvpFormPr
     // Filter out empty children
     const validChildren = childGuests.filter((c) => c.firstName.trim());
 
+    // Prepare plusOne data if valid
+    const plusOneData = plusOne && plusOne.name.trim() ? {
+      name: plusOne.name.trim(),
+      menuId: plusOne.menuId || null,
+    } : undefined;
+
     const result = await submitPublicRsvp({
       weddingToken,
       responses,
@@ -107,6 +122,7 @@ export function PublicRsvpForm({ weddingToken, config, menus }: PublicRsvpFormPr
         firstName: c.firstName,
         menuId: c.menuId || null,
       })),
+      plusOne: plusOneData,
     });
 
     setIsSubmitting(false);
@@ -175,7 +191,40 @@ export function PublicRsvpForm({ weddingToken, config, menus }: PublicRsvpFormPr
             </p>
           </div>
 
-          {/* Add Children Button - Top of form */}
+          {/* Add +1 Section */}
+          {config.allowPlusOne && (
+            <div className="mb-6">
+              {!showPlusOneSection ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowPlusOneSection(true);
+                    if (!plusOne) {
+                      setPlusOne({ name: "", menuId: "" });
+                    }
+                  }}
+                  className={`w-full flex items-center justify-center gap-2 px-4 py-2.5 border border-dashed rounded-xl text-sm font-medium transition-colors ${theme.inputBackground} ${theme.inputBorder}`}
+                  style={{ color: theme.headingColor }}
+                >
+                  <span className="material-symbols-outlined text-[18px]">person_add</span>
+                  Ajouter un conjoint / +1
+                </button>
+              ) : (
+                <PlusOneSection
+                  theme={theme}
+                  plusOne={plusOne!}
+                  menus={menus}
+                  onUpdate={(field, value) => setPlusOne((prev) => prev ? { ...prev, [field]: value } : null)}
+                  onRemove={() => {
+                    setPlusOne(null);
+                    setShowPlusOneSection(false);
+                  }}
+                />
+              )}
+            </div>
+          )}
+
+          {/* Add Children Section */}
           {config.allowChildren && (
             <div className="mb-6">
               {!showChildrenSection ? (
@@ -240,6 +289,69 @@ export function PublicRsvpForm({ weddingToken, config, menus }: PublicRsvpFormPr
             )}
           </button>
         </form>
+      </div>
+    </div>
+  );
+}
+
+type PlusOneSectionProps = {
+  theme: ReturnType<typeof getTheme>;
+  plusOne: PlusOne;
+  menus: MenuOption[];
+  onUpdate: (field: keyof PlusOne, value: string) => void;
+  onRemove: () => void;
+};
+
+function PlusOneSection({
+  theme,
+  plusOne,
+  menus,
+  onUpdate,
+  onRemove,
+}: PlusOneSectionProps) {
+  return (
+    <div className="space-y-3">
+      <div className="flex items-center justify-between">
+        <h4
+          className={`${theme.headingFont} text-base font-normal leading-[100%] tracking-[-0.02em]`}
+          style={{ color: theme.headingColor }}
+        >
+          Conjoint / +1
+        </h4>
+      </div>
+
+      <div
+        className={`flex items-center gap-2 p-3 rounded-xl border ${theme.inputBackground} ${theme.inputBorder}`}
+      >
+        <div className="flex-1 flex gap-2">
+          <input
+            type="text"
+            placeholder="Nom du conjoint / +1"
+            value={plusOne.name}
+            onChange={(e) => onUpdate("name", e.target.value)}
+            className={`flex-1 px-2.5 py-2 border rounded-lg text-sm text-neutral-700 placeholder:text-neutral-400 focus:outline-none focus:ring-2 focus:ring-neutral-400 ${theme.inputBackground} ${theme.inputBorder}`}
+          />
+          <select
+            value={plusOne.menuId}
+            onChange={(e) => onUpdate("menuId", e.target.value)}
+            className={`w-32 px-2.5 py-2 border rounded-lg text-sm text-neutral-700 focus:outline-none focus:ring-2 focus:ring-neutral-400 ${theme.inputBackground} ${theme.inputBorder}`}
+          >
+            <option value="">Menu</option>
+            {menus.map((menu) => (
+              <option key={menu.id} value={menu.id}>
+                {menu.name}
+              </option>
+            ))}
+          </select>
+        </div>
+        <button
+          type="button"
+          onClick={onRemove}
+          className="p-1 hover:bg-neutral-100 rounded transition-colors"
+          title="Supprimer le conjoint / +1"
+        >
+          <span className="material-symbols-outlined text-[18px] text-neutral-500">close</span>
+        </button>
       </div>
     </div>
   );

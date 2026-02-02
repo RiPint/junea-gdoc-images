@@ -71,6 +71,20 @@
       "when": 1769683200000,
       "tag": "0009_add-guest-options",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1769574155113,
+      "tag": "0010_add-rsvp-response-mode",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1769574292738,
+      "tag": "0011_add-plus-one-menu",
+      "breakpoints": true
     }
   ]
 }

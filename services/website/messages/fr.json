@@ -77,7 +77,7 @@
       "address": "Addresse",
       "infos": "Infos",
       "table": "Table",
-      "children": "Enfants",
+      "family": "Famille",
       "unknown_guest": "Invité inconnu"
     },
     "form": {

@@ -1,7 +1,7 @@
 'use client';
 
 import type { WeddingSite, WeddingSiteStructure, WeddingSiteTheme } from '@junea/database';
-import { getThemeConfig, type ThemeConfig } from '@/lib/wedding-site-themes';
+import { getThemeConfig } from '@/lib/wedding-site-themes';
 import { NavbarSection } from './sections/navbar-section';
 import { HeaderSection } from './sections/header-section';
 import { ProgrammeSection } from './sections/programme-section';
@@ -11,6 +11,7 @@ import { GiftSection } from './sections/gift-section';
 import { AccommodationSection } from './sections/accommodation-section';
 import { FaqSection } from './sections/faq-section';
 import { FooterSection } from './sections/footer-section';
+import { EditorSectionWrapper, useEditorMode } from './editor-section-wrapper';
 
 type WeddingSiteDisplayProps = {
   site: WeddingSite;
@@ -19,6 +20,7 @@ type WeddingSiteDisplayProps = {
 export function WeddingSiteDisplay({ site }: WeddingSiteDisplayProps) {
   const theme = getThemeConfig((site.theme as WeddingSiteTheme) || 'elegant');
   const structure = site.siteStructure as WeddingSiteStructure | null;
+  const isEditorMode = useEditorMode();
 
   if (!structure) {
     return (
@@ -45,35 +47,51 @@ export function WeddingSiteDisplay({ site }: WeddingSiteDisplayProps) {
       )}
 
       {structure.header?.enabled && (
-        <HeaderSection config={structure.header} theme={theme} />
+        <EditorSectionWrapper sectionId="header" isEditorMode={isEditorMode}>
+          <HeaderSection config={structure.header} theme={theme} />
+        </EditorSectionWrapper>
       )}
 
       {structure.programme?.enabled && (
-        <ProgrammeSection config={structure.programme} theme={theme} />
+        <EditorSectionWrapper sectionId="programme" isEditorMode={isEditorMode}>
+          <ProgrammeSection config={structure.programme} theme={theme} />
+        </EditorSectionWrapper>
       )}
 
       {structure.locations?.enabled && (
-        <LocationsSection config={structure.locations} theme={theme} />
+        <EditorSectionWrapper sectionId="locations" isEditorMode={isEditorMode}>
+          <LocationsSection config={structure.locations} theme={theme} />
+        </EditorSectionWrapper>
       )}
 
       {structure.themeSection?.enabled && (
-        <ThemeDisplaySection config={structure.themeSection} theme={theme} />
+        <EditorSectionWrapper sectionId="themeSection" isEditorMode={isEditorMode}>
+          <ThemeDisplaySection config={structure.themeSection} theme={theme} />
+        </EditorSectionWrapper>
       )}
 
       {structure.gift?.enabled && (
-        <GiftSection config={structure.gift} theme={theme} />
+        <EditorSectionWrapper sectionId="gift" isEditorMode={isEditorMode}>
+          <GiftSection config={structure.gift} theme={theme} />
+        </EditorSectionWrapper>
       )}
 
       {structure.accommodation?.enabled && (
-        <AccommodationSection config={structure.accommodation} theme={theme} />
+        <EditorSectionWrapper sectionId="accommodation" isEditorMode={isEditorMode}>
+          <AccommodationSection config={structure.accommodation} theme={theme} />
+        </EditorSectionWrapper>
       )}
 
       {structure.faq?.enabled && (
-        <FaqSection config={structure.faq} theme={theme} />
+        <EditorSectionWrapper sectionId="faq" isEditorMode={isEditorMode}>
+          <FaqSection config={structure.faq} theme={theme} />
+        </EditorSectionWrapper>
       )}
 
       {structure.footer?.enabled && (
-        <FooterSection config={structure.footer} theme={theme} />
+        <EditorSectionWrapper sectionId="footer" isEditorMode={isEditorMode}>
+          <FooterSection config={structure.footer} theme={theme} />
+        </EditorSectionWrapper>
       )}
     </div>
   );

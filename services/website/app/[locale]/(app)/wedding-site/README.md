@@ -1,23 +1,56 @@
 # Wedding Site Builder
 
-Wedding website builder page that allows users to create and customize their wedding website.
+Wedding website builder page that allows users to create and customize their wedding website with a visual editor.
 
 ## Components
 
+### Builder Page (`_components/`)
 - `page-header.tsx` - Header with greeting, notifications and user avatar
-- `wedding-site-builder.tsx` - Main builder container with tabs, theme dropdown and preview toggle
+- `wedding-site-builder.tsx` - Main builder container with tabs, theme selection, and preview controls
 - `wedding-site-form.tsx` - Configuration form with sections and fields
-- `wedding-site-preview.tsx` - Live preview of the wedding website via iframe
+- `wedding-site-preview.tsx` - Preview iframe container with postMessage communication
+- `theme-cards.tsx` - Visual theme selector cards with color swatches and font previews
+- `add-section-dropdown.tsx` - Dropdown menu for adding new sections to the wedding site
+
+### Public Wedding Site (`/wedding/[slug]/_components/`)
+- `wedding-site-display.tsx` - Main display component that wraps sections with EditorSectionWrapper
+- `editor-section-wrapper.tsx` - Wrapper that adds hover highlighting and action bar in editor mode
 
 ## Features
 
-- Toggle between "Customize" and "Preview" tabs
-- Enable/disable preview panel with toggle switch
-- Theme selector dropdown (elegant, dolce_vita, romantique, boheme)
-- Configure site header (title, subtitle, RSVP date, button text, cover image)
-- Enable/disable sections (Programme, Locations, etc.)
+### Visual Editor
+- Toggle between "Personnaliser" (Customize) and "Sécurité & accès" (Security & Access) tabs
+- Theme selector cards with color palette previews (Romantique, Bohème, Dolce Vita, Élégant)
+- Font dropdowns for title and body text customization
+- Color pickers for background and text colors
 - Device mode switcher (desktop/mobile) in preview
 - Live iframe preview of the public wedding page
+
+### Section Highlighting (Inside Iframe)
+The section highlighting works via **postMessage communication** between the builder and the iframe:
+
+1. **Builder → Iframe**: `EDITOR_MODE_INIT` - Tells the iframe to enable editor mode
+2. **Iframe → Builder**: `EDITOR_MODE_READY` - Confirms editor mode is active
+3. **Iframe → Builder**: `SECTION_HOVER` - Reports which section is being hovered
+4. **Iframe → Builder**: `SECTION_MOVE` - Requests to move a section up/down
+5. **Iframe → Builder**: `SECTION_DELETE` - Requests to delete a section
+
+The actual hover detection and visual highlighting (red border + action bar) happens **inside the iframe** via the `EditorSectionWrapper` component.
+
+### Section Action Bar
+When hovering a section in the preview, a floating action bar appears with:
+- Move up button
+- Move down button
+- Delete button
+
+### Add Section
+- "Ajouter une section" (Add section) button at bottom of preview
+- Dropdown with section type options (En-tête, Programme, Lieux, Cadeau, Thèmes, Hébergements, FAQ)
+- Mini preview for each section type
+
+### Security & Visibility
+- Private/Public toggle for site visibility
+- Clear descriptions for each visibility option
 
 ## Route
 
@@ -45,3 +78,50 @@ The `wedding_sites` table stores website configuration:
 ## Public Page
 
 - `/wedding/[slug]` - Public wedding site page (accessible if not private)
+
+## TODO: Backend Implementation
+
+The following features have frontend implementations but need backend support:
+
+### Add Section
+See comments in `add-section-dropdown.tsx` and `wedding-site-builder.tsx` for implementation guide.
+- API endpoint: `POST /api/wedding-site/sections`
+- Server action: `addWeddingSiteSection(sectionType: string, position?: number)`
+
+### Move Section
+See comments in `wedding-site-preview.tsx` for implementation guide.
+- API endpoint: `PATCH /api/wedding-site/sections/[id]/position`
+- Server action: `moveWeddingSiteSection(sectionId: string, direction: 'up' | 'down')`
+
+### Delete Section
+See comments in `wedding-site-preview.tsx` for implementation guide.
+- API endpoint: `DELETE /api/wedding-site/sections/[id]`
+- Server action: `deleteWeddingSiteSection(sectionId: string)`
+
+### Font & Color Customization
+The font and color pickers are currently local state only. To persist:
+1. Add `titleFont`, `bodyFont`, `backgroundColor`, `textColor` fields to `site_structure`
+2. Update the `PATCH /api/wedding-site` endpoint to handle these fields
+3. Connect the UI state to the site update mutation
+
+## Architecture
+
+```
+┌─────────────────────────────────────────────────────────────────┐
+│                    Wedding Site Builder                         │
+│  ┌────────────────────────────┬─────────────────────────────┐  │
+│  │     Preview (iframe)        │        Sidebar              │  │
+│  │  ┌──────────────────────┐  │  ┌───────────────────────┐  │  │
+│  │  │  Wedding Site Page   │  │  │ [Personnaliser] [...]  │  │  │
+│  │  │  ┌────────────────┐  │  │  │                        │  │  │
+│  │  │  │ EditorWrapper  │◄─┼──┼──┤ Theme Cards           │  │  │
+│  │  │  │  (postMessage) │  │  │  │ Font Dropdowns        │  │  │
+│  │  │  │  ┌──────────┐  │  │  │  │ Color Pickers         │  │  │
+│  │  │  │  │ Section  │  │  │  │  │ Form Sections         │  │  │
+│  │  │  │  └──────────┘  │  │  │  │                        │  │  │
+│  │  │  └────────────────┘  │  │  └───────────────────────┘  │  │
+│  │  └──────────────────────┘  │                              │  │
+│  │  [+ Ajouter une section]   │                              │  │
+│  └────────────────────────────┴─────────────────────────────┘  │
+└─────────────────────────────────────────────────────────────────┘
+```

@@ -98,18 +98,21 @@ function InfoBadge({ label }: { label?: string }) {
   );
 }
 
-type ChildrenBadgeProps = {
+type CompanionsBadgeProps = {
   childGuests: ChildGuest[];
+  plusOneName: string | null;
   guestId: string;
   onToggle: (guestId: string, buttonRect: DOMRect) => void;
   isExpanded: boolean;
 };
 
-function ChildrenBadge({ childGuests, guestId, onToggle, isExpanded }: ChildrenBadgeProps) {
+function CompanionsBadge({ childGuests, plusOneName, guestId, onToggle, isExpanded }: CompanionsBadgeProps) {
   const buttonRef = useRef<HTMLButtonElement>(null);
   const hasChildren = childGuests && childGuests.length > 0;
+  const hasPlusOne = !!plusOneName?.trim();
+  const hasCompanions = hasChildren || hasPlusOne;
 
-  if (!hasChildren) {
+  if (!hasCompanions) {
     return <span className="text-sm text-black/30">—</span>;
   }
 
@@ -117,18 +120,28 @@ function ChildrenBadge({ childGuests, guestId, onToggle, isExpanded }: ChildrenB
     <button
       ref={buttonRef}
       type="button"
-      data-children-dropdown
+      data-companions-dropdown
       onClick={(e) => {
         e.stopPropagation();
         if (buttonRef.current) {
           onToggle(guestId, buttonRef.current.getBoundingClientRect());
         }
       }}
-      className="inline-flex items-center gap-1 rounded-full bg-[#E8F4FF] px-2.5 py-0.5 text-[11px] font-medium text-[#428FE3] hover:bg-[#D0EAFF] transition-colors"
-      title="Voir les enfants"
+      className="inline-flex items-center gap-1.5 rounded-full bg-[#E8F4FF] px-2.5 py-0.5 text-[11px] font-medium text-[#428FE3] hover:bg-[#D0EAFF] transition-colors"
+      title="Voir la famille"
     >
-      <span className="material-symbols-outlined text-[14px]">child_care</span>
-      {childGuests.length}
+      {hasPlusOne && (
+        <span className="flex items-center gap-0.5">
+          <span>💑</span>
+          <span className="text-[10px]">+1</span>
+        </span>
+      )}
+      {hasChildren && (
+        <span className="flex items-center gap-0.5">
+          <span>👶</span>
+          <span>{childGuests.length}</span>
+        </span>
+      )}
       <span className={`material-symbols-outlined text-[12px] transition-transform ${isExpanded ? 'rotate-180' : ''}`}>
         expand_more
       </span>
@@ -209,7 +222,7 @@ export function GuestTable() {
   const [columnPosition, setColumnPosition] = useState({ top: 0, left: 0 });
   const [visibleQuestionIds, setVisibleQuestionIds] = useState<Set<string> | null>(null); // null = show all
   const [expandedGuestIds, setExpandedGuestIds] = useState<Set<string>>(new Set());
-  const [childrenDropdown, setChildrenDropdown] = useState<{ guestId: string; position: { top: number; left: number }; children: ChildGuest[] } | null>(null);
+  const [companionsDropdown, setCompanionsDropdown] = useState<{ guestId: string; position: { top: number; left: number }; children: ChildGuest[]; plusOneName: string | null } | null>(null);
   const [statusDropdown, setStatusDropdown] = useState<{ guestId: string; position: { top: number; left: number }; currentStatus: string } | null>(null);
   const [statusSearch, setStatusSearch] = useState('');
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
@@ -217,7 +230,7 @@ export function GuestTable() {
   const [isDeleting, setIsDeleting] = useState(false);
   const [isUpdatingStatus, setIsUpdatingStatus] = useState(false);
   
-  const childrenDropdownRef = useRef<HTMLDivElement>(null);
+  const companionsDropdownRef = useRef<HTMLDivElement>(null);
   const statusDropdownRef = useRef<HTMLDivElement>(null);
 
   const filterButtonRef = useRef<HTMLButtonElement>(null);
@@ -348,25 +361,25 @@ export function GuestTable() {
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, [showFilterModal, showColumnModal, deleteConfirmId]);
 
-  // Close children dropdown when clicking outside
+  // Close companions dropdown when clicking outside
   useEffect(() => {
-    if (!childrenDropdown) return;
+    if (!companionsDropdown) return;
 
     function handleClickOutside(event: MouseEvent) {
       const target = event.target as HTMLElement;
       // Check if click is outside the dropdown and the trigger button
       if (
-        childrenDropdownRef.current &&
-        !childrenDropdownRef.current.contains(target) &&
-        !target.closest('[data-children-dropdown]')
+        companionsDropdownRef.current &&
+        !companionsDropdownRef.current.contains(target) &&
+        !target.closest('[data-companions-dropdown]')
       ) {
-        setChildrenDropdown(null);
+        setCompanionsDropdown(null);
       }
     }
 
     document.addEventListener('mousedown', handleClickOutside);
     return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, [childrenDropdown]);
+  }, [companionsDropdown]);
 
   // Close status dropdown when clicking outside
   useEffect(() => {
@@ -467,20 +480,21 @@ export function GuestTable() {
     });
   }, []);
 
-  const toggleChildrenDropdown = useCallback((guestId: string, buttonRect: DOMRect, children: ChildGuest[]) => {
-    if (childrenDropdown?.guestId === guestId) {
-      setChildrenDropdown(null);
+  const toggleCompanionsDropdown = useCallback((guestId: string, buttonRect: DOMRect, children: ChildGuest[], plusOneName: string | null) => {
+    if (companionsDropdown?.guestId === guestId) {
+      setCompanionsDropdown(null);
     } else {
-      setChildrenDropdown({
+      setCompanionsDropdown({
         guestId,
         position: {
           top: buttonRect.bottom + 8,
           left: buttonRect.left,
         },
         children,
+        plusOneName,
       });
     }
-  }, [childrenDropdown]);
+  }, [companionsDropdown]);
 
   const toggleStatusDropdown = useCallback((guestId: string, buttonRect: DOMRect, currentStatus: string) => {
     if (statusDropdown?.guestId === guestId) {
@@ -685,7 +699,7 @@ export function GuestTable() {
                   </button>
                 </th>
                 <th className="min-w-[120px] font-normal text-xs text-black/40 px-3 py-2">
-                  {t('table.children')}
+                  {t('table.family')}
                 </th>
                 {visibleQuestions.map((question) => (
                   <th key={question.id} className="min-w-[100px] max-w-[200px] font-normal text-xs text-black/40 px-3 py-2">
@@ -813,11 +827,12 @@ export function GuestTable() {
                       )}
                     </td>
                     <td className="px-3 py-2">
-                      <ChildrenBadge
+                      <CompanionsBadge
                         childGuests={guest.children || []}
+                        plusOneName={guest.plusOneName}
                         guestId={guest.id}
-                        isExpanded={childrenDropdown?.guestId === guest.id}
-                        onToggle={(guestId, rect) => toggleChildrenDropdown(guestId, rect, guest.children || [])}
+                        isExpanded={companionsDropdown?.guestId === guest.id}
+                        onToggle={(guestId, rect) => toggleCompanionsDropdown(guestId, rect, guest.children || [], guest.plusOneName)}
                       />
                     </td>
                     {visibleQuestions.map((question) => (
@@ -1091,34 +1106,52 @@ export function GuestTable() {
         document.body
       )}
 
-      {/* Children Dropdown Portal */}
-      {childrenDropdown && createPortal(
+      {/* Companions Dropdown Portal */}
+      {companionsDropdown && createPortal(
         <div
-          ref={childrenDropdownRef}
+          ref={companionsDropdownRef}
           className="fixed z-[9999] min-w-[220px] rounded-xl border border-[#E5DFD1] bg-white p-3 shadow-xlarge animate-[fadeIn_100ms_ease-out]"
-          style={{ top: childrenDropdown.position.top, left: childrenDropdown.position.left }}
+          style={{ top: companionsDropdown.position.top, left: companionsDropdown.position.left }}
           onClick={(e) => e.stopPropagation()}
         >
-          <div className="mb-2 text-[11px] font-medium text-neutral-400 uppercase tracking-wider px-1">
-            Enfants ({childrenDropdown.children.length})
-          </div>
-          <div className="space-y-1">
-            {childrenDropdown.children.map((child) => (
-              <div 
-                key={child.id} 
-                className="flex items-center justify-between gap-3 px-3 py-2 rounded-lg bg-[#F6F2E9]/50 hover:bg-[#F6F2E9]"
-              >
-                <span className="text-sm text-neutral-800 font-medium">{child.name}</span>
-                {child.menuName ? (
-                  <span className="inline-flex items-center rounded-full bg-[#FAE19E] px-2.5 py-0.5 text-[10px] font-medium text-[#BA8100]">
-                    {child.menuName}
-                  </span>
-                ) : (
-                  <span className="text-[10px] text-neutral-400 italic">Pas de menu</span>
-                )}
+          {/* +1 Section */}
+          {companionsDropdown.plusOneName && (
+            <>
+              <div className="mb-2 text-[11px] font-medium text-neutral-400 uppercase tracking-wider px-1 flex items-center gap-1">
+                <span>💑</span> +1
               </div>
-            ))}
-          </div>
+              <div className="mb-3">
+                <div className="flex items-center justify-between gap-3 px-3 py-2 rounded-lg bg-[#FFE4E5]/50">
+                  <span className="text-sm text-neutral-800 font-medium">{companionsDropdown.plusOneName}</span>
+                </div>
+              </div>
+            </>
+          )}
+          {/* Children Section */}
+          {companionsDropdown.children.length > 0 && (
+            <>
+              <div className="mb-2 text-[11px] font-medium text-neutral-400 uppercase tracking-wider px-1 flex items-center gap-1">
+                <span>👶</span> Enfants ({companionsDropdown.children.length})
+              </div>
+              <div className="space-y-1">
+                {companionsDropdown.children.map((child) => (
+                  <div 
+                    key={child.id} 
+                    className="flex items-center justify-between gap-3 px-3 py-2 rounded-lg bg-[#F6F2E9]/50 hover:bg-[#F6F2E9]"
+                  >
+                    <span className="text-sm text-neutral-800 font-medium">{child.name}</span>
+                    {child.menuName ? (
+                      <span className="inline-flex items-center rounded-full bg-[#FAE19E] px-2.5 py-0.5 text-[10px] font-medium text-[#BA8100]">
+                        {child.menuName}
+                      </span>
+                    ) : (
+                      <span className="text-[10px] text-neutral-400 italic">Pas de menu</span>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </>
+          )}
         </div>,
         document.body
       )}

@@ -5,11 +5,10 @@ import { useState, useEffect, useCallback } from 'react';
 import { RsvpFormPreview } from './rsvp-form-preview';
 import { RsvpCustomizePanel } from './rsvp-customize-panel';
 import { RsvpShareView } from './rsvp-share-view';
-import { RsvpResponsesView } from './rsvp-responses-view';
 import { FormConfig, createDefaultQuestions, Question } from './rsvp-types';
 import { getRsvpFormConfig, saveRsvpFormConfig, getWeddingShareToken } from '@actions/rsvp-form';
 
-type TabType = 'form' | 'share' | 'responses';
+type TabType = 'form' | 'share';
 
 function createDefaultConfig(): FormConfig {
   return {
@@ -85,7 +84,6 @@ export function RsvpBuilder() {
 
   const isFormTab = activeTab === 'form';
   const isShareTab = activeTab === 'share';
-  const isResponsesTab = activeTab === 'responses';
 
   if (isLoading || !formConfig) {
     return (
@@ -116,7 +114,7 @@ export function RsvpBuilder() {
           </p>
         </div>
 
-        {/* Tab Switcher - Only Aperçu and Réponses */}
+        {/* Tab Switcher */}
         <div className="flex items-center gap-5">
           <div className="flex items-center gap-1">
             <button
@@ -139,16 +137,6 @@ export function RsvpBuilder() {
             >
               {t('builder.tabs.preview')}
             </button>
-            <button
-              onClick={() => setActiveTab('responses')}
-              className={`px-3 py-1 text-sm font-medium rounded-lg transition-colors ${
-                isResponsesTab
-                  ? 'bg-[#EBE6DB] text-neutral-900'
-                  : 'bg-[#F6F2E9] text-neutral-900 hover:bg-[#EBE6DB]/50'
-              }`}
-            >
-              {t('builder.tabs.responses')}
-            </button>
           </div>
         </div>
       </div>
@@ -169,9 +157,6 @@ export function RsvpBuilder() {
           )}
           {isShareTab && (
             <RsvpShareView weddingToken={weddingToken} />
-          )}
-          {isResponsesTab && (
-            <RsvpResponsesView />
           )}
         </div>
 
