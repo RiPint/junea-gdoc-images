@@ -1,0 +1,1 @@
+ALTER TABLE "wedding_sites" ADD COLUMN "password" varchar(255);

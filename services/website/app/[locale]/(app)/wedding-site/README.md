@@ -15,6 +15,8 @@ Wedding website builder page that allows users to create and customize their wed
 ### Public Wedding Site (`/wedding/[slug]/_components/`)
 - `wedding-site-display.tsx` - Main display component that wraps sections with EditorSectionWrapper
 - `editor-section-wrapper.tsx` - Wrapper that adds hover highlighting and action bar in editor mode
+- `edit-mode-context.tsx` - React context for edit mode state and field update handlers
+- `editable-field.tsx` - Inline editable field component with dropdown editor popup
 
 ## Features
 
@@ -26,6 +28,25 @@ Wedding website builder page that allows users to create and customize their wed
 - Device mode switcher (desktop/mobile) in preview
 - Live iframe preview of the public wedding page
 
+### Inline Field Editing
+Click on any editable field in the preview to edit it directly:
+
+1. **Activation Conditions**:
+   - In builder preview iframe: Always enabled (`?edit=true` URL param)
+   - On direct visit to `/wedding/[slug]`: Only if logged in AND owner of the wedding
+   - External/non-logged-in users: Never enabled
+
+2. **How It Works**:
+   - Editable fields show a dashed border and edit icon on hover
+   - Clicking opens a dropdown popup positioned intelligently (above/below based on space)
+   - Enter to save, Escape to cancel
+   - Changes are saved via postMessage to the builder or directly to API
+
+3. **Field Types**:
+   - `text` - Single line input (default)
+   - `textarea` - Multi-line input (Cmd+Enter to save)
+   - `url` - URL input validation
+
 ### Section Highlighting (Inside Iframe)
 The section highlighting works via **postMessage communication** between the builder and the iframe:
 
@@ -34,8 +55,7 @@ The section highlighting works via **postMessage communication** between the bui
 3. **Iframe → Builder**: `SECTION_HOVER` - Reports which section is being hovered
 4. **Iframe → Builder**: `SECTION_MOVE` - Requests to move a section up/down
 5. **Iframe → Builder**: `SECTION_DELETE` - Requests to delete a section
-
-The actual hover detection and visual highlighting (red border + action bar) happens **inside the iframe** via the `EditorSectionWrapper` component.
+6. **Iframe → Builder**: `FIELD_UPDATE` - Reports an inline field edit
 
 ### Section Action Bar
 When hovering a section in the preview, a floating action bar appears with:
@@ -51,6 +71,46 @@ When hovering a section in the preview, a floating action bar appears with:
 ### Security & Visibility
 - Private/Public toggle for site visibility
 - Clear descriptions for each visibility option
+
+## Using EditableField in Sections
+
+To make a field editable in a section component:
+
+```tsx
+import { EditableField } from '../editable-field';
+
+// Simple field
+<EditableField
+  sectionId="header"
+  fieldId="title"
+  value={config.title || ''}
+  label="Titre principal"
+  placeholder="Léa & Yohan se disent oui !"
+>
+  <h1>{config.title || 'Default title'}</h1>
+</EditableField>
+
+// Nested field (e.g., in an array)
+<EditableField
+  sectionId="programme"
+  fieldId={`events.${index}.title`}
+  value={event.title}
+  label={`Event ${index + 1} title`}
+>
+  <span>{event.title}</span>
+</EditableField>
+
+// Textarea field
+<EditableField
+  sectionId="gift"
+  fieldId="description"
+  value={config.description || ''}
+  inputType="textarea"
+  label="Description"
+>
+  <p>{config.description}</p>
+</EditableField>
+```
 
 ## Route
 
@@ -78,6 +138,7 @@ The `wedding_sites` table stores website configuration:
 ## Public Page
 
 - `/wedding/[slug]` - Public wedding site page (accessible if not private)
+- `/wedding/[slug]?edit=true` - Public page with editing enabled (requires auth + ownership)
 
 ## TODO: Backend Implementation
 
@@ -113,12 +174,13 @@ The font and color pickers are currently local state only. To persist:
 │  │     Preview (iframe)        │        Sidebar              │  │
 │  │  ┌──────────────────────┐  │  ┌───────────────────────┐  │  │
 │  │  │  Wedding Site Page   │  │  │ [Personnaliser] [...]  │  │  │
-│  │  │  ┌────────────────┐  │  │  │                        │  │  │
-│  │  │  │ EditorWrapper  │◄─┼──┼──┤ Theme Cards           │  │  │
-│  │  │  │  (postMessage) │  │  │  │ Font Dropdowns        │  │  │
-│  │  │  │  ┌──────────┐  │  │  │  │ Color Pickers         │  │  │
-│  │  │  │  │ Section  │  │  │  │  │ Form Sections         │  │  │
-│  │  │  │  └──────────┘  │  │  │  │                        │  │  │
+│  │  │  ?edit=true          │  │  │                        │  │  │
+│  │  │  ┌────────────────┐  │  │  │ Theme Cards           │  │  │
+│  │  │  │ EditModeProvider│  │  │  │ Font Dropdowns        │  │  │
+│  │  │  │  ┌──────────┐  │◄─┼──┼──┤ Color Pickers         │  │  │
+│  │  │  │  │Editable  │  │  │  │  │ Form Sections         │  │  │
+│  │  │  │  │Field     │──┼──┼──┼─►│                        │  │  │
+│  │  │  │  └──────────┘  │  │  │  │ (FIELD_UPDATE msg)    │  │  │
 │  │  │  └────────────────┘  │  │  └───────────────────────┘  │  │
 │  │  └──────────────────────┘  │                              │  │
 │  │  [+ Ajouter une section]   │                              │  │

@@ -6,6 +6,7 @@ export type WeddingSiteTheme = 'elegant' | 'dolce_vita' | 'romantique' | 'boheme
 export type CreateWeddingSiteRequest = {
   slug: string;
   private?: boolean;
+  password?: string | null;
   theme?: WeddingSiteTheme;
   coverImage?: string;
   siteStructure: WeddingSiteStructure;

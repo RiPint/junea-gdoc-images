@@ -12,15 +12,30 @@ import { AccommodationSection } from './sections/accommodation-section';
 import { FaqSection } from './sections/faq-section';
 import { FooterSection } from './sections/footer-section';
 import { EditorSectionWrapper, useEditorMode } from './editor-section-wrapper';
+import { EditModeProvider } from './edit-mode-context';
 
 type WeddingSiteDisplayProps = {
   site: WeddingSite;
+  /** Whether edit mode is enabled (via URL param or owner status) */
+  isEditMode?: boolean;
+  /** Whether the current user is the owner of this site */
+  isOwner?: boolean;
 };
 
-export function WeddingSiteDisplay({ site }: WeddingSiteDisplayProps) {
+export function WeddingSiteDisplay({ 
+  site, 
+  isEditMode = false,
+  isOwner = false,
+}: WeddingSiteDisplayProps) {
   const theme = getThemeConfig((site.theme as WeddingSiteTheme) || 'elegant');
   const structure = site.siteStructure as WeddingSiteStructure | null;
   const isEditorMode = useEditorMode();
+  
+  // Edit mode is enabled if:
+  // 1. isEditMode prop is true (from URL param)
+  // 2. OR in editor mode (iframe from builder)
+  // 3. AND (isOwner OR in iframe editor mode)
+  const canEdit = (isEditMode || isEditorMode) && (isOwner || isEditorMode);
 
   if (!structure) {
     return (
@@ -31,69 +46,71 @@ export function WeddingSiteDisplay({ site }: WeddingSiteDisplayProps) {
   }
 
   return (
-    <div 
-      className="min-h-screen flex flex-col"
-      style={{ 
-        fontFamily: theme.fonts.body,
-        backgroundColor: theme.colors.background,
-      }}
-    >
-      {structure.navbar?.enabled && (
-        <NavbarSection 
-          config={structure.navbar} 
-          theme={theme}
-          navItems={getNavItems(structure)}
-        />
-      )}
+    <EditModeProvider isEditMode={canEdit} isOwner={isOwner}>
+      <div 
+        className="min-h-screen flex flex-col"
+        style={{ 
+          fontFamily: theme.fonts.body,
+          backgroundColor: theme.colors.background,
+        }}
+      >
+        {structure.navbar?.enabled && (
+          <NavbarSection 
+            config={structure.navbar} 
+            theme={theme}
+            navItems={getNavItems(structure)}
+          />
+        )}
 
-      {structure.header?.enabled && (
-        <EditorSectionWrapper sectionId="header" isEditorMode={isEditorMode}>
-          <HeaderSection config={structure.header} theme={theme} />
-        </EditorSectionWrapper>
-      )}
+        {structure.header?.enabled && (
+          <EditorSectionWrapper sectionId="header" isEditorMode={isEditorMode}>
+            <HeaderSection config={structure.header} theme={theme} />
+          </EditorSectionWrapper>
+        )}
 
-      {structure.programme?.enabled && (
-        <EditorSectionWrapper sectionId="programme" isEditorMode={isEditorMode}>
-          <ProgrammeSection config={structure.programme} theme={theme} />
-        </EditorSectionWrapper>
-      )}
+        {structure.programme?.enabled && (
+          <EditorSectionWrapper sectionId="programme" isEditorMode={isEditorMode}>
+            <ProgrammeSection config={structure.programme} theme={theme} />
+          </EditorSectionWrapper>
+        )}
 
-      {structure.locations?.enabled && (
-        <EditorSectionWrapper sectionId="locations" isEditorMode={isEditorMode}>
-          <LocationsSection config={structure.locations} theme={theme} />
-        </EditorSectionWrapper>
-      )}
+        {structure.locations?.enabled && (
+          <EditorSectionWrapper sectionId="locations" isEditorMode={isEditorMode}>
+            <LocationsSection config={structure.locations} theme={theme} />
+          </EditorSectionWrapper>
+        )}
 
-      {structure.themeSection?.enabled && (
-        <EditorSectionWrapper sectionId="themeSection" isEditorMode={isEditorMode}>
-          <ThemeDisplaySection config={structure.themeSection} theme={theme} />
-        </EditorSectionWrapper>
-      )}
+        {structure.themeSection?.enabled && (
+          <EditorSectionWrapper sectionId="themeSection" isEditorMode={isEditorMode}>
+            <ThemeDisplaySection config={structure.themeSection} theme={theme} />
+          </EditorSectionWrapper>
+        )}
 
-      {structure.gift?.enabled && (
-        <EditorSectionWrapper sectionId="gift" isEditorMode={isEditorMode}>
-          <GiftSection config={structure.gift} theme={theme} />
-        </EditorSectionWrapper>
-      )}
+        {structure.gift?.enabled && (
+          <EditorSectionWrapper sectionId="gift" isEditorMode={isEditorMode}>
+            <GiftSection config={structure.gift} theme={theme} />
+          </EditorSectionWrapper>
+        )}
 
-      {structure.accommodation?.enabled && (
-        <EditorSectionWrapper sectionId="accommodation" isEditorMode={isEditorMode}>
-          <AccommodationSection config={structure.accommodation} theme={theme} />
-        </EditorSectionWrapper>
-      )}
+        {structure.accommodation?.enabled && (
+          <EditorSectionWrapper sectionId="accommodation" isEditorMode={isEditorMode}>
+            <AccommodationSection config={structure.accommodation} theme={theme} />
+          </EditorSectionWrapper>
+        )}
 
-      {structure.faq?.enabled && (
-        <EditorSectionWrapper sectionId="faq" isEditorMode={isEditorMode}>
-          <FaqSection config={structure.faq} theme={theme} />
-        </EditorSectionWrapper>
-      )}
+        {structure.faq?.enabled && (
+          <EditorSectionWrapper sectionId="faq" isEditorMode={isEditorMode}>
+            <FaqSection config={structure.faq} theme={theme} />
+          </EditorSectionWrapper>
+        )}
 
-      {structure.footer?.enabled && (
-        <EditorSectionWrapper sectionId="footer" isEditorMode={isEditorMode}>
-          <FooterSection config={structure.footer} theme={theme} />
-        </EditorSectionWrapper>
-      )}
-    </div>
+        {structure.footer?.enabled && (
+          <EditorSectionWrapper sectionId="footer" isEditorMode={isEditorMode}>
+            <FooterSection config={structure.footer} theme={theme} />
+          </EditorSectionWrapper>
+        )}
+      </div>
+    </EditModeProvider>
   );
 }
 

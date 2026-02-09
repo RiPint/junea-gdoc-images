@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect } from 'react';
 import { useTranslations } from 'next-intl';
 import { WeddingSiteForm } from './wedding-site-form';
 import { WeddingSitePreview } from './wedding-site-preview';
@@ -48,7 +48,6 @@ export function WeddingSiteBuilder() {
   const currentTheme = (weddingSite?.theme as WeddingSiteTheme) || 'elegant';
   const siteExists = !!weddingSite;
   const isSaving = isCreating || isUpdating;
-  const isPrivate = weddingSite?.private ?? true;
 
   function handleThemeChange(theme: WeddingSiteTheme) {
     if (siteExists) {
@@ -58,9 +57,9 @@ export function WeddingSiteBuilder() {
     }
   }
 
-  function handleVisibilityChange(makePrivate: boolean) {
+  function handleSecurityUpdate(data: { private?: boolean; password?: string | null }) {
     if (siteExists) {
-      updateSite({ private: makePrivate });
+      updateSite(data);
     }
   }
 
@@ -90,6 +89,66 @@ export function WeddingSiteBuilder() {
   const handleSectionHover = useCallback((sectionId: string | null) => {
     setHoveredSection(sectionId);
   }, []);
+
+  /**
+   * Handles inline field updates from the preview iframe.
+   * Updates the site structure and refreshes the preview.
+   * 
+   * @param sectionId - The section containing the field (e.g., "header")
+   * @param fieldPath - The field path within the section (e.g., "title" or "events.0.title")
+   * @param value - The new value for the field
+   */
+  const handleFieldUpdate = useCallback((sectionId: string, fieldPath: string, value: string) => {
+    if (!siteExists || !weddingSite?.siteStructure) return;
+
+    const currentStructure = weddingSite.siteStructure as WeddingSiteStructure;
+    
+    // Deep clone the structure to avoid mutations
+    const updatedStructure = JSON.parse(JSON.stringify(currentStructure)) as WeddingSiteStructure;
+    
+    const sectionKey = sectionId as keyof WeddingSiteStructure;
+    if (!updatedStructure[sectionKey]) return;
+    
+    // Handle nested field paths (e.g., "events.0.title" or "locations.ceremony.address")
+    const pathParts = fieldPath.split('.');
+    
+    if (pathParts.length === 1) {
+      // Simple field path (e.g., "title" in header section)
+      (updatedStructure[sectionKey] as Record<string, unknown>)[fieldPath] = value;
+    } else {
+      // Nested field path - traverse and update
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      let current: any = updatedStructure[sectionKey];
+      
+      for (let i = 0; i < pathParts.length - 1; i++) {
+        const key = pathParts[i];
+        // Handle array indices (numeric keys)
+        const index = parseInt(key, 10);
+        if (!isNaN(index) && Array.isArray(current)) {
+          current = current[index];
+        } else if (current && typeof current === 'object') {
+          current = current[key];
+        } else {
+          console.error('Invalid path:', fieldPath);
+          return;
+        }
+      }
+      
+      if (current && typeof current === 'object') {
+        current[pathParts[pathParts.length - 1]] = value;
+      }
+    }
+
+    // Save the update
+    updateSite({ 
+      siteStructure: updatedStructure,
+    }, {
+      onSuccess: () => {
+        // Refresh preview after successful update
+        setPreviewRefreshKey(k => k + 1);
+      },
+    });
+  }, [siteExists, weddingSite, updateSite]);
 
   // Use site ID as key to reset form when site loads
   const formKey = weddingSite?.id ?? 'new';
@@ -151,16 +210,16 @@ export function WeddingSiteBuilder() {
           {/* Publish Button */}
           <button
             type="button"
-            onClick={() => siteExists && handleVisibilityChange(!isPrivate)}
-            disabled={!siteExists}
+            onClick={() => siteExists && weddingSite?.private && handleSecurityUpdate({ private: false })}
+            disabled={!siteExists || !weddingSite?.private}
             className={`px-4 py-1 text-[14px] font-medium leading-[150%] tracking-[-0.02em] rounded-[8px] transition-colors ${
-              !siteExists
+              !siteExists || !weddingSite?.private
                 ? 'bg-cream-100 text-neutral-400 cursor-not-allowed'
                 : 'bg-[#FFDC8E] text-neutral-900 hover:bg-[#FFD470]'
             }`}
-            title={isPrivate ? 'Publier le site' : 'Site déjà publié'}
+            title={weddingSite?.private ? 'Publier le site' : 'Site déjà publié'}
           >
-            Publier
+            {weddingSite?.private ? 'Publier' : 'Publié'}
           </button>
 
           {/* Export Button */}
@@ -195,6 +254,8 @@ export function WeddingSiteBuilder() {
               refreshKey={previewRefreshKey}
               onSectionHover={handleSectionHover}
               hoveredSection={hoveredSection}
+              onFieldUpdate={handleFieldUpdate}
+              isReloading={isUpdating}
             />
           </div>
 
@@ -212,11 +273,11 @@ export function WeddingSiteBuilder() {
           weddingSite={weddingSite}
           siteExists={siteExists}
           currentTheme={currentTheme}
-          isPrivate={isPrivate}
           onThemeChange={handleThemeChange}
-          onVisibilityChange={handleVisibilityChange}
+          onSecurityUpdate={handleSecurityUpdate}
           onSubmit={handleSubmit}
           onChangeDetected={setHasFormChanges}
+          isSaving={isSaving}
         />
       </div>
     </div>
@@ -289,11 +350,11 @@ type WeddingSiteSidebarProps = {
   weddingSite: ReturnType<typeof useWeddingSite>['data'];
   siteExists: boolean;
   currentTheme: WeddingSiteTheme;
-  isPrivate: boolean;
   onThemeChange: (theme: WeddingSiteTheme) => void;
-  onVisibilityChange: (isPrivate: boolean) => void;
+  onSecurityUpdate: (data: { private?: boolean; password?: string | null }) => void;
   onSubmit: (data: FormSubmitData) => void;
   onChangeDetected: (hasChanges: boolean) => void;
+  isSaving: boolean;
 };
 
 function WeddingSiteSidebar({
@@ -303,11 +364,11 @@ function WeddingSiteSidebar({
   weddingSite,
   siteExists,
   currentTheme,
-  isPrivate,
   onThemeChange,
-  onVisibilityChange,
+  onSecurityUpdate,
   onSubmit,
   onChangeDetected,
+  isSaving,
 }: WeddingSiteSidebarProps) {
   return (
     <div className="w-[314px] h-full bg-cream-50 flex flex-col">
@@ -356,9 +417,10 @@ function WeddingSiteSidebar({
           />
         ) : (
           <SecurityPanel
+            weddingSite={weddingSite}
             siteExists={siteExists}
-            isPrivate={isPrivate}
-            onVisibilityChange={onVisibilityChange}
+            onSecurityUpdate={onSecurityUpdate}
+            isSaving={isSaving}
           />
         )}
       </div>
@@ -404,16 +466,16 @@ function CustomizePanel({
       </div>
 
       {/* Title Font */}
-      <div className="space-y-1">
-        <label className="text-[10px] font-medium text-neutral-900 tracking-[-0.02em]">
+        <div className="space-y-1">
+          <label className="text-[10px] font-medium text-neutral-900 tracking-[-0.02em]">
           Titre
-        </label>
+          </label>
         <FontDropdown 
           value={titleFont} 
           onChange={setTitleFont}
           fonts={['Instrument Serif', 'Source Serif Pro', 'Playfair Display', 'Cormorant Garamond']}
         />
-      </div>
+          </div>
 
       {/* Text Font */}
       <div className="space-y-1">
@@ -425,13 +487,13 @@ function CustomizePanel({
           onChange={setTextFont}
           fonts={['Roboto', 'Montserrat', 'Poppins', 'Inter']}
         />
-      </div>
+        </div>
 
       {/* Color Selection */}
-      <div className="space-y-1">
-        <label className="text-[10px] font-medium text-neutral-900 tracking-[-0.02em]">
+        <div className="space-y-1">
+          <label className="text-[10px] font-medium text-neutral-900 tracking-[-0.02em]">
           Selection couleurs
-        </label>
+          </label>
         <div className="space-y-2">
           <ColorPicker 
             label="Couleur de fond" 
@@ -444,78 +506,203 @@ function CustomizePanel({
             onChange={setTextColor} 
           />
         </div>
-      </div>
+        </div>
 
-      {/* Divider */}
-      <div className="w-full h-px bg-[#E5DFD1]" />
+        {/* Divider */}
+        <div className="w-full h-px bg-[#E5DFD1]" />
 
-      {/* Form Sections */}
-      <WeddingSiteForm 
-        key={formKey}
-        initialData={weddingSite}
-        siteExists={siteExists}
-        onSubmit={onSubmit}
-        onChangeDetected={onChangeDetected}
-      />
+        {/* Form Sections */}
+        <WeddingSiteForm 
+          key={formKey}
+          initialData={weddingSite}
+          siteExists={siteExists}
+          onSubmit={onSubmit}
+          onChangeDetected={onChangeDetected}
+        />
     </div>
   );
 }
 
 type SecurityPanelProps = {
+  weddingSite: ReturnType<typeof useWeddingSite>['data'];
   siteExists: boolean;
-  isPrivate: boolean;
-  onVisibilityChange: (isPrivate: boolean) => void;
+  onSecurityUpdate: (data: { private?: boolean; password?: string | null }) => void;
+  isSaving: boolean;
 };
 
-function SecurityPanel({ siteExists, isPrivate, onVisibilityChange }: SecurityPanelProps) {
+function SecurityPanel({ 
+  weddingSite,
+  siteExists, 
+  onSecurityUpdate,
+  isSaving,
+}: SecurityPanelProps) {
+  // Initialize state from database values
+  const dbIsPrivate = weddingSite?.private ?? true;
+  const dbPassword = weddingSite?.password ?? null;
+  
+  const [isPrivate, setIsPrivate] = useState(dbIsPrivate);
+  const [isPasswordProtected, setIsPasswordProtected] = useState(!!dbPassword);
+  const [password, setPassword] = useState(dbPassword || '');
+  const [passwordError, setPasswordError] = useState<string | null>(null);
+  
+  // Sync state when database values change
+  useEffect(() => {
+    setIsPrivate(dbIsPrivate);
+    setIsPasswordProtected(!!dbPassword);
+    setPassword(dbPassword || '');
+  }, [dbIsPrivate, dbPassword]);
+  
+  // Check if there are unsaved changes
+  const visibilityChanged = isPrivate !== dbIsPrivate;
+  const passwordChanged = isPasswordProtected 
+    ? password !== (dbPassword || '') 
+    : !!dbPassword; // If disabling password protection, check if there was a password before
+  const hasChanges = visibilityChanged || passwordChanged;
+  
+  // Validate password
+  function validatePassword(): boolean {
+    if (isPasswordProtected && password.length < 4) {
+      setPasswordError('Le mot de passe doit contenir au moins 4 caractères');
+      return false;
+    }
+    setPasswordError(null);
+    return true;
+  }
+  
+  function handleSave() {
+    if (!validatePassword()) return;
+    
+    const updateData: { private?: boolean; password?: string | null } = {};
+    
+    if (visibilityChanged) {
+      updateData.private = isPrivate;
+    }
+    
+    if (passwordChanged) {
+      updateData.password = isPasswordProtected ? password : null;
+    }
+    
+    onSecurityUpdate(updateData);
+  }
+  
+  function handlePasswordProtectionToggle() {
+    const newValue = !isPasswordProtected;
+    setIsPasswordProtected(newValue);
+    if (!newValue) {
+      setPassword('');
+      setPasswordError(null);
+    }
+  }
+  
   return (
-    <div className="px-5 py-4 space-y-4">
-      <div className="space-y-3">
-        <h3 className="text-sm font-medium text-neutral-900">Visibilité du site</h3>
-        <p className="text-xs text-neutral-500">
-          Contrôlez qui peut accéder à votre site de mariage.
-        </p>
-        
-        <div className="space-y-2">
-          <button
-            type="button"
-            onClick={() => siteExists && onVisibilityChange(true)}
-            disabled={!siteExists}
-            className={`w-full p-3 rounded-xl border transition-colors text-left ${
-              isPrivate
-                ? 'border-neutral-800 bg-neutral-800/5'
-                : 'border-[#E5DFD1] hover:border-neutral-400'
-            } ${!siteExists ? 'opacity-50 cursor-not-allowed' : ''}`}
-          >
-            <div className="flex items-center gap-2">
-              <span className="material-symbols-outlined text-[20px]">lock</span>
-              <span className="text-sm font-medium">Privé</span>
-            </div>
-            <p className="text-xs text-neutral-500 mt-1 ml-7">
-              Seules les personnes avec le lien peuvent accéder au site.
-            </p>
-          </button>
+    <div className="px-5 py-6 space-y-8">
+      {/* Section 1: Accès au site de mariage */}
+      <div className="flex flex-col gap-[7px]">
+        {/* Section Title */}
+        <div className="flex flex-col gap-3">
+          <h3 className="text-sm font-medium text-black tracking-[-0.02em] leading-[150%]">
+            Accès au site de mariage
+          </h3>
+          <div className="w-full h-px bg-[#E5DFD1]" />
+        </div>
 
-          <button
-            type="button"
-            onClick={() => siteExists && onVisibilityChange(false)}
-            disabled={!siteExists}
-            className={`w-full p-3 rounded-xl border transition-colors text-left ${
-              !isPrivate
-                ? 'border-neutral-800 bg-neutral-800/5'
-                : 'border-[#E5DFD1] hover:border-neutral-400'
-            } ${!siteExists ? 'opacity-50 cursor-not-allowed' : ''}`}
+        {/* Checkbox Options */}
+        <div className="flex flex-col gap-[5px]">
+          {/* Public Option */}
+          <label 
+            className={`flex items-center gap-1 py-1 cursor-pointer ${!siteExists ? 'opacity-50 cursor-not-allowed' : ''}`}
           >
-            <div className="flex items-center gap-2">
-              <span className="material-symbols-outlined text-[20px]">public</span>
-              <span className="text-sm font-medium">Public</span>
-            </div>
-            <p className="text-xs text-neutral-500 mt-1 ml-7">
-              Tout le monde peut trouver et voir votre site.
-            </p>
-          </button>
+            <Checkbox 
+              checked={!isPrivate} 
+              onChange={() => siteExists && setIsPrivate(false)}
+              disabled={!siteExists}
+            />
+            <span className="text-sm font-medium text-black tracking-[-0.02em] leading-[150%]">
+              Site public (par défaut)
+            </span>
+          </label>
+
+          {/* Private Option */}
+          <label 
+            className={`flex items-center gap-1 py-1 cursor-pointer ${!siteExists ? 'opacity-50 cursor-not-allowed' : ''}`}
+          >
+            <Checkbox 
+              checked={isPrivate} 
+              onChange={() => siteExists && setIsPrivate(true)}
+              disabled={!siteExists}
+            />
+            <span className="text-sm font-medium text-black tracking-[-0.02em] leading-[150%]">
+              Site privé
+            </span>
+          </label>
         </div>
       </div>
+
+      {/* Section 2: Sécurité du site de mariage */}
+      <div className="flex flex-col gap-[7px]">
+        {/* Section Title */}
+        <div className="flex flex-col gap-3">
+          <h3 className="text-sm font-medium text-black tracking-[-0.02em] leading-[150%]">
+            Sécurité du site de mariage
+          </h3>
+          <div className="w-full h-px bg-[#E5DFD1]" />
+        </div>
+
+        {/* Password Protection Checkbox */}
+        <label 
+          className={`flex items-center gap-1 py-1 cursor-pointer ${!siteExists ? 'opacity-50 cursor-not-allowed' : ''}`}
+        >
+          <Checkbox 
+            checked={isPasswordProtected} 
+            onChange={() => siteExists && handlePasswordProtectionToggle()}
+            disabled={!siteExists}
+          />
+          <span className="text-sm font-medium text-black tracking-[-0.02em] leading-[150%]">
+            Protéger le site par un mot de passe
+          </span>
+        </label>
+
+        {/* Password Input - Only show when password protection is enabled */}
+        {isPasswordProtected && (
+          <div className="flex flex-col gap-1">
+            <input
+              type="text"
+              value={password}
+              onChange={(e) => {
+                setPassword(e.target.value);
+                if (passwordError) setPasswordError(null);
+              }}
+              placeholder="Mot de passe"
+              disabled={!siteExists}
+              className={`w-full px-[10px] py-2 bg-cream-50 border rounded-xl text-sm font-medium text-neutral-600 placeholder:text-neutral-400 focus:outline-none focus:ring-1 focus:ring-neutral-300 tracking-[-0.02em] ${
+                passwordError ? 'border-red-400' : 'border-[#E5DFD1]'
+              }`}
+            />
+            {passwordError && (
+              <p className="text-xs text-red-500">{passwordError}</p>
+            )}
+          </div>
+        )}
+      </div>
+
+      {/* Save Button - Only show when there are changes */}
+      {hasChanges && siteExists && (
+        <button
+          type="button"
+          onClick={handleSave}
+          disabled={isSaving}
+          className="w-full py-2.5 bg-neutral-900 text-white text-sm font-medium rounded-xl hover:bg-neutral-800 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+        >
+          {isSaving ? (
+            <>
+              <span className="material-symbols-outlined text-[16px] animate-spin">sync</span>
+              Enregistrement...
+            </>
+          ) : (
+            'Enregistrer les modifications'
+          )}
+        </button>
+      )}
 
       {!siteExists && (
         <div className="p-3 bg-cream-100 rounded-xl">
@@ -525,6 +712,39 @@ function SecurityPanel({ siteExists, isPrivate, onVisibilityChange }: SecurityPa
         </div>
       )}
     </div>
+  );
+}
+
+type CheckboxProps = {
+  checked: boolean;
+  onChange: () => void;
+  disabled?: boolean;
+};
+
+function Checkbox({ checked, onChange, disabled }: CheckboxProps) {
+  return (
+    <button
+      type="button"
+      onClick={onChange}
+      disabled={disabled}
+      className={`w-[18px] h-[18px] rounded flex items-center justify-center shrink-0 transition-colors ${
+        checked 
+          ? 'bg-[#FFC2C3]' 
+          : 'bg-cream-50 border border-[#E5DFD1]'
+      } ${disabled ? 'cursor-not-allowed' : 'cursor-pointer'}`}
+    >
+      {checked && (
+        <svg width="12" height="9" viewBox="0 0 12 9" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path 
+            d="M1 4L4.5 7.5L11 1" 
+            stroke="#FF696C" 
+            strokeWidth="2" 
+            strokeLinecap="round" 
+            strokeLinejoin="round"
+          />
+        </svg>
+      )}
+    </button>
   );
 }
 

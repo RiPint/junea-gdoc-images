@@ -116,6 +116,7 @@ export const weddingSites = pgTable("wedding_sites", {
     .unique(),
   slug: varchar("slug", { length: 255 }).notNull().unique(),
   private: boolean("private").default(true).notNull(),
+  password: varchar("password", { length: 255 }),
   theme: varchar("theme", { length: 50 }).default("elegant").notNull(),
   coverImage: text("cover_image").default("https://cataas.com/cat"),
   siteStructure: jsonb("site_structure").$type<WeddingSiteStructure>().notNull(),

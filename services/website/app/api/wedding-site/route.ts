@@ -46,7 +46,7 @@ export async function POST(request: NextRequest) {
     }
 
     const body = await request.json();
-    const { slug, private: isPrivate, theme, coverImage, siteStructure } = body;
+    const { slug, private: isPrivate, password, theme, coverImage, siteStructure } = body;
 
     if (!slug || typeof slug !== 'string' || !slug.trim()) {
       return NextResponse.json({ error: 'Slug is required' }, { status: 400 });
@@ -66,6 +66,7 @@ export async function POST(request: NextRequest) {
       weddingId,
       slug: slug.trim().toLowerCase(),
       private: isPrivate ?? true,
+      password: password || null,
       theme: theme ?? 'elegant',
       coverImage: coverImage ?? 'https://cataas.com/cat',
       siteStructure,
@@ -98,7 +99,7 @@ export async function PATCH(request: NextRequest) {
     }
 
     const body = await request.json();
-    const { slug, private: isPrivate, theme, coverImage, siteStructure } = body;
+    const { slug, private: isPrivate, password, theme, coverImage, siteStructure } = body;
 
     const updateData: Record<string, unknown> = {};
 
@@ -122,6 +123,11 @@ export async function PATCH(request: NextRequest) {
 
     if (isPrivate !== undefined) {
       updateData.private = isPrivate;
+    }
+
+    // Handle password - can be set to a value or null to remove
+    if (password !== undefined) {
+      updateData.password = password || null;
     }
 
     if (theme !== undefined) {

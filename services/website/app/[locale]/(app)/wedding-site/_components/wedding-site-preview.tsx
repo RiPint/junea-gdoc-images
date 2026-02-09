@@ -10,6 +10,8 @@ type WeddingSitePreviewProps = {
   refreshKey?: string | number;
   onSectionHover?: (sectionId: string | null) => void;
   hoveredSection?: string | null;
+  onFieldUpdate?: (sectionId: string, fieldPath: string, value: string) => void;
+  isReloading?: boolean;
 };
 
 // Real viewport sizes for the iframe content
@@ -23,14 +25,29 @@ export function WeddingSitePreview({
   slug, 
   refreshKey,
   onSectionHover,
+  onFieldUpdate,
+  isReloading = false,
 }: WeddingSitePreviewProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const iframeRef = useRef<HTMLIFrameElement>(null);
   const [containerWidth, setContainerWidth] = useState(0);
   const [containerHeight, setContainerHeight] = useState(0);
   const [iframeLoaded, setIframeLoaded] = useState(false);
+  const [isIframeReloading, setIsIframeReloading] = useState(false);
+  const prevRefreshKeyRef = useRef(refreshKey);
   const viewport = VIEWPORT_SIZES[deviceMode];
   const isMobile = deviceMode === 'mobile';
+  
+  // Track when refreshKey changes to show loading state
+  useEffect(() => {
+    if (prevRefreshKeyRef.current !== refreshKey) {
+      setIsIframeReloading(true);
+      prevRefreshKeyRef.current = refreshKey;
+    }
+  }, [refreshKey]);
+  
+  // Combined loading state
+  const showLoadingOverlay = isReloading || isIframeReloading;
 
   useEffect(() => {
     function measure() {
@@ -79,14 +96,22 @@ export function WeddingSitePreview({
       if (data?.type === 'SECTION_DELETE') {
         handleDeleteSection(data.sectionId);
       }
+
+      if (data?.type === 'FIELD_UPDATE' && onFieldUpdate) {
+        // Iframe reports a field update from inline editing
+        onFieldUpdate(data.sectionId, data.fieldPath, data.value);
+      }
     }
 
     window.addEventListener('message', handleMessage);
     return () => window.removeEventListener('message', handleMessage);
-  }, [onSectionHover]);
+  }, [onSectionHover, onFieldUpdate]);
 
   // Initialize editor mode when iframe loads
   const handleIframeLoad = useCallback(() => {
+    // Clear reloading state
+    setIsIframeReloading(false);
+    
     // Send editor mode init after a small delay to ensure the iframe is ready
     setTimeout(() => {
       iframeRef.current?.contentWindow?.postMessage(
@@ -123,6 +148,9 @@ export function WeddingSitePreview({
     }
   }
 
+  // Build iframe URL with edit mode parameter
+  const iframeUrl = slug ? `/wedding/${slug}?edit=true` : null;
+
   return (
     <div 
       ref={containerRef}
@@ -135,21 +163,33 @@ export function WeddingSitePreview({
           height: previewHeight || 'auto',
         }}
       >
-        {slug ? (
-          <iframe
-            ref={iframeRef}
-            key={`${deviceMode}-${refreshKey}`}
-            src={`/wedding/${slug}`}
-            title="Wedding Site Preview"
-            onLoad={handleIframeLoad}
-            style={{
-              width: viewport.width,
-              height: viewport.height,
-              border: 'none',
-              transform: `scale(${scale})`,
-              transformOrigin: 'top left',
-            }}
-          />
+        {iframeUrl ? (
+          <>
+            <iframe
+              ref={iframeRef}
+              key={`${deviceMode}-${refreshKey}`}
+              src={iframeUrl}
+              title="Wedding Site Preview"
+              onLoad={handleIframeLoad}
+              style={{
+                width: viewport.width,
+                height: viewport.height,
+                border: 'none',
+                transform: `scale(${scale})`,
+                transformOrigin: 'top left',
+              }}
+            />
+            
+            {/* Loading Overlay */}
+            {showLoadingOverlay && (
+              <div className="absolute inset-0 bg-neutral-900/20 backdrop-blur-[1px] flex items-center justify-center z-50 transition-opacity">
+                <div className="flex flex-col items-center gap-3 p-6 bg-white/90 rounded-2xl shadow-lg">
+                  <div className="h-8 w-8 animate-spin rounded-full border-3 border-neutral-200 border-t-neutral-600" />
+                  <span className="text-sm font-medium text-neutral-600">Mise à jour...</span>
+                </div>
+              </div>
+            )}
+          </>
         ) : (
           <div className="flex items-center justify-center h-full text-neutral-400 text-sm">
             No preview available yet
