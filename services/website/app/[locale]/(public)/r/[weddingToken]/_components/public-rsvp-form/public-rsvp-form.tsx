@@ -15,6 +15,10 @@ type FormConfig = {
   questions: RsvpQuestionConfig[];
   allowPlusOne: boolean;
   allowChildren: boolean;
+  titleFont: string | null;
+  backgroundColor: string | null;
+  textColor: string | null;
+  password: string | null;
 };
 
 type MenuOption = {
@@ -46,7 +50,7 @@ const DEFAULT_FIELD_IDS = {
 } as const;
 
 export function PublicRsvpForm({ weddingToken, config, menus }: PublicRsvpFormProps) {
-  const theme = getTheme(config.theme);
+  const baseTheme = getTheme(config.theme);
   const [formState, setFormState] = useState<FormState>({});
   const [childGuests, setChildGuests] = useState<Child[]>([]);
   const [showChildrenSection, setShowChildrenSection] = useState(false);
@@ -55,9 +59,23 @@ export function PublicRsvpForm({ weddingToken, config, menus }: PublicRsvpFormPr
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [passwordInput, setPasswordInput] = useState('');
+  const hasPassword = config.password !== null && config.password.length > 0;
+  const [isUnlocked, setIsUnlocked] = useState(!hasPassword);
+  const [passwordError, setPasswordError] = useState(false);
+
+  // Apply custom overrides from config on top of theme defaults
+  const theme = {
+    ...baseTheme,
+    ...(config.backgroundColor ? { background: config.backgroundColor } : {}),
+    ...(config.textColor ? { headingColor: config.textColor, subtitleColor: config.textColor } : {}),
+  };
 
   const attendanceValue = formState[DEFAULT_FIELD_IDS.ATTENDANCE];
   const isAccepted = attendanceValue === "Oui, avec plaisir";
+
+  // Custom title font style override
+  const titleFontStyle = config.titleFont ? { fontFamily: config.titleFont } : {};
 
   function handleFieldChange(fieldId: string, value: string) {
     setFormState((prev) => ({ ...prev, [fieldId]: value }));
@@ -134,6 +152,68 @@ export function PublicRsvpForm({ weddingToken, config, menus }: PublicRsvpFormPr
     }
   }
 
+  function handlePasswordSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    if (passwordInput === config.password) {
+      setIsUnlocked(true);
+      setPasswordError(false);
+    } else {
+      setPasswordError(true);
+    }
+  }
+
+  if (!isUnlocked) {
+    return (
+      <div
+        className="min-h-screen flex flex-col items-center justify-center p-8"
+        style={{ backgroundColor: theme.background }}
+      >
+        <div className="w-full max-w-[360px] text-center">
+          <span
+            className="material-symbols-outlined text-[48px] mb-4"
+            style={{ color: theme.headingColor }}
+          >
+            lock
+          </span>
+          <h2
+            className={`${baseTheme.headingFont} text-2xl font-normal mb-2`}
+            style={{ color: theme.headingColor, ...titleFontStyle }}
+          >
+            RSVP protégé
+          </h2>
+          <p className="text-sm text-neutral-500 mb-6">
+            Entrez le mot de passe pour accéder au formulaire.
+          </p>
+          <form onSubmit={handlePasswordSubmit} className="space-y-3">
+            <input
+              type="password"
+              value={passwordInput}
+              onChange={(e) => {
+                setPasswordInput(e.target.value);
+                if (passwordError) setPasswordError(false);
+              }}
+              placeholder="Mot de passe"
+              className={`w-full px-4 py-3 rounded-xl border text-sm text-center focus:outline-none focus:ring-2 focus:ring-neutral-400 ${
+                passwordError ? 'border-red-400 bg-red-50' : 'border-[#E5DFD1] bg-cream-50'
+              }`}
+              autoFocus
+            />
+            {passwordError && (
+              <p className="text-xs text-red-500">Mot de passe incorrect</p>
+            )}
+            <button
+              type="submit"
+              className="w-full py-3 rounded-xl text-white font-medium transition-opacity hover:opacity-90"
+              style={{ backgroundColor: theme.headingColor }}
+            >
+              Accéder
+            </button>
+          </form>
+        </div>
+      </div>
+    );
+  }
+
   if (isSubmitted) {
     return (
       <div
@@ -178,13 +258,13 @@ export function PublicRsvpForm({ weddingToken, config, menus }: PublicRsvpFormPr
         <form onSubmit={handleSubmit} className="w-full max-w-[480px] pb-8">
           <div className="w-full text-center mb-8">
             <h3
-              className={`${theme.headingFont} ${theme.headingSize} font-normal leading-[130%] tracking-[-0.02em]`}
-              style={{ color: theme.headingColor }}
+              className={`${baseTheme.headingFont} ${baseTheme.headingSize} font-normal leading-[130%] tracking-[-0.02em]`}
+              style={{ color: theme.headingColor, ...titleFontStyle }}
             >
               {config.title}
             </h3>
             <p
-              className={`${theme.subtitleFont} text-xs font-normal uppercase tracking-[-0.02em] mt-1`}
+              className={`${baseTheme.subtitleFont} text-xs font-normal uppercase tracking-[-0.02em] mt-1`}
               style={{ color: theme.subtitleColor }}
             >
               {config.subtitle}

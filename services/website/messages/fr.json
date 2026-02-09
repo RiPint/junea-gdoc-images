@@ -164,6 +164,7 @@
       },
       "panel": {
         "title": "Personnaliser",
+        "security_tab": "Sécurité & accès",
         "theme": "Thème",
         "themes": {
           "elegant": "Élégant",
@@ -171,9 +172,13 @@
           "romantique": "Romantique",
           "boheme": "Bohème"
         },
-        "cover": "Cover",
-        "cover_placeholder": "Cliquez pour choisir une image ou glissez-la ici",
+        "cover": "Couverture",
+        "cover_placeholder": "Cliquez pour choisir une image",
         "cover_help": "Choisissez une photo de vous, ou un visuel de votre faire-part pour personnaliser votre RSVP.",
+        "typography": "Typography",
+        "color_selection": "Selection couleurs",
+        "background_color": "Couleur de fond",
+        "text_color": "Couleur du texte",
         "show": "Afficher le panneau",
         "hide": "Masquer le panneau",
         "save": "Enregistrer",

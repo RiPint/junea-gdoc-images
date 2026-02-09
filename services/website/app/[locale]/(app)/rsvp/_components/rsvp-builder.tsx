@@ -19,6 +19,11 @@ function createDefaultConfig(): FormConfig {
     questions: createDefaultQuestions(),
     allowPlusOne: true,
     allowChildren: true,
+    individualResponse: false,
+    password: null,
+    titleFont: null,
+    backgroundColor: null,
+    textColor: null,
   };
 }
 
@@ -46,6 +51,11 @@ export function RsvpBuilder() {
             questions: savedConfig.questions as Question[],
             allowPlusOne: savedConfig.allowPlusOne ?? true,
             allowChildren: savedConfig.allowChildren ?? true,
+            individualResponse: savedConfig.individualResponse ?? false,
+            password: savedConfig.password ?? null,
+            titleFont: savedConfig.titleFont ?? null,
+            backgroundColor: savedConfig.backgroundColor ?? null,
+            textColor: savedConfig.textColor ?? null,
           });
         } else {
           setFormConfig(createDefaultConfig());
@@ -74,6 +84,11 @@ export function RsvpBuilder() {
         questions: newConfig.questions,
         allowPlusOne: newConfig.allowPlusOne,
         allowChildren: newConfig.allowChildren,
+        individualResponse: newConfig.individualResponse,
+        password: newConfig.password,
+        titleFont: newConfig.titleFont,
+        backgroundColor: newConfig.backgroundColor,
+        textColor: newConfig.textColor,
       });
     } catch (error) {
       console.error('Failed to save RSVP config:', error);

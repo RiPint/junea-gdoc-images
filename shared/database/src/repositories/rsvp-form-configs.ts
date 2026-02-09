@@ -18,6 +18,11 @@ export type UpsertRsvpFormConfigInput = {
   questions: RsvpQuestionConfig[];
   allowPlusOne: boolean;
   allowChildren: boolean;
+  individualResponse: boolean;
+  password: string | null;
+  titleFont: string | null;
+  backgroundColor: string | null;
+  textColor: string | null;
 };
 
 export async function upsertRsvpFormConfig(
@@ -38,6 +43,11 @@ export async function upsertRsvpFormConfig(
         questions: input.questions,
         allowPlusOne: input.allowPlusOne,
         allowChildren: input.allowChildren,
+        individualResponse: input.individualResponse,
+        password: input.password,
+        titleFont: input.titleFont,
+        backgroundColor: input.backgroundColor,
+        textColor: input.textColor,
       })
       .where(eq(schema.rsvpFormConfigs.id, existing.id))
       .returning();
@@ -55,6 +65,11 @@ export async function upsertRsvpFormConfig(
       questions: input.questions,
       allowPlusOne: input.allowPlusOne,
       allowChildren: input.allowChildren,
+      individualResponse: input.individualResponse,
+      password: input.password,
+      titleFont: input.titleFont,
+      backgroundColor: input.backgroundColor,
+      textColor: input.textColor,
     })
     .returning();
   return created;

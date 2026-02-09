@@ -17,6 +17,11 @@ export type SaveRsvpFormConfigInput = {
   questions: RsvpQuestionConfig[];
   allowPlusOne?: boolean;
   allowChildren?: boolean;
+  individualResponse?: boolean;
+  password?: string | null;
+  titleFont?: string | null;
+  backgroundColor?: string | null;
+  textColor?: string | null;
 };
 
 export type RsvpFormConfigResult = {
@@ -28,6 +33,11 @@ export type RsvpFormConfigResult = {
   questions: RsvpQuestionConfig[];
   allowPlusOne: boolean;
   allowChildren: boolean;
+  individualResponse: boolean;
+  password: string | null;
+  titleFont: string | null;
+  backgroundColor: string | null;
+  textColor: string | null;
 } | null;
 
 export async function saveRsvpFormConfig(
@@ -50,6 +60,11 @@ export async function saveRsvpFormConfig(
       questions: input.questions,
       allowPlusOne: input.allowPlusOne ?? true,
       allowChildren: input.allowChildren ?? true,
+      individualResponse: input.individualResponse ?? false,
+      password: input.password ?? null,
+      titleFont: input.titleFont ?? null,
+      backgroundColor: input.backgroundColor ?? null,
+      textColor: input.textColor ?? null,
     });
 
     return { success: true };
@@ -82,6 +97,11 @@ export async function getRsvpFormConfig(): Promise<RsvpFormConfigResult> {
     questions: config.questions,
     allowPlusOne: config.allowPlusOne,
     allowChildren: config.allowChildren,
+    individualResponse: config.individualResponse,
+    password: config.password,
+    titleFont: config.titleFont,
+    backgroundColor: config.backgroundColor,
+    textColor: config.textColor,
   };
 }
 

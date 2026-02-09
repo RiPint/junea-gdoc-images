@@ -39,6 +39,11 @@ export const rsvpFormConfigs = pgTable("rsvp_form_configs", {
   questions: jsonb("questions").$type<RsvpQuestionConfig[]>().notNull(),
   allowPlusOne: boolean("allow_plus_one").default(true).notNull(),
   allowChildren: boolean("allow_children").default(true).notNull(),
+  individualResponse: boolean("individual_response").default(false).notNull(),
+  password: varchar("password", { length: 255 }),
+  titleFont: varchar("title_font", { length: 100 }),
+  backgroundColor: varchar("background_color", { length: 20 }),
+  textColor: varchar("text_color", { length: 20 }),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at")
     .defaultNow()

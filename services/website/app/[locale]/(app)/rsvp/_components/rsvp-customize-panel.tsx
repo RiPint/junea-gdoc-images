@@ -2,6 +2,9 @@
 
 import { useTranslations } from 'next-intl';
 import { useRef, useState } from 'react';
+import { ThemeCards, type ThemeCardConfig } from '@/components/theme-cards/theme-cards';
+import { FontDropdown } from '@/components/font-dropdown/font-dropdown';
+import { ColorPicker } from '@/components/color-picker/color-picker';
 import { FormConfig } from './rsvp-types';
 
 type RsvpCustomizePanelProps = {
@@ -9,12 +12,45 @@ type RsvpCustomizePanelProps = {
   onConfigChange: (config: FormConfig) => void;
 };
 
-type TabId = 'customize' | 'guests';
+type TabId = 'customize' | 'security';
+
+const RSVP_THEMES: ThemeCardConfig[] = [
+  {
+    id: 'romantique',
+    name: 'Source Serif Pro',
+    titleFont: 'Source Serif Pro',
+    bodyFont: 'Suisse Int\'l',
+    colors: ['#695D23', '#ABB3C6', '#FFEAE1', '#EDC6E7', '#490013'],
+  },
+  {
+    id: 'boheme',
+    name: 'Source Serif Pro',
+    titleFont: 'The Qualified',
+    bodyFont: 'Montserrat',
+    colors: ['#5D6623', '#D4DA93', '#F1F1D1', '#CA7783', '#8A3942'],
+  },
+  {
+    id: 'dolce_vita',
+    name: 'Tilt Warp',
+    titleFont: 'Tilt Warp',
+    bodyFont: 'Satoshi',
+    colors: ['#8096C5', '#B2BCC6', '#F4F4E0', '#E55133', '#F8AF14'],
+  },
+  {
+    id: 'elegant',
+    name: 'Instrument Serif',
+    titleFont: 'Instrument Serif',
+    bodyFont: 'Poppins',
+    colors: ['#F6F2E9', '#000000', '#E2D3B2'],
+  },
+];
+
+const TITLE_FONTS = ['Instrument Serif', 'Source Serif Pro', 'Playfair Display', 'Cormorant Garamond'];
 
 export function RsvpCustomizePanel({ config, onConfigChange }: RsvpCustomizePanelProps) {
   const t = useTranslations('rsvp.builder.panel');
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const [activeTab, setActiveTab] = useState<TabId>('guests');
+  const [activeTab, setActiveTab] = useState<TabId>('customize');
 
   function handleFileSelect(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
@@ -52,17 +88,17 @@ export function RsvpCustomizePanel({ config, onConfigChange }: RsvpCustomizePane
             }`}
           >
             <span className="material-symbols-outlined text-[18px]">palette</span>
-            Personnaliser
+            {t('title')}
           </button>
           <button
             type="button"
-            onClick={() => setActiveTab('guests')}
+            onClick={() => setActiveTab('security')}
             className={`flex items-center gap-1 text-sm font-medium transition-colors ${
-              activeTab === 'guests' ? 'text-neutral-800' : 'text-neutral-400 hover:text-neutral-600'
+              activeTab === 'security' ? 'text-neutral-800' : 'text-neutral-400 hover:text-neutral-600'
             }`}
           >
-            <span className="material-symbols-outlined text-[19px]">group</span>
-            Réponses & invités
+            <span className="material-symbols-outlined text-[19px]">lock</span>
+            {t('security_tab')}
           </button>
         </div>
         {/* Tab indicator line */}
@@ -87,7 +123,7 @@ export function RsvpCustomizePanel({ config, onConfigChange }: RsvpCustomizePane
             t={t}
           />
         ) : (
-          <GuestsTabContent
+          <SecurityTabContent
             config={config}
             onConfigChange={onConfigChange}
           />
@@ -117,104 +153,192 @@ function CustomizeTabContent({
   t,
 }: CustomizeTabContentProps) {
   return (
-    <div className="px-4 py-4 space-y-6">
-      {/* Theme Select */}
+    <div className="px-5 py-4 space-y-5">
+      {/* Cover Image Upload */}
+      <CoverImageSection
+        coverImage={config.coverImage}
+        fileInputRef={fileInputRef}
+        onFileSelect={onFileSelect}
+        onUploadClick={onUploadClick}
+        onRemoveCover={onRemoveCover}
+        t={t}
+      />
+
+      {/* Theme Cards */}
       <div className="space-y-1">
         <label className="text-[10px] font-medium text-neutral-900 tracking-[-0.02em]">
           {t('theme')}
         </label>
-        <div className="relative">
-          <select
-            value={config.theme}
-            onChange={(e) => onConfigChange({ ...config, theme: e.target.value })}
-            className="w-full px-2.5 py-2 bg-cream-50 border border-[#E5DFD1] rounded-xl text-sm text-neutral-400 font-medium appearance-none cursor-pointer focus:outline-none focus:ring-1 focus:ring-neutral-300"
-          >
-            <option value="elegant">{t('themes.elegant')}</option>
-            <option value="dolce_vita">{t('themes.dolce_vita')}</option>
-            <option value="romantique">{t('themes.romantique')}</option>
-            <option value="boheme">{t('themes.boheme')}</option>
-          </select>
-          <span className="material-symbols-outlined absolute right-2.5 top-1/2 -translate-y-1/2 text-[12px] text-neutral-400 pointer-events-none">
-            keyboard_arrow_down
-          </span>
-        </div>
+        <ThemeCards
+          themes={RSVP_THEMES}
+          selectedTheme={config.theme}
+          onSelect={(themeId) => onConfigChange({ ...config, theme: themeId })}
+        />
       </div>
 
-      {/* Cover Image Upload */}
+      {/* Typography */}
       <div className="space-y-1">
         <label className="text-[10px] font-medium text-neutral-900 tracking-[-0.02em]">
-          {t('cover')}
+          {t('typography')}
         </label>
-        <input
-          ref={fileInputRef}
-          type="file"
-          accept="image/*"
-          onChange={onFileSelect}
-          className="hidden"
+        <FontDropdown
+          value={config.titleFont || 'Instrument Serif'}
+          onChange={(font) => onConfigChange({ ...config, titleFont: font })}
+          fonts={TITLE_FONTS}
         />
-        {config.coverImage ? (
-          <div className="relative w-full h-[149px] rounded-xl overflow-hidden group">
+      </div>
+
+      {/* Color Selection */}
+      <div className="space-y-1">
+        <label className="text-[10px] font-medium text-neutral-900 tracking-[-0.02em]">
+          {t('color_selection')}
+        </label>
+        <div className="space-y-2">
+          <ColorPicker
+            label={t('background_color')}
+            value={config.backgroundColor || '#F6F2E9'}
+            onChange={(color) => onConfigChange({ ...config, backgroundColor: color })}
+          />
+          <ColorPicker
+            label={t('text_color')}
+            value={config.textColor || '#2A2825'}
+            onChange={(color) => onConfigChange({ ...config, textColor: color })}
+          />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+type CoverImageSectionProps = {
+  coverImage: string | null;
+  fileInputRef: React.RefObject<HTMLInputElement | null>;
+  onFileSelect: (e: React.ChangeEvent<HTMLInputElement>) => void;
+  onUploadClick: () => void;
+  onRemoveCover: () => void;
+  t: ReturnType<typeof useTranslations>;
+};
+
+function CoverImageSection({
+  coverImage,
+  fileInputRef,
+  onFileSelect,
+  onUploadClick,
+  onRemoveCover,
+  t,
+}: CoverImageSectionProps) {
+  return (
+    <div className="space-y-1">
+      <label className="text-[10px] font-medium text-neutral-900 tracking-[-0.02em]">
+        {t('cover')}
+      </label>
+      <input
+        ref={fileInputRef}
+        type="file"
+        accept="image/*"
+        onChange={onFileSelect}
+        className="hidden"
+      />
+      {coverImage ? (
+        <div className="flex items-end gap-3">
+          <div className="relative w-[145px] h-[79px] rounded-lg overflow-hidden border border-dashed border-[#E5DFD1] group">
             <div
               className="w-full h-full bg-cover bg-center"
-              style={{ backgroundImage: `url(${config.coverImage})` }}
+              style={{ backgroundImage: `url(${coverImage})` }}
             />
             <button
               onClick={onRemoveCover}
-              className="absolute top-2 right-2 px-1.5 pt-1.5 bg-black/50 rounded-full opacity-0 group-hover:opacity-100 transition-opacity"
+              className="absolute top-1 right-1 p-0.5 bg-black/50 rounded-full opacity-0 group-hover:opacity-100 transition-opacity"
               title="Supprimer l'image"
             >
-              <span className="material-symbols-outlined text-white text-[16px]">close</span>
+              <span className="material-symbols-outlined text-white text-[14px]">close</span>
             </button>
           </div>
-        ) : (
-          <div
+          <button
+            type="button"
             onClick={onUploadClick}
-            className="w-full h-[149px] border border-dashed border-[#E5DFD1] rounded-xl bg-cream-50 flex flex-col items-center justify-center gap-2 cursor-pointer hover:bg-cream-100/50 transition-colors"
+            className="px-4 py-1 bg-[#FF696C] text-cream-50 text-xs font-normal rounded-full hover:bg-[#e85c5f] transition-colors"
           >
-            <span className="material-symbols-outlined text-2xl text-neutral-500 rotate-180">
-              publish
-            </span>
-            <p className="text-sm text-neutral-400 font-medium text-center px-8 leading-[150%]">
-              {t('cover_placeholder')}
-            </p>
-          </div>
-        )}
-      </div>
+            Changer
+          </button>
+        </div>
+      ) : (
+        <div
+          onClick={onUploadClick}
+          className="w-[145px] h-[79px] border border-dashed border-[#E5DFD1] rounded-lg bg-cream-50 flex flex-col items-center justify-center gap-1 cursor-pointer hover:bg-cream-100/50 transition-colors"
+        >
+          <span className="material-symbols-outlined text-lg text-neutral-500 rotate-180">
+            publish
+          </span>
+          <p className="text-[10px] text-neutral-400 font-medium text-center px-2 leading-[150%]">
+            {t('cover_placeholder')}
+          </p>
+        </div>
+      )}
 
       {/* Helper Text */}
-      <p className="text-xs text-neutral-400 leading-[150%] tracking-[-0.02em]">
+      <p className="text-[10px] text-neutral-400 leading-[150%] tracking-[-0.02em] pt-1">
         {t('cover_help')}
       </p>
     </div>
   );
 }
 
-type GuestsTabContentProps = {
+type SecurityTabContentProps = {
   config: FormConfig;
   onConfigChange: (config: FormConfig) => void;
 };
 
-function GuestsTabContent({ config, onConfigChange }: GuestsTabContentProps) {
+function SecurityTabContent({ config, onConfigChange }: SecurityTabContentProps) {
+  const isPasswordProtected = config.password !== null;
+
   return (
     <div className="px-5 py-6 space-y-6">
       {/* Guest Options Section */}
-      <SettingsSection title="Options invités">
-        <CheckboxOption
-          label="L'ajout d'un conjoint / +1"
+      <SettingsSection title="Que peuvent faire vos invités lors de leur réponse ?">
+        <PanelCheckbox
+          label="Autoriser l'ajout d'un conjoint / +1"
           checked={config.allowPlusOne}
           onChange={(checked) => onConfigChange({ ...config, allowPlusOne: checked })}
         />
-        <CheckboxOption
-          label="L'ajout d'enfants"
+        <PanelCheckbox
+          label="Autoriser l'ajout d'enfants"
           checked={config.allowChildren}
           onChange={(checked) => onConfigChange({ ...config, allowChildren: checked })}
         />
+        <div className="w-full h-px bg-[#E5DFD1]" />
+        <PanelCheckbox
+          label="Chaque invité répond individuellement"
+          checked={config.individualResponse}
+          onChange={(checked) => onConfigChange({ ...config, individualResponse: checked })}
+        />
       </SettingsSection>
 
-      {/* Helper Text */}
-      <p className="text-xs text-neutral-400 leading-[150%] tracking-[-0.02em]">
-        Si vous avez déjà ajouté vos invités dans Junea, leurs réponses seront automatiquement associées
-      </p>
+      {/* Security Section */}
+      <SettingsSection title="Sécurité du formulaire RSVP">
+        <PanelCheckbox
+          label="Protéger le RSVP par un mot de passe"
+          checked={isPasswordProtected}
+          onChange={(checked) => {
+            if (checked) {
+              onConfigChange({ ...config, password: '' });
+            } else {
+              onConfigChange({ ...config, password: null });
+            }
+          }}
+        />
+        {isPasswordProtected && (
+          <div className="pl-[22px]">
+            <input
+              type="text"
+              value={config.password || ''}
+              onChange={(e) => onConfigChange({ ...config, password: e.target.value })}
+              placeholder="Mot de passe"
+              className="w-full px-2.5 py-2 bg-cream-50 border border-[#E5DFD1] rounded-xl text-sm font-medium text-neutral-600 placeholder:text-neutral-400 focus:outline-none focus:ring-1 focus:ring-neutral-300 tracking-[-0.02em]"
+            />
+          </div>
+        )}
+      </SettingsSection>
     </div>
   );
 }
@@ -226,60 +350,27 @@ type SettingsSectionProps = {
 
 function SettingsSection({ title, children }: SettingsSectionProps) {
   return (
-    <div className="space-y-2">
-      <div className="space-y-3">
+    <div className="flex flex-col gap-[7px]">
+      <div className="flex flex-col gap-3">
         <h4 className="text-sm font-medium text-black leading-[150%] tracking-[-0.02em]">
           {title}
         </h4>
         <div className="w-full h-px bg-[#E5DFD1]" />
       </div>
-      <div className="space-y-0">
+      <div className="flex flex-col gap-[5px]">
         {children}
       </div>
     </div>
   );
 }
 
-type RadioOptionProps = {
-  label: string;
-  sublabel?: string;
-  selected: boolean;
-  onChange: () => void;
-};
-
-function RadioOption({ label, sublabel, selected, onChange }: RadioOptionProps) {
-  return (
-    <button
-      type="button"
-      onClick={onChange}
-      className="w-full flex items-center gap-1 py-1 text-left"
-    >
-      <span
-        className={`material-symbols-outlined text-[18px] ${
-          selected ? 'text-[#F5B261]' : 'text-[#F5B261]'
-        }`}
-      >
-        {selected ? 'radio_button_checked' : 'radio_button_unchecked'}
-      </span>
-      <span className="text-sm font-medium text-black leading-[150%] tracking-[-0.02em]">
-        {label}
-      </span>
-      {sublabel && (
-        <span className="text-sm font-medium text-neutral-400 leading-[150%] tracking-[-0.02em]">
-          {sublabel}
-        </span>
-      )}
-    </button>
-  );
-}
-
-type CheckboxOptionProps = {
+type PanelCheckboxProps = {
   label: string;
   checked: boolean;
   onChange: (checked: boolean) => void;
 };
 
-function CheckboxOption({ label, checked, onChange }: CheckboxOptionProps) {
+function PanelCheckbox({ label, checked, onChange }: PanelCheckboxProps) {
   return (
     <button
       type="button"
@@ -287,11 +378,23 @@ function CheckboxOption({ label, checked, onChange }: CheckboxOptionProps) {
       className="w-full flex items-center gap-1 py-1 text-left"
     >
       <span
-        className={`material-symbols-outlined text-[18px] ${
-          checked ? 'text-[#F5B261]' : 'text-[#F5B261]'
+        className={`w-[18px] h-[18px] rounded flex items-center justify-center shrink-0 transition-colors ${
+          checked
+            ? 'bg-[#FFC2C3]'
+            : 'bg-cream-50 border border-[#E5DFD1]'
         }`}
       >
-        {checked ? 'check_box' : 'check_box_outline_blank'}
+        {checked && (
+          <svg width="12" height="9" viewBox="0 0 12 9" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path
+              d="M1 4L4.5 7.5L11 1"
+              stroke="#FF696C"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+        )}
       </span>
       <span className="text-sm font-medium text-black leading-[150%] tracking-[-0.02em]">
         {label}

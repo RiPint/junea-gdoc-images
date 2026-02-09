@@ -59,6 +59,10 @@ async function RsvpContent({ weddingToken }: { weddingToken: string }) {
         questions: rsvpConfig.questions,
         allowPlusOne: rsvpConfig.allowPlusOne,
         allowChildren: rsvpConfig.allowChildren,
+        titleFont: rsvpConfig.titleFont,
+        backgroundColor: rsvpConfig.backgroundColor,
+        textColor: rsvpConfig.textColor,
+        password: rsvpConfig.password,
       }}
       menus={encodedMenus}
     />

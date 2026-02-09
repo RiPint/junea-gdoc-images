@@ -164,6 +164,7 @@
       },
       "panel": {
         "title": "Customize",
+        "security_tab": "Security & access",
         "theme": "Theme",
         "themes": {
           "elegant": "Elegant",
@@ -171,9 +172,13 @@
           "romantique": "Romantic",
           "boheme": "Bohemian"
         },
-        "cover": "Cover",
-        "cover_placeholder": "Click to choose an image or drag it here",
+        "cover": "Cover image",
+        "cover_placeholder": "Click to choose an image",
         "cover_help": "Choose a photo of you, or a visual of your wedding invitation to personalize your RSVP.",
+        "typography": "Typography",
+        "color_selection": "Color selection",
+        "background_color": "Background color",
+        "text_color": "Text color",
         "show": "Show panel",
         "hide": "Hide panel",
         "save": "Save",

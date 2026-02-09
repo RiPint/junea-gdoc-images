@@ -92,6 +92,13 @@
       "when": 1770089570413,
       "tag": "0012_add-wedding-site-password",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1770642714113,
+      "tag": "0013_add-rsvp-customization-fields",
+      "breakpoints": true
     }
   ]
 }

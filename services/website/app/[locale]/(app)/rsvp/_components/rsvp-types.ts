@@ -23,6 +23,11 @@ export type FormConfig = {
   questions: Question[];
   allowPlusOne: boolean;
   allowChildren: boolean;
+  individualResponse: boolean;
+  password: string | null;
+  titleFont: string | null;
+  backgroundColor: string | null;
+  textColor: string | null;
 };
 
 export const DEFAULT_QUESTION_IDS = {
