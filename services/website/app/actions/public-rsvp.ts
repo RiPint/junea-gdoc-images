@@ -11,6 +11,7 @@ import {
   createRsvpResponses,
   softDeleteRsvpResponsesByGuest,
 } from "@junea/database";
+import { submitRsvpSchema } from "@/lib/validation";
 
 const DEFAULT_QUESTION_IDS = {
   COORDINATES: "default-coordinates",
@@ -25,15 +26,6 @@ const DEFAULT_FIELD_IDS = {
   ATTENDANCE: "default-field-attendance",
 } as const;
 
-type ChildInput = {
-  firstName: string;
-  menuId: string | null;
-};
-
-type PlusOneInput = {
-  name: string;
-};
-
 type RsvpSubmissionInput = {
   weddingToken: string;
   responses: Array<{
@@ -41,8 +33,13 @@ type RsvpSubmissionInput = {
     fieldId: string;
     value: string;
   }>;
-  children?: ChildInput[];
-  plusOne?: PlusOneInput;
+  children?: Array<{
+    firstName: string;
+    menuId: string | null;
+  }>;
+  plusOne?: {
+    name: string;
+  };
 };
 
 type RsvpSubmissionResult = {
@@ -54,7 +51,13 @@ type RsvpSubmissionResult = {
 export async function submitPublicRsvp(
   input: RsvpSubmissionInput
 ): Promise<RsvpSubmissionResult> {
-  const { weddingToken, responses, children = [], plusOne } = input;
+  const parsed = submitRsvpSchema.safeParse(input);
+  if (!parsed.success) {
+    return { success: false, error: "Données invalides" };
+  }
+  const data = parsed.data;
+
+  const { weddingToken, responses, children = [], plusOne } = data;
 
   const weddingId = decodeId(weddingToken);
   if (weddingId === null) {
@@ -125,7 +128,7 @@ export async function submitPublicRsvp(
       if (child.firstName.trim()) {
         // Decode menuId if provided (it comes encoded from frontend)
         const menuId = child.menuId ? decodeId(child.menuId) : null;
-        
+
         await createGuest(db, {
           name: child.firstName.trim(),
           weddingId,

@@ -1,6 +1,7 @@
 'use server';
 
 import { auth } from '@/lib/auth';
+import { updateUserPreferencesSchema } from '@/lib/validation';
 
 export async function getCurrentUser() {
   const session = await auth();
@@ -23,6 +24,11 @@ export async function updateUserPreferences(preferences: {
   theme?: 'light' | 'dark' | 'system';
   locale?: string;
 }) {
+  const parsed = updateUserPreferencesSchema.safeParse(preferences);
+  if (!parsed.success) {
+    throw new Error('Invalid input');
+  }
+
   const session = await auth();
 
   if (!session?.user) {
@@ -35,6 +41,6 @@ export async function updateUserPreferences(preferences: {
   return {
     success: true,
     userId: session.user.id,
-    preferences,
+    preferences: parsed.data,
   };
 }

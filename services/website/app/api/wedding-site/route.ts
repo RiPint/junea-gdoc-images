@@ -7,6 +7,7 @@ import {
   findWeddingSiteBySlug,
 } from '@junea/database';
 import { getWeddingId, getOrCreateWeddingId } from '@/lib/wedding';
+import { createWeddingSiteSchema, updateWeddingSiteSchema } from '@/lib/validation';
 
 export async function GET() {
   try {
@@ -46,30 +47,26 @@ export async function POST(request: NextRequest) {
     }
 
     const body = await request.json();
-    const { slug, private: isPrivate, password, theme, coverImage, siteStructure } = body;
-
-    if (!slug || typeof slug !== 'string' || !slug.trim()) {
-      return NextResponse.json({ error: 'Slug is required' }, { status: 400 });
+    const parsed = createWeddingSiteSchema.safeParse(body);
+    if (!parsed.success) {
+      return NextResponse.json({ error: 'Invalid input' }, { status: 400 });
     }
-
-    if (!siteStructure) {
-      return NextResponse.json({ error: 'Site structure is required' }, { status: 400 });
-    }
+    const data = parsed.data;
 
     // Check if slug is already taken
-    const existingSlug = await findWeddingSiteBySlug(db, slug.trim().toLowerCase());
+    const existingSlug = await findWeddingSiteBySlug(db, data.slug.toLowerCase());
     if (existingSlug) {
       return NextResponse.json({ error: 'Slug is already taken' }, { status: 409 });
     }
 
     const site = await createWeddingSite(db, {
       weddingId,
-      slug: slug.trim().toLowerCase(),
-      private: isPrivate ?? true,
-      password: password || null,
-      theme: theme ?? 'elegant',
-      coverImage: coverImage ?? 'https://cataas.com/cat',
-      siteStructure,
+      slug: data.slug.toLowerCase(),
+      private: data.private ?? true,
+      password: data.password || null,
+      theme: data.theme ?? 'elegant',
+      coverImage: data.coverImage ?? 'https://cataas.com/cat',
+      siteStructure: data.siteStructure,
     });
 
     return NextResponse.json({ data: site }, { status: 201 });
@@ -99,16 +96,16 @@ export async function PATCH(request: NextRequest) {
     }
 
     const body = await request.json();
-    const { slug, private: isPrivate, password, theme, coverImage, siteStructure } = body;
+    const parsed = updateWeddingSiteSchema.safeParse(body);
+    if (!parsed.success) {
+      return NextResponse.json({ error: 'Invalid input' }, { status: 400 });
+    }
+    const data = parsed.data;
 
     const updateData: Record<string, unknown> = {};
 
-    if (slug !== undefined) {
-      if (typeof slug !== 'string' || !slug.trim()) {
-        return NextResponse.json({ error: 'Invalid slug' }, { status: 400 });
-      }
-
-      const normalizedSlug = slug.trim().toLowerCase();
+    if (data.slug !== undefined) {
+      const normalizedSlug = data.slug.toLowerCase();
 
       // Check if slug is already taken by another site
       if (normalizedSlug !== existingSite.slug) {
@@ -121,25 +118,25 @@ export async function PATCH(request: NextRequest) {
       updateData.slug = normalizedSlug;
     }
 
-    if (isPrivate !== undefined) {
-      updateData.private = isPrivate;
+    if (data.private !== undefined) {
+      updateData.private = data.private;
     }
 
     // Handle password - can be set to a value or null to remove
-    if (password !== undefined) {
-      updateData.password = password || null;
+    if (data.password !== undefined) {
+      updateData.password = data.password || null;
     }
 
-    if (theme !== undefined) {
-      updateData.theme = theme;
+    if (data.theme !== undefined) {
+      updateData.theme = data.theme;
     }
 
-    if (coverImage !== undefined) {
-      updateData.coverImage = coverImage;
+    if (data.coverImage !== undefined) {
+      updateData.coverImage = data.coverImage;
     }
 
-    if (siteStructure !== undefined) {
-      updateData.siteStructure = siteStructure;
+    if (data.siteStructure !== undefined) {
+      updateData.siteStructure = data.siteStructure;
     }
 
     if (Object.keys(updateData).length === 0) {

@@ -14,19 +14,22 @@ import {
   type VendorCategory,
 } from "@junea/database";
 import { getWeddingId, getOrCreateWeddingId } from "@/lib/wedding";
+import { createVendorSchema, updateVendorSchema } from "@/lib/validation";
 
-type CreateVendorInput = {
+export async function createVendor(input: {
   name: string;
   category: VendorCategory;
   contact?: string;
   email?: string;
   phone?: string;
   notes?: string;
-};
+}) {
+  const parsed = createVendorSchema.safeParse(input);
+  if (!parsed.success) {
+    throw new Error("Invalid input");
+  }
+  const data = parsed.data;
 
-type UpdateVendorInput = Partial<CreateVendorInput>;
-
-export async function createVendor(input: CreateVendorInput) {
   const weddingId = await getOrCreateWeddingId();
 
   if (!weddingId) {
@@ -37,12 +40,12 @@ export async function createVendor(input: CreateVendorInput) {
 
   const newVendor: NewVendor = {
     weddingId,
-    name: input.name,
-    category: input.category,
-    contact: input.contact,
-    email: input.email,
-    phone: input.phone,
-    notes: input.notes,
+    name: data.name,
+    category: data.category,
+    contact: data.contact,
+    email: data.email || undefined,
+    phone: data.phone,
+    notes: data.notes,
   };
 
   const vendor = await dbCreateVendor(db, newVendor);
@@ -50,7 +53,20 @@ export async function createVendor(input: CreateVendorInput) {
   return { ...vendor, id: encodeId(vendor.id) };
 }
 
-export async function updateVendor(id: string, input: UpdateVendorInput) {
+export async function updateVendor(id: string, input: {
+  name?: string;
+  category?: VendorCategory;
+  contact?: string;
+  email?: string;
+  phone?: string;
+  notes?: string;
+}) {
+  const parsed = updateVendorSchema.safeParse(input);
+  if (!parsed.success) {
+    throw new Error("Invalid input");
+  }
+  const data = parsed.data;
+
   const weddingId = await getWeddingId();
 
   if (!weddingId) {
@@ -71,12 +87,12 @@ export async function updateVendor(id: string, input: UpdateVendorInput) {
   }
 
   const vendor = await dbUpdateVendor(db, numericId, {
-    name: input.name,
-    category: input.category,
-    contact: input.contact,
-    email: input.email,
-    phone: input.phone,
-    notes: input.notes,
+    name: data.name,
+    category: data.category,
+    contact: data.contact,
+    email: data.email || undefined,
+    phone: data.phone,
+    notes: data.notes,
   });
 
   return { ...vendor, id: encodeId(vendor.id) };

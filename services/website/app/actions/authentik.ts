@@ -4,6 +4,7 @@ import { signIn } from '@/lib/auth';
 import { createUser, initiatePasswordReset } from '@/lib/authentik-client';
 import { redirect } from 'next/navigation';
 import { AuthError } from 'next-auth';
+import { loginSchema, registerSchema } from '@/lib/validation';
 
 export type AuthActionResult = {
   success: boolean;
@@ -38,13 +39,16 @@ export async function login(
   _prevState: AuthActionResult | null,
   formData: FormData
 ): Promise<AuthActionResult> {
-  const email = formData.get('email') as string;
-  const password = formData.get('password') as string;
   const callbackUrl = sanitizeCallbackUrl(formData.get('callbackUrl') as string);
 
-  if (!email || !password) {
+  const parsed = loginSchema.safeParse({
+    email: formData.get('email'),
+    password: formData.get('password'),
+  });
+  if (!parsed.success) {
     return { success: false, error: 'Email and password are required' };
   }
+  const { email, password } = parsed.data;
 
   try {
     await signIn('credentials', {
@@ -70,21 +74,22 @@ export async function register(
   _prevState: AuthActionResult | null,
   formData: FormData
 ): Promise<AuthActionResult> {
-  const email = formData.get('email') as string;
-  const password = formData.get('password') as string;
-  const confirmPassword = formData.get('confirmPassword') as string;
-
-  if (!email || !password) {
+  const parsed = registerSchema.safeParse({
+    email: formData.get('email'),
+    password: formData.get('password'),
+    confirmPassword: formData.get('confirmPassword'),
+  });
+  if (!parsed.success) {
+    const firstError = parsed.error.issues[0];
+    if (firstError?.path.includes('confirmPassword') && firstError?.message === 'Passwords do not match') {
+      return { success: false, error: 'Passwords do not match' };
+    }
+    if (firstError?.path.includes('password')) {
+      return { success: false, error: 'Password must be at least 8 characters' };
+    }
     return { success: false, error: 'Email and password are required' };
   }
-
-  if (password !== confirmPassword) {
-    return { success: false, error: 'Passwords do not match' };
-  }
-
-  if (password.length < 8) {
-    return { success: false, error: 'Password must be at least 8 characters' };
-  }
+  const { email, password } = parsed.data;
 
   // Create user in Authentik
   const result = await createUser({ email, password });

@@ -7,6 +7,7 @@ import {
   encodeId,
 } from '@junea/database';
 import { auth } from '@/lib/auth';
+import { createMenuSchema } from '@/lib/validation';
 
 export async function GET() {
   try {
@@ -49,11 +50,11 @@ export async function POST(request: NextRequest) {
     }
 
     const body = await request.json();
-    const { name } = body;
-
-    if (!name || typeof name !== 'string' || !name.trim()) {
-      return NextResponse.json({ error: 'Name is required' }, { status: 400 });
+    const parsed = createMenuSchema.safeParse(body);
+    if (!parsed.success) {
+      return NextResponse.json({ error: 'Invalid input' }, { status: 400 });
     }
+    const data = parsed.data;
 
     const db = getDatabase();
 
@@ -65,7 +66,7 @@ export async function POST(request: NextRequest) {
     const weddingId = weddings[0].id;
 
     const menu = await createMenu(db, {
-      name: name.trim(),
+      name: data.name,
       weddingId,
     });
 

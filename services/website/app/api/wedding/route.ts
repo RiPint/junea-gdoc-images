@@ -7,6 +7,7 @@ import {
   updateWedding,
   encodeId,
 } from "@junea/database";
+import { createWeddingSchema, updateWeddingSchema } from "@/lib/validation";
 
 // Transform wedding object to encode ID before sending to frontend
 function transformWeddingForResponse<T extends { id: number }>(wedding: T) {
@@ -54,7 +55,10 @@ export async function POST(request: Request) {
 
   // Create a new wedding
   const body = await request.json().catch(() => ({}));
-  const name = body.name || `${session.user.name || "My"}'s Wedding`;
+  const parsed = createWeddingSchema.safeParse(body);
+  const name = parsed.success && parsed.data.name
+    ? parsed.data.name
+    : `${session.user.name || "My"}'s Wedding`;
 
   const wedding = await createWedding(db, {
     name,
@@ -81,18 +85,24 @@ export async function PATCH(request: Request) {
   const weddingId = weddings[0].id;
   const body = await request.json();
 
-  const updateData: { weddingDate?: Date; location?: string; name?: string } = {};
+  const parsed = updateWeddingSchema.safeParse(body);
+  if (!parsed.success) {
+    return NextResponse.json({ error: "Invalid input" }, { status: 400 });
+  }
+  const data = parsed.data;
 
-  if (body.weddingDate !== undefined) {
-    updateData.weddingDate = body.weddingDate ? new Date(body.weddingDate) : undefined;
+  const updateData: { weddingDate?: Date | null; location?: string | null; name?: string } = {};
+
+  if (data.weddingDate !== undefined) {
+    updateData.weddingDate = data.weddingDate;
   }
 
-  if (body.location !== undefined) {
-    updateData.location = body.location;
+  if (data.location !== undefined) {
+    updateData.location = data.location;
   }
 
-  if (body.name !== undefined) {
-    updateData.name = body.name;
+  if (data.name !== undefined) {
+    updateData.name = data.name;
   }
 
   const updatedWedding = await updateWedding(db, weddingId, updateData);

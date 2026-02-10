@@ -10,6 +10,7 @@ import {
   transformGuestForResponse,
 } from '@junea/database';
 import { auth } from '@/lib/auth';
+import { updateGuestSchema } from '@/lib/validation';
 
 type RouteContext = {
   params: Promise<{ id: string }>;
@@ -65,11 +66,11 @@ export async function PATCH(request: NextRequest, context: RouteContext) {
     }
 
     const body = await request.json();
-    const { name, telephone, address, table, menuId } = body;
-
-    if (name !== undefined && (!name || typeof name !== 'string' || !name.trim())) {
-      return NextResponse.json({ error: 'Name cannot be empty' }, { status: 400 });
+    const parsed = updateGuestSchema.safeParse(body);
+    if (!parsed.success) {
+      return NextResponse.json({ error: 'Invalid input' }, { status: 400 });
     }
+    const data = parsed.data;
 
     const db = getDatabase();
 
@@ -87,11 +88,12 @@ export async function PATCH(request: NextRequest, context: RouteContext) {
 
     const updateData: Record<string, unknown> = {};
 
-    if (name !== undefined) updateData.name = name.trim();
-    if (telephone !== undefined) updateData.telephone = telephone?.trim() || null;
-    if (address !== undefined) updateData.address = address?.trim() || null;
-    if (table !== undefined) updateData.table = table?.trim() || null;
-    if (menuId !== undefined) updateData.menuId = menuId || null;
+    if (data.name !== undefined) updateData.name = data.name;
+    if (data.telephone !== undefined) updateData.telephone = data.telephone || null;
+    if (data.address !== undefined) updateData.address = data.address || null;
+    if (data.table !== undefined) updateData.table = data.table || null;
+    if (data.menuId !== undefined) updateData.menuId = data.menuId || null;
+    if (data.attendanceStatus !== undefined) updateData.attendanceStatus = data.attendanceStatus;
 
     const guest = await updateGuest(db, guestId, updateData);
 

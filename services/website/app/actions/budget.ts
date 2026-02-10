@@ -17,89 +17,104 @@ import {
 } from "@junea/database";
 import { getWeddingId, getOrCreateWeddingId } from "@/lib/wedding";
 import { getDefaultStatus, calculateNewStatus } from "@/lib/budget-status";
+import {
+  createBudgetItemSchema,
+  createBudgetItemWithDepositSchema,
+  updateBudgetItemSchema,
+  createPaymentSchema,
+} from "@/lib/validation";
 
-type CreateBudgetItemInput = {
+export async function createBudgetItem(input: {
   title: string;
   vendorId?: string;
   estimatedAmount?: number;
   status?: BudgetItemStatus;
   notes?: string;
   dueDate?: Date;
-};
+}) {
+  const parsed = createBudgetItemSchema.safeParse(input);
+  if (!parsed.success) {
+    throw new Error("Invalid input");
+  }
+  const data = parsed.data;
 
-type CreateBudgetItemWithDepositInput = {
+  const weddingId = await getOrCreateWeddingId();
+
+  if (!weddingId) {
+    throw new Error("Unauthorized or no wedding found");
+  }
+
+  const db = getDatabase();
+
+  const numericVendorId = data.vendorId ? decodeId(data.vendorId) : null;
+
+  const newItem: NewBudgetItem = {
+    weddingId,
+    title: data.title,
+    vendorId: numericVendorId,
+    estimatedAmount: data.estimatedAmount,
+    status: data.status ?? getDefaultStatus(data.estimatedAmount),
+    notes: data.notes,
+    dueDate: data.dueDate,
+  };
+
+  const item = await dbCreateBudgetItem(db, newItem);
+
+  return { ...item, id: encodeId(item.id) };
+}
+
+export async function createBudgetItemWithDeposit(input: {
   title: string;
   vendorId?: string;
   estimatedAmount?: number;
   status?: BudgetItemStatus;
   depositAmount?: number;
-};
+}) {
+  const parsed = createBudgetItemWithDepositSchema.safeParse(input);
+  if (!parsed.success) {
+    throw new Error("Invalid input");
+  }
+  const data = parsed.data;
 
-type UpdateBudgetItemInput = Partial<CreateBudgetItemInput> & {
-  depositAmount?: number;
-};
+  const weddingId = await getOrCreateWeddingId();
 
-type CreatePaymentInput = {
-  budgetItemId: string;
-  amount: number;
-  paidAt?: Date;
-  method?: string;
-  reference?: string;
+  if (!weddingId) {
+    throw new Error("Unauthorized or no wedding found");
+  }
+
+  const db = getDatabase();
+
+  const numericVendorId = data.vendorId ? decodeId(data.vendorId) : null;
+
+  const newItem: NewBudgetItem = {
+    weddingId,
+    title: data.title,
+    vendorId: numericVendorId,
+    estimatedAmount: data.estimatedAmount,
+    depositAmount: data.depositAmount,
+    status: data.status ?? getDefaultStatus(data.estimatedAmount),
+  };
+
+  const item = await dbCreateBudgetItem(db, newItem);
+
+  return { ...item, id: encodeId(item.id) };
+}
+
+export async function updateBudgetItem(id: string, input: {
+  title?: string;
+  vendorId?: string;
+  estimatedAmount?: number;
+  status?: BudgetItemStatus;
   notes?: string;
-};
-
-export async function createBudgetItem(input: CreateBudgetItemInput) {
-  const weddingId = await getOrCreateWeddingId();
-
-  if (!weddingId) {
-    throw new Error("Unauthorized or no wedding found");
+  dueDate?: Date;
+  depositAmount?: number;
+}) {
+  const parsed = updateBudgetItemSchema.safeParse(input);
+  if (!parsed.success) {
+    throw new Error("Invalid input");
   }
+  const data = parsed.data;
 
-  const db = getDatabase();
-
-  const numericVendorId = input.vendorId ? decodeId(input.vendorId) : null;
-
-  const newItem: NewBudgetItem = {
-    weddingId,
-    title: input.title,
-    vendorId: numericVendorId,
-    estimatedAmount: input.estimatedAmount,
-    status: input.status ?? getDefaultStatus(input.estimatedAmount),
-    notes: input.notes,
-    dueDate: input.dueDate,
-  };
-
-  const item = await dbCreateBudgetItem(db, newItem);
-
-  return { ...item, id: encodeId(item.id) };
-}
-
-export async function createBudgetItemWithDeposit(input: CreateBudgetItemWithDepositInput) {
-  const weddingId = await getOrCreateWeddingId();
-
-  if (!weddingId) {
-    throw new Error("Unauthorized or no wedding found");
-  }
-
-  const db = getDatabase();
-
-  const numericVendorId = input.vendorId ? decodeId(input.vendorId) : null;
-
-  const newItem: NewBudgetItem = {
-    weddingId,
-    title: input.title,
-    vendorId: numericVendorId,
-    estimatedAmount: input.estimatedAmount,
-    depositAmount: input.depositAmount,
-    status: input.status ?? getDefaultStatus(input.estimatedAmount),
-  };
-
-  const item = await dbCreateBudgetItem(db, newItem);
-
-  return { ...item, id: encodeId(item.id) };
-}
-
-export async function updateBudgetItem(id: string, input: UpdateBudgetItemInput) {
   const weddingId = await getWeddingId();
 
   if (!weddingId) {
@@ -119,18 +134,18 @@ export async function updateBudgetItem(id: string, input: UpdateBudgetItemInput)
     throw new Error("Budget item not found");
   }
 
-  const numericVendorId = input.vendorId !== undefined
-    ? (input.vendorId ? decodeId(input.vendorId) : null)
+  const numericVendorId = data.vendorId !== undefined
+    ? (data.vendorId ? decodeId(data.vendorId) : null)
     : undefined;
 
   const item = await dbUpdateBudgetItem(db, numericId, {
-    title: input.title,
+    title: data.title,
     vendorId: numericVendorId,
-    estimatedAmount: input.estimatedAmount,
-    depositAmount: input.depositAmount,
-    status: input.status,
-    notes: input.notes,
-    dueDate: input.dueDate,
+    estimatedAmount: data.estimatedAmount,
+    depositAmount: data.depositAmount,
+    status: data.status,
+    notes: data.notes,
+    dueDate: data.dueDate,
   });
 
   return { ...item, id: encodeId(item.id) };
@@ -165,14 +180,27 @@ export async function deleteBudgetItem(id: string) {
   return { ...item, id: encodeId(item.id) };
 }
 
-export async function addPayment(input: CreatePaymentInput) {
+export async function addPayment(input: {
+  budgetItemId: string;
+  amount: number;
+  paidAt?: Date;
+  method?: string;
+  reference?: string;
+  notes?: string;
+}) {
+  const parsed = createPaymentSchema.safeParse(input);
+  if (!parsed.success) {
+    throw new Error("Invalid input");
+  }
+  const data = parsed.data;
+
   const weddingId = await getWeddingId();
 
   if (!weddingId) {
     throw new Error("Unauthorized or no wedding found");
   }
 
-  const numericBudgetItemId = decodeId(input.budgetItemId);
+  const numericBudgetItemId = decodeId(data.budgetItemId);
   if (numericBudgetItemId === null) {
     throw new Error("Invalid budget item ID");
   }
@@ -187,18 +215,18 @@ export async function addPayment(input: CreatePaymentInput) {
 
   const newPayment: NewPayment = {
     budgetItemId: numericBudgetItemId,
-    amount: input.amount,
-    paidAt: input.paidAt ?? new Date(),
-    method: input.method,
-    reference: input.reference,
-    notes: input.notes,
+    amount: data.amount,
+    paidAt: data.paidAt ?? new Date(),
+    method: data.method,
+    reference: data.reference,
+    notes: data.notes,
   };
 
   const payment = await dbCreatePayment(db, newPayment);
 
   // Calculate new total paid and update status if needed
   const currentPaid = budgetItem.payments.reduce((sum, p) => sum + p.amount, 0);
-  const newTotalPaid = currentPaid + input.amount;
+  const newTotalPaid = currentPaid + data.amount;
   const newStatus = calculateNewStatus(newTotalPaid, budgetItem.estimatedAmount, budgetItem.depositAmount);
 
   if (newStatus !== null && newStatus !== budgetItem.status) {

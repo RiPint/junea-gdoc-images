@@ -8,6 +8,7 @@ import {
   type RsvpQuestionConfig,
 } from "@junea/database";
 import { getWeddingId, getOrCreateWeddingId } from "@/lib/wedding";
+import { saveRsvpFormConfigSchema } from "@/lib/validation";
 
 export type SaveRsvpFormConfigInput = {
   theme: string;
@@ -43,6 +44,12 @@ export type RsvpFormConfigResult = {
 export async function saveRsvpFormConfig(
   input: SaveRsvpFormConfigInput
 ): Promise<{ success: boolean; error?: string }> {
+  const parsed = saveRsvpFormConfigSchema.safeParse(input);
+  if (!parsed.success) {
+    return { success: false, error: "Invalid input" };
+  }
+  const data = parsed.data;
+
   const weddingId = await getOrCreateWeddingId();
 
   if (!weddingId) {
@@ -53,18 +60,18 @@ export async function saveRsvpFormConfig(
 
   try {
     await dbUpsertRsvpFormConfig(db, weddingId, {
-      theme: input.theme,
-      coverImage: input.coverImage,
-      title: input.title,
-      subtitle: input.subtitle,
-      questions: input.questions,
-      allowPlusOne: input.allowPlusOne ?? true,
-      allowChildren: input.allowChildren ?? true,
-      individualResponse: input.individualResponse ?? false,
-      password: input.password ?? null,
-      titleFont: input.titleFont ?? null,
-      backgroundColor: input.backgroundColor ?? null,
-      textColor: input.textColor ?? null,
+      theme: data.theme,
+      coverImage: data.coverImage,
+      title: data.title,
+      subtitle: data.subtitle,
+      questions: data.questions as RsvpQuestionConfig[],
+      allowPlusOne: data.allowPlusOne ?? true,
+      allowChildren: data.allowChildren ?? true,
+      individualResponse: data.individualResponse ?? false,
+      password: data.password ?? null,
+      titleFont: data.titleFont ?? null,
+      backgroundColor: data.backgroundColor ?? null,
+      textColor: data.textColor ?? null,
     });
 
     return { success: true };

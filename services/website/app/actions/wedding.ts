@@ -2,14 +2,19 @@
 
 import { getDatabase, updateWedding, encodeId } from "@junea/database";
 import { getWeddingId } from "@/lib/wedding";
+import { updateWeddingSchema } from "@/lib/validation";
 
-type UpdateWeddingDetailsInput = {
+export async function updateWeddingDetails(input: {
   weddingDate?: Date | null;
   location?: string | null;
   name?: string;
-};
+}) {
+  const parsed = updateWeddingSchema.safeParse(input);
+  if (!parsed.success) {
+    throw new Error("Invalid input");
+  }
+  const data = parsed.data;
 
-export async function updateWeddingDetails(input: UpdateWeddingDetailsInput) {
   const weddingId = await getWeddingId();
 
   if (!weddingId) {
@@ -20,16 +25,16 @@ export async function updateWeddingDetails(input: UpdateWeddingDetailsInput) {
 
   const updateData: { weddingDate?: Date | null; location?: string | null; name?: string } = {};
 
-  if (input.weddingDate !== undefined) {
-    updateData.weddingDate = input.weddingDate;
+  if (data.weddingDate !== undefined) {
+    updateData.weddingDate = data.weddingDate;
   }
 
-  if (input.location !== undefined) {
-    updateData.location = input.location;
+  if (data.location !== undefined) {
+    updateData.location = data.location;
   }
 
-  if (input.name !== undefined) {
-    updateData.name = input.name;
+  if (data.name !== undefined) {
+    updateData.name = data.name;
   }
 
   const wedding = await updateWedding(db, weddingId, updateData);

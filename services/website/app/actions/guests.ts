@@ -10,46 +10,38 @@ import {
   encodeId,
 } from "@junea/database";
 import { getWeddingId, getOrCreateWeddingId } from "@/lib/wedding";
+import { createGuestSchema, updateGuestSchema } from "@/lib/validation";
 
-type CreateGuestInput = {
+export async function createGuest(input: {
   name: string;
   telephone?: string;
   address?: string;
   table?: string;
   menuId?: string | null;
-};
+}) {
+  const parsed = createGuestSchema.safeParse(input);
+  if (!parsed.success) {
+    throw new Error("Invalid input");
+  }
+  const data = parsed.data;
 
-type UpdateGuestInput = {
-  name?: string;
-  telephone?: string;
-  address?: string;
-  table?: string;
-  menuId?: string | null;
-  attendanceStatus?: "created" | "rsvp_accepted" | "rsvp_declined";
-};
-
-export async function createGuest(input: CreateGuestInput) {
   const weddingId = await getOrCreateWeddingId();
 
   if (!weddingId) {
     throw new Error("Unauthorized or no wedding found");
   }
 
-  if (!input.name || !input.name.trim()) {
-    throw new Error("Name is required");
-  }
-
   const db = getDatabase();
 
   // Decode menuId if provided (it's encoded in the frontend)
-  const numericMenuId = input.menuId ? decodeId(input.menuId) : null;
+  const numericMenuId = data.menuId ? decodeId(data.menuId) : null;
 
   const guest = await dbCreateGuest(db, {
     weddingId,
-    name: input.name.trim(),
-    telephone: input.telephone?.trim() || null,
-    address: input.address?.trim() || null,
-    table: input.table?.trim() || null,
+    name: data.name,
+    telephone: data.telephone || null,
+    address: data.address || null,
+    table: data.table || null,
     menuId: numericMenuId,
     attendanceStatus: "created",
   });
@@ -62,7 +54,20 @@ export async function createGuest(input: CreateGuestInput) {
   };
 }
 
-export async function updateGuest(id: string, input: UpdateGuestInput) {
+export async function updateGuest(id: string, input: {
+  name?: string;
+  telephone?: string;
+  address?: string;
+  table?: string;
+  menuId?: string | null;
+  attendanceStatus?: "created" | "rsvp_accepted" | "rsvp_declined";
+}) {
+  const parsed = updateGuestSchema.safeParse(input);
+  if (!parsed.success) {
+    throw new Error("Invalid input");
+  }
+  const data = parsed.data;
+
   const weddingId = await getWeddingId();
 
   if (!weddingId) {
@@ -82,19 +87,15 @@ export async function updateGuest(id: string, input: UpdateGuestInput) {
     throw new Error("Guest not found");
   }
 
-  if (input.name !== undefined && (!input.name || !input.name.trim())) {
-    throw new Error("Name cannot be empty");
-  }
-
   const updateData: Record<string, unknown> = {};
 
-  if (input.name !== undefined) updateData.name = input.name.trim();
-  if (input.telephone !== undefined) updateData.telephone = input.telephone?.trim() || null;
-  if (input.address !== undefined) updateData.address = input.address?.trim() || null;
-  if (input.table !== undefined) updateData.table = input.table?.trim() || null;
+  if (data.name !== undefined) updateData.name = data.name;
+  if (data.telephone !== undefined) updateData.telephone = data.telephone || null;
+  if (data.address !== undefined) updateData.address = data.address || null;
+  if (data.table !== undefined) updateData.table = data.table || null;
   // Decode menuId if provided (it's encoded in the frontend)
-  if (input.menuId !== undefined) updateData.menuId = input.menuId ? decodeId(input.menuId) : null;
-  if (input.attendanceStatus !== undefined) updateData.attendanceStatus = input.attendanceStatus;
+  if (data.menuId !== undefined) updateData.menuId = data.menuId ? decodeId(data.menuId) : null;
+  if (data.attendanceStatus !== undefined) updateData.attendanceStatus = data.attendanceStatus;
 
   const guest = await dbUpdateGuest(db, numericId, updateData);
 

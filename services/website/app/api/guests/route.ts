@@ -1,14 +1,15 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { 
-  getDatabase, 
-  findGuestsByWedding, 
-  createGuest, 
+import {
+  getDatabase,
+  findGuestsByWedding,
+  createGuest,
   transformGuestForResponse,
   findAllRsvpResponsesByWedding,
   findRsvpFormConfigByWeddingId,
   encodeId,
 } from '@junea/database';
 import { getWeddingId, getOrCreateWeddingId } from '@/lib/wedding';
+import { createGuestSchema } from '@/lib/validation';
 
 export type CustomQuestion = {
   id: string;
@@ -44,7 +45,7 @@ export async function GET(request: NextRequest) {
     }
 
     const db = getDatabase();
-    
+
     // Fetch guests (with rsvpHistory), ALL RSVP responses (including deleted), and form config in parallel
     const [allGuests, allRsvpResponses, formConfig] = await Promise.all([
       findGuestsByWedding(db, weddingId),
@@ -71,16 +72,16 @@ export async function GET(request: NextRequest) {
     // - deletedAt = X → previous submission (grouped by X timestamp)
     const allFieldIds = new Set<string>();
     const responsesByGuestAndSubmission = new Map<number, Map<string, Record<string, string>>>();
-    
+
     for (const response of allRsvpResponses) {
       if (!responsesByGuestAndSubmission.has(response.guestId)) {
         responsesByGuestAndSubmission.set(response.guestId, new Map());
       }
-      
+
       // Use deletedAt as submission key, 'current' for non-deleted
       const submissionKey = response.deletedAt?.toISOString() || 'current';
       const guestSubmissions = responsesByGuestAndSubmission.get(response.guestId)!;
-      
+
       if (!guestSubmissions.has(submissionKey)) {
         guestSubmissions.set(submissionKey, {});
       }
@@ -93,11 +94,11 @@ export async function GET(request: NextRequest) {
       id,
       label: fieldLabels.get(id) || id,
     }));
-    
+
     // Separate parent guests and child guests
     const parentGuests = allGuests.filter(g => !g.isChild);
     const childGuests = allGuests.filter(g => g.isChild);
-    
+
     // Build a map of parentGuestId -> children
     const childrenByParent = new Map<number, typeof childGuests>();
     for (const child of childGuests) {
@@ -113,26 +114,26 @@ export async function GET(request: NextRequest) {
     const stats = {
       total: parentGuests.length,
       responded: parentGuests.filter(g => g.attendanceStatus === 'rsvp_accepted').length,
-      pending: parentGuests.filter(g => 
-        g.attendanceStatus === 'created' || 
-        g.attendanceStatus === 'rsvp_sent_sms' || 
+      pending: parentGuests.filter(g =>
+        g.attendanceStatus === 'created' ||
+        g.attendanceStatus === 'rsvp_sent_sms' ||
         g.attendanceStatus === 'rsvp_sent_email' ||
         g.attendanceStatus === 'seen'
       ).length,
-      declined: parentGuests.filter(g => 
-        g.attendanceStatus === 'rsvp_declined' || 
+      declined: parentGuests.filter(g =>
+        g.attendanceStatus === 'rsvp_declined' ||
         g.attendanceStatus === 'guest_cancelled' ||
         g.attendanceStatus === 'admin_cancelled'
       ).length,
     };
-    
+
     // Only work with parent guests for the list
     let guests = [...parentGuests];
 
     // Apply search filter
     if (query) {
       const lowerQuery = query.toLowerCase();
-      guests = guests.filter(guest => 
+      guests = guests.filter(guest =>
         guest.name?.toLowerCase().includes(lowerQuery) ||
         guest.address?.toLowerCase().includes(lowerQuery) ||
         guest.menu?.name?.toLowerCase().includes(lowerQuery) ||
@@ -165,7 +166,7 @@ export async function GET(request: NextRequest) {
           aValue = a.menu?.name;
           bValue = b.menu?.name;
         }
-        
+
         if (sortKey === 'category') {
           aValue = a.category?.name;
           bValue = b.category?.name;
@@ -176,7 +177,7 @@ export async function GET(request: NextRequest) {
         if (bValue === undefined) return sortOrder === 'asc' ? 1 : -1;
 
         if (typeof aValue === 'string' && typeof bValue === 'string') {
-          return sortOrder === 'asc' 
+          return sortOrder === 'asc'
             ? aValue.localeCompare(bValue)
             : bValue.localeCompare(aValue);
         }
@@ -191,12 +192,12 @@ export async function GET(request: NextRequest) {
     const transformedGuests = guests.map((guest) => {
       const transformed = transformGuestForResponse(guest);
       const guestSubmissions = responsesByGuestAndSubmission.get(guest.id);
-      
+
       // Transform rsvpHistory to submissions (already sorted by createdAt desc)
       // Match each history entry with its answers
       const submissions: RsvpSubmission[] = (guest.rsvpHistory || []).map((h, idx) => {
         let answers: Record<string, string> = {};
-        
+
         if (guestSubmissions) {
           if (idx === 0) {
             // Latest submission - use 'current' (non-deleted responses)
@@ -206,7 +207,7 @@ export async function GET(request: NextRequest) {
             // The deletedAt of old responses = when they were replaced (next submission time)
             // So for history[1], we look for responses deleted around history[0].createdAt
             const nextSubmissionTime = guest.rsvpHistory![idx - 1].createdAt;
-            
+
             // Find the closest match in guestSubmissions by deletedAt
             for (const [key, answers_] of guestSubmissions.entries()) {
               if (key === 'current') continue;
@@ -219,7 +220,7 @@ export async function GET(request: NextRequest) {
             }
           }
         }
-        
+
         return {
           id: encodeId(h.id),
           eventType: h.eventType,
@@ -227,10 +228,10 @@ export async function GET(request: NextRequest) {
           answers,
         };
       });
-      
+
       // Current answers = latest submission's answers
       const currentAnswers = guestSubmissions?.get('current') || {};
-      
+
       // Get children for this guest
       const guestChildren = childrenByParent.get(guest.id) || [];
       const transformedChildren = guestChildren.map(child => ({
@@ -238,7 +239,7 @@ export async function GET(request: NextRequest) {
         name: child.name,
         menuName: child.menu?.name || null,
       }));
-      
+
       return {
         ...transformed,
         customAnswers: currentAnswers,
@@ -268,20 +269,20 @@ export async function POST(request: NextRequest) {
     }
 
     const body = await request.json();
-    const { name, telephone, address, table, menuId } = body;
-
-    if (!name || typeof name !== 'string' || !name.trim()) {
-      return NextResponse.json({ error: 'Name is required' }, { status: 400 });
+    const parsed = createGuestSchema.safeParse(body);
+    if (!parsed.success) {
+      return NextResponse.json({ error: 'Invalid input' }, { status: 400 });
     }
+    const data = parsed.data;
 
     const db = getDatabase();
 
     const guest = await createGuest(db, {
-      name: name.trim(),
-      telephone: telephone?.trim() || null,
-      address: address?.trim() || null,
-      table: table?.trim() || null,
-      menuId: menuId || null,
+      name: data.name,
+      telephone: data.telephone || null,
+      address: data.address || null,
+      table: data.table || null,
+      menuId: data.menuId || null,
       weddingId,
       attendanceStatus: 'created',
     });

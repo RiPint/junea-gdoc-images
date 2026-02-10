@@ -1,5 +1,6 @@
 "use server";
 
+import { z } from "zod";
 import {
   getDatabase,
   findPotByWedding,
@@ -324,12 +325,28 @@ export async function getCagnotteStats() {
   };
 }
 
+const setupPaymentAccountSchema = z.object({
+  firstName: z.string().min(1).max(50).trim(),
+  lastName: z.string().min(1).max(50).trim(),
+  email: z.string().email().max(254),
+  birthDate: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/, "Invalid date format")
+    .optional(),
+});
+
 export async function setupPaymentAccount(input: {
   firstName: string;
   lastName: string;
   email: string;
   birthDate?: string;
 }): Promise<{ success: boolean; kycStatus?: string; error?: string }> {
+  const parsed = setupPaymentAccountSchema.safeParse(input);
+  if (!parsed.success) {
+    return { success: false, error: "Invalid input" };
+  }
+  const data = parsed.data;
+
   const weddingId = await getWeddingId();
 
   if (!weddingId) {
@@ -346,10 +363,10 @@ export async function setupPaymentAccount(input: {
   try {
     const account = await createCoupleAccount({
       type: "NATURAL_PERSON",
-      firstName: input.firstName,
-      lastName: input.lastName,
-      email: input.email,
-      birthDate: input.birthDate,
+      firstName: data.firstName,
+      lastName: data.lastName,
+      email: data.email,
+      birthDate: data.birthDate,
     });
 
     const wallet = await createPotWallet(account.id);
@@ -388,10 +405,29 @@ export async function getPaymentAccountStatus() {
   };
 }
 
+const linkBankAccountSchema = z.object({
+  iban: z
+    .string()
+    .transform((v) => v.replace(/\s/g, "").toUpperCase())
+    .pipe(z.string().regex(/^[A-Z]{2}\d{2}[A-Z0-9]{11,30}$/, "Invalid IBAN")),
+  bic: z
+    .string()
+    .transform((v) => v.replace(/\s/g, "").toUpperCase())
+    .pipe(
+      z.string().regex(/^[A-Z]{4}[A-Z]{2}[A-Z0-9]{2}([A-Z0-9]{3})?$/, "Invalid BIC")
+    ),
+});
+
 export async function linkBankAccountAction(
   iban: string,
   bic: string
 ): Promise<{ success: boolean; error?: string }> {
+  const parsed = linkBankAccountSchema.safeParse({ iban, bic });
+  if (!parsed.success) {
+    return { success: false, error: "Invalid IBAN or BIC" };
+  }
+  const data = parsed.data;
+
   const weddingId = await getWeddingId();
 
   if (!weddingId) {
@@ -408,8 +444,8 @@ export async function linkBankAccountAction(
   try {
     const bankAccount = await whaLinkBankAccount({
       accountId: pot.whaAccountId,
-      iban,
-      bic,
+      iban: data.iban,
+      bic: data.bic,
     });
 
     await updatePot(db, pot.id, {
@@ -423,17 +459,26 @@ export async function linkBankAccountAction(
   }
 }
 
+const cashOutSchema = z
+  .number()
+  .finite()
+  .positive()
+  .min(1, "Minimum withdrawal is 1 EUR")
+  .max(50000, "Maximum withdrawal is 50,000 EUR");
+
 export async function initiateCashOutAction(
   amount: number
 ): Promise<{ success: boolean; error?: string }> {
+  const parsed = cashOutSchema.safeParse(amount);
+  if (!parsed.success) {
+    return { success: false, error: "Invalid amount" };
+  }
+  const validatedAmount = Math.round(parsed.data * 100) / 100;
+
   const weddingId = await getWeddingId();
 
   if (!weddingId) {
     return { success: false, error: "Unauthorized" };
-  }
-
-  if (!Number.isFinite(amount) || amount <= 0) {
-    return { success: false, error: "Invalid amount" };
   }
 
   const db = getDatabase();
@@ -446,11 +491,11 @@ export async function initiateCashOutAction(
   try {
     // Verify balance before withdrawal
     const balance = await getWalletBalance(pot.whaWalletId);
-    if (amount > balance) {
+    if (validatedAmount > balance) {
       return { success: false, error: "Insufficient balance" };
     }
 
-    await whaInitiateCashOut(pot.whaWalletId, pot.whaBankAccountId, amount);
+    await whaInitiateCashOut(pot.whaWalletId, pot.whaBankAccountId, validatedAmount);
     return { success: true };
   } catch (error) {
     console.error("Failed to initiate cash out:", error instanceof Error ? error.message : "Unknown error");
