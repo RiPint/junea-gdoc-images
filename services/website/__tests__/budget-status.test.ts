@@ -1,5 +1,5 @@
 import { describe, test, expect } from "bun:test";
-import { getDefaultStatus, calculateNewStatus } from "../app/actions/budget";
+import { getDefaultStatus, calculateNewStatus } from "../src/lib/budget-status";
 
 describe("getDefaultStatus", () => {
   test("returns 'pending' when no amount provided", () => {
