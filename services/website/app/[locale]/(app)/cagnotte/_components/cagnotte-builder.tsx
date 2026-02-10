@@ -74,7 +74,7 @@ export function CagnotteBuilder() {
         }
         setWeddingToken(token);
         setContributions(contribs as Contribution[]);
-        setStats(savedStats as CagnotteStats);
+        setStats((savedStats as CagnotteStats) ?? { totalAmount: 0, count: 0, percentOfGoal: 0 });
       } catch (error) {
         console.error('Failed to load cagnotte config:', error);
         setConfig(createDefaultConfig());
