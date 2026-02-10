@@ -33,7 +33,7 @@ const authConfig: NextAuthConfig = {
       const { pathname } = request.nextUrl;
 
       // Public routes that don't require authentication
-      const publicRoutes = ['/'];
+      const publicRoutes = ['/', '/login'];
       const isPublicRoute = publicRoutes.includes(pathname);
 
       if (!isPublicRoute && !isLoggedIn) {

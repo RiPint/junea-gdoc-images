@@ -107,15 +107,39 @@ This document describes the fully sovereign ("cloud souverain") infrastructure f
 - `@junea/admin-website` - Admin dashboard (admin.junea.fr)
 - `Authentik` - Authentication service (auth.junea.fr)
 
-**Configuration**:
+**Deployment Configuration**:
+
+| App | Dockerfile | Port | Domain | Healthcheck |
+|-----|-----------|------|--------|-------------|
+| Website | `services/website/Dockerfile` | 3000 | `junea.fr` | `/api/health` |
+| Admin | `services/admin-website/Dockerfile` | 3000 | `admin.junea.fr` | `/api/health` |
+
+Both use multi-stage builds with `oven/bun:1` base image and Next.js standalone output. The website runs database migrations on startup via `docker-entrypoint.sh`; the admin does not (migrations are handled by the website container).
+
+**Website environment variables**:
 ```env
-# Next.js apps environment
 DATABASE_URL=postgresql://user:pass@ovh-postgres-host:5432/junea_db
 AUTH_AUTHENTIK_ISSUER=https://auth.junea.fr/application/o/junea/
 AUTH_AUTHENTIK_CLIENT_ID=xxx
 AUTH_AUTHENTIK_CLIENT_SECRET=xxx
-POSTHOG_KEY=phc_xxx
-POSTHOG_HOST=https://analytics.junea.fr
+AUTH_AUTHENTIK_API_TOKEN=xxx
+AUTH_SECRET=xxx
+AUTH_TRUST_HOST=true
+AUTH_URL=https://junea.fr
+WHA_API_URL=https://emoney-services.w-ha.com
+WHA_API_ACCESS_KEY=xxx
+WHA_API_SECRET_KEY=xxx
+```
+
+**Admin environment variables**:
+```env
+DATABASE_URL=postgresql://user:pass@ovh-postgres-host:5432/junea_db
+AUTH_AUTHENTIK_ISSUER=https://auth.junea.fr/application/o/junea-admin/
+AUTH_AUTHENTIK_CLIENT_ID=xxx
+AUTH_AUTHENTIK_CLIENT_SECRET=xxx
+AUTH_SECRET=xxx
+AUTH_TRUST_HOST=true
+AUTH_URL=https://admin.junea.fr
 ```
 
 ---
@@ -587,7 +611,7 @@ Set up alerts for:
 - [ ] Configure Next.js apps in Coolify
 - [ ] Set environment variables
 - [ ] Deploy `@junea/website`
-- [ ] Deploy `@junea/admin-website`
+- [x] Deploy `@junea/admin-website`
 - [ ] Test full application flow
 
 ### Phase 6: DNS Cutover & Go Live
