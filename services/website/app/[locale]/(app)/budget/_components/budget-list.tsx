@@ -6,6 +6,7 @@ import { useTranslations, useLocale } from "next-intl";
 import { Link, useRouter, usePathname } from "@/i18n/routing";
 import { useSearchParams } from "next/navigation";
 import { useBudgetItems, useOptimisticBudgetUpdate, useInvalidateBudget, sortBudgetItems, parseBudgetSortFromParams, type BudgetSortKey, type BudgetSortConfig } from "@/hooks/use-budget";
+import { useInvalidateVendors } from "@/hooks/use-vendors";
 import { formatCurrency } from "@/lib/format";
 import { updateBudgetItem, deleteBudgetItem } from "@actions/budget";
 import { Tooltip } from "@/components/tooltip/tooltip";
@@ -36,6 +37,7 @@ export function BudgetList() {
   const { data, isLoading, error } = useBudgetItems();
   const { updateItemStatus, deleteItem: optimisticDeleteItem } = useOptimisticBudgetUpdate();
   const { invalidateAll } = useInvalidateBudget();
+  const { invalidateAll: invalidateVendors } = useInvalidateVendors();
   const [statusMenuOpenId, setStatusMenuOpenId] = useState<string | null>(null);
   const [statusMenuPosition, setStatusMenuPosition] = useState<MenuPosition | null>(null);
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
@@ -164,10 +166,12 @@ export function BudgetList() {
       await deleteBudgetItem(itemId);
       // Sync with server
       invalidateAll();
+      invalidateVendors();
     } catch (err) {
       console.error("Failed to delete budget item:", err);
       // On error, invalidate to restore correct state
       invalidateAll();
+      invalidateVendors();
     } finally {
       setIsDeleting(false);
     }

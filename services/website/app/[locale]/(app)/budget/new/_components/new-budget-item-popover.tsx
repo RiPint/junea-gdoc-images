@@ -95,10 +95,10 @@ export function NewBudgetItemPopover() {
 
     // Fire and forget - don't await, navigate immediately
     createBudgetItemWithDeposit(itemData)
-      .then(() => invalidateAll())
+      .then(() => { invalidateAll(); invalidateVendors(); })
       .catch((err) => {
         console.error("Failed to create budget item:", err);
-        invalidateAll();
+        invalidateAll(); invalidateVendors();
       });
 
     // Reset form before navigating
