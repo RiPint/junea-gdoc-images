@@ -299,6 +299,7 @@
       "title_placeholder": "e.g., Caterer, Photographer...",
       "vendor_label": "Vendor",
       "vendor_placeholder": "Select a vendor",
+      "vendor_create": "Create a vendor",
       "total_amount_label": "Total Amount",
       "deposit_amount_label": "Deposit",
       "amount_placeholder": "0",

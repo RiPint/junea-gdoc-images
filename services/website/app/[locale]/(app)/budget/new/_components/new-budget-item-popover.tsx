@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState, useMemo, useRef, useEffect } from "react";
 import { useRouter } from "@/i18n/routing";
 import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -9,6 +9,12 @@ import { useInvalidateBudget, useOptimisticBudgetUpdate, parseBudgetSortFromPara
 import { useVendors, useInvalidateVendors } from "@/hooks/use-vendors";
 import { createVendor } from "@actions/vendors";
 import type { BudgetItemStatus, VendorCategory } from "@junea/database";
+
+const VENDOR_CATEGORIES: VendorCategory[] = [
+  "traiteur", "photographe", "videaste", "dj", "fleuriste", "lieu",
+  "decoration", "wedding_planner", "patissier", "coiffure_maquillage",
+  "animation", "transport", "papeterie", "officiant", "autre",
+];
 
 const INITIAL_FORM_DATA = {
   title: "",
@@ -152,28 +158,12 @@ export function NewBudgetItemPopover() {
             />
           </div>
 
-          <div>
-            <label
-              htmlFor="vendorId"
-              className="mb-1 block text-sm font-medium text-neutral-700"
-            >
-              {t("form.vendor_label")}
-            </label>
-            <select
-              id="vendorId"
-              name="vendorId"
-              value={formData.vendorId}
-              onChange={handleChange}
-              className="w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm focus:border-neutral-500 focus:outline-none focus:ring-1 focus:ring-neutral-500"
-            >
-              <option value="">{t("form.vendor_placeholder")}</option>
-              {vendorsData?.data.map((v) => (
-                <option key={v.id} value={v.id}>
-                  {v.name}
-                </option>
-              ))}
-            </select>
-          </div>
+          <VendorField
+            vendorId={formData.vendorId}
+            vendors={vendorsData?.data ?? []}
+            onChange={(id) => setFormData((prev) => ({ ...prev, vendorId: id }))}
+            onVendorCreated={() => invalidateVendors()}
+          />
 
           <div className="grid grid-cols-2 gap-4">
             <div>
@@ -246,6 +236,129 @@ export function NewBudgetItemPopover() {
           </div>
         </form>
       </div>
+    </div>
+  );
+}
+
+type VendorFieldProps = {
+  vendorId: string;
+  vendors: Array<{ id: string; name: string; category: VendorCategory }>;
+  onChange: (id: string) => void;
+  onVendorCreated: () => void;
+};
+
+function VendorField({ vendorId, vendors, onChange, onVendorCreated }: VendorFieldProps) {
+  const t = useTranslations("budget");
+  const tv = useTranslations("vendors");
+  const [showCreate, setShowCreate] = useState(false);
+  const [isCreating, setIsCreating] = useState(false);
+  const [newName, setNewName] = useState("");
+  const [newCategory, setNewCategory] = useState<VendorCategory | "">("");
+  const nameInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (showCreate && nameInputRef.current) {
+      nameInputRef.current.focus();
+    }
+  }, [showCreate]);
+
+  async function handleCreateVendor() {
+    if (!newName.trim() || !newCategory) return;
+    setIsCreating(true);
+
+    try {
+      const result = await createVendor({
+        name: newName.trim(),
+        category: newCategory as VendorCategory,
+      });
+      onChange(result.id as string);
+      onVendorCreated();
+      setShowCreate(false);
+      setNewName("");
+      setNewCategory("");
+    } catch (err) {
+      console.error("Failed to create vendor:", err);
+    } finally {
+      setIsCreating(false);
+    }
+  }
+
+  const selectedVendor = vendors.find((v) => v.id === vendorId);
+
+  return (
+    <div>
+      <label className="mb-1 block text-sm font-medium text-neutral-700">
+        {t("form.vendor_label")}
+      </label>
+
+      {!showCreate ? (
+        <div className="flex gap-2">
+          <select
+            value={vendorId}
+            onChange={(e) => onChange(e.target.value)}
+            className="flex-1 rounded-lg border border-neutral-300 px-3 py-2 text-sm focus:border-neutral-500 focus:outline-none focus:ring-1 focus:ring-neutral-500"
+          >
+            <option value="">{t("form.vendor_placeholder")}</option>
+            {vendors.map((v) => (
+              <option key={v.id} value={v.id}>
+                {v.name}
+              </option>
+            ))}
+          </select>
+          <button
+            type="button"
+            onClick={() => setShowCreate(true)}
+            className="flex items-center gap-1 rounded-lg border border-dashed border-neutral-300 px-3 py-2 text-xs font-medium text-neutral-500 transition-colors hover:border-neutral-400 hover:text-neutral-700"
+            title={t("form.vendor_create")}
+          >
+            <span className="material-symbols-outlined text-[16px]">add</span>
+          </button>
+        </div>
+      ) : (
+        <div className="rounded-lg border border-neutral-300 bg-cream-50 p-3 space-y-3">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-medium text-neutral-600">
+              {t("form.vendor_create")}
+            </span>
+            <button
+              type="button"
+              onClick={() => { setShowCreate(false); setNewName(""); setNewCategory(""); }}
+              className="rounded p-0.5 text-neutral-400 hover:text-neutral-600"
+              title={t("form.cancel")}
+            >
+              <span className="material-symbols-outlined text-[16px]">close</span>
+            </button>
+          </div>
+          <input
+            ref={nameInputRef}
+            type="text"
+            value={newName}
+            onChange={(e) => setNewName(e.target.value)}
+            placeholder={tv("form.name")}
+            className="w-full rounded-lg border border-neutral-300 bg-white px-3 py-1.5 text-sm focus:border-neutral-500 focus:outline-none focus:ring-1 focus:ring-neutral-500"
+          />
+          <select
+            value={newCategory}
+            onChange={(e) => setNewCategory(e.target.value as VendorCategory)}
+            className="w-full rounded-lg border border-neutral-300 bg-white px-3 py-1.5 text-sm focus:border-neutral-500 focus:outline-none focus:ring-1 focus:ring-neutral-500"
+          >
+            <option value="" disabled>{tv("form.category")}</option>
+            {VENDOR_CATEGORIES.map((cat) => (
+              <option key={cat} value={cat}>
+                {tv(`categories.${cat}`)}
+              </option>
+            ))}
+          </select>
+          <button
+            type="button"
+            onClick={handleCreateVendor}
+            disabled={isCreating || !newName.trim() || !newCategory}
+            className="w-full rounded-lg bg-neutral-900 px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-neutral-800 disabled:opacity-50"
+          >
+            {isCreating ? tv("form.saving") : tv("form.save")}
+          </button>
+        </div>
+      )}
     </div>
   );
 }

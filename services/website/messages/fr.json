@@ -299,6 +299,7 @@
       "title_placeholder": "Ex: Traiteur, Photographe...",
       "vendor_label": "Prestataire",
       "vendor_placeholder": "Sélectionner un prestataire",
+      "vendor_create": "Créer un prestataire",
       "total_amount_label": "Montant total",
       "deposit_amount_label": "Acompte",
       "amount_placeholder": "0",
