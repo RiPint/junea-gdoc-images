@@ -1,5 +1,3 @@
-import { Link } from '@/i18n/routing';
-
 export default function WeddingSiteNotFound() {
   return (
     <div className="min-h-screen bg-cream-50 flex flex-col items-center justify-center px-6">
@@ -25,14 +23,16 @@ export default function WeddingSiteNotFound() {
           Si vous pensez qu&apos;il s&apos;agit d&apos;une erreur, contactez les mariés.
         </p>
 
-        {/* CTA */}
-        <Link
+        {/* CTA - Using <a> because not-found.tsx renders outside Suspense
+           and i18n Link accesses dynamic locale data, breaking PPR builds */}
+        {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+        <a
           href="/"
           className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-neutral-800 text-cream-50 text-[14px] font-medium leading-[150%] tracking-[-0.02em] hover:bg-neutral-700 transition-colors"
         >
           <span className="material-symbols-outlined text-[18px]">arrow_back</span>
           Retour à l&apos;accueil
-        </Link>
+        </a>
       </div>
 
       {/* Decorative elements */}

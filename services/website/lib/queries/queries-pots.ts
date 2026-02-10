@@ -7,40 +7,54 @@ export type { Pot, NewPot }
 export type CreatePotRequest = Omit<NewPot, 'id' | 'createdAt' | 'updatedAt' | 'deletedAt'>
 export type UpdatePotRequest = Partial<Omit<CreatePotRequest, 'weddingId'>>
 
-// Note: Contribution types will be added when contributions schema is created
+// Contribution types
 export type PotContribution = {
   id: string
   potId: string
-  guestId: string | null
+  potItemId: string | null
+  contributorName: string
+  contributorEmail: string
   amount: number
   message: string | null
-  createdAt: Date
+  paymentStatus: string
+  paidAt: string | null
+  createdAt: string
 }
 
 export type CreateContributionRequest = {
   potId: string
-  guestId?: string
+  potItemId?: string
+  contributorName: string
+  contributorEmail: string
   amount: number
   message?: string
 }
 
+// Gift item types
+export type PotItem = {
+  id: string
+  potId: string
+  title: string
+  description: string | null
+  targetAmount: number
+  imageUrl: string | null
+  sortOrder: number
+}
+
 // Pot fetch functions
 export const potQueries = {
-  // Get all pots for a wedding
   getByWedding: async (weddingId: string): Promise<Pot[]> => {
     const response = await fetch(`/api/weddings/${weddingId}/pots`)
     if (!response.ok) throw new Error('Failed to fetch pots')
     return response.json()
   },
 
-  // Get single pot by ID
   getById: async (id: string): Promise<Pot> => {
     const response = await fetch(`/api/pots/${id}`)
     if (!response.ok) throw new Error('Failed to fetch pot')
     return response.json()
   },
 
-  // Create new pot
   create: async (data: CreatePotRequest): Promise<Pot> => {
     const response = await fetch('/api/pots', {
       method: 'POST',
@@ -51,7 +65,6 @@ export const potQueries = {
     return response.json()
   },
 
-  // Update pot
   update: async (id: string, data: UpdatePotRequest): Promise<Pot> => {
     const response = await fetch(`/api/pots/${id}`, {
       method: 'PATCH',
@@ -62,7 +75,6 @@ export const potQueries = {
     return response.json()
   },
 
-  // Delete pot
   delete: async (id: string): Promise<void> => {
     const response = await fetch(`/api/pots/${id}`, {
       method: 'DELETE',
@@ -70,14 +82,12 @@ export const potQueries = {
     if (!response.ok) throw new Error('Failed to delete pot')
   },
 
-  // Get contributions for a pot
   getContributions: async (potId: string): Promise<PotContribution[]> => {
     const response = await fetch(`/api/pots/${potId}/contributions`)
     if (!response.ok) throw new Error('Failed to fetch contributions')
     return response.json()
   },
 
-  // Add contribution to a pot
   addContribution: async (data: CreateContributionRequest): Promise<PotContribution> => {
     const response = await fetch('/api/contributions', {
       method: 'POST',
@@ -88,4 +98,3 @@ export const potQueries = {
     return response.json()
   },
 }
-

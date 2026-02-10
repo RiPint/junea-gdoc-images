@@ -83,3 +83,43 @@ export function transformPaymentForResponse<
     budgetItemId: encodeId(payment.budgetItemId),
   };
 }
+
+export function transformPotForResponse<
+  T extends {
+    id: number;
+    weddingId: number;
+    items?: Array<{ id: number; potId: number }>;
+  }
+>(pot: T) {
+  return {
+    ...pot,
+    id: encodeId(pot.id),
+    weddingId: encodeId(pot.weddingId),
+    items: pot.items?.map(item => ({
+      ...item,
+      id: encodeId(item.id),
+      potId: encodeId(item.potId),
+    })),
+  };
+}
+
+export function transformPotItemForResponse<
+  T extends { id: number; potId: number }
+>(item: T) {
+  return {
+    ...item,
+    id: encodeId(item.id),
+    potId: encodeId(item.potId),
+  };
+}
+
+export function transformContributionForResponse<
+  T extends { id: number; potId: number; potItemId?: number | null }
+>(contribution: T) {
+  return {
+    ...contribution,
+    id: encodeId(contribution.id),
+    potId: encodeId(contribution.potId),
+    potItemId: contribution.potItemId ? encodeId(contribution.potItemId) : null,
+  };
+}

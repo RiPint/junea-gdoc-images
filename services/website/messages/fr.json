@@ -329,6 +329,158 @@
     "title": "Junea",
     "description": "Le site public de Junea"
   },
+  "cagnotte": {
+    "title": "Cagnotte",
+    "builder": {
+      "description": "Créez votre cagnotte en ligne et recevez les contributions de vos invités",
+      "saving": "Sauvegarde...",
+      "tabs": {
+        "customize": "Personnaliser",
+        "share": "Partager",
+        "contributions": "Contributions"
+      },
+      "mode": {
+        "label": "Type de cagnotte",
+        "free": "Participation libre",
+        "free_description": "Vos invités contribuent le montant de leur choix",
+        "gift_list": "Liste de cadeaux",
+        "gift_list_description": "Proposez des cadeaux avec un objectif de financement",
+        "both": "Les deux",
+        "both_description": "Participation libre et liste de cadeaux"
+      },
+      "panel": {
+        "title": "Personnaliser",
+        "theme": "Thème",
+        "cover": "Couverture",
+        "cover_placeholder": "Cliquez pour choisir une image",
+        "cover_help": "Choisissez une photo pour illustrer votre cagnotte."
+      },
+      "form": {
+        "title_label": "Titre",
+        "title_placeholder": "Notre cagnotte de mariage",
+        "description_label": "Description",
+        "description_placeholder": "Un petit mot pour vos invités...",
+        "objective_label": "Message d'objectif",
+        "objective_placeholder": "Pour notre lune de miel",
+        "goal_label": "Objectif (€)",
+        "goal_placeholder": "5000"
+      },
+      "gift_list": {
+        "title": "Liste de cadeaux",
+        "add_item": "+ Ajouter un cadeau",
+        "item_title": "Nom du cadeau",
+        "item_description": "Description",
+        "item_amount": "Montant objectif (€)",
+        "item_image": "Image",
+        "empty": "Aucun cadeau ajouté. Commencez par en ajouter un !",
+        "funded": "Financé",
+        "remaining": "restant"
+      },
+      "contributions": {
+        "title": "Contributions reçues",
+        "empty": "Aucune contribution pour le moment",
+        "empty_description": "Les contributions de vos invités apparaîtront ici.",
+        "table": {
+          "name": "Nom",
+          "email": "Email",
+          "amount": "Montant",
+          "message": "Message",
+          "date": "Date",
+          "status": "Statut"
+        },
+        "status": {
+          "pending": "En attente",
+          "processing": "En cours",
+          "completed": "Confirmé",
+          "failed": "Échoué",
+          "refunded": "Remboursé"
+        }
+      },
+      "stats": {
+        "total_collected": "Total collecté",
+        "contributions_count": "{count} contribution(s)",
+        "percent_of_goal": "{percent}% de l'objectif"
+      },
+      "payment_setup": {
+        "title": "Configuration du paiement",
+        "description": "Configurez votre compte de paiement pour recevoir les contributions.",
+        "setup_account": "Configurer le compte",
+        "first_name": "Prénom",
+        "last_name": "Nom",
+        "email": "Email",
+        "birth_date": "Date de naissance",
+        "kyc_status": {
+          "pending": "En attente de vérification",
+          "submitted": "Documents soumis",
+          "verified": "Compte vérifié",
+          "rejected": "Vérification refusée"
+        },
+        "link_bank": "Associer un compte bancaire",
+        "iban_label": "IBAN",
+        "iban_placeholder": "FR76 1234 5678 9012 3456 7890 123",
+        "bic_label": "BIC",
+        "bic_placeholder": "BNPAFRPP",
+        "withdraw": "Retirer vers mon compte",
+        "withdraw_amount": "Montant à retirer (€)",
+        "bank_linked": "Compte bancaire associé"
+      }
+    },
+    "share": {
+      "title": "Partager votre cagnotte",
+      "description": "Votre cagnotte est prête ! Partagez ce lien avec vos invités.",
+      "copy_link": "Copier le lien",
+      "copied": "Copié !",
+      "download": "Télécharger",
+      "share_via": "Partager via :",
+      "preview_title": "Aperçu du lien",
+      "preview_description": "Un aperçu du lien sera généré automatiquement lorsque vous le partagez.",
+      "not_published": "Votre cagnotte n'est pas encore publiée.",
+      "publish": "Publier la cagnotte"
+    },
+    "public": {
+      "contribute": "Contribuer",
+      "free_contribution": "Contribution libre",
+      "gift_list": "Liste de cadeaux",
+      "amount_label": "Montant (€)",
+      "amount_presets": {
+        "25": "25 €",
+        "50": "50 €",
+        "100": "100 €",
+        "150": "150 €"
+      },
+      "custom_amount": "Autre montant",
+      "name_label": "Votre nom",
+      "name_placeholder": "Prénom Nom",
+      "email_label": "Votre email",
+      "email_placeholder": "votre@email.com",
+      "message_label": "Un petit mot (optionnel)",
+      "message_placeholder": "Félicitations aux mariés !",
+      "submit": "Payer {amount} €",
+      "fees_info": "Frais de transaction inclus",
+      "progress": "{amount} € collectés sur {goal} €",
+      "contributors": "{count} contributeur(s)"
+    },
+    "thank_you": {
+      "title": "Merci pour votre contribution !",
+      "description": "Votre paiement a bien été enregistré. Les mariés vous remercient !",
+      "back": "Retour à la cagnotte"
+    },
+    "error": {
+      "title": "Erreur de paiement",
+      "description": "Une erreur est survenue lors du paiement. Veuillez réessayer.",
+      "back": "Retour à la cagnotte",
+      "retry": "Réessayer"
+    },
+    "dashboard": {
+      "title": "Cagnotte",
+      "subtitle": "Contributions des invités",
+      "manage": "Gérer ma cagnotte",
+      "total_collected": "Total collecté",
+      "contributions_count": "{count} contributions",
+      "empty": "Vous n'avez pas encore de cagnotte",
+      "empty_cta": "Créer ma cagnotte"
+    }
+  },
   "about": {
     "title": "À propos de Junea",
     "backHome": "Retour à l'accueil",

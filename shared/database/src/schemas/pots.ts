@@ -1,6 +1,8 @@
-import { pgTable, serial, text, integer, timestamp, doublePrecision } from "drizzle-orm/pg-core";
+import { pgTable, serial, text, integer, varchar, boolean, timestamp, doublePrecision } from "drizzle-orm/pg-core";
 import { relations } from "drizzle-orm";
 import { weddings } from "./weddings";
+import { potItems } from "./pot-items";
+import { potContributions } from "./pot-contributions";
 
 export const pots = pgTable("pots", {
   id: serial("id").primaryKey(),
@@ -12,16 +14,26 @@ export const pots = pgTable("pots", {
   description: text("description").notNull(),
   objective: text("objective"),
   goal: doublePrecision("goal").notNull(),
+  mode: varchar("mode", { length: 20 }).default("free").notNull(),
+  theme: varchar("theme", { length: 50 }).default("elegant").notNull(),
+  coverImage: text("cover_image"),
+  isPublished: boolean("is_published").default(false).notNull(),
+  whaAccountId: varchar("wha_account_id", { length: 255 }),
+  whaWalletId: varchar("wha_wallet_id", { length: 255 }),
+  whaBankAccountId: varchar("wha_bank_account_id", { length: 255 }),
+  kycStatus: varchar("kyc_status", { length: 50 }),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull().$onUpdate(() => new Date()),
   deletedAt: timestamp("deleted_at"),
 });
 
-export const potsRelations = relations(pots, ({ one }) => ({
+export const potsRelations = relations(pots, ({ one, many }) => ({
   wedding: one(weddings, {
     fields: [pots.weddingId],
     references: [weddings.id],
   }),
+  items: many(potItems),
+  contributions: many(potContributions),
 }));
 
 export type Pot = typeof pots.$inferSelect;

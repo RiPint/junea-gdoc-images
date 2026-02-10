@@ -166,6 +166,7 @@ When working on these topics, **read the corresponding file** for detailed patte
 | PostHog, event tracking | `.claude/skills/junea-analytics/SKILL.md` |
 | Components, data fetching, forms, UI patterns | `.claude/skills/junea-patterns/SKILL.md` |
 | Coolify, Docker, PPR, deployment | `.claude/skills/junea-deploy/SKILL.md` |
+| Cagnotte, W-HA payments, contributions | `.claude/skills/junea-cagnotte/SKILL.md` |
 
 These files contain detailed implementation patterns. Read them before implementing features in those domains.
 

@@ -329,6 +329,158 @@
     "title": "Junea",
     "description": "The public website for Junea"
   },
+  "cagnotte": {
+    "title": "Money Pot",
+    "builder": {
+      "description": "Create your online money pot and receive contributions from your guests",
+      "saving": "Saving...",
+      "tabs": {
+        "customize": "Customize",
+        "share": "Share",
+        "contributions": "Contributions"
+      },
+      "mode": {
+        "label": "Pot type",
+        "free": "Free contribution",
+        "free_description": "Your guests contribute any amount they choose",
+        "gift_list": "Gift list",
+        "gift_list_description": "Offer gifts with a funding goal",
+        "both": "Both",
+        "both_description": "Free contribution and gift list"
+      },
+      "panel": {
+        "title": "Customize",
+        "theme": "Theme",
+        "cover": "Cover image",
+        "cover_placeholder": "Click to choose an image",
+        "cover_help": "Choose a photo to illustrate your money pot."
+      },
+      "form": {
+        "title_label": "Title",
+        "title_placeholder": "Our wedding money pot",
+        "description_label": "Description",
+        "description_placeholder": "A message for your guests...",
+        "objective_label": "Goal message",
+        "objective_placeholder": "For our honeymoon",
+        "goal_label": "Goal (€)",
+        "goal_placeholder": "5000"
+      },
+      "gift_list": {
+        "title": "Gift list",
+        "add_item": "+ Add a gift",
+        "item_title": "Gift name",
+        "item_description": "Description",
+        "item_amount": "Target amount (€)",
+        "item_image": "Image",
+        "empty": "No gifts added yet. Start by adding one!",
+        "funded": "Funded",
+        "remaining": "remaining"
+      },
+      "contributions": {
+        "title": "Received contributions",
+        "empty": "No contributions yet",
+        "empty_description": "Your guests' contributions will appear here.",
+        "table": {
+          "name": "Name",
+          "email": "Email",
+          "amount": "Amount",
+          "message": "Message",
+          "date": "Date",
+          "status": "Status"
+        },
+        "status": {
+          "pending": "Pending",
+          "processing": "Processing",
+          "completed": "Confirmed",
+          "failed": "Failed",
+          "refunded": "Refunded"
+        }
+      },
+      "stats": {
+        "total_collected": "Total collected",
+        "contributions_count": "{count} contribution(s)",
+        "percent_of_goal": "{percent}% of goal"
+      },
+      "payment_setup": {
+        "title": "Payment setup",
+        "description": "Set up your payment account to receive contributions.",
+        "setup_account": "Set up account",
+        "first_name": "First name",
+        "last_name": "Last name",
+        "email": "Email",
+        "birth_date": "Date of birth",
+        "kyc_status": {
+          "pending": "Pending verification",
+          "submitted": "Documents submitted",
+          "verified": "Account verified",
+          "rejected": "Verification rejected"
+        },
+        "link_bank": "Link bank account",
+        "iban_label": "IBAN",
+        "iban_placeholder": "FR76 1234 5678 9012 3456 7890 123",
+        "bic_label": "BIC",
+        "bic_placeholder": "BNPAFRPP",
+        "withdraw": "Withdraw to my account",
+        "withdraw_amount": "Amount to withdraw (€)",
+        "bank_linked": "Bank account linked"
+      }
+    },
+    "share": {
+      "title": "Share your money pot",
+      "description": "Your money pot is ready! Share this link with your guests.",
+      "copy_link": "Copy link",
+      "copied": "Copied!",
+      "download": "Download",
+      "share_via": "Share via:",
+      "preview_title": "Link preview",
+      "preview_description": "A preview of the link will be generated automatically when you share it.",
+      "not_published": "Your money pot is not published yet.",
+      "publish": "Publish money pot"
+    },
+    "public": {
+      "contribute": "Contribute",
+      "free_contribution": "Free contribution",
+      "gift_list": "Gift list",
+      "amount_label": "Amount (€)",
+      "amount_presets": {
+        "25": "€25",
+        "50": "€50",
+        "100": "€100",
+        "150": "€150"
+      },
+      "custom_amount": "Custom amount",
+      "name_label": "Your name",
+      "name_placeholder": "First Last",
+      "email_label": "Your email",
+      "email_placeholder": "your@email.com",
+      "message_label": "A message (optional)",
+      "message_placeholder": "Congratulations to the couple!",
+      "submit": "Pay €{amount}",
+      "fees_info": "Transaction fees included",
+      "progress": "€{amount} collected of €{goal}",
+      "contributors": "{count} contributor(s)"
+    },
+    "thank_you": {
+      "title": "Thank you for your contribution!",
+      "description": "Your payment has been recorded. The couple thanks you!",
+      "back": "Back to money pot"
+    },
+    "error": {
+      "title": "Payment error",
+      "description": "An error occurred during payment. Please try again.",
+      "back": "Back to money pot",
+      "retry": "Try again"
+    },
+    "dashboard": {
+      "title": "Money Pot",
+      "subtitle": "Guest contributions",
+      "manage": "Manage money pot",
+      "total_collected": "Total collected",
+      "contributions_count": "{count} contributions",
+      "empty": "You don't have a money pot yet",
+      "empty_cta": "Create money pot"
+    }
+  },
   "about": {
     "title": "About Junea",
     "backHome": "Back to home",

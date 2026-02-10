@@ -4,9 +4,12 @@ import type { WeddingSiteStructure } from '@junea/database';
 type GiftSectionProps = {
   config: WeddingSiteStructure['gift'];
   theme: ThemeConfig;
+  cagnotteToken?: string | null;
 };
 
-export function GiftSection({ config, theme }: GiftSectionProps) {
+export function GiftSection({ config, theme, cagnotteToken }: GiftSectionProps) {
+  const buttonHref = cagnotteToken ? `/c/${cagnotteToken}` : undefined;
+
   return (
     <section
       id="cadeau"
@@ -19,7 +22,7 @@ export function GiftSection({ config, theme }: GiftSectionProps) {
           <div className="flex flex-col gap-4">
             <span
               className="text-sm md:text-base font-medium uppercase"
-              style={{ 
+              style={{
                 fontFamily: theme.fonts.tagline,
                 color: theme.colors.text,
               }}
@@ -28,7 +31,7 @@ export function GiftSection({ config, theme }: GiftSectionProps) {
             </span>
             <h2
               className="text-3xl md:text-4xl lg:text-5xl leading-[120%]"
-              style={{ 
+              style={{
                 fontFamily: theme.fonts.heading,
                 color: theme.colors.text,
                 letterSpacing: '-0.03em',
@@ -39,7 +42,7 @@ export function GiftSection({ config, theme }: GiftSectionProps) {
             {config.description && (
               <p
                 className="text-sm md:text-base leading-[150%] uppercase"
-                style={{ 
+                style={{
                   fontFamily: theme.fonts.body,
                   color: theme.colors.text,
                   letterSpacing: '-0.03em',
@@ -50,23 +53,39 @@ export function GiftSection({ config, theme }: GiftSectionProps) {
             )}
           </div>
 
-          <button
-            className="w-fit px-6 py-3 text-sm md:text-base transition-opacity hover:opacity-90"
-            style={{ 
-              fontFamily: theme.fonts.heading,
-              fontStyle: 'italic',
-              backgroundColor: 'transparent',
-              color: theme.colors.text,
-              border: `1px solid ${theme.colors.text}`,
-            }}
-          >
-            {config.buttonText}
-          </button>
+          {buttonHref ? (
+            <a
+              href={buttonHref}
+              className="w-fit px-6 py-3 text-sm md:text-base transition-opacity hover:opacity-90"
+              style={{
+                fontFamily: theme.fonts.heading,
+                fontStyle: 'italic',
+                backgroundColor: 'transparent',
+                color: theme.colors.text,
+                border: `1px solid ${theme.colors.text}`,
+              }}
+            >
+              {config.buttonText}
+            </a>
+          ) : (
+            <button
+              className="w-fit px-6 py-3 text-sm md:text-base transition-opacity hover:opacity-90"
+              style={{
+                fontFamily: theme.fonts.heading,
+                fontStyle: 'italic',
+                backgroundColor: 'transparent',
+                color: theme.colors.text,
+                border: `1px solid ${theme.colors.text}`,
+              }}
+            >
+              {config.buttonText}
+            </button>
+          )}
         </div>
 
         {/* Image */}
         {config.imageUrl && (
-          <div 
+          <div
             className="w-full lg:flex-1 h-[300px] md:h-[400px] lg:h-[640px] rounded-[16px] md:rounded-[20px] bg-cover bg-center"
             style={{ backgroundImage: `url(${config.imageUrl})` }}
           />

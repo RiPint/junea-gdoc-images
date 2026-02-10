@@ -24,7 +24,7 @@ export function Sidebar({ isCollapsed, onToggle }: SidebarProps) {
     { href: '/rsvp', label: t('rsvp'), icon: 'send' },
     { href: '/wedding-site', label: t('wedding_site'), icon: 'language' },
     { href: '/seating-plan', label: t('seating_plan'), icon: 'restaurant' },
-    { href: '/registry', label: t('registry'), icon: 'card_giftcard' },
+    { href: '/cagnotte', label: t('registry'), icon: 'card_giftcard' },
   ];
 
   const isActive = (href: string) => {

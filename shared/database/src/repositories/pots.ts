@@ -59,3 +59,18 @@ export const softDeletePot = async (db: Database, id: number) => {
   return pot;
 };
 
+export async function findPotByWeddingFull(db: Database, weddingId: number) {
+  return db.query.pots.findFirst({
+    where: (pots, { eq, isNull, and }) => and(
+      eq(pots.weddingId, weddingId),
+      isNull(pots.deletedAt)
+    ),
+    with: {
+      items: {
+        where: (items, { isNull }) => isNull(items.deletedAt),
+        orderBy: (items, { asc }) => [asc(items.sortOrder)],
+      },
+    },
+  });
+}
+

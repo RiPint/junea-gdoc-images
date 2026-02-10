@@ -20,12 +20,15 @@ type WeddingSiteDisplayProps = {
   isEditMode?: boolean;
   /** Whether the current user is the owner of this site */
   isOwner?: boolean;
+  /** Cagnotte token for the gift section link */
+  cagnotteToken?: string | null;
 };
 
-export function WeddingSiteDisplay({ 
-  site, 
+export function WeddingSiteDisplay({
+  site,
   isEditMode = false,
   isOwner = false,
+  cagnotteToken,
 }: WeddingSiteDisplayProps) {
   const theme = getThemeConfig((site.theme as WeddingSiteTheme) || 'elegant');
   const structure = site.siteStructure as WeddingSiteStructure | null;
@@ -88,7 +91,7 @@ export function WeddingSiteDisplay({
 
         {structure.gift?.enabled && (
           <EditorSectionWrapper sectionId="gift" isEditorMode={isEditorMode}>
-            <GiftSection config={structure.gift} theme={theme} />
+            <GiftSection config={structure.gift} theme={theme} cagnotteToken={cagnotteToken} />
           </EditorSectionWrapper>
         )}
 

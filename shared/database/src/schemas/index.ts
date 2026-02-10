@@ -10,4 +10,6 @@ export * from "./payments";
 export * from "./rsvp-form-configs";
 export * from "./rsvp-responses";
 export * from "./wedding-sites";
+export * from "./pot-items";
+export * from "./pot-contributions";
 

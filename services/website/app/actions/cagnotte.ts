@@ -1,0 +1,459 @@
+"use server";
+
+import {
+  getDatabase,
+  findPotByWedding,
+  findPotByWeddingFull,
+  createPot,
+  updatePot,
+  findPotItemsByPot,
+  createPotItem,
+  updatePotItem,
+  softDeletePotItem,
+  reorderPotItems,
+  findContributionsByPot,
+  getContributionStats,
+  encodeId,
+  decodeIdOrThrow,
+  transformPotForResponse,
+  transformPotItemForResponse,
+  transformContributionForResponse,
+} from "@junea/database";
+import { getWeddingId, getOrCreateWeddingId } from "@/lib/wedding";
+import {
+  createCoupleAccount,
+  createPotWallet,
+  linkBankAccount as whaLinkBankAccount,
+  initiateCashOut as whaInitiateCashOut,
+  getWalletBalance,
+} from "@/lib/wha/wha-service";
+
+export type SaveCagnotteConfigInput = {
+  title: string;
+  description: string;
+  objective: string | null;
+  goal: number;
+  mode: string;
+  theme: string;
+  coverImage: string | null;
+};
+
+const VALID_MODES = ["free", "gift_list", "both"];
+const VALID_THEMES = ["elegant", "dolce_vita", "romantique", "boheme"];
+
+export async function getCagnotteConfig() {
+  const weddingId = await getWeddingId();
+
+  if (!weddingId) {
+    return null;
+  }
+
+  const db = getDatabase();
+  const pot = await findPotByWeddingFull(db, weddingId);
+
+  if (!pot) {
+    return null;
+  }
+
+  const stats = await getContributionStats(db, pot.id);
+
+  return {
+    ...transformPotForResponse(pot),
+    stats: {
+      totalAmount: stats.totalAmount,
+      count: stats.count,
+      percentOfGoal: pot.goal > 0 ? Math.round((stats.totalAmount / pot.goal) * 100) : 0,
+    },
+  };
+}
+
+export async function saveCagnotteConfig(
+  input: SaveCagnotteConfigInput
+): Promise<{ success: boolean; error?: string }> {
+  const weddingId = await getOrCreateWeddingId();
+
+  if (!weddingId) {
+    return { success: false, error: "Unauthorized or no wedding found" };
+  }
+
+  // Validate inputs
+  const mode = VALID_MODES.includes(input.mode) ? input.mode : "free";
+  const theme = VALID_THEMES.includes(input.theme) ? input.theme : "elegant";
+  const title = typeof input.title === "string" ? input.title.slice(0, 200) : "";
+  const description = typeof input.description === "string" ? input.description.slice(0, 5000) : "";
+  const objective = input.objective && typeof input.objective === "string" ? input.objective.slice(0, 500) : null;
+  const goal = Number.isFinite(input.goal) && input.goal >= 0 ? input.goal : 0;
+
+  const db = getDatabase();
+
+  try {
+    const existingPot = await findPotByWedding(db, weddingId);
+
+    const potData = {
+      title,
+      description,
+      objective,
+      goal,
+      mode,
+      theme,
+      coverImage: input.coverImage,
+    };
+
+    if (existingPot) {
+      await updatePot(db, existingPot.id, potData);
+    } else {
+      await createPot(db, { weddingId, ...potData });
+    }
+
+    return { success: true };
+  } catch (error) {
+    console.error("Failed to save cagnotte config:", error instanceof Error ? error.message : "Unknown error");
+    return { success: false, error: "Failed to save configuration" };
+  }
+}
+
+export async function publishCagnotte(): Promise<{
+  success: boolean;
+  shareToken?: string;
+  error?: string;
+}> {
+  const weddingId = await getWeddingId();
+
+  if (!weddingId) {
+    return { success: false, error: "Unauthorized" };
+  }
+
+  const db = getDatabase();
+  const pot = await findPotByWedding(db, weddingId);
+
+  if (!pot) {
+    return { success: false, error: "No cagnotte found" };
+  }
+
+  if (!pot.whaWalletId) {
+    return { success: false, error: "Payment account must be configured before publishing" };
+  }
+
+  try {
+    await updatePot(db, pot.id, { isPublished: true });
+    return { success: true, shareToken: encodeId(weddingId) };
+  } catch (error) {
+    console.error("Failed to publish cagnotte:", error instanceof Error ? error.message : "Unknown error");
+    return { success: false, error: "Failed to publish" };
+  }
+}
+
+export async function getCagnotteShareToken(): Promise<string | null> {
+  const weddingId = await getWeddingId();
+
+  if (!weddingId) {
+    return null;
+  }
+
+  return encodeId(weddingId);
+}
+
+export async function addGiftItem(input: {
+  title: string;
+  description?: string | null;
+  targetAmount: number;
+  imageUrl?: string | null;
+}) {
+  const weddingId = await getWeddingId();
+
+  if (!weddingId) {
+    return null;
+  }
+
+  const db = getDatabase();
+  const pot = await findPotByWedding(db, weddingId);
+
+  if (!pot) {
+    return null;
+  }
+
+  // Validate inputs
+  if (!input.title || typeof input.title !== "string" || input.title.length > 200) return null;
+  if (!Number.isFinite(input.targetAmount) || input.targetAmount < 0 || input.targetAmount > 100000) return null;
+
+  const existingItems = await findPotItemsByPot(db, pot.id);
+  const maxSortOrder = existingItems.reduce(
+    (max, item) => Math.max(max, item.sortOrder),
+    -1
+  );
+
+  const item = await createPotItem(db, {
+    potId: pot.id,
+    title: input.title.slice(0, 200),
+    description: input.description ? String(input.description).slice(0, 2000) : null,
+    targetAmount: input.targetAmount,
+    imageUrl: input.imageUrl ?? null,
+    sortOrder: maxSortOrder + 1,
+  });
+
+  return transformPotItemForResponse(item);
+}
+
+export async function updateGiftItem(
+  id: string,
+  input: {
+    title?: string;
+    description?: string | null;
+    targetAmount?: number;
+    imageUrl?: string | null;
+  }
+) {
+  const weddingId = await getWeddingId();
+  if (!weddingId) return null;
+
+  const numericId = decodeIdOrThrow(id, "gift item");
+  const db = getDatabase();
+
+  // Verify item belongs to user's pot
+  const pot = await findPotByWedding(db, weddingId);
+  if (!pot) return null;
+
+  const potItems = await findPotItemsByPot(db, pot.id);
+  if (!potItems.some((item) => item.id === numericId)) return null;
+
+  // Validate inputs
+  if (input.title !== undefined && (typeof input.title !== "string" || input.title.length > 200)) return null;
+  if (input.targetAmount !== undefined && (!Number.isFinite(input.targetAmount) || input.targetAmount < 0)) return null;
+
+  const item = await updatePotItem(db, numericId, input);
+  return transformPotItemForResponse(item);
+}
+
+export async function deleteGiftItem(
+  id: string
+): Promise<{ success: boolean; error?: string }> {
+  const weddingId = await getWeddingId();
+  if (!weddingId) return { success: false, error: "Unauthorized" };
+
+  const numericId = decodeIdOrThrow(id, "gift item");
+  const db = getDatabase();
+
+  // Verify item belongs to user's pot
+  const pot = await findPotByWedding(db, weddingId);
+  if (!pot) return { success: false, error: "No cagnotte found" };
+
+  const potItems = await findPotItemsByPot(db, pot.id);
+  if (!potItems.some((item) => item.id === numericId)) {
+    return { success: false, error: "Item not found" };
+  }
+
+  try {
+    await softDeletePotItem(db, numericId);
+    return { success: true };
+  } catch (error) {
+    console.error("Failed to delete gift item:", error instanceof Error ? error.message : "Unknown error");
+    return { success: false, error: "Failed to delete item" };
+  }
+}
+
+export async function reorderGiftItems(
+  ids: string[]
+): Promise<{ success: boolean; error?: string }> {
+  const weddingId = await getWeddingId();
+  if (!weddingId) return { success: false, error: "Unauthorized" };
+
+  const db = getDatabase();
+  const pot = await findPotByWedding(db, weddingId);
+  if (!pot) return { success: false, error: "No cagnotte found" };
+
+  // Verify all items belong to user's pot
+  const potItems = await findPotItemsByPot(db, pot.id);
+  const potItemIds = new Set(potItems.map((item) => item.id));
+
+  const items = ids.map((id, index) => ({
+    id: decodeIdOrThrow(id, "gift item"),
+    sortOrder: index,
+  }));
+
+  if (!items.every((item) => potItemIds.has(item.id))) {
+    return { success: false, error: "Invalid items" };
+  }
+
+  try {
+    await reorderPotItems(db, items);
+    return { success: true };
+  } catch (error) {
+    console.error("Failed to reorder gift items:", error instanceof Error ? error.message : "Unknown error");
+    return { success: false, error: "Failed to reorder items" };
+  }
+}
+
+export async function getCagnotteContributions() {
+  const weddingId = await getWeddingId();
+
+  if (!weddingId) {
+    return [];
+  }
+
+  const db = getDatabase();
+  const pot = await findPotByWedding(db, weddingId);
+
+  if (!pot) {
+    return [];
+  }
+
+  const contributions = await findContributionsByPot(db, pot.id);
+  return contributions.map(transformContributionForResponse);
+}
+
+export async function getCagnotteStats() {
+  const weddingId = await getWeddingId();
+
+  if (!weddingId) {
+    return null;
+  }
+
+  const db = getDatabase();
+  const pot = await findPotByWedding(db, weddingId);
+
+  if (!pot) {
+    return null;
+  }
+
+  const stats = await getContributionStats(db, pot.id);
+
+  return {
+    totalAmount: stats.totalAmount,
+    count: stats.count,
+    percentOfGoal: pot.goal > 0 ? Math.round((stats.totalAmount / pot.goal) * 100) : 0,
+  };
+}
+
+export async function setupPaymentAccount(input: {
+  firstName: string;
+  lastName: string;
+  email: string;
+  birthDate?: string;
+}): Promise<{ success: boolean; kycStatus?: string; error?: string }> {
+  const weddingId = await getWeddingId();
+
+  if (!weddingId) {
+    return { success: false, error: "Unauthorized" };
+  }
+
+  const db = getDatabase();
+  const pot = await findPotByWedding(db, weddingId);
+
+  if (!pot) {
+    return { success: false, error: "No cagnotte found" };
+  }
+
+  try {
+    const account = await createCoupleAccount({
+      type: "NATURAL_PERSON",
+      firstName: input.firstName,
+      lastName: input.lastName,
+      email: input.email,
+      birthDate: input.birthDate,
+    });
+
+    const wallet = await createPotWallet(account.id);
+
+    await updatePot(db, pot.id, {
+      whaAccountId: account.id,
+      whaWalletId: wallet.id,
+      kycStatus: account.status || "pending",
+    });
+
+    return { success: true, kycStatus: account.status || "pending" };
+  } catch (error) {
+    console.error("Failed to setup payment account:", error instanceof Error ? error.message : "Unknown error");
+    return { success: false, error: "Failed to create payment account" };
+  }
+}
+
+export async function getPaymentAccountStatus() {
+  const weddingId = await getWeddingId();
+
+  if (!weddingId) {
+    return null;
+  }
+
+  const db = getDatabase();
+  const pot = await findPotByWedding(db, weddingId);
+
+  if (!pot) {
+    return null;
+  }
+
+  return {
+    kycStatus: pot.kycStatus,
+    hasAccount: !!pot.whaAccountId,
+    hasBankAccount: !!pot.whaBankAccountId,
+  };
+}
+
+export async function linkBankAccountAction(
+  iban: string,
+  bic: string
+): Promise<{ success: boolean; error?: string }> {
+  const weddingId = await getWeddingId();
+
+  if (!weddingId) {
+    return { success: false, error: "Unauthorized" };
+  }
+
+  const db = getDatabase();
+  const pot = await findPotByWedding(db, weddingId);
+
+  if (!pot || !pot.whaAccountId) {
+    return { success: false, error: "No payment account found" };
+  }
+
+  try {
+    const bankAccount = await whaLinkBankAccount({
+      accountId: pot.whaAccountId,
+      iban,
+      bic,
+    });
+
+    await updatePot(db, pot.id, {
+      whaBankAccountId: bankAccount.id,
+    });
+
+    return { success: true };
+  } catch (error) {
+    console.error("Failed to link bank account:", error instanceof Error ? error.message : "Unknown error");
+    return { success: false, error: "Failed to link bank account" };
+  }
+}
+
+export async function initiateCashOutAction(
+  amount: number
+): Promise<{ success: boolean; error?: string }> {
+  const weddingId = await getWeddingId();
+
+  if (!weddingId) {
+    return { success: false, error: "Unauthorized" };
+  }
+
+  if (!Number.isFinite(amount) || amount <= 0) {
+    return { success: false, error: "Invalid amount" };
+  }
+
+  const db = getDatabase();
+  const pot = await findPotByWedding(db, weddingId);
+
+  if (!pot || !pot.whaWalletId || !pot.whaBankAccountId) {
+    return { success: false, error: "Payment account not fully configured" };
+  }
+
+  try {
+    // Verify balance before withdrawal
+    const balance = await getWalletBalance(pot.whaWalletId);
+    if (amount > balance) {
+      return { success: false, error: "Insufficient balance" };
+    }
+
+    await whaInitiateCashOut(pot.whaWalletId, pot.whaBankAccountId, amount);
+    return { success: true };
+  } catch (error) {
+    console.error("Failed to initiate cash out:", error instanceof Error ? error.message : "Unknown error");
+    return { success: false, error: "Failed to initiate withdrawal" };
+  }
+}

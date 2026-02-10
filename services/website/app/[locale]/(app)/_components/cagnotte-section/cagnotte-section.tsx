@@ -1,36 +1,49 @@
+"use client";
+
 import { Link } from "@/i18n/routing";
 
-type Contribution = {
-  name: string;
-  message: string;
-  amount: string;
+type CagnotteStats = {
+  totalAmount: number;
+  count: number;
+  percentOfGoal: number;
 };
 
-const contributions: Contribution[] = [
-  { name: "Sophie & Marc", message: '"Félicitations ! 🎉"', amount: "500€" },
-  { name: "Famille Martin", message: '"Bonheur à vous deux"', amount: "250€" },
-  { name: "Marie & Pierre", message: '"Pour votre lune de miel"', amount: "120€" },
-];
+type ContributionDisplay = {
+  id: string;
+  contributorName: string;
+  message: string | null;
+  amount: number;
+};
 
-function ContributionCard({ contribution }: { contribution: Contribution }) {
+export type CagnotteSectionProps = {
+  stats: CagnotteStats | null;
+  contributions: ContributionDisplay[];
+};
+
+function ContributionCard({ contribution }: { contribution: ContributionDisplay }) {
   return (
     <div className="flex items-center gap-2 rounded-xl border border-[#E5DFD1] p-2">
       <div className="flex flex-1 flex-col">
         <span className="text-sm font-medium tracking-[-0.02em] text-black">
-          {contribution.name}
+          {contribution.contributorName}
         </span>
-        <span className="text-sm tracking-[-0.02em] text-black/40">
-          {contribution.message}
-        </span>
+        {contribution.message && (
+          <span className="text-sm tracking-[-0.02em] text-black/40">
+            &quot;{contribution.message}&quot;
+          </span>
+        )}
       </div>
       <span className="text-2xl font-bold tracking-[-0.02em] text-neutral-700">
-        {contribution.amount}
+        {contribution.amount.toLocaleString("fr-FR")}€
       </span>
     </div>
   );
 }
 
-export function CagnotteSection() {
+export function CagnotteSection({ stats, contributions }: CagnotteSectionProps) {
+  const hasData = stats && stats.count > 0;
+  const recentContributions = contributions.slice(0, 3);
+
   return (
     <div className="flex h-full w-full flex-col gap-2.5 rounded-2xl bg-cream-50 p-5">
       {/* Header */}
@@ -65,21 +78,35 @@ export function CagnotteSection() {
             Total collecté
           </span>
           <span className="text-[32px] font-bold leading-[130%] tracking-[-0.03em] text-neutral-700">
-            2 450€
+            {hasData ? `${stats.totalAmount.toLocaleString("fr-FR")}€` : "0€"}
           </span>
           <span className="text-[11px] tracking-[-0.02em] text-neutral-500">
-            4 contributions
+            {hasData ? `${stats.count} contributions` : "Aucune contribution"}
           </span>
         </div>
       </div>
 
-      {/* Contributions List */}
-      <div className="flex flex-col gap-2">
-        {contributions.map((contribution) => (
-          <ContributionCard key={contribution.name} contribution={contribution} />
-        ))}
-      </div>
+      {/* Contributions List or Empty State */}
+      {hasData ? (
+        <div className="flex flex-col gap-2">
+          {recentContributions.map((c) => (
+            <ContributionCard key={c.id} contribution={c} />
+          ))}
+        </div>
+      ) : (
+        <div className="flex flex-col items-center py-4 text-center">
+          <span className="material-symbols-outlined text-[32px] text-neutral-300 mb-2">
+            account_balance_wallet
+          </span>
+          <p className="text-xs text-neutral-400">Aucune contribution pour le moment</p>
+          <Link
+            href="/cagnotte"
+            className="mt-2 text-xs font-medium text-[#FF696C] hover:underline"
+          >
+            Créer ma cagnotte
+          </Link>
+        </div>
+      )}
     </div>
   );
 }
-
