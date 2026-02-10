@@ -1,5 +1,6 @@
 import { pgTable, serial, varchar, text, timestamp } from "drizzle-orm/pg-core";
 import { relations } from "drizzle-orm";
+import { weddingStatusEnum } from "./enums";
 import { categories } from "./categories";
 import { menus } from "./menus";
 import { guests } from "./guests";
@@ -16,6 +17,7 @@ export const weddings = pgTable("weddings", {
   organizerId: varchar("organizer_id", { length: 255 }),
   weddingDate: timestamp("wedding_date"),
   location: text("location"),
+  status: weddingStatusEnum("status").default("active").notNull(),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull().$onUpdate(() => new Date()),
   deletedAt: timestamp("deleted_at"),

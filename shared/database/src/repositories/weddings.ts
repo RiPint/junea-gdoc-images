@@ -57,3 +57,23 @@ export const softDeleteWedding = async (db: Database, id: number) => {
   return wedding;
 };
 
+export const suspendWedding = async (db: Database, id: number) => {
+  const [wedding] = await db
+    .update(schema.weddings)
+    .set({ status: "suspended" })
+    .where(eq(schema.weddings.id, id))
+    .returning();
+
+  return wedding;
+};
+
+export const unsuspendWedding = async (db: Database, id: number) => {
+  const [wedding] = await db
+    .update(schema.weddings)
+    .set({ status: "active" })
+    .where(eq(schema.weddings.id, id))
+    .returning();
+
+  return wedding;
+};
+

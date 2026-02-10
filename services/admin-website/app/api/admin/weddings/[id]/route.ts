@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { getDatabase, sql, decodeIdOrThrow } from "@junea/database";
+import { getDatabase, sql, decodeIdOrThrow, encodeId, suspendWedding, unsuspendWedding, softDeleteWedding } from "@junea/database";
 import { auth } from "@/lib/auth";
 
 export async function GET(
@@ -22,10 +22,11 @@ export async function GET(
     organizer_id: string | null;
     wedding_date: string | null;
     location: string | null;
+    status: string;
     created_at: string;
   }>(
     sql`
-      SELECT id, name, organizer_id, wedding_date::text, location, created_at::text
+      SELECT id, name, organizer_id, wedding_date::text, location, status, created_at::text
       FROM weddings
       WHERE id = ${numericId} AND deleted_at IS NULL
     `
@@ -172,4 +173,49 @@ export async function GET(
     recentBudgetItems: budgetItems,
     recentActivity,
   });
+}
+
+export async function PATCH(
+  request: Request,
+  { params }: { params: Promise<{ id: string }> }
+) {
+  const session = await auth();
+  if (!session?.user) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
+  const { id } = await params;
+  const numericId = decodeIdOrThrow(id, "wedding");
+  const body = await request.json();
+  const db = getDatabase();
+
+  if (body.status === "suspended") {
+    const wedding = await suspendWedding(db, numericId);
+    return NextResponse.json({ ...wedding, id: encodeId(wedding.id) });
+  }
+
+  if (body.status === "active") {
+    const wedding = await unsuspendWedding(db, numericId);
+    return NextResponse.json({ ...wedding, id: encodeId(wedding.id) });
+  }
+
+  return NextResponse.json({ error: "Invalid status" }, { status: 400 });
+}
+
+export async function DELETE(
+  _request: Request,
+  { params }: { params: Promise<{ id: string }> }
+) {
+  const session = await auth();
+  if (!session?.user) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
+  const { id } = await params;
+  const numericId = decodeIdOrThrow(id, "wedding");
+  const db = getDatabase();
+
+  await softDeleteWedding(db, numericId);
+
+  return NextResponse.json({ success: true });
 }

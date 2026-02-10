@@ -14,3 +14,10 @@ export const attendanceStatusEnum = pgEnum("attendance_status", [
 // Export type for attendance status
 export type AttendanceStatus = typeof attendanceStatusEnum.enumValues[number];
 
+export const weddingStatusEnum = pgEnum("wedding_status", [
+  "active",
+  "suspended",
+]);
+
+export type WeddingStatus = typeof weddingStatusEnum.enumValues[number];
+
