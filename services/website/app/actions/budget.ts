@@ -52,7 +52,7 @@ type CreatePaymentInput = {
  * - If no estimatedAmount is set → "pending" (Devis en attente)
  * - If estimatedAmount is set → "to_pay" (A regler)
  */
-function getDefaultStatus(estimatedAmount?: number): BudgetItemStatus {
+export function getDefaultStatus(estimatedAmount?: number): BudgetItemStatus {
   const hasAmount = estimatedAmount !== undefined && estimatedAmount > 0;
   return hasAmount ? "to_pay" : "pending";
 }
@@ -181,7 +181,7 @@ export async function deleteBudgetItem(id: string) {
  * - If paid < depositAmount → null (no status change)
  * - If no depositAmount set, any payment > 0 triggers "deposit_paid"
  */
-function calculateNewStatus(
+export function calculateNewStatus(
   totalPaid: number,
   totalAmount: number | null,
   depositAmount: number | null
