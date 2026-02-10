@@ -1,10 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { encodeId } from "@junea/database";
 
 type Wedding = {
-  id: number;
+  id: string;
   name: string;
   wedding_date: string | null;
   created_at: string;
@@ -46,7 +45,7 @@ function WeddingCard({ wedding }: { wedding: Wedding }) {
 
   return (
     <Link
-      href={`/weddings/${encodeId(wedding.id)}` as `/weddings/${string}`}
+      href={`/weddings/${wedding.id}` as `/weddings/${string}`}
       className="rounded-xl border border-slate-200 bg-white p-5 transition-colors hover:border-slate-300 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-slate-700"
     >
       <h3 className="font-semibold text-slate-900 dark:text-slate-100">

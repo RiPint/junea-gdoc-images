@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 
 type WeddingListItem = {
-  id: number;
+  id: string;
   name: string;
   organizer_id: string | null;
   wedding_date: string | null;

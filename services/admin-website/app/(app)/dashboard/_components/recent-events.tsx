@@ -1,7 +1,6 @@
 'use client';
 
 import { useAdminRecent } from "@/hooks/use-admin-recent";
-import { encodeId } from "@junea/database";
 import Link from "next/link";
 
 function timeAgo(dateStr: string) {
@@ -61,7 +60,7 @@ export function RecentEvents() {
           {data?.weddings.map((w) => (
             <Link
               key={w.id}
-              href={`/weddings/${encodeId(w.id)}` as `/weddings/${string}`}
+              href={`/weddings/${w.id}` as `/weddings/${string}`}
               className="flex items-center justify-between rounded-lg px-2 py-1.5 transition-colors hover:bg-slate-50 dark:hover:bg-slate-800"
             >
               <span className="text-sm font-medium text-slate-700 dark:text-slate-300">

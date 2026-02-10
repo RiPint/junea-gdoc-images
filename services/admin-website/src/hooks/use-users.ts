@@ -11,7 +11,7 @@ type UserDetail = {
   weddingCount: number;
   firstWedding: string | null;
   weddings: Array<{
-    id: number;
+    id: string;
     name: string;
     wedding_date: string | null;
     created_at: string;

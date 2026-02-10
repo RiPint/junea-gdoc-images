@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { getDatabase, sql } from "@junea/database";
+import { getDatabase, sql, encodeId } from "@junea/database";
 import { auth } from "@/lib/auth";
 
 export async function GET() {
@@ -67,8 +67,8 @@ export async function GET() {
   );
 
   return NextResponse.json({
-    weddings: recentWeddings,
-    contributions: recentContributions,
-    rsvps: recentRsvps,
+    weddings: recentWeddings.map((w) => ({ ...w, id: encodeId(w.id) })),
+    contributions: recentContributions.map((c) => ({ ...c, id: encodeId(c.id) })),
+    rsvps: recentRsvps.map((r) => ({ ...r, id: encodeId(r.id) })),
   });
 }

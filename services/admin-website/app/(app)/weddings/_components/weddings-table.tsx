@@ -1,10 +1,9 @@
 'use client';
 
 import Link from "next/link";
-import { encodeId } from "@junea/database";
 
 type WeddingRow = {
-  id: number;
+  id: string;
   name: string;
   wedding_date: string | null;
   location: string | null;
@@ -76,7 +75,7 @@ export function WeddingsTable({ weddings }: { weddings: WeddingRow[] }) {
             >
               <td className="px-4 py-3">
                 <Link
-                  href={`/weddings/${encodeId(wedding.id)}` as `/weddings/${string}`}
+                  href={`/weddings/${wedding.id}` as `/weddings/${string}`}
                   className="text-sm font-medium text-slate-900 hover:text-blue-600 dark:text-slate-100 dark:hover:text-blue-400"
                 >
                   {wedding.name}
