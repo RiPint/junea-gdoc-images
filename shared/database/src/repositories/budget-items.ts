@@ -7,6 +7,7 @@ export function findBudgetItemById(db: Database, id: number) {
     where: (budgetItems, { eq, isNull, and }) =>
       and(eq(budgetItems.id, id), isNull(budgetItems.deletedAt)),
     with: {
+      vendor: true,
       payments: {
         where: (payments, { isNull }) => isNull(payments.deletedAt),
         orderBy: (payments, { desc }) => [desc(payments.paidAt)],
@@ -21,6 +22,7 @@ export function findBudgetItemsByWedding(db: Database, weddingId: number) {
       and(eq(budgetItems.weddingId, weddingId), isNull(budgetItems.deletedAt)),
     orderBy: (budgetItems, { asc }) => [asc(budgetItems.title)],
     with: {
+      vendor: true,
       payments: {
         where: (payments, { isNull }) => isNull(payments.deletedAt),
         orderBy: (payments, { desc }) => [desc(payments.paidAt)],

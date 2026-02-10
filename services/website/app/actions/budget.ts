@@ -19,7 +19,7 @@ import { getWeddingId, getOrCreateWeddingId } from "@/lib/wedding";
 
 type CreateBudgetItemInput = {
   title: string;
-  vendor?: string;
+  vendorId?: string;
   estimatedAmount?: number;
   status?: BudgetItemStatus;
   notes?: string;
@@ -28,7 +28,7 @@ type CreateBudgetItemInput = {
 
 type CreateBudgetItemWithDepositInput = {
   title: string;
-  vendor?: string;
+  vendorId?: string;
   estimatedAmount?: number;
   status?: BudgetItemStatus;
   depositAmount?: number;
@@ -66,10 +66,12 @@ export async function createBudgetItem(input: CreateBudgetItemInput) {
 
   const db = getDatabase();
 
+  const numericVendorId = input.vendorId ? decodeId(input.vendorId) : null;
+
   const newItem: NewBudgetItem = {
     weddingId,
     title: input.title,
-    vendor: input.vendor,
+    vendorId: numericVendorId,
     estimatedAmount: input.estimatedAmount,
     status: input.status ?? getDefaultStatus(input.estimatedAmount),
     notes: input.notes,
@@ -90,10 +92,12 @@ export async function createBudgetItemWithDeposit(input: CreateBudgetItemWithDep
 
   const db = getDatabase();
 
+  const numericVendorId = input.vendorId ? decodeId(input.vendorId) : null;
+
   const newItem: NewBudgetItem = {
     weddingId,
     title: input.title,
-    vendor: input.vendor,
+    vendorId: numericVendorId,
     estimatedAmount: input.estimatedAmount,
     depositAmount: input.depositAmount,
     status: input.status ?? getDefaultStatus(input.estimatedAmount),
@@ -124,9 +128,13 @@ export async function updateBudgetItem(id: string, input: UpdateBudgetItemInput)
     throw new Error("Budget item not found");
   }
 
+  const numericVendorId = input.vendorId !== undefined
+    ? (input.vendorId ? decodeId(input.vendorId) : null)
+    : undefined;
+
   const item = await dbUpdateBudgetItem(db, numericId, {
     title: input.title,
-    vendor: input.vendor,
+    vendorId: numericVendorId,
     estimatedAmount: input.estimatedAmount,
     depositAmount: input.depositAmount,
     status: input.status,

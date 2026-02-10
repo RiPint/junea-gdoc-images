@@ -210,6 +210,53 @@
       "preview_description": "Un aperçu du lien sera généré automatiquement lorsque vous le partagez."
     }
   },
+  "vendors": {
+    "title": "Prestataires",
+    "subtitle": "Gérez vos prestataires de mariage",
+    "new_vendor": "+ Nouveau prestataire",
+    "empty": "Aucun prestataire pour le moment",
+    "no_results": "Aucun prestataire dans cette catégorie",
+    "add_first": "Ajoutez votre premier prestataire",
+    "delete": "Supprimer",
+    "delete_confirm": "Êtes-vous sûr de vouloir supprimer ce prestataire ? Les dépenses associées ne seront pas supprimées.",
+    "all_categories": "Toutes les catégories",
+    "budget_items": "dépense(s)",
+    "categories": {
+      "traiteur": "Traiteur",
+      "photographe": "Photographe",
+      "videaste": "Vidéaste",
+      "dj": "DJ",
+      "fleuriste": "Fleuriste",
+      "lieu": "Lieu",
+      "decoration": "Décoration",
+      "wedding_planner": "Wedding Planner",
+      "patissier": "Pâtissier",
+      "coiffure_maquillage": "Coiffure & Maquillage",
+      "animation": "Animation",
+      "transport": "Transport",
+      "papeterie": "Papeterie",
+      "officiant": "Officiant",
+      "autre": "Autre"
+    },
+    "form": {
+      "create_title": "Nouveau prestataire",
+      "edit_title": "Modifier le prestataire",
+      "name": "Nom",
+      "category": "Catégorie",
+      "contact": "Contact",
+      "email": "Email",
+      "phone": "Téléphone",
+      "notes": "Notes",
+      "save": "Enregistrer",
+      "saving": "Enregistrement...",
+      "cancel": "Annuler"
+    },
+    "errors": {
+      "fetch_failed": "Impossible de charger les prestataires",
+      "save_failed": "Impossible de sauvegarder le prestataire",
+      "generic": "Une erreur est survenue"
+    }
+  },
   "budget": {
     "title": "Budget",
     "subtitle": "Créez et suivez votre budget de mariage",
@@ -222,6 +269,7 @@
     "pending": "Devis en attente",
     "to_pay": "À régler",
     "amount": "Montant",
+    "vendor": "Prestataire",
     "progress": "Progression",
     "no_items": "Aucune dépense pour le moment",
     "no_items_filter": "Aucune dépense avec ce statut",
@@ -250,7 +298,7 @@
       "title_label": "Titre",
       "title_placeholder": "Ex: Traiteur, Photographe...",
       "vendor_label": "Prestataire",
-      "vendor_placeholder": "Nom du prestataire (optionnel)",
+      "vendor_placeholder": "Sélectionner un prestataire",
       "total_amount_label": "Montant total",
       "deposit_amount_label": "Acompte",
       "amount_placeholder": "0",

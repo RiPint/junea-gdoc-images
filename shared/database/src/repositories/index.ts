@@ -5,6 +5,7 @@ import * as menusRepository from "./menus";
 import * as guestsRepository from "./guests";
 import * as rsvpHistoryRepository from "./rsvp-history";
 import * as budgetItemsRepository from "./budget-items";
+import * as vendorsRepository from "./vendors";
 import * as paymentsRepository from "./payments";
 import * as rsvpFormConfigsRepository from "./rsvp-form-configs";
 import * as rsvpResponsesRepository from "./rsvp-responses";
@@ -19,6 +20,7 @@ export * from "./menus";
 export * from "./guests";
 export * from "./rsvp-history";
 export * from "./budget-items";
+export * from "./vendors";
 export * from "./payments";
 export * from "./rsvp-form-configs";
 export * from "./rsvp-responses";
@@ -34,6 +36,7 @@ export const repositories = {
   ...guestsRepository,
   ...rsvpHistoryRepository,
   ...budgetItemsRepository,
+  ...vendorsRepository,
   ...paymentsRepository,
   ...rsvpFormConfigsRepository,
   ...rsvpResponsesRepository,

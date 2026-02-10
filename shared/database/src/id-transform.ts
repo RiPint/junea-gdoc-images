@@ -50,13 +50,20 @@ export function transformGuestForResponse<
  * Encodes id and payment IDs.
  */
 export function transformBudgetItemForResponse<
-  T extends { id: number; payments?: Array<{ id: number; budgetItemId: number; [key: string]: unknown }> }
+  T extends {
+    id: number;
+    vendorId?: number | null;
+    vendor?: { id: number; name: string; category: string } | null;
+    payments?: Array<{ id: number; budgetItemId: number; [key: string]: unknown }>;
+  }
 >(item: T) {
-  const { id, payments, ...rest } = item;
+  const { id, vendorId, vendor, payments, ...rest } = item;
 
   return {
     ...rest,
     id: encodeId(id),
+    vendorId: vendorId ? encodeId(vendorId) : null,
+    vendor: vendor ? { ...vendor, id: encodeId(vendor.id) } : null,
     payments: payments?.map((payment) => {
       const { id: paymentId, budgetItemId, ...paymentRest } = payment;
       return {

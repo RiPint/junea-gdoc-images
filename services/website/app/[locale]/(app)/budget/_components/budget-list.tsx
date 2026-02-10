@@ -253,6 +253,16 @@ export function BudgetList() {
                     <SortIcon columnKey="title" sortConfig={sortConfig} />
                   </button>
                 </th>
+                <th className="min-w-[140px] font-normal p-0">
+                  <button
+                    type="button"
+                    className="flex w-full items-center gap-1 px-4 py-3 select-none hover:text-neutral-600 transition-colors"
+                    onClick={() => handleSort("vendor")}
+                  >
+                    {t("vendor")}
+                    <SortIcon columnKey="vendor" sortConfig={sortConfig} />
+                  </button>
+                </th>
                 <th className="min-w-[150px] font-normal p-0">
                   <button
                     type="button"
@@ -290,7 +300,7 @@ export function BudgetList() {
               {items.length === 0 ? (
                 <tr>
                   <td
-                    colSpan={5}
+                    colSpan={6}
                     className="px-4 py-8 text-center text-neutral-400"
                   >
                     {statusFilter === "all" ? t("no_items") : t("no_items_filter")}
@@ -307,6 +317,9 @@ export function BudgetList() {
                       <span className="font-medium text-neutral-900">
                         {item.title}
                       </span>
+                    </td>
+                    <td className="px-4 py-3 text-sm text-neutral-500">
+                      {item.vendor?.name ?? "\u2014"}
                     </td>
                     <td className="px-4 py-3" style={{ viewTransitionName: `budget-status-${item.id}` }}>
                       <Tooltip content={t("change_status")}>

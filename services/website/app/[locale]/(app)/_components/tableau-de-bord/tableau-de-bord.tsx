@@ -18,7 +18,7 @@ const tabConfig: Record<DashboardTab, { linkText: string; linkHref: string }> = 
   },
   contractors: {
     linkText: "Gérer mes prestataires",
-    linkHref: "/budget",
+    linkHref: "/vendors",
   },
 };
 

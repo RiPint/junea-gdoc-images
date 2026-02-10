@@ -6,11 +6,13 @@ import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { createBudgetItemWithDeposit } from "@actions/budget";
 import { useInvalidateBudget, useOptimisticBudgetUpdate, parseBudgetSortFromParams } from "@/hooks/use-budget";
-import type { BudgetItemStatus } from "@junea/database";
+import { useVendors, useInvalidateVendors } from "@/hooks/use-vendors";
+import { createVendor } from "@actions/vendors";
+import type { BudgetItemStatus, VendorCategory } from "@junea/database";
 
 const INITIAL_FORM_DATA = {
   title: "",
-  vendor: "",
+  vendorId: "",
   totalAmount: "",
   depositAmount: "",
 };
@@ -23,6 +25,8 @@ export function NewBudgetItemPopover() {
   const [error, setError] = useState<string | null>(null);
   const { invalidateAll } = useInvalidateBudget();
   const { addItem: optimisticAddItem } = useOptimisticBudgetUpdate();
+  const { data: vendorsData } = useVendors();
+  const { invalidateAll: invalidateVendors } = useInvalidateVendors();
 
   // Get current sort config to insert new item at correct position
   const sortConfig = useMemo(() => parseBudgetSortFromParams(searchParams), [searchParams]);
@@ -58,9 +62,11 @@ export function NewBudgetItemPopover() {
       ? parseFloat(formData.depositAmount)
       : undefined;
 
+    const selectedVendor = vendorsData?.data.find((v) => v.id === formData.vendorId);
+
     const itemData = {
       title: formData.title,
-      vendor: formData.vendor || undefined,
+      vendorId: formData.vendorId || undefined,
       estimatedAmount: totalAmount,
       depositAmount,
     };
@@ -74,7 +80,8 @@ export function NewBudgetItemPopover() {
     // Optimistic update - insert at correct sorted position
     optimisticAddItem({
       title: itemData.title,
-      vendor: itemData.vendor || null,
+      vendorId: formData.vendorId || null,
+      vendor: selectedVendor ? { id: selectedVendor.id, name: selectedVendor.name, category: selectedVendor.category } : null,
       totalAmount: totalAmount || 0,
       depositAmount: depositAmount || null,
       status: optimisticStatus,
@@ -147,20 +154,25 @@ export function NewBudgetItemPopover() {
 
           <div>
             <label
-              htmlFor="vendor"
+              htmlFor="vendorId"
               className="mb-1 block text-sm font-medium text-neutral-700"
             >
               {t("form.vendor_label")}
             </label>
-            <input
-              type="text"
-              id="vendor"
-              name="vendor"
-              value={formData.vendor}
+            <select
+              id="vendorId"
+              name="vendorId"
+              value={formData.vendorId}
               onChange={handleChange}
-              placeholder={t("form.vendor_placeholder")}
               className="w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm focus:border-neutral-500 focus:outline-none focus:ring-1 focus:ring-neutral-500"
-            />
+            >
+              <option value="">{t("form.vendor_placeholder")}</option>
+              {vendorsData?.data.map((v) => (
+                <option key={v.id} value={v.id}>
+                  {v.name}
+                </option>
+              ))}
+            </select>
           </div>
 
           <div className="grid grid-cols-2 gap-4">

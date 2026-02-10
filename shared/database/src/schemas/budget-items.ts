@@ -10,6 +10,7 @@ import {
 } from "drizzle-orm/pg-core";
 import { relations } from "drizzle-orm";
 import { weddings } from "./weddings";
+import { vendors } from "./vendors";
 import { payments } from "./payments";
 
 export const budgetItemStatusEnum = pgEnum("budget_item_status", [
@@ -27,7 +28,7 @@ export const budgetItems = pgTable("budget_items", {
     .references(() => weddings.id)
     .notNull(),
   title: varchar("title", { length: 255 }).notNull(),
-  vendor: varchar("vendor", { length: 255 }),
+  vendorId: integer("vendor_id").references(() => vendors.id),
   estimatedAmount: doublePrecision("estimated_amount"),
   depositAmount: doublePrecision("deposit_amount"),
   status: budgetItemStatusEnum("status").default("pending").notNull(),
@@ -45,6 +46,10 @@ export const budgetItemsRelations = relations(budgetItems, ({ one, many }) => ({
   wedding: one(weddings, {
     fields: [budgetItems.weddingId],
     references: [weddings.id],
+  }),
+  vendor: one(vendors, {
+    fields: [budgetItems.vendorId],
+    references: [vendors.id],
   }),
   payments: many(payments),
 }));

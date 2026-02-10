@@ -6,6 +6,7 @@ export * from "./menus";
 export * from "./guests";
 export * from "./rsvp-history";
 export * from "./budget-items";
+export * from "./vendors";
 export * from "./payments";
 export * from "./rsvp-form-configs";
 export * from "./rsvp-responses";

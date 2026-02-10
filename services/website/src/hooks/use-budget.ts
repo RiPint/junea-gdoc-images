@@ -15,7 +15,8 @@ export type Payment = {
 export type BudgetItem = {
   id: string;
   title: string;
-  vendor?: string | null;
+  vendorId?: string | null;
+  vendor?: { id: string; name: string; category: string } | null;
   depositAmount?: number | null;
   currentAmount: number;
   totalAmount: number;
@@ -109,16 +110,17 @@ export function useInvalidateBudget() {
 
 type NewBudgetItemData = {
   title: string;
-  vendor?: string | null;
+  vendorId?: string | null;
+  vendor?: { id: string; name: string; category: string } | null;
   totalAmount: number;
   depositAmount?: number | null;
   status: BudgetItemStatus;
 };
 
-export type BudgetSortKey = "title" | "status" | "amount" | "progress";
+export type BudgetSortKey = "title" | "vendor" | "status" | "amount" | "progress";
 export type BudgetSortConfig = { key: BudgetSortKey; direction: "asc" | "desc" } | null;
 
-const VALID_SORT_KEYS: BudgetSortKey[] = ["title", "status", "amount", "progress"];
+const VALID_SORT_KEYS: BudgetSortKey[] = ["title", "vendor", "status", "amount", "progress"];
 
 export function parseBudgetSortFromParams(searchParams: URLSearchParams): BudgetSortConfig {
   const sort = searchParams.get("sort");
@@ -148,6 +150,9 @@ function compareBudgetItems(a: BudgetItem, b: BudgetItem, sortConfig: NonNullabl
   switch (key) {
     case "title":
       comparison = a.title.localeCompare(b.title);
+      break;
+    case "vendor":
+      comparison = (a.vendor?.name ?? "").localeCompare(b.vendor?.name ?? "");
       break;
     case "status":
       comparison = STATUS_PRIORITY[a.status] - STATUS_PRIORITY[b.status];
@@ -241,6 +246,7 @@ export function useOptimisticBudgetUpdate() {
       const newItem: BudgetItem = {
         id: tempId,
         title: itemData.title,
+        vendorId: itemData.vendorId,
         vendor: itemData.vendor,
         depositAmount: itemData.depositAmount,
         totalAmount: itemData.totalAmount,

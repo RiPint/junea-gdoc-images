@@ -38,7 +38,12 @@ export async function fetchBudgetItemsServer(): Promise<BudgetItemsResponse> {
     return {
       id: encodeId(item.id),
       title: item.title,
-      vendor: item.vendor,
+      vendorId: item.vendorId ? encodeId(item.vendorId) : null,
+      vendor: item.vendor ? {
+        id: encodeId(item.vendor.id),
+        name: item.vendor.name,
+        category: item.vendor.category,
+      } : null,
       depositAmount: item.depositAmount,
       currentAmount: paidAmount,
       totalAmount,
@@ -115,7 +120,12 @@ export async function fetchBudgetItemByIdServer(id: number): Promise<BudgetItem 
   return {
     id: encodeId(item.id),
     title: item.title,
-    vendor: item.vendor,
+    vendorId: item.vendorId ? encodeId(item.vendorId) : null,
+    vendor: item.vendor ? {
+      id: encodeId(item.vendor.id),
+      name: item.vendor.name,
+      category: item.vendor.category,
+    } : null,
     depositAmount: item.depositAmount,
     currentAmount: paidAmount,
     totalAmount,

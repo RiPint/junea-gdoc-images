@@ -6,6 +6,7 @@ import { guests } from "./guests";
 import { rsvpHistory } from "./rsvp-history";
 import { pots } from "./pots";
 import { budgetItems } from "./budget-items";
+import { vendors } from "./vendors";
 import { rsvpFormConfigs } from "./rsvp-form-configs";
 import { weddingSites } from "./wedding-sites";
 
@@ -38,6 +39,7 @@ export const weddingsRelations = relations(weddings, ({ one, many }) => ({
   guests: many(guests),
   rsvpHistory: many(rsvpHistory),
   budgetItems: many(budgetItems),
+  vendors: many(vendors),
 }));
 
 export type Wedding = typeof weddings.$inferSelect;
