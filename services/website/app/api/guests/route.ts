@@ -2,14 +2,12 @@ import { NextRequest, NextResponse } from 'next/server';
 import {
   getDatabase,
   findGuestsByWedding,
-  createGuest,
   transformGuestForResponse,
   findAllRsvpResponsesByWedding,
   findRsvpFormConfigByWeddingId,
   encodeId,
 } from '@junea/database';
-import { getWeddingId, getOrCreateWeddingId } from '@/lib/wedding';
-import { createGuestSchema } from '@/lib/validation';
+import { getWeddingId } from '@/lib/wedding';
 
 export type CustomQuestion = {
   id: string;
@@ -260,36 +258,3 @@ export async function GET(request: NextRequest) {
   }
 }
 
-export async function POST(request: NextRequest) {
-  try {
-    const weddingId = await getOrCreateWeddingId();
-
-    if (!weddingId) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-    }
-
-    const body = await request.json();
-    const parsed = createGuestSchema.safeParse(body);
-    if (!parsed.success) {
-      return NextResponse.json({ error: 'Invalid input' }, { status: 400 });
-    }
-    const data = parsed.data;
-
-    const db = getDatabase();
-
-    const guest = await createGuest(db, {
-      name: data.name,
-      telephone: data.telephone || null,
-      address: data.address || null,
-      table: data.table || null,
-      menuId: data.menuId || null,
-      weddingId,
-      attendanceStatus: 'created',
-    });
-
-    return NextResponse.json({ data: transformGuestForResponse(guest) }, { status: 201 });
-  } catch (error) {
-    console.error('Error creating guest:', error);
-    return NextResponse.json({ error: 'Failed to create guest' }, { status: 500 });
-  }
-}

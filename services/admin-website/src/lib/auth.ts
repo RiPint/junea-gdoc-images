@@ -1,6 +1,10 @@
 import NextAuth from 'next-auth';
 import type { NextAuthConfig } from 'next-auth';
 
+// Auth: This admin site uses a dedicated Authentik application with a completely
+// separate userbase from the main website. Only users provisioned in the admin
+// Authentik flow can authenticate here. There is no additional role check because
+// access to the admin Authentik application itself is the authorization boundary.
 const authConfig: NextAuthConfig = {
   secret: process.env.AUTH_SECRET,
   trustHost: true,
