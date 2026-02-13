@@ -23,6 +23,8 @@ export type UpsertRsvpFormConfigInput = {
   titleFont: string | null;
   backgroundColor: string | null;
   textColor: string | null;
+  coverImageHeight?: number | null;
+  coverImagePosition?: string | null;
 };
 
 export async function upsertRsvpFormConfig(
@@ -48,6 +50,8 @@ export async function upsertRsvpFormConfig(
         titleFont: input.titleFont,
         backgroundColor: input.backgroundColor,
         textColor: input.textColor,
+        coverImageHeight: input.coverImageHeight ?? 200,
+        coverImagePosition: input.coverImagePosition ?? "center",
       })
       .where(eq(schema.rsvpFormConfigs.id, existing.id))
       .returning();
@@ -70,6 +74,8 @@ export async function upsertRsvpFormConfig(
       titleFont: input.titleFont,
       backgroundColor: input.backgroundColor,
       textColor: input.textColor,
+      coverImageHeight: input.coverImageHeight ?? 200,
+      coverImagePosition: input.coverImagePosition ?? "center",
     })
     .returning();
   return created;

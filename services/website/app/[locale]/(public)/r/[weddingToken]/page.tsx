@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { setRequestLocale } from "next-intl/server";
 import {
@@ -14,6 +15,45 @@ import { PublicRsvpForm } from "./_components/public-rsvp-form/public-rsvp-form"
 type PageProps = {
   params: Promise<{ locale: string; weddingToken: string }>;
 };
+
+export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+  const { locale, weddingToken } = await params;
+  const weddingId = decodeId(weddingToken);
+
+  if (weddingId === null) {
+    return { title: "RSVP" };
+  }
+
+  const db = getDatabase();
+  const [wedding, rsvpConfig] = await Promise.all([
+    findWeddingById(db, weddingId),
+    findRsvpFormConfigByWeddingId(db, weddingId),
+  ]);
+
+  if (!wedding || !rsvpConfig) {
+    return { title: "RSVP" };
+  }
+
+  const title = rsvpConfig.title || `RSVP - ${wedding.name}`;
+  const description = rsvpConfig.subtitle || "Confirmez votre présence";
+  const ogImageUrl = `/${locale}/r/${weddingToken}/og`;
+
+  return {
+    title,
+    description,
+    openGraph: {
+      title,
+      description,
+      images: [{ url: ogImageUrl, width: 1200, height: 630 }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images: [ogImageUrl],
+    },
+  };
+}
 
 function RsvpFormSkeleton() {
   return (
@@ -62,7 +102,9 @@ async function RsvpContent({ weddingToken }: { weddingToken: string }) {
         titleFont: rsvpConfig.titleFont,
         backgroundColor: rsvpConfig.backgroundColor,
         textColor: rsvpConfig.textColor,
-        password: rsvpConfig.password,
+        hasPassword: rsvpConfig.password !== null && rsvpConfig.password.length > 0,
+        coverImageHeight: rsvpConfig.coverImageHeight ?? 200,
+        coverImagePosition: rsvpConfig.coverImagePosition ?? "center",
       }}
       menus={encodedMenus}
     />

@@ -24,6 +24,8 @@ function createDefaultConfig(): FormConfig {
     titleFont: null,
     backgroundColor: null,
     textColor: null,
+    coverImageHeight: 200,
+    coverImagePosition: "center",
   };
 }
 
@@ -56,6 +58,8 @@ export function RsvpBuilder() {
             titleFont: savedConfig.titleFont ?? null,
             backgroundColor: savedConfig.backgroundColor ?? null,
             textColor: savedConfig.textColor ?? null,
+            coverImageHeight: savedConfig.coverImageHeight ?? 200,
+            coverImagePosition: savedConfig.coverImagePosition ?? "center",
           });
         } else {
           setFormConfig(createDefaultConfig());
@@ -76,7 +80,7 @@ export function RsvpBuilder() {
     setFormConfig(newConfig);
     setIsSaving(true);
     try {
-      await saveRsvpFormConfig({
+      const result = await saveRsvpFormConfig({
         theme: newConfig.theme,
         coverImage: newConfig.coverImage,
         title: newConfig.title,
@@ -89,7 +93,12 @@ export function RsvpBuilder() {
         titleFont: newConfig.titleFont,
         backgroundColor: newConfig.backgroundColor,
         textColor: newConfig.textColor,
+        coverImageHeight: newConfig.coverImageHeight,
+        coverImagePosition: newConfig.coverImagePosition,
       });
+      if (!result.success) {
+        console.error('Failed to save RSVP config:', result.error);
+      }
     } catch (error) {
       console.error('Failed to save RSVP config:', error);
     } finally {
@@ -171,7 +180,7 @@ export function RsvpBuilder() {
             />
           )}
           {isShareTab && (
-            <RsvpShareView weddingToken={weddingToken} />
+            <RsvpShareView weddingToken={weddingToken} formConfig={formConfig} />
           )}
         </div>
 

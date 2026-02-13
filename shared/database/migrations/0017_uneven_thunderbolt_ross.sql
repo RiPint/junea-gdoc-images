@@ -1,0 +1,2 @@
+ALTER TABLE "rsvp_form_configs" ADD COLUMN "cover_image_height" integer DEFAULT 200;--> statement-breakpoint
+ALTER TABLE "rsvp_form_configs" ADD COLUMN "cover_image_position" varchar(20) DEFAULT 'center';

@@ -28,6 +28,8 @@ export type FormConfig = {
   titleFont: string | null;
   backgroundColor: string | null;
   textColor: string | null;
+  coverImageHeight: number;
+  coverImagePosition: string;
 };
 
 export const DEFAULT_QUESTION_IDS = {

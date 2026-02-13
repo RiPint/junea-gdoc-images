@@ -164,6 +164,16 @@ function CustomizeTabContent({
         t={t}
       />
 
+      {/* Cover Image Height & Position */}
+      {config.coverImage && (
+        <CoverImageControls
+          height={config.coverImageHeight}
+          position={config.coverImagePosition}
+          onHeightChange={(h) => onConfigChange({ ...config, coverImageHeight: h })}
+          onPositionChange={(p) => onConfigChange({ ...config, coverImagePosition: p })}
+        />
+      )}
+
       {/* Theme Cards */}
       <div className="space-y-1">
         <label className="text-[10px] font-medium text-neutral-900 tracking-[-0.02em]">
@@ -280,6 +290,65 @@ function CoverImageSection({
       <p className="text-[10px] text-neutral-400 leading-[150%] tracking-[-0.02em] pt-1">
         {t('cover_help')}
       </p>
+    </div>
+  );
+}
+
+type CoverImageControlsProps = {
+  height: number;
+  position: string;
+  onHeightChange: (height: number) => void;
+  onPositionChange: (position: string) => void;
+};
+
+function CoverImageControls({ height, position, onHeightChange, onPositionChange }: CoverImageControlsProps) {
+  const positions = [
+    { value: "top", icon: "vertical_align_top" },
+    { value: "center", icon: "vertical_align_center" },
+    { value: "bottom", icon: "vertical_align_bottom" },
+  ];
+
+  return (
+    <div className="space-y-3">
+      <div className="space-y-1">
+        <div className="flex items-center justify-between">
+          <label className="text-[10px] font-medium text-neutral-900 tracking-[-0.02em]">
+            Hauteur de l&apos;image
+          </label>
+          <span className="text-[10px] text-neutral-500">{height}px</span>
+        </div>
+        <input
+          type="range"
+          min={80}
+          max={400}
+          value={height}
+          onChange={(e) => onHeightChange(Number(e.target.value))}
+          className="w-full h-1.5 bg-[#E5DFD1] rounded-full appearance-none cursor-pointer accent-[#FF696C]"
+        />
+      </div>
+
+      <div className="space-y-1">
+        <label className="text-[10px] font-medium text-neutral-900 tracking-[-0.02em]">
+          Position de l&apos;image
+        </label>
+        <div className="flex gap-1">
+          {positions.map((pos) => (
+            <button
+              key={pos.value}
+              type="button"
+              onClick={() => onPositionChange(pos.value)}
+              className={`flex items-center justify-center gap-1 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${
+                position === pos.value
+                  ? "bg-[#FFC2C3] text-neutral-900"
+                  : "bg-cream-50 border border-[#E5DFD1] text-neutral-600 hover:bg-cream-100"
+              }`}
+              title={pos.value === "top" ? "Haut" : pos.value === "center" ? "Centre" : "Bas"}
+            >
+              <span className="material-symbols-outlined text-[16px]">{pos.icon}</span>
+            </button>
+          ))}
+        </div>
+      </div>
     </div>
   );
 }

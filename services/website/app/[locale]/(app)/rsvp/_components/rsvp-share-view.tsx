@@ -3,12 +3,14 @@
 import { useTranslations } from 'next-intl';
 import { useState, useCallback } from 'react';
 import { QRCodeSVG } from 'qrcode.react';
+import type { FormConfig } from './rsvp-types';
 
 type RsvpShareViewProps = {
   weddingToken: string | null;
+  formConfig: FormConfig;
 };
 
-export function RsvpShareView({ weddingToken }: RsvpShareViewProps) {
+export function RsvpShareView({ weddingToken, formConfig }: RsvpShareViewProps) {
   const t = useTranslations('rsvp.share');
   const [copied, setCopied] = useState(false);
 
@@ -198,21 +200,27 @@ export function RsvpShareView({ weddingToken }: RsvpShareViewProps) {
 
           {/* Link Title */}
           <h4 className="font-heading text-base font-bold leading-[140%] tracking-[-0.02em] text-[#4358F5] mb-1">
-            RSVP - Mariage Léa & Yohan
+            {formConfig.title}
           </h4>
           <p className="text-xs text-neutral-900 leading-[150%] tracking-[-0.02em] mb-3">
-            Créé avec amour grâce à Junea.
+            {formConfig.subtitle}
           </p>
 
           {/* Preview Image */}
-          <div 
-            className="w-[371px] h-[189px] rounded-[20px] bg-neutral-200 overflow-hidden"
-            style={{
-              backgroundImage: 'url(https://images.unsplash.com/photo-1519741497674-611481863552?w=400&h=200&fit=crop)',
-              backgroundSize: 'cover',
-              backgroundPosition: 'center'
-            }}
-          />
+          {formConfig.coverImage ? (
+            <div
+              className="w-[371px] h-[189px] rounded-[20px] bg-neutral-200 overflow-hidden"
+              style={{
+                backgroundImage: `url(${formConfig.coverImage})`,
+                backgroundSize: 'cover',
+                backgroundPosition: formConfig.coverImagePosition || 'center',
+              }}
+            />
+          ) : (
+            <div className="w-[371px] h-[189px] rounded-[20px] bg-cream-100 border border-dashed border-[#E5DFD1] flex items-center justify-center">
+              <span className="text-xs text-neutral-400">Aucune image de couverture</span>
+            </div>
+          )}
         </div>
       </div>
     </div>

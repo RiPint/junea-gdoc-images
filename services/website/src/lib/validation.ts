@@ -126,7 +126,7 @@ export const updateVendorSchema = z.object({
 
 export const saveRsvpFormConfigSchema = z.object({
   theme: z.string().max(50),
-  coverImage: z.string().max(2000).nullable(),
+  coverImage: z.string().max(500_000).nullable(),
   title: z.string().max(500),
   subtitle: z.string().max(1000),
   questions: z.array(z.object({
@@ -142,12 +142,15 @@ export const saveRsvpFormConfigSchema = z.object({
   titleFont: z.string().max(100).nullable().optional(),
   backgroundColor: z.string().max(50).nullable().optional(),
   textColor: z.string().max(50).nullable().optional(),
+  coverImageHeight: z.number().min(80).max(400).optional(),
+  coverImagePosition: z.enum(["top", "center", "bottom"]).optional(),
 });
 
 // ── Public RSVP Submission ───────────────────────────────────────────
 
 export const submitRsvpSchema = z.object({
   weddingToken: z.string().min(1),
+  password: z.string().max(100).optional(),
   responses: z.array(z.object({
     questionId: z.string().max(200),
     fieldId: z.string().max(200),
@@ -169,7 +172,7 @@ export const createWeddingSiteSchema = z.object({
   private: z.boolean().optional(),
   password: z.string().max(100).optional(),
   theme: z.string().max(50).optional(),
-  coverImage: z.string().max(2000).optional(),
+  coverImage: z.string().max(500_000).optional(),
   siteStructure: z.unknown(),
 });
 
@@ -178,7 +181,7 @@ export const updateWeddingSiteSchema = z.object({
   private: z.boolean().optional(),
   password: z.string().max(100).nullable().optional(),
   theme: z.string().max(50).optional(),
-  coverImage: z.string().max(2000).optional(),
+  coverImage: z.string().max(500_000).optional(),
   siteStructure: z.unknown().optional(),
 });
 

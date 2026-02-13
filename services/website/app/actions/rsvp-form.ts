@@ -23,6 +23,8 @@ export type SaveRsvpFormConfigInput = {
   titleFont?: string | null;
   backgroundColor?: string | null;
   textColor?: string | null;
+  coverImageHeight?: number;
+  coverImagePosition?: string;
 };
 
 export type RsvpFormConfigResult = {
@@ -39,6 +41,8 @@ export type RsvpFormConfigResult = {
   titleFont: string | null;
   backgroundColor: string | null;
   textColor: string | null;
+  coverImageHeight: number;
+  coverImagePosition: string;
 } | null;
 
 export async function saveRsvpFormConfig(
@@ -72,6 +76,8 @@ export async function saveRsvpFormConfig(
       titleFont: data.titleFont ?? null,
       backgroundColor: data.backgroundColor ?? null,
       textColor: data.textColor ?? null,
+      coverImageHeight: data.coverImageHeight ?? 200,
+      coverImagePosition: data.coverImagePosition ?? "center",
     });
 
     return { success: true };
@@ -109,6 +115,8 @@ export async function getRsvpFormConfig(): Promise<RsvpFormConfigResult> {
     titleFont: config.titleFont,
     backgroundColor: config.backgroundColor,
     textColor: config.textColor,
+    coverImageHeight: config.coverImageHeight ?? 200,
+    coverImagePosition: config.coverImagePosition ?? "center",
   };
 }
 

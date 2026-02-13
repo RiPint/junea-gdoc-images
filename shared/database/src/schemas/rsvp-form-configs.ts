@@ -44,6 +44,8 @@ export const rsvpFormConfigs = pgTable("rsvp_form_configs", {
   titleFont: varchar("title_font", { length: 100 }),
   backgroundColor: varchar("background_color", { length: 20 }),
   textColor: varchar("text_color", { length: 20 }),
+  coverImageHeight: integer("cover_image_height").default(200),
+  coverImagePosition: varchar("cover_image_position", { length: 20 }).default("center"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at")
     .defaultNow()

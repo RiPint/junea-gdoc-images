@@ -5,7 +5,7 @@ import { getTheme } from "../../../../../(app)/rsvp/_components/rsvp-themes";
 import type { RsvpQuestionConfig } from "@junea/database";
 import { RsvpFieldInput } from "../rsvp-field-input/rsvp-field-input";
 import { RsvpSuccessMessage } from "../rsvp-success-message/rsvp-success-message";
-import { submitPublicRsvp } from "@actions/public-rsvp";
+import { submitPublicRsvp, validateRsvpPassword } from "@actions/public-rsvp";
 
 type FormConfig = {
   theme: string;
@@ -18,7 +18,9 @@ type FormConfig = {
   titleFont: string | null;
   backgroundColor: string | null;
   textColor: string | null;
-  password: string | null;
+  hasPassword: boolean;
+  coverImageHeight: number;
+  coverImagePosition: string;
 };
 
 type MenuOption = {
@@ -60,8 +62,7 @@ export function PublicRsvpForm({ weddingToken, config, menus }: PublicRsvpFormPr
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [passwordInput, setPasswordInput] = useState('');
-  const hasPassword = config.password !== null && config.password.length > 0;
-  const [isUnlocked, setIsUnlocked] = useState(!hasPassword);
+  const [isUnlocked, setIsUnlocked] = useState(!config.hasPassword);
   const [passwordError, setPasswordError] = useState(false);
 
   // Apply custom overrides from config on top of theme defaults
@@ -135,6 +136,7 @@ export function PublicRsvpForm({ weddingToken, config, menus }: PublicRsvpFormPr
 
     const result = await submitPublicRsvp({
       weddingToken,
+      ...(passwordInput ? { password: passwordInput } : {}),
       responses,
       children: validChildren.map((c) => ({
         firstName: c.firstName,
@@ -152,9 +154,14 @@ export function PublicRsvpForm({ weddingToken, config, menus }: PublicRsvpFormPr
     }
   }
 
-  function handlePasswordSubmit(e: React.FormEvent) {
+  async function handlePasswordSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (passwordInput === config.password) {
+    if (!passwordInput.trim()) {
+      setPasswordError(true);
+      return;
+    }
+    const result = await validateRsvpPassword(weddingToken, passwordInput);
+    if (result.valid) {
       setIsUnlocked(true);
       setPasswordError(false);
     } else {
@@ -222,8 +229,12 @@ export function PublicRsvpForm({ weddingToken, config, menus }: PublicRsvpFormPr
       >
         {config.coverImage && (
           <div
-            className="w-full h-[142px] bg-cover bg-center"
-            style={{ backgroundImage: `url(${config.coverImage})` }}
+            className="w-full bg-cover"
+            style={{
+              backgroundImage: `url(${config.coverImage})`,
+              height: `${config.coverImageHeight}px`,
+              backgroundPosition: config.coverImagePosition,
+            }}
           />
         )}
 

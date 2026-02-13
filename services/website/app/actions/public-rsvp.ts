@@ -10,6 +10,7 @@ import {
   createRsvpHistory,
   createRsvpResponses,
   softDeleteRsvpResponsesByGuest,
+  findRsvpFormConfigByWeddingId,
 } from "@junea/database";
 import { submitRsvpSchema } from "@/lib/validation";
 
@@ -28,6 +29,7 @@ const DEFAULT_FIELD_IDS = {
 
 type RsvpSubmissionInput = {
   weddingToken: string;
+  password?: string;
   responses: Array<{
     questionId: string;
     fieldId: string;
@@ -48,6 +50,25 @@ type RsvpSubmissionResult = {
   isNewGuest?: boolean;
 };
 
+export async function validateRsvpPassword(
+  weddingToken: string,
+  password: string
+): Promise<{ valid: boolean }> {
+  const weddingId = decodeId(weddingToken);
+  if (weddingId === null) {
+    return { valid: false };
+  }
+
+  const db = getDatabase();
+  const rsvpConfig = await findRsvpFormConfigByWeddingId(db, weddingId);
+
+  if (!rsvpConfig?.password) {
+    return { valid: true };
+  }
+
+  return { valid: password === rsvpConfig.password };
+}
+
 export async function submitPublicRsvp(
   input: RsvpSubmissionInput
 ): Promise<RsvpSubmissionResult> {
@@ -57,7 +78,7 @@ export async function submitPublicRsvp(
   }
   const data = parsed.data;
 
-  const { weddingToken, responses, children = [], plusOne } = data;
+  const { weddingToken, password, responses, children = [], plusOne } = data;
 
   const weddingId = decodeId(weddingToken);
   if (weddingId === null) {
@@ -71,6 +92,13 @@ export async function submitPublicRsvp(
     return { success: false, error: "Mariage introuvable" };
   }
 
+  // Server-side password validation
+  const rsvpConfig = await findRsvpFormConfigByWeddingId(db, weddingId);
+  if (rsvpConfig?.password) {
+    if (!password || password !== rsvpConfig.password) {
+      return { success: false, error: "Mot de passe incorrect" };
+    }
+  }
 
   function getFieldValue(fieldId: string): string | undefined {
     return responses.find((r) => r.fieldId === fieldId)?.value;
