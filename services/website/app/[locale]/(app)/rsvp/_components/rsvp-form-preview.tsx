@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 import {
   DndContext,
   closestCenter,
@@ -276,6 +276,72 @@ function SortableQuestion(props: SortableQuestionProps) {
   );
 }
 
+type InlineEditableTextProps = {
+  value: string;
+  onChange: (value: string) => void;
+  className?: string;
+  style?: React.CSSProperties;
+  placeholder?: string;
+};
+
+function InlineEditableText({ value, onChange, className, style, placeholder }: InlineEditableTextProps) {
+  const [isEditing, setIsEditing] = useState(false);
+  const [draft, setDraft] = useState(value);
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  function handleClick() {
+    setDraft(value);
+    setIsEditing(true);
+    // Focus after render
+    setTimeout(() => inputRef.current?.select(), 0);
+  }
+
+  function handleBlur() {
+    setIsEditing(false);
+    if (draft.trim() && draft !== value) {
+      onChange(draft.trim());
+    }
+  }
+
+  function handleKeyDown(e: React.KeyboardEvent) {
+    if (e.key === 'Enter') {
+      inputRef.current?.blur();
+    }
+    if (e.key === 'Escape') {
+      setDraft(value);
+      setIsEditing(false);
+    }
+  }
+
+  if (isEditing) {
+    return (
+      <input
+        ref={inputRef}
+        type="text"
+        value={draft}
+        onChange={(e) => setDraft(e.target.value)}
+        onBlur={handleBlur}
+        onKeyDown={handleKeyDown}
+        autoFocus
+        className={`${className} w-full bg-transparent border-b border-dashed border-neutral-400 outline-none text-center`}
+        style={style}
+        placeholder={placeholder}
+      />
+    );
+  }
+
+  return (
+    <p
+      onClick={handleClick}
+      className={`${className} cursor-pointer hover:opacity-70 transition-opacity`}
+      style={style}
+      title="Cliquer pour modifier"
+    >
+      {value || <span className="opacity-40">{placeholder}</span>}
+    </p>
+  );
+}
+
 export function RsvpFormPreview({ config, onConfigChange, onQuestionChange }: RsvpFormPreviewProps) {
   const theme = getTheme(config.theme);
   const [showAddQuestionModal, setShowAddQuestionModal] = useState(false);
@@ -373,20 +439,22 @@ export function RsvpFormPreview({ config, onConfigChange, onQuestionChange }: Rs
 
         <div className="w-full flex-1 flex justify-center items-start pt-8">
           <div className="w-[480px] flex flex-col items-start gap-8 pb-8">
-            {/* Title centered */}
+            {/* Title centered - click to edit */}
             <div className="w-full text-center">
-              <h3
-                className={`${headingFontClass} ${theme.headingSize} font-normal leading-[130%] tracking-[-0.02em] whitespace-nowrap`}
+              <InlineEditableText
+                value={config.title}
+                onChange={(title) => onConfigChange({ ...config, title })}
+                className={`${headingFontClass} ${theme.headingSize} font-normal leading-[130%] tracking-[-0.02em]`}
                 style={{ color: theme.headingColor }}
-              >
-                {config.title}
-              </h3>
-              <p
+                placeholder="Titre du formulaire"
+              />
+              <InlineEditableText
+                value={config.subtitle}
+                onChange={(subtitle) => onConfigChange({ ...config, subtitle })}
                 className={`${theme.subtitleFont} text-xs font-normal uppercase tracking-[-0.02em] mt-1`}
                 style={{ color: theme.subtitleColor }}
-              >
-                {config.subtitle}
-              </p>
+                placeholder="Sous-titre"
+              />
             </div>
 
             {/* Questions - left aligned */}
