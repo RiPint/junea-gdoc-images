@@ -132,9 +132,10 @@ export const saveRsvpFormConfigSchema = z.object({
   questions: z.array(z.object({
     id: z.string(),
     title: z.string().max(500),
-    type: z.string(),
     fields: z.array(z.unknown()),
   }).passthrough()).max(50),
+  coverImageHeight: z.number().min(80).max(400).optional(),
+  coverImagePosition: z.enum(["top", "center", "bottom"]).optional(),
   allowPlusOne: z.boolean().optional(),
   allowChildren: z.boolean().optional(),
   individualResponse: z.boolean().optional(),
@@ -142,8 +143,6 @@ export const saveRsvpFormConfigSchema = z.object({
   titleFont: z.string().max(100).nullable().optional(),
   backgroundColor: z.string().max(50).nullable().optional(),
   textColor: z.string().max(50).nullable().optional(),
-  coverImageHeight: z.number().min(80).max(400).optional(),
-  coverImagePosition: z.enum(["top", "center", "bottom"]).optional(),
 });
 
 // ── Public RSVP Submission ───────────────────────────────────────────

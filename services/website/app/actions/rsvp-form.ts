@@ -50,6 +50,7 @@ export async function saveRsvpFormConfig(
 ): Promise<{ success: boolean; error?: string }> {
   const parsed = saveRsvpFormConfigSchema.safeParse(input);
   if (!parsed.success) {
+    console.error("RSVP form validation error:", parsed.error.flatten());
     return { success: false, error: "Invalid input" };
   }
   const data = parsed.data;
@@ -76,8 +77,8 @@ export async function saveRsvpFormConfig(
       titleFont: data.titleFont ?? null,
       backgroundColor: data.backgroundColor ?? null,
       textColor: data.textColor ?? null,
-      coverImageHeight: data.coverImageHeight ?? 200,
-      coverImagePosition: data.coverImagePosition ?? "center",
+      coverImageHeight: data.coverImageHeight,
+      coverImagePosition: data.coverImagePosition,
     });
 
     return { success: true };
