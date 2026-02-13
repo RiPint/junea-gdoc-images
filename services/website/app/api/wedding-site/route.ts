@@ -5,6 +5,7 @@ import {
   createWeddingSite,
   updateWeddingSiteByWeddingId,
   findWeddingSiteBySlug,
+  type WeddingSiteStructure,
 } from '@junea/database';
 import { getWeddingId, getOrCreateWeddingId } from '@/lib/wedding';
 import { createWeddingSiteSchema, updateWeddingSiteSchema } from '@/lib/validation';
@@ -66,7 +67,7 @@ export async function POST(request: NextRequest) {
       password: data.password || null,
       theme: data.theme ?? 'elegant',
       coverImage: data.coverImage ?? 'https://cataas.com/cat',
-      siteStructure: data.siteStructure,
+      siteStructure: data.siteStructure as WeddingSiteStructure,
     });
 
     return NextResponse.json({ data: site }, { status: 201 });
