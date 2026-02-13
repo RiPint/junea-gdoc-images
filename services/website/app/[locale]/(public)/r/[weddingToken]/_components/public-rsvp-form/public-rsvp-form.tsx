@@ -260,8 +260,12 @@ export function PublicRsvpForm({ weddingToken, config, menus }: PublicRsvpFormPr
     >
       {config.coverImage && (
         <div
-          className="w-full h-[142px] bg-cover bg-center"
-          style={{ backgroundImage: `url(${config.coverImage})` }}
+          className="w-full bg-cover"
+          style={{
+            backgroundImage: `url(${config.coverImage})`,
+            height: `${config.coverImageHeight}px`,
+            backgroundPosition: config.coverImagePosition,
+          }}
         />
       )}
 

@@ -510,8 +510,12 @@ export function RsvpFormPreview({ config, onConfigChange, onQuestionChange }: Rs
       >
         {config.coverImage && (
           <div
-            className="w-full h-[142px] bg-cover bg-center rounded-[20px]"
-            style={{ backgroundImage: `url(${config.coverImage})` }}
+            className="w-full bg-cover rounded-[20px]"
+            style={{
+              backgroundImage: `url(${config.coverImage})`,
+              height: `${config.coverImageHeight}px`,
+              backgroundPosition: config.coverImagePosition,
+            }}
           />
         )}
 

@@ -1,7 +1,7 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { RsvpFormPreview } from './rsvp-form-preview';
 import { RsvpCustomizePanel } from './rsvp-customize-panel';
 import { RsvpShareView } from './rsvp-share-view';
@@ -75,35 +75,44 @@ export function RsvpBuilder() {
     loadConfig();
   }, []);
 
-  // ANY change = immediate save
-  const handleConfigChange = useCallback(async (newConfig: FormConfig) => {
+  // Debounced save — updates state instantly, saves after 500ms of no changes
+  const saveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const handleConfigChange = useCallback((newConfig: FormConfig) => {
     setFormConfig(newConfig);
-    setIsSaving(true);
-    try {
-      const result = await saveRsvpFormConfig({
-        theme: newConfig.theme,
-        coverImage: newConfig.coverImage,
-        title: newConfig.title,
-        subtitle: newConfig.subtitle,
-        questions: newConfig.questions,
-        allowPlusOne: newConfig.allowPlusOne,
-        allowChildren: newConfig.allowChildren,
-        individualResponse: newConfig.individualResponse,
-        password: newConfig.password,
-        titleFont: newConfig.titleFont,
-        backgroundColor: newConfig.backgroundColor,
-        textColor: newConfig.textColor,
-        coverImageHeight: newConfig.coverImageHeight,
-        coverImagePosition: newConfig.coverImagePosition,
-      });
-      if (!result.success) {
-        console.error('Failed to save RSVP config:', result.error);
-      }
-    } catch (error) {
-      console.error('Failed to save RSVP config:', error);
-    } finally {
-      setIsSaving(false);
+
+    if (saveTimerRef.current) {
+      clearTimeout(saveTimerRef.current);
     }
+
+    setIsSaving(true);
+    saveTimerRef.current = setTimeout(async () => {
+      try {
+        const result = await saveRsvpFormConfig({
+          theme: newConfig.theme,
+          coverImage: newConfig.coverImage,
+          title: newConfig.title,
+          subtitle: newConfig.subtitle,
+          questions: newConfig.questions,
+          allowPlusOne: newConfig.allowPlusOne,
+          allowChildren: newConfig.allowChildren,
+          individualResponse: newConfig.individualResponse,
+          password: newConfig.password,
+          titleFont: newConfig.titleFont,
+          backgroundColor: newConfig.backgroundColor,
+          textColor: newConfig.textColor,
+          coverImageHeight: newConfig.coverImageHeight,
+          coverImagePosition: newConfig.coverImagePosition,
+        });
+        if (!result.success) {
+          console.error('Failed to save RSVP config:', result.error);
+        }
+      } catch (error) {
+        console.error('Failed to save RSVP config:', error);
+      } finally {
+        setIsSaving(false);
+      }
+    }, 500);
   }, []);
 
   const isFormTab = activeTab === 'form';
