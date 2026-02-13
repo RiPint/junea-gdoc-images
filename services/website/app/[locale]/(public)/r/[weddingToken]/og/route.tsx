@@ -6,8 +6,6 @@ import {
   findRsvpFormConfigByWeddingId,
 } from "@junea/database";
 
-export const runtime = "nodejs";
-
 type RouteParams = {
   params: Promise<{ locale: string; weddingToken: string }>;
 };
