@@ -15,7 +15,7 @@ export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
   const encodedContributionId = searchParams.get("contributionId");
   const token = searchParams.get("token");
-  const transactionId = searchParams.get("transactionId");
+  const transactionId = searchParams.get("trx_id");
 
   // Validate token format
   const decodedToken = token ? decodeId(token) : null;
@@ -60,7 +60,7 @@ export async function GET(request: Request) {
     // Verify the transaction with W-HA
     const transaction = await confirmCashIn(transactionId);
 
-    if (transaction.status === "COMPLETED" && allowedNext.includes("completed")) {
+    if ((transaction.status === "CONFIRMED" || transaction.status === "AUTHORIZED") && allowedNext.includes("completed")) {
       await updateContributionStatus(db, contributionId, "completed", new Date());
       return NextResponse.redirect(new URL(`/c/${token}/merci`, request.url));
     }

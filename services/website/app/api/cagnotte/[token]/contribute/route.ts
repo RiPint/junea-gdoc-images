@@ -103,22 +103,20 @@ export async function POST(
 
   try {
     const baseUrl = new URL(request.url).origin;
+    const partnerRef = `REF-CI-${Date.now()}`;
     const cashIn = await initiateCashIn({
       walletId: pot.whaWalletId,
       amount: fees.netAmount,
       returnUrl: `${baseUrl}/api/cagnotte/callback?contributionId=${encodeId(contribution.id)}&token=${token}`,
       feeAmount: fees.totalFees,
-      metadata: {
-        contributionId: encodeId(contribution.id),
-        potId: encodeId(pot.id),
-      },
+      partnerRef,
     });
 
     await updateContributionStatus(db, contribution.id, "processing");
 
-    await updateContributionTransactionId(db, contribution.id, cashIn.transactionId);
+    await updateContributionTransactionId(db, contribution.id, cashIn.id);
 
-    return NextResponse.json({ paymentPageUrl: cashIn.paymentPageUrl });
+    return NextResponse.json({ paymentPageUrl: cashIn.redirect_url });
   } catch (error) {
     console.error("Failed to initiate payment:", error instanceof Error ? error.message : "Unknown error");
     await updateContributionStatus(db, contribution.id, "failed");

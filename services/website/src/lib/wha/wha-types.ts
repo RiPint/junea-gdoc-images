@@ -1,109 +1,117 @@
 // W-HA API Account types
-export type WhaAccountType = "NATURAL_PERSON" | "LEGAL_PERSON";
 
 export type WhaCreateAccountRequest = {
-  type: WhaAccountType;
   firstName: string;
   lastName: string;
   email: string;
-  birthDate?: string;
-  nationality?: string;
+  birthDate?: string; // YYYY-MM-DD
+  birthCountry?: string; // ISO 3166-1 alpha-3
+  birthCity?: string;
+  nationality?: string; // ISO 3166-1 alpha-3
   address?: {
-    street: string;
+    label1: string;
+    zipCode: string;
     city: string;
-    postalCode: string;
-    country: string;
+    country: string; // ISO 3166-1 alpha-3
   };
 };
 
 export type WhaAccount = {
   id: string; // AS-XXX
-  type: WhaAccountType;
-  status: string;
-  firstName: string;
-  lastName: string;
-  email: string;
 };
 
 // Wallet types
 export type WhaCreateWalletRequest = {
   accountId: string;
-  label: string;
-  currency: string;
+  currency?: string;
+  tag?: string;
 };
 
 export type WhaWallet = {
   id: string; // WE-XXX
-  accountId: string;
-  label: string;
-  currency: string;
+  account_id: string;
+  status: string;
+  type: string;
   balance: number;
+  balance_available: number;
+  currency: string;
+  tag?: string;
 };
 
 // Cash-in (card payment) types
 export type WhaCashInRequest = {
   walletId: string;
   amount: number;
-  currency: string;
   returnUrl: string;
-  cancelUrl?: string;
+  returnUrlFail?: string;
   feeAmount?: number;
   feeWalletId?: string;
-  metadata?: Record<string, string>;
+  partnerRef: string;
+  tag?: string;
 };
 
 export type WhaCashInResponse = {
-  transactionId: string;
-  paymentPageUrl: string;
-  status: string;
+  id: string; // TX-XXX
+  redirect_url: string;
+  payment_url: string;
+  payment_token: string;
 };
 
-export type WhaTransactionStatus = "PENDING" | "PROCESSING" | "COMPLETED" | "FAILED" | "REFUNDED";
+export type WhaTransactionStatus =
+  | "INITIATED"
+  | "AUTHORIZED"
+  | "CANCELLED"
+  | "CONFIRMED"
+  | "FAILED"
+  | "REFUNDED"
+  | "TIMED_OUT"
+  | "TO_VALIDATE"
+  | "REJECTED";
 
 export type WhaTransaction = {
   id: string;
   status: WhaTransactionStatus;
+  type: string;
   amount: number;
+  fees?: number;
   currency: string;
-  createdAt: string;
+  creation_date: string;
+  execution_date?: string;
 };
 
 // Bank account types
 export type WhaLinkBankAccountRequest = {
   accountId: string;
   iban: string;
-  bic: string;
-  label?: string;
+  bic?: string;
+  holderName: string;
 };
 
 export type WhaBankAccount = {
   id: string; // BA-XXX
-  accountId: string;
-  iban: string;
-  bic: string;
+  account_id: string;
+  number: string;
+  bic?: string;
   status: string;
+  holder_name: string;
 };
 
 // Cash-out (withdrawal) types
 export type WhaCashOutRequest = {
-  walletId: string;
+  senderWalletId: string;
   bankAccountId: string;
   amount: number;
-  currency: string;
-  label?: string;
+  partnerRef: string;
 };
 
 export type WhaCashOutResponse = {
-  transactionId: string;
-  status: string;
+  id: string; // TX-XXX
+  sender_balance: number;
+  sender_available_balance: number;
 };
 
-// Webhook types
+// Webhook types (notification system)
 export type WhaWebhookEvent = {
-  eventType: string;
-  transactionId: string;
-  status: WhaTransactionStatus;
-  amount?: number;
-  timestamp: string;
-  signature: string;
+  creation_date: string;
+  details: Array<{ key: string; value: string }>;
 };

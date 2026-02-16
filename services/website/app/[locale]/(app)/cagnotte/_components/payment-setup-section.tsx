@@ -7,36 +7,65 @@ import {
   getPaymentAccountStatus,
   linkBankAccountAction,
   initiateCashOutAction,
+  deletePaymentAccount,
 } from '@actions/cagnotte';
 
 type PaymentSetupSectionProps = {
   kycStatus: string | null;
+  hasAccount: boolean;
   hasBankAccount: boolean;
   hasWallet: boolean;
 };
 
-export function PaymentSetupSection({ kycStatus, hasBankAccount, hasWallet }: PaymentSetupSectionProps) {
+export function PaymentSetupSection({ kycStatus, hasAccount, hasBankAccount, hasWallet }: PaymentSetupSectionProps) {
   const t = useTranslations('cagnotte.builder.payment_setup');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
   const [email, setEmail] = useState('');
+  const [birthDate, setBirthDate] = useState('');
   const [iban, setIban] = useState('');
   const [bic, setBic] = useState('');
   const [withdrawAmount, setWithdrawAmount] = useState('');
   const [currentKyc, setCurrentKyc] = useState(kycStatus);
   const [bankLinked, setBankLinked] = useState(hasBankAccount);
+  const [accountExists, setAccountExists] = useState(hasAccount);
+
+  async function handleDeleteAccount() {
+    setIsSubmitting(true);
+    setError(null);
+    try {
+      const result = await deletePaymentAccount();
+      if (result.success) {
+        setAccountExists(false);
+        setCurrentKyc(null);
+        setBankLinked(false);
+      } else {
+        setError(result.error ?? 'Unknown error');
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Unexpected error');
+    } finally {
+      setIsSubmitting(false);
+    }
+  }
 
   async function handleSetupAccount() {
-    if (!firstName || !lastName || !email) return;
+    if (!firstName || !lastName || !email || !birthDate) return;
     setIsSubmitting(true);
+    setError(null);
     try {
-      const result = await setupPaymentAccount({ firstName, lastName, email });
+      const result = await setupPaymentAccount({ firstName, lastName, email, birthDate });
+      console.log('[payment-setup] result:', JSON.stringify(result));
       if (result.success) {
         setCurrentKyc(result.kycStatus ?? 'pending');
+      } else {
+        setError(result.error ?? 'Unknown error');
       }
-    } catch (error) {
-      console.error('Setup failed:', error);
+    } catch (err) {
+      console.error('[payment-setup] exception:', err);
+      setError(err instanceof Error ? err.message : 'Unexpected error');
     } finally {
       setIsSubmitting(false);
     }
@@ -45,11 +74,18 @@ export function PaymentSetupSection({ kycStatus, hasBankAccount, hasWallet }: Pa
   async function handleLinkBank() {
     if (!iban || !bic) return;
     setIsSubmitting(true);
+    setError(null);
     try {
       const result = await linkBankAccountAction(iban, bic);
-      if (result.success) setBankLinked(true);
-    } catch (error) {
-      console.error('Bank link failed:', error);
+      console.log('[bank-link] result:', JSON.stringify(result));
+      if (result.success) {
+        setBankLinked(true);
+      } else {
+        setError(result.error ?? 'Unknown error');
+      }
+    } catch (err) {
+      console.error('[bank-link] exception:', err);
+      setError(err instanceof Error ? err.message : 'Unexpected error');
     } finally {
       setIsSubmitting(false);
     }
@@ -70,7 +106,7 @@ export function PaymentSetupSection({ kycStatus, hasBankAccount, hasWallet }: Pa
   }
 
   // No account yet
-  if (!hasWallet && !currentKyc) {
+  if (!hasWallet && !currentKyc && !accountExists) {
     return (
       <div className="border border-[#E5DFD1] rounded-xl p-4 space-y-3">
         <h4 className="text-sm font-bold text-neutral-900">{t('title')}</h4>
@@ -88,9 +124,16 @@ export function PaymentSetupSection({ kycStatus, hasBankAccount, hasWallet }: Pa
             value={email} onChange={(e) => setEmail(e.target.value)} placeholder={t('email')} type="email"
             className="w-full px-2.5 py-1.5 bg-cream-50 border border-[#E5DFD1] rounded-lg text-xs placeholder:text-neutral-400 focus:outline-none focus:ring-1 focus:ring-neutral-300"
           />
+          <input
+            value={birthDate} onChange={(e) => setBirthDate(e.target.value)} placeholder={t('birth_date')} type="date"
+            className="w-full px-2.5 py-1.5 bg-cream-50 border border-[#E5DFD1] rounded-lg text-xs placeholder:text-neutral-400 focus:outline-none focus:ring-1 focus:ring-neutral-300"
+          />
         </div>
+        {error && (
+          <p className="text-xs text-red-500">{error}</p>
+        )}
         <button
-          onClick={handleSetupAccount} disabled={isSubmitting || !firstName || !lastName || !email}
+          onClick={handleSetupAccount} disabled={isSubmitting || !firstName || !lastName || !email || !birthDate}
           className="px-4 py-1.5 bg-[#FF696C] text-cream-50 text-xs font-medium rounded-full hover:bg-[#e85c5f] transition-colors disabled:opacity-50"
         >
           {t('setup_account')}
@@ -113,6 +156,21 @@ export function PaymentSetupSection({ kycStatus, hasBankAccount, hasWallet }: Pa
         </div>
       )}
 
+      {/* Delete account */}
+      {accountExists && (
+        <button
+          onClick={handleDeleteAccount}
+          disabled={isSubmitting}
+          className="px-3 py-1 text-xs text-red-600 border border-red-300 rounded-full hover:bg-red-50 transition-colors disabled:opacity-50"
+        >
+          {isSubmitting ? 'Suppression...' : 'Supprimer le compte de paiement'}
+        </button>
+      )}
+
+      {error && (
+        <p className="text-xs text-red-500">{error}</p>
+      )}
+
       {/* Bank account */}
       {!bankLinked ? (
         <div className="space-y-2 pt-2">
@@ -125,6 +183,9 @@ export function PaymentSetupSection({ kycStatus, hasBankAccount, hasWallet }: Pa
             value={bic} onChange={(e) => setBic(e.target.value)} placeholder={t('bic_placeholder')}
             className="w-full px-2.5 py-1.5 bg-cream-50 border border-[#E5DFD1] rounded-lg text-xs placeholder:text-neutral-400 focus:outline-none focus:ring-1 focus:ring-neutral-300"
           />
+          {error && (
+            <p className="text-xs text-red-500">{error}</p>
+          )}
           <button
             onClick={handleLinkBank} disabled={isSubmitting || !iban || !bic}
             className="px-4 py-1.5 bg-[#FF696C] text-cream-50 text-xs font-medium rounded-full hover:bg-[#e85c5f] transition-colors disabled:opacity-50"

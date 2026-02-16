@@ -3,10 +3,16 @@ import { createHmac, timingSafeEqual } from "crypto";
 const WHA_API_URL = process.env.WHA_API_URL || "https://test-emoney-services.w-ha.com";
 const WHA_ACCESS_KEY = process.env.WHA_API_ACCESS_KEY || "";
 const WHA_SECRET_KEY = process.env.WHA_API_SECRET_KEY || "";
+const WHA_API_VERSION = "1";
 
-function generateSignature(method: string, path: string, timestamp: string, body?: string): string {
-  const payload = [method.toUpperCase(), path, timestamp, body || ""].join("\n");
-  return createHmac("sha256", WHA_SECRET_KEY).update(payload).digest("hex");
+function buildAuthorization(timestamp: string, body?: string): string {
+  // StringToSign = api_access_key:timestamp:version:request_body
+  const stringToSign = `${WHA_ACCESS_KEY}:${timestamp}:${WHA_API_VERSION}:${body ?? ""}`;
+  const signature = createHmac("sha256", WHA_SECRET_KEY)
+    .update(stringToSign)
+    .digest("hex");
+  // Authorization: AUTH api_access_key:timestamp:version:sign
+  return `AUTH ${WHA_ACCESS_KEY}:${timestamp}:${WHA_API_VERSION}:${signature}`;
 }
 
 export async function whaFetch<T>(
@@ -14,24 +20,24 @@ export async function whaFetch<T>(
   path: string,
   body?: Record<string, unknown>
 ): Promise<T> {
-  const timestamp = new Date().toISOString();
+  const timestamp = Date.now().toString();
   const bodyString = body ? JSON.stringify(body) : undefined;
-  const signature = generateSignature(method, path, timestamp, bodyString);
+  const url = `${WHA_API_URL}${path}`;
+  const authorization = buildAuthorization(timestamp, bodyString);
 
-  const response = await fetch(`${WHA_API_URL}${path}`, {
+  console.log(`[wha-client] ${method} ${url}`, bodyString ? `body: ${bodyString}` : "");
+
+  const response = await fetch(url, {
     method: method.toUpperCase(),
     headers: {
       "Content-Type": "application/json",
-      "X-Access-Key": WHA_ACCESS_KEY,
-      "X-Timestamp": timestamp,
-      "X-Signature": signature,
+      "Authorization": authorization,
     },
     body: bodyString,
   });
 
   if (!response.ok) {
     const errorBody = await response.text().catch(() => "Unknown error");
-    // Log full error server-side, but don't include W-HA response body in thrown error
     console.error(`W-HA API error ${response.status} on ${method} ${path}:`, errorBody);
     throw new Error(`W-HA API error ${response.status}`);
   }

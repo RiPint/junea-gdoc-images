@@ -6,6 +6,7 @@ import { CagnotteCustomizePanel } from './cagnotte-customize-panel';
 import { CagnotteMainView } from './cagnotte-main-view';
 import { CagnotteShareView } from './cagnotte-share-view';
 import { CagnotteContributionsView } from './cagnotte-contributions-view';
+import { PaymentSetupSection } from './payment-setup-section';
 import type { CagnotteConfig, GiftItem, Contribution, CagnotteStats } from './cagnotte-types';
 import {
   getCagnotteConfig,
@@ -13,6 +14,7 @@ import {
   getCagnotteShareToken,
   getCagnotteContributions,
   getCagnotteStats,
+  getPaymentAccountStatus,
 } from '@actions/cagnotte';
 
 type TabType = 'customize' | 'share' | 'contributions';
@@ -40,15 +42,22 @@ export function CagnotteBuilder() {
   const [contributions, setContributions] = useState<Contribution[]>([]);
   const [stats, setStats] = useState<CagnotteStats>({ totalAmount: 0, count: 0, percentOfGoal: 0 });
   const [weddingToken, setWeddingToken] = useState<string | null>(null);
+  const [paymentStatus, setPaymentStatus] = useState<{
+    kycStatus: string | null;
+    hasAccount: boolean;
+    hasWallet: boolean;
+    hasBankAccount: boolean;
+  }>({ kycStatus: null, hasAccount: false, hasWallet: false, hasBankAccount: false });
 
   useEffect(() => {
     async function loadData() {
       try {
-        const [savedConfig, token, contribs, savedStats] = await Promise.all([
+        const [savedConfig, token, contribs, savedStats, paymentInfo] = await Promise.all([
           getCagnotteConfig(),
           getCagnotteShareToken(),
           getCagnotteContributions().catch(() => []),
           getCagnotteStats().catch(() => ({ totalAmount: 0, count: 0, percentOfGoal: 0 })),
+          getPaymentAccountStatus().catch(() => null),
         ]);
         if (savedConfig) {
           setConfig({
@@ -75,6 +84,14 @@ export function CagnotteBuilder() {
         setWeddingToken(token);
         setContributions(contribs as Contribution[]);
         setStats((savedStats as CagnotteStats) ?? { totalAmount: 0, count: 0, percentOfGoal: 0 });
+        if (paymentInfo) {
+          setPaymentStatus({
+            kycStatus: paymentInfo.kycStatus,
+            hasAccount: paymentInfo.hasAccount,
+            hasWallet: paymentInfo.hasWallet,
+            hasBankAccount: paymentInfo.hasBankAccount,
+          });
+        }
       } catch (error) {
         console.error('Failed to load cagnotte config:', error);
         setConfig(createDefaultConfig());
@@ -160,13 +177,23 @@ export function CagnotteBuilder() {
       <div className="flex flex-1 gap-0 overflow-hidden">
         <div className="flex-1 overflow-y-auto">
           {activeTab === 'customize' && (
-            <CagnotteMainView
-              config={config}
-              items={items}
-              stats={stats}
-              onConfigChange={handleConfigChange}
-              onItemsChange={setItems}
-            />
+            <>
+              <CagnotteMainView
+                config={config}
+                items={items}
+                stats={stats}
+                onConfigChange={handleConfigChange}
+                onItemsChange={setItems}
+              />
+              <div className="max-w-[700px] mt-6 pb-8">
+                <PaymentSetupSection
+                  kycStatus={paymentStatus.kycStatus}
+                  hasAccount={paymentStatus.hasAccount}
+                  hasWallet={paymentStatus.hasWallet}
+                  hasBankAccount={paymentStatus.hasBankAccount}
+                />
+              </div>
+            </>
           )}
           {activeTab === 'share' && (
             <CagnotteShareView

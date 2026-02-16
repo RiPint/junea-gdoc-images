@@ -132,11 +132,12 @@ WHA_FEES_WALLET_ID=        # Wallet receiving Junea fees
 
 Every API call is signed with HMAC-SHA256:
 ```
-payload = METHOD\nPATH\nTIMESTAMP\nBODY
-signature = HMAC-SHA256(secret_key, payload)
+StringToSign = access_key:timestamp:version:request_body
+signature = HMAC-SHA256(secret_key, StringToSign)
+Authorization: AUTH access_key:timestamp:version:signature
 ```
 
-Headers: `X-Access-Key`, `X-Timestamp`, `X-Signature`.
+Single `Authorization` header (NOT separate X-* headers). Version is always `2`.
 
 ### Webhook Signature Verification
 
@@ -153,14 +154,72 @@ verifyWebhookSignature(bodyText, signatureHeader);
 ```typescript
 import {
   createCoupleAccount,  // Create W-HA account for couple
-  createPotWallet,      // Create wallet on account
-  initiateCashIn,       // Start payment (returns paymentPageUrl)
-  confirmCashIn,        // Verify transaction status
+  createPotWallet,      // Create EMONEY wallet on account
+  initiateCashIn,       // Start payment (returns redirect_url)
+  confirmCashIn,        // PUT to verify transaction status
   linkBankAccount,      // Link couple's IBAN
   initiateCashOut,      // Withdraw to couple's bank
   getWalletBalance,     // Check wallet balance
+  deleteAccount,        // Delete W-HA account
 } from "@/lib/wha/wha-service";
 ```
+
+### W-HA API Field Name Reference (CRITICAL)
+
+These are the **actual** W-HA API field names. Getting these wrong causes silent failures.
+
+**Account creation** (`POST /api/accounts/standard`):
+```json
+{
+  "subscriber": {
+    "firstname": "...",
+    "lastname": "...",
+    "birthdate": "YYYY-MM-DD",
+    "birth_city": "Paris",
+    "birth_country": "FRA",
+    "nationality": "FRA"
+  },
+  "email": "...",
+  "address": { "label1": "...", "zip_code": "...", "city": "...", "country": "FRA" }
+}
+```
+- Personal info goes inside `subscriber` object, NOT top-level
+- Auto-upgrades LEVEL_0 → LEVEL_1 when `firstname + lastname + birthdate + birth_city + birth_country` are all provided
+- Wallet creation requires LEVEL_1+ (LEVEL_0 accounts cannot have wallets)
+- W-HA enforces unique email per account — must delete old account before re-creating
+
+**Wallet creation** (`POST /api/wallets`):
+- `account_id`, `type: "EMONEY"`, `currency: "EUR"`, `tag` (not `label`)
+
+**Cash-in** (`POST /api/cash-in/creditcards/init`):
+- `partner_ref` (required), `receiver_wallet_id`, `amount`, `return_url`
+- `return_url_fail` (not `cancel_url`)
+- `fees`, `fees_wallet_id` — only send if `fees_wallet_id` is a valid `WE-XXX` format
+- Response: `redirect_url` (not `paymentPageUrl`), `id` (transaction ID)
+
+**Cash-in confirm** (`PUT /api/cash-in/{transactionId}`) — NOTE: **PUT**, not GET
+
+**Cash-in callback**: W-HA appends `trx_id` (not `transactionId`) to the return URL
+
+**Bank account** (`POST /api/bankaccounts`):
+- `account_id`, `number` (not `iban`), `bic`, `holder_name` (not `label`)
+
+**Cash-out** (`POST /api/cash-out`):
+- `partner_ref`, `sender_wallet_id` (not `wallet_id`), `bankaccount_id` (not `bank_account_id`), `amount`
+
+**Transaction statuses**: `INITIATED`, `AUTHORIZED`, `CONFIRMED`, `FAILED`, `REFUNDED`, `CANCELLED`, `TIMED_OUT`, `TO_VALIDATE`, `REJECTED`
+- W-HA uses `CONFIRMED` (not `COMPLETED`)
+
+### Test Environment
+
+- API: `https://test-emoney-services.w-ha.com`
+- Payment page: `https://preprod-cb.w-ha.com` (this IS the test env, "preprod" = sandbox)
+- Dashboard: `https://test-emoney-services.w-ha.com/dashboard/#/login`
+- Test cards (Visa, CVV `111`):
+  - 3DS Challenge (success): `4874 9706 8667 2022`, expiry `12/2030`
+  - 3DS Frictionless (success): `4330 2649 3634 4675`, expiry `12/2030`
+  - 3DS Refused: `4450 0222 3797 3103`, expiry `12/2030`
+- After entering card details, click "Continue Transaction" on 3DS challenge page
 
 ### Fee Calculation
 
@@ -209,11 +268,11 @@ POST /api/cagnotte/[token]/contribute
 
 Guest completes payment on W-HA hosted page...
 
-GET /api/cagnotte/callback?contributionId=ENCODED&token=TOKEN&transactionId=TXN
+GET /api/cagnotte/callback?contributionId=ENCODED&token=TOKEN&trx_id=TXN
   1. Decode contributionId (Sqids)
   2. Look up contribution, check status allows transition
-  3. Verify transaction with confirmCashIn(transactionId)
-  4. Update status to completed/failed
+  3. Verify transaction with confirmCashIn(trx_id) — PUT request
+  4. Update status to completed/failed (W-HA uses CONFIRMED/AUTHORIZED, not COMPLETED)
   5. Redirect to /c/[token]/merci or /c/[token]/erreur
 
 POST /api/webhooks/wha (async, signed)
@@ -252,6 +311,7 @@ All in `app/actions/cagnotte.ts`. All authenticated actions use `getWeddingId()`
 | `getCagnotteStats()` | `getWeddingId` | Total amount, count, % of goal |
 | `setupPaymentAccount(input)` | `getWeddingId` | Create W-HA account + wallet |
 | `getPaymentAccountStatus()` | `getWeddingId` | KYC + account status |
+| `deletePaymentAccount()` | `getWeddingId` | Delete W-HA account + clear pot refs |
 | `linkBankAccountAction(iban, bic)` | `getWeddingId` | Link couple's IBAN |
 | `initiateCashOutAction(amount)` | `getWeddingId` | Withdraw (checks balance) |
 
@@ -434,7 +494,7 @@ services/website/
     wha-types.ts                   # API types
     commission.ts                  # Fee calculation
 
-  app/actions/cagnotte.ts          # 14 server actions
+  app/actions/cagnotte.ts          # 15 server actions
 
   app/api/
     cagnotte/[token]/route.ts      # Public GET (pot data)

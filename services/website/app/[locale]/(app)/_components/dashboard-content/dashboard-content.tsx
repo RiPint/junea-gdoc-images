@@ -3,7 +3,7 @@
 import { DashboardHeader } from "../dashboard-header/dashboard-header";
 import { TableauDeBord } from "../tableau-de-bord/tableau-de-bord";
 import { CagnotteSection, type CagnotteSectionProps } from "../cagnotte-section/cagnotte-section";
-import { NextStepsSection } from "../next-steps-section/next-steps-section";
+
 import { TodoSidebar } from "../todo-sidebar/todo-sidebar";
 
 export function DashboardSkeleton() {
@@ -27,25 +27,22 @@ export function DashboardContent({ cagnotteData }: DashboardContentProps) {
     <div className="flex min-h-full flex-1 flex-col gap-4 p-6">
       <DashboardHeader />
 
-      <div className="flex items-stretch gap-4">
+      <div className="flex gap-4">
         <div className="flex-[2]" style={{ viewTransitionName: "tableau-de-bord" }}>
           <TableauDeBord />
         </div>
-        <div className="flex flex-[1]" style={{ viewTransitionName: "todo-sidebar" }}>
-          <TodoSidebar />
+        <div className="relative flex-[1]" style={{ viewTransitionName: "todo-sidebar" }}>
+          <div className="absolute inset-0">
+            <TodoSidebar />
+          </div>
         </div>
       </div>
 
-      <div className="flex flex-1 gap-4">
-        <div className="flex flex-1" style={{ viewTransitionName: "cagnotte" }}>
-          <CagnotteSection
-            stats={cagnotteData?.stats ?? null}
-            contributions={cagnotteData?.contributions ?? []}
-          />
-        </div>
-        <div className="flex flex-1" style={{ viewTransitionName: "next-steps" }}>
-          <NextStepsSection />
-        </div>
+      <div className="flex flex-1" style={{ viewTransitionName: "cagnotte" }}>
+        <CagnotteSection
+          stats={cagnotteData?.stats ?? null}
+          contributions={cagnotteData?.contributions ?? []}
+        />
       </div>
     </div>
   );

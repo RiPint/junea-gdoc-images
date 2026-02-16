@@ -42,7 +42,7 @@ function ContributionCard({ contribution }: { contribution: ContributionDisplay 
 
 export function CagnotteSection({ stats, contributions }: CagnotteSectionProps) {
   const hasData = stats && stats.count > 0;
-  const recentContributions = contributions.slice(0, 3);
+  const recentContributions = contributions.slice(0, 5);
 
   return (
     <div className="flex h-full w-full flex-col gap-2.5 rounded-2xl bg-cream-50 p-5">
@@ -67,46 +67,69 @@ export function CagnotteSection({ stats, contributions }: CagnotteSectionProps) 
         </Link>
       </div>
 
-      {/* Total Card */}
-      <div className="relative overflow-hidden rounded-2xl border border-[#E5DFD1] bg-cream-100 py-4">
-        {/* Gradient blurs */}
-        <div className="absolute -top-[7px] left-[205px] h-[109px] w-[174px] rounded-full bg-[#FFCE60] opacity-60 blur-[54px]" />
-        <div className="absolute -top-[55px] left-[97px] h-[109px] w-[174px] rounded-full bg-[#F5B261] opacity-60 blur-[54px]" />
+      {/* Two-column layout */}
+      <div className="grid grid-cols-2 gap-4">
+        {/* Left column — Dernières contributions */}
+        <div className="flex flex-col gap-2">
+          <span className="text-sm font-medium tracking-[-0.02em] text-neutral-700">
+            Dernières contributions
+          </span>
+          {recentContributions.length > 0 ? (
+            <div className="flex flex-col gap-2">
+              {recentContributions.map((c) => (
+                <ContributionCard key={c.id} contribution={c} />
+              ))}
+            </div>
+          ) : (
+            <div className="flex flex-1 flex-col items-center justify-center py-8 text-center">
+              <span className="material-symbols-outlined mb-2 text-[32px] text-neutral-300">
+                account_balance_wallet
+              </span>
+              <p className="text-xs text-neutral-400">
+                Ici s&apos;afficheront les dernières contributions
+              </p>
+            </div>
+          )}
+        </div>
 
-        <div className="relative flex flex-col items-center">
+        {/* Right column — Total collecté */}
+        <div className="flex flex-col gap-2">
           <span className="text-sm font-medium tracking-[-0.02em] text-neutral-700">
             Total collecté
           </span>
-          <span className="text-[32px] font-bold leading-[130%] tracking-[-0.03em] text-neutral-700">
-            {hasData ? `${stats.totalAmount.toLocaleString("fr-FR")}€` : "0€"}
-          </span>
-          <span className="text-[11px] tracking-[-0.02em] text-neutral-500">
-            {hasData ? `${stats.count} contributions` : "Aucune contribution"}
-          </span>
+          {hasData ? (
+            <div className="relative overflow-hidden rounded-2xl border border-[#E5DFD1] bg-cream-100 py-4">
+              {/* Gradient blurs */}
+              <div className="absolute -top-[7px] left-[205px] h-[109px] w-[174px] rounded-full bg-[#FFCE60] opacity-60 blur-[54px]" />
+              <div className="absolute -top-[55px] left-[97px] h-[109px] w-[174px] rounded-full bg-[#F5B261] opacity-60 blur-[54px]" />
+
+              <div className="relative flex flex-col items-center">
+                <span className="text-[32px] font-bold leading-[130%] tracking-[-0.03em] text-neutral-700">
+                  {stats.totalAmount.toLocaleString("fr-FR")}€
+                </span>
+                <span className="text-[11px] tracking-[-0.02em] text-neutral-500">
+                  {stats.count} contributions
+                </span>
+              </div>
+            </div>
+          ) : (
+            <div className="flex flex-1 flex-col items-center justify-center py-8 text-center">
+              <span className="material-symbols-outlined mb-2 text-[32px] text-neutral-300">
+                account_balance_wallet
+              </span>
+              <p className="text-xs text-neutral-400">
+                Ici s&apos;affichera le total collecté
+              </p>
+              <Link
+                href="/cagnotte"
+                className="mt-2 text-xs font-medium text-[#FF696C] hover:underline"
+              >
+                Créer ma cagnotte
+              </Link>
+            </div>
+          )}
         </div>
       </div>
-
-      {/* Contributions List or Empty State */}
-      {hasData ? (
-        <div className="flex flex-col gap-2">
-          {recentContributions.map((c) => (
-            <ContributionCard key={c.id} contribution={c} />
-          ))}
-        </div>
-      ) : (
-        <div className="flex flex-col items-center py-4 text-center">
-          <span className="material-symbols-outlined text-[32px] text-neutral-300 mb-2">
-            account_balance_wallet
-          </span>
-          <p className="text-xs text-neutral-400">Aucune contribution pour le moment</p>
-          <Link
-            href="/cagnotte"
-            className="mt-2 text-xs font-medium text-[#FF696C] hover:underline"
-          >
-            Créer ma cagnotte
-          </Link>
-        </div>
-      )}
     </div>
   );
 }

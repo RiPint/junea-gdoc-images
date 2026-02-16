@@ -42,10 +42,11 @@ export async function POST(request: Request) {
   }
 
   const statusMap: Record<string, string> = {
-    COMPLETED: "completed",
+    CONFIRMED: "completed",
     FAILED: "failed",
     REFUNDED: "refunded",
-    PROCESSING: "processing",
+    AUTHORIZED: "processing",
+    INITIATED: "processing",
   };
 
   const mappedStatus = statusMap[status];
@@ -59,7 +60,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: true });
   }
 
-  const paidAt = status === "COMPLETED" ? new Date() : undefined;
+  const paidAt = status === "CONFIRMED" ? new Date() : undefined;
   await updateContributionStatus(db, contribution.id, mappedStatus, paidAt);
 
   return NextResponse.json({ ok: true });

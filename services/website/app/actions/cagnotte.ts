@@ -27,6 +27,7 @@ import {
   linkBankAccount as whaLinkBankAccount,
   initiateCashOut as whaInitiateCashOut,
   getWalletBalance,
+  deleteAccount as whaDeleteAccount,
 } from "@/lib/wha/wha-service";
 
 export type SaveCagnotteConfigInput = {
@@ -343,6 +344,7 @@ export async function setupPaymentAccount(input: {
 }): Promise<{ success: boolean; kycStatus?: string; error?: string }> {
   const parsed = setupPaymentAccountSchema.safeParse(input);
   if (!parsed.success) {
+    console.error("[setupPaymentAccount] invalid input:", parsed.error.flatten());
     return { success: false, error: "Invalid input" };
   }
   const data = parsed.data;
@@ -350,6 +352,7 @@ export async function setupPaymentAccount(input: {
   const weddingId = await getWeddingId();
 
   if (!weddingId) {
+    console.error("[setupPaymentAccount] no weddingId");
     return { success: false, error: "Unauthorized" };
   }
 
@@ -357,30 +360,36 @@ export async function setupPaymentAccount(input: {
   const pot = await findPotByWedding(db, weddingId);
 
   if (!pot) {
+    console.error("[setupPaymentAccount] no pot found for weddingId:", weddingId);
     return { success: false, error: "No cagnotte found" };
   }
 
   try {
+    console.log("[setupPaymentAccount] creating W-HA account for:", data.email);
     const account = await createCoupleAccount({
-      type: "NATURAL_PERSON",
       firstName: data.firstName,
       lastName: data.lastName,
       email: data.email,
       birthDate: data.birthDate,
+      birthCity: "Paris",
+      birthCountry: "FRA",
     });
+    console.log("[setupPaymentAccount] account created:", account.id);
 
     const wallet = await createPotWallet(account.id);
+    console.log("[setupPaymentAccount] wallet created:", wallet.id);
 
     await updatePot(db, pot.id, {
       whaAccountId: account.id,
       whaWalletId: wallet.id,
-      kycStatus: account.status || "pending",
+      kycStatus: "pending",
     });
 
-    return { success: true, kycStatus: account.status || "pending" };
+    console.log("[setupPaymentAccount] SUCCESS");
+    return { success: true, kycStatus: "pending" };
   } catch (error) {
-    console.error("Failed to setup payment account:", error instanceof Error ? error.message : "Unknown error");
-    return { success: false, error: "Failed to create payment account" };
+    console.error("[setupPaymentAccount] FAILED:", error instanceof Error ? error.stack : error);
+    return { success: false, error: error instanceof Error ? error.message : "Failed to create payment account" };
   }
 }
 
@@ -401,8 +410,41 @@ export async function getPaymentAccountStatus() {
   return {
     kycStatus: pot.kycStatus,
     hasAccount: !!pot.whaAccountId,
+    hasWallet: !!pot.whaWalletId,
     hasBankAccount: !!pot.whaBankAccountId,
   };
+}
+
+export async function deletePaymentAccount(): Promise<{
+  success: boolean;
+  error?: string;
+}> {
+  const weddingId = await getWeddingId();
+
+  if (!weddingId) {
+    return { success: false, error: "Unauthorized" };
+  }
+
+  const db = getDatabase();
+  const pot = await findPotByWedding(db, weddingId);
+
+  if (!pot || !pot.whaAccountId) {
+    return { success: false, error: "No payment account found" };
+  }
+
+  try {
+    await whaDeleteAccount(pot.whaAccountId);
+    await updatePot(db, pot.id, {
+      whaAccountId: null,
+      whaWalletId: null,
+      whaBankAccountId: null,
+      kycStatus: null,
+    });
+    return { success: true };
+  } catch (error) {
+    console.error("Failed to delete payment account:", error instanceof Error ? error.message : "Unknown error");
+    return { success: false, error: error instanceof Error ? error.message : "Failed to delete account" };
+  }
 }
 
 const linkBankAccountSchema = z.object({
@@ -446,6 +488,7 @@ export async function linkBankAccountAction(
       accountId: pot.whaAccountId,
       iban: data.iban,
       bic: data.bic,
+      holderName: "Titulaire du compte",
     });
 
     await updatePot(db, pot.id, {
@@ -495,7 +538,8 @@ export async function initiateCashOutAction(
       return { success: false, error: "Insufficient balance" };
     }
 
-    await whaInitiateCashOut(pot.whaWalletId, pot.whaBankAccountId, validatedAmount);
+    const partnerRef = `REF-CO-${Date.now()}`;
+    await whaInitiateCashOut(pot.whaWalletId, pot.whaBankAccountId, validatedAmount, partnerRef);
     return { success: true };
   } catch (error) {
     console.error("Failed to initiate cash out:", error instanceof Error ? error.message : "Unknown error");

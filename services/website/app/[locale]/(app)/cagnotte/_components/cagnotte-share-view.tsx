@@ -22,10 +22,15 @@ export function CagnotteShareView({ weddingToken, isPublished, onPublish }: Cagn
   async function handlePublish() {
     setIsPublishing(true);
     try {
-      await publishCagnotte();
-      onPublish();
+      const result = await publishCagnotte();
+      console.log('[cagnotte-publish] result:', JSON.stringify(result));
+      if (result.success) {
+        onPublish();
+      } else {
+        console.error('[cagnotte-publish] failed:', result.error);
+      }
     } catch (error) {
-      console.error('Failed to publish:', error);
+      console.error('[cagnotte-publish] exception:', error);
     } finally {
       setIsPublishing(false);
     }
