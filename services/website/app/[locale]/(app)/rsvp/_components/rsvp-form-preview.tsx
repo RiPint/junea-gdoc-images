@@ -426,10 +426,12 @@ export function RsvpFormPreview({ config, onConfigChange, onQuestionChange }: Rs
     const { active, over } = event;
 
     if (over && active.id !== over.id) {
-      const oldIndex = config.questions.findIndex((q) => q.id === active.id);
-      const newIndex = config.questions.findIndex((q) => q.id === over.id);
-      const newQuestions = arrayMove(config.questions, oldIndex, newIndex);
-      onConfigChange({ ...config, questions: newQuestions });
+      const defaultQuestions = config.questions.filter((q) => q.isDefault);
+      const customQuestions = config.questions.filter((q) => !q.isDefault);
+      const oldIndex = customQuestions.findIndex((q) => q.id === active.id);
+      const newIndex = customQuestions.findIndex((q) => q.id === over.id);
+      const reordered = arrayMove(customQuestions, oldIndex, newIndex);
+      onConfigChange({ ...config, questions: [...defaultQuestions, ...reordered] });
     }
   }
 
@@ -527,18 +529,32 @@ export function RsvpFormPreview({ config, onConfigChange, onQuestionChange }: Rs
               />
             </div>
 
-            {/* Questions - left aligned */}
+            {/* Default questions - fixed position, not draggable */}
+            <div className="flex flex-col gap-8 w-full">
+              {config.questions.filter((q) => q.isDefault).map((question) => (
+                <QuestionSection
+                  key={question.id}
+                  question={question}
+                  theme={theme}
+                  headingFontClass={headingFontClass}
+                  onFieldsReorder={handleFieldsReorder}
+                  onEditQuestion={setEditingQuestion}
+                />
+              ))}
+            </div>
+
+            {/* Custom questions - sortable */}
             <DndContext
               sensors={questionSensors}
               collisionDetection={closestCenter}
               onDragEnd={handleQuestionsReorder}
             >
               <SortableContext
-                items={config.questions.map((q) => q.id)}
+                items={config.questions.filter((q) => !q.isDefault).map((q) => q.id)}
                 strategy={verticalListSortingStrategy}
               >
                 <div className="flex flex-col gap-8 w-full">
-                  {config.questions.map((question) => (
+                  {config.questions.filter((q) => !q.isDefault).map((question) => (
                     <SortableQuestion
                       key={question.id}
                       question={question}
