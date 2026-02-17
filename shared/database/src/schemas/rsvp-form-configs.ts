@@ -46,6 +46,7 @@ export const rsvpFormConfigs = pgTable("rsvp_form_configs", {
   textColor: varchar("text_color", { length: 20 }),
   coverImageHeight: integer("cover_image_height").default(200),
   coverImagePosition: varchar("cover_image_position", { length: 20 }).default("center"),
+  childrenAgeThreshold: integer("children_age_threshold").default(12),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at")
     .defaultNow()

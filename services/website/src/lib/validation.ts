@@ -143,6 +143,7 @@ export const saveRsvpFormConfigSchema = z.object({
   titleFont: z.string().max(100).nullable().optional(),
   backgroundColor: z.string().max(50).nullable().optional(),
   textColor: z.string().max(50).nullable().optional(),
+  childrenAgeThreshold: z.number().int().min(1).max(25).optional(),
 });
 
 // ── Public RSVP Submission ───────────────────────────────────────────
@@ -158,6 +159,7 @@ export const submitRsvpSchema = z.object({
   children: z.array(z.object({
     firstName: z.string().max(255),
     menuId: z.string().nullable(),
+    age: z.string().max(3).nullable().optional(),
   })).max(20).optional(),
   plusOne: z.object({
     name: z.string().max(255),

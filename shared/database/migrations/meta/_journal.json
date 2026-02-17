@@ -127,6 +127,13 @@
       "when": 1770974639888,
       "tag": "0017_uneven_thunderbolt_ross",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1771288959566,
+      "tag": "0018_loving_patch",
+      "breakpoints": true
     }
   ]
 }

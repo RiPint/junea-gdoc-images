@@ -4,6 +4,7 @@ import {
   getDatabase,
   findRsvpFormConfigByWeddingId,
   upsertRsvpFormConfig as dbUpsertRsvpFormConfig,
+  updateChildrenAgeThreshold as dbUpdateChildrenAgeThreshold,
   encodeId,
   type RsvpQuestionConfig,
 } from "@junea/database";
@@ -25,6 +26,7 @@ export type SaveRsvpFormConfigInput = {
   textColor?: string | null;
   coverImageHeight?: number;
   coverImagePosition?: string;
+  childrenAgeThreshold?: number;
 };
 
 export type RsvpFormConfigResult = {
@@ -43,6 +45,7 @@ export type RsvpFormConfigResult = {
   textColor: string | null;
   coverImageHeight: number;
   coverImagePosition: string;
+  childrenAgeThreshold: number;
 } | null;
 
 export async function saveRsvpFormConfig(
@@ -79,6 +82,7 @@ export async function saveRsvpFormConfig(
       textColor: data.textColor ?? null,
       coverImageHeight: data.coverImageHeight,
       coverImagePosition: data.coverImagePosition,
+      childrenAgeThreshold: data.childrenAgeThreshold,
     });
 
     return { success: true };
@@ -118,7 +122,25 @@ export async function getRsvpFormConfig(): Promise<RsvpFormConfigResult> {
     textColor: config.textColor,
     coverImageHeight: config.coverImageHeight ?? 200,
     coverImagePosition: config.coverImagePosition ?? "center",
+    childrenAgeThreshold: config.childrenAgeThreshold ?? 12,
   };
+}
+
+export async function saveChildrenAgeThreshold(
+  threshold: number
+): Promise<{ success: boolean; error?: string }> {
+  if (!Number.isInteger(threshold) || threshold < 1 || threshold > 25) {
+    return { success: false, error: "Invalid threshold" };
+  }
+
+  const weddingId = await getWeddingId();
+  if (!weddingId) {
+    return { success: false, error: "Unauthorized" };
+  }
+
+  const db = getDatabase();
+  await dbUpdateChildrenAgeThreshold(db, weddingId, threshold);
+  return { success: true };
 }
 
 export async function getWeddingShareToken(): Promise<string | null> {

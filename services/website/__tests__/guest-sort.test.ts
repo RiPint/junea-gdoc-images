@@ -22,6 +22,7 @@ function makeGuest(overrides: Partial<ExtendedGuest> = {}): ExtendedGuest {
     plusOneName: null,
     parentGuestId: null,
     isChild: false,
+    age: null,
     createdAt: new Date(),
     updatedAt: new Date(),
     deletedAt: null,

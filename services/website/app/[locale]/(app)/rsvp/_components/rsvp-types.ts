@@ -30,6 +30,7 @@ export type FormConfig = {
   textColor: string | null;
   coverImageHeight: number;
   coverImagePosition: string;
+  childrenAgeThreshold: number;
 };
 
 export const DEFAULT_QUESTION_IDS = {

@@ -37,7 +37,7 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({
         data: [],
         total: 0,
-        stats: { total: 0, responded: 0, pending: 0, declined: 0 },
+        stats: { totalPersons: 0, totalGuests: 0, adults: 0, children: 0, childrenAgeThreshold: 12, responded: 0, pending: 0, declined: 0 },
         customQuestions: [],
       });
     }
@@ -108,9 +108,43 @@ export async function GET(request: NextRequest) {
       }
     }
 
-    // Compute stats from parent guests only (children don't count separately)
+    // Read age threshold from config (default 12)
+    const childrenAgeThreshold = formConfig?.childrenAgeThreshold ?? 12;
+
+    // Compute full stats: totalPersons counts ALL people (parent + +1 + children)
+    let totalPersons = 0;
+    let adults = 0;
+    let children = 0;
+
+    for (const guest of parentGuests) {
+      // The guest themselves
+      totalPersons += 1;
+      adults += 1;
+
+      // +1 / spouse
+      if (guest.plusOneName) {
+        totalPersons += 1;
+        adults += 1;
+      }
+
+      // Children linked to this parent
+      const guestChildren = childrenByParent.get(guest.id) || [];
+      for (const child of guestChildren) {
+        totalPersons += 1;
+        if (child.age != null && child.age < childrenAgeThreshold) {
+          children += 1;
+        } else {
+          adults += 1;
+        }
+      }
+    }
+
     const stats = {
-      total: parentGuests.length,
+      totalPersons,
+      totalGuests: parentGuests.length,
+      adults,
+      children,
+      childrenAgeThreshold,
       responded: parentGuests.filter(g => g.attendanceStatus === 'rsvp_accepted').length,
       pending: parentGuests.filter(g =>
         g.attendanceStatus === 'created' ||
@@ -236,6 +270,7 @@ export async function GET(request: NextRequest) {
         id: encodeId(child.id),
         name: child.name,
         menuName: child.menu?.name || null,
+        age: child.age ?? null,
       }));
 
       return {

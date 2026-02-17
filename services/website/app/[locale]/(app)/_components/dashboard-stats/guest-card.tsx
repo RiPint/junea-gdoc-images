@@ -9,7 +9,7 @@ type GuestCardProps = {
 
 export function GuestCard({ isSelected = false, onClick }: GuestCardProps) {
   const { data: guestStats, isLoading } = useGuestStats();
-  const totalGuests = guestStats?.total ?? 0;
+  const totalGuests = guestStats?.totalGuests ?? 0;
 
   return (
     <button

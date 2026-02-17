@@ -25,6 +25,7 @@ export type UpsertRsvpFormConfigInput = {
   textColor: string | null;
   coverImageHeight?: number | null;
   coverImagePosition?: string | null;
+  childrenAgeThreshold?: number | null;
 };
 
 export async function upsertRsvpFormConfig(
@@ -52,6 +53,9 @@ export async function upsertRsvpFormConfig(
         textColor: input.textColor,
         coverImageHeight: input.coverImageHeight ?? 200,
         coverImagePosition: input.coverImagePosition ?? "center",
+        ...(input.childrenAgeThreshold !== undefined && {
+          childrenAgeThreshold: input.childrenAgeThreshold,
+        }),
       })
       .where(eq(schema.rsvpFormConfigs.id, existing.id))
       .returning();
@@ -76,9 +80,28 @@ export async function upsertRsvpFormConfig(
       textColor: input.textColor,
       coverImageHeight: input.coverImageHeight ?? 200,
       coverImagePosition: input.coverImagePosition ?? "center",
+      ...(input.childrenAgeThreshold !== undefined && {
+        childrenAgeThreshold: input.childrenAgeThreshold,
+      }),
     })
     .returning();
   return created;
+}
+
+export async function updateChildrenAgeThreshold(
+  db: Database,
+  weddingId: number,
+  threshold: number
+) {
+  const existing = await findRsvpFormConfigByWeddingId(db, weddingId);
+  if (!existing) return null;
+
+  const [updated] = await db
+    .update(schema.rsvpFormConfigs)
+    .set({ childrenAgeThreshold: threshold })
+    .where(eq(schema.rsvpFormConfigs.id, existing.id))
+    .returning();
+  return updated;
 }
 
 export async function softDeleteRsvpFormConfig(db: Database, id: number) {

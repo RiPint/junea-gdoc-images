@@ -38,6 +38,7 @@ type RsvpSubmissionInput = {
   children?: Array<{
     firstName: string;
     menuId: string | null;
+    age?: string | null;
   }>;
   plusOne?: {
     name: string;
@@ -157,6 +158,8 @@ export async function submitPublicRsvp(
         // Decode menuId if provided (it comes encoded from frontend)
         const menuId = child.menuId ? decodeId(child.menuId) : null;
 
+        const childAge = child.age ? parseInt(child.age, 10) : null;
+
         await createGuest(db, {
           name: child.firstName.trim(),
           weddingId,
@@ -164,6 +167,7 @@ export async function submitPublicRsvp(
           parentGuestId: guestId,
           isChild: true,
           menuId,
+          age: childAge !== null && !isNaN(childAge) ? childAge : null,
         });
       }
     }

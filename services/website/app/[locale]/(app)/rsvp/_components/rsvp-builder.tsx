@@ -26,6 +26,7 @@ function createDefaultConfig(): FormConfig {
     textColor: null,
     coverImageHeight: 200,
     coverImagePosition: "center",
+    childrenAgeThreshold: 12,
   };
 }
 
@@ -60,6 +61,7 @@ export function RsvpBuilder() {
             textColor: savedConfig.textColor ?? null,
             coverImageHeight: savedConfig.coverImageHeight ?? 200,
             coverImagePosition: savedConfig.coverImagePosition ?? "center",
+            childrenAgeThreshold: savedConfig.childrenAgeThreshold ?? 12,
           });
         } else {
           setFormConfig(createDefaultConfig());

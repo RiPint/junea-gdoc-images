@@ -6,6 +6,7 @@ export type ChildGuest = {
   id: string;
   name: string;
   menuName: string | null;
+  age: number | null;
 };
 
 // Types - Override id/menuId/categoryId to string since API returns encoded IDs
@@ -53,7 +54,11 @@ export type GuestsResponse = {
 };
 
 export type GuestStats = {
-  total: number;
+  totalPersons: number;
+  totalGuests: number;
+  adults: number;
+  children: number;
+  childrenAgeThreshold: number;
   responded: number;
   pending: number;
   declined: number;
@@ -269,7 +274,7 @@ export function useOptimisticGuestUpdate() {
             total: newData.length,
             stats: {
               ...old.stats,
-              total: old.stats.total - 1,
+              totalGuests: old.stats.totalGuests - 1,
             },
           };
         }
@@ -280,7 +285,9 @@ export function useOptimisticGuestUpdate() {
         if (!old) return old;
         return {
           ...old,
-          total: old.total - 1,
+          totalGuests: old.totalGuests - 1,
+          totalPersons: old.totalPersons - 1,
+          adults: old.adults - 1,
           pending: old.pending - 1,
         };
       });
@@ -305,6 +312,7 @@ export function useOptimisticGuestUpdate() {
         plusOneName: null,
         parentGuestId: null,
         isChild: false,
+        age: null,
       };
 
       // Add to list queries and apply proper sort
@@ -320,7 +328,9 @@ export function useOptimisticGuestUpdate() {
               total: old.total + 1,
               stats: {
                 ...old.stats,
-                total: old.stats.total + 1,
+                totalGuests: old.stats.totalGuests + 1,
+                totalPersons: old.stats.totalPersons + 1,
+                adults: old.stats.adults + 1,
                 pending: old.stats.pending + 1,
               },
             };
@@ -332,7 +342,9 @@ export function useOptimisticGuestUpdate() {
         if (!old) return old;
         return {
           ...old,
-          total: old.total + 1,
+          totalGuests: old.totalGuests + 1,
+          totalPersons: old.totalPersons + 1,
+          adults: old.adults + 1,
           pending: old.pending + 1,
         };
       });

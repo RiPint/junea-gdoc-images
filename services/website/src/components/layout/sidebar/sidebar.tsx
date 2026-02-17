@@ -14,7 +14,7 @@ export function Sidebar({ isCollapsed, onToggle }: SidebarProps) {
   const t = useTranslations('navigation');
   const pathname = usePathname();
   const { data: stats } = useGuestStats();
-  const guestCount = stats?.total ?? null;
+  const guestCount = stats?.totalGuests ?? null;
 
   const navItems = [
     { href: '/', label: t('home'), icon: 'home' },

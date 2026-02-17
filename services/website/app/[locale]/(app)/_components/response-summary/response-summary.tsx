@@ -145,8 +145,8 @@ export function ResponseSummary() {
     if (!stats) {
       return calculateResponseData(0, 0, 0, 0);
     }
-    const { total, responded, declined, pending } = stats;
-    return calculateResponseData(total, responded, declined, pending);
+    const { totalGuests, responded, declined, pending } = stats;
+    return calculateResponseData(totalGuests, responded, declined, pending);
   }, [stats]);
 
   if (isLoading) {

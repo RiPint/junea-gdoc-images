@@ -38,6 +38,11 @@
     "subtitle": "Créez et suivez vos invités de mariage",
     "stats": {
       "total": "Total invités",
+      "total_persons": "Total personnes",
+      "adults": "Adultes",
+      "children": "Enfants",
+      "age_threshold": "Seuil d'âge",
+      "years_old": "ans",
       "responded": "Ont répondu",
       "pending": "En attente",
       "declined": "Ont décliné"

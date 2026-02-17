@@ -38,6 +38,11 @@
     "subtitle": "Create and track your wedding guests",
     "stats": {
       "total": "Total guests",
+      "total_persons": "Total people",
+      "adults": "Adults",
+      "children": "Children",
+      "age_threshold": "Age threshold",
+      "years_old": "years old",
       "responded": "Responded",
       "pending": "Pending",
       "declined": "Declined"

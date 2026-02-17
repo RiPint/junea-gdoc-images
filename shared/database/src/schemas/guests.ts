@@ -20,6 +20,7 @@ export const guests = pgTable("guests", {
   weddingId: integer("wedding_id").references(() => weddings.id),
   parentGuestId: integer("parent_guest_id"),
   isChild: boolean("is_child").default(false).notNull(),
+  age: integer("age"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull().$onUpdate(() => new Date()),
   deletedAt: timestamp("deleted_at"),

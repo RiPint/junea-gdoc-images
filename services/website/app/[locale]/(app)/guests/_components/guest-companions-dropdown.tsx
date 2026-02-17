@@ -47,7 +47,9 @@ export function GuestCompanionsDropdown({
                 key={child.id}
                 className="flex items-center justify-between gap-3 px-3 py-2 rounded-lg bg-[#F6F2E9]/50 hover:bg-[#F6F2E9]"
               >
-                <span className="text-sm text-neutral-800 font-medium">{child.name}</span>
+                <span className="text-sm text-neutral-800 font-medium">
+                  {child.name}{child.age != null ? ` (${child.age} ans)` : ''}
+                </span>
                 {child.menuName ? (
                   <span className="inline-flex items-center rounded-full bg-[#FAE19E] px-2.5 py-0.5 text-[10px] font-medium text-[#BA8100]">
                     {child.menuName}

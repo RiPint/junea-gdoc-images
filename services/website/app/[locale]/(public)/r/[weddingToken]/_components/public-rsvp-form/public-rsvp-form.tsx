@@ -40,6 +40,7 @@ type Child = {
   id: string;
   firstName: string;
   menuId: string;
+  age: string;
 };
 
 type PlusOne = {
@@ -95,7 +96,7 @@ export function PublicRsvpForm({ weddingToken, config, menus }: PublicRsvpFormPr
   function addChild() {
     setChildGuests((prev) => [
       ...prev,
-      { id: Math.random().toString(36).substring(2, 9), firstName: "", menuId: "" },
+      { id: Math.random().toString(36).substring(2, 9), firstName: "", menuId: "", age: "" },
     ]);
   }
 
@@ -141,6 +142,7 @@ export function PublicRsvpForm({ weddingToken, config, menus }: PublicRsvpFormPr
       children: validChildren.map((c) => ({
         firstName: c.firstName,
         menuId: c.menuId || null,
+        age: c.age || null,
       })),
       plusOne: plusOneData,
     });
@@ -493,6 +495,15 @@ function ChildrenSection({
                 value={child.firstName}
                 onChange={(e) => onUpdateChild(child.id, "firstName", e.target.value)}
                 className={`flex-1 px-2.5 py-2 border rounded-lg text-sm text-neutral-700 placeholder:text-neutral-400 focus:outline-none focus:ring-2 focus:ring-neutral-400 ${theme.inputBackground} ${theme.inputBorder}`}
+              />
+              <input
+                type="number"
+                placeholder="Âge"
+                min="0"
+                max="17"
+                value={child.age}
+                onChange={(e) => onUpdateChild(child.id, "age", e.target.value)}
+                className={`w-16 px-2.5 py-2 border rounded-lg text-sm text-neutral-700 placeholder:text-neutral-400 focus:outline-none focus:ring-2 focus:ring-neutral-400 ${theme.inputBackground} ${theme.inputBorder}`}
               />
               <select
                 value={child.menuId}
