@@ -6,6 +6,8 @@ import { RsvpFormPreview } from './rsvp-form-preview';
 import { RsvpCustomizePanel } from './rsvp-customize-panel';
 import { RsvpSharePopover } from './rsvp-share-view';
 import { FormConfig, createDefaultQuestions, Question } from './rsvp-types';
+import { BuilderLayout } from '@/components/builder/builder-layout';
+import { DeviceToggle } from '@/components/builder/device-toggle';
 import {
   getRsvpFormConfig,
   saveRsvpFormConfig,
@@ -156,43 +158,19 @@ export function RsvpBuilder() {
   }
 
   return (
-    <div className="flex flex-col flex-1 px-8 pt-6">
-      {/* Section Header */}
-      <div className="flex items-end justify-between mb-4">
-        <div>
-          <div className="flex items-center gap-2">
-            <h2 className="font-heading text-[32px] font-bold leading-[130%] tracking-[-0.03em] text-neutral-900">
-              {t('title')}
-            </h2>
-            {isSaving && (
-              <span className="text-xs text-neutral-500 flex items-center gap-1">
-                <span className="material-symbols-outlined text-[14px] animate-spin">sync</span>
-                {t('builder.saving')}
-              </span>
-            )}
-          </div>
-          <p className="text-xs text-neutral-900 tracking-[-0.02em] uppercase">
-            {t('builder.description')}
-          </p>
-        </div>
-
-        {/* Controls */}
-        <div className="relative flex items-center gap-3">
-          {/* Device Mode Toggle */}
-          <div className="flex items-center gap-1 bg-cream-100 rounded-lg p-1">
-            <DeviceButton
-              icon="desktop_windows"
-              title={t('builder.controls.desktop_view')}
-              active={deviceMode === 'desktop'}
-              onClick={() => setDeviceMode('desktop')}
-            />
-            <DeviceButton
-              icon="phone_android"
-              title={t('builder.controls.mobile_view')}
-              active={deviceMode === 'mobile'}
-              onClick={() => setDeviceMode('mobile')}
-            />
-          </div>
+    <BuilderLayout
+      title={t('title')}
+      subtitle={t('builder.description')}
+      isSaving={isSaving}
+      savingLabel={t('builder.saving')}
+      controls={
+        <>
+          <DeviceToggle
+            mode={deviceMode}
+            onModeChange={setDeviceMode}
+            desktopTitle={t('builder.controls.desktop_view')}
+            mobileTitle={t('builder.controls.mobile_view')}
+          />
 
           {/* Preview Button */}
           <button
@@ -252,51 +230,25 @@ export function RsvpBuilder() {
             onClose={() => setShowSharePopover(false)}
             anchorRef={shareButtonRef}
           />
-        </div>
-      </div>
-
-      {/* Divider */}
-      <div className="w-full h-px bg-[#E5DFD1] mb-6" />
-
-      {/* Main Content */}
-      <div className="flex flex-1 gap-0 overflow-hidden">
-        {/* Left Content Area */}
-        <div className={`flex-1 overflow-y-auto ${deviceMode === 'mobile' ? 'flex justify-center bg-cream-100' : ''}`}>
-          <div className={deviceMode === 'mobile' ? 'w-[375px] my-4' : ''}>
-            <RsvpFormPreview
-              config={formConfig}
-              onConfigChange={handleConfigChange}
-              onQuestionChange={handleConfigChange}
-            />
-          </div>
-        </div>
-
-        {/* Fixed Customize Panel */}
+        </>
+      }
+      sidebar={
         <RsvpCustomizePanel
           config={formConfig}
           onConfigChange={handleConfigChange}
         />
-      </div>
-    </div>
-  );
-}
-
-type DeviceButtonProps = {
-  icon: string;
-  title: string;
-  active?: boolean;
-  onClick?: () => void;
-};
-
-function DeviceButton({ icon, title, active, onClick }: DeviceButtonProps) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      className={`px-0.5 pt-0.5 rounded-[4px] ${active ? 'bg-cream-50' : ''}`}
-      title={title}
+      }
     >
-      <span className="material-symbols-outlined text-neutral-800">{icon}</span>
-    </button>
+      {/* Left Content Area */}
+      <div className={deviceMode === 'mobile' ? 'flex justify-center bg-cream-100 h-full' : ''}>
+        <div className={deviceMode === 'mobile' ? 'w-[375px] my-4' : ''}>
+          <RsvpFormPreview
+            config={formConfig}
+            onConfigChange={handleConfigChange}
+            onQuestionChange={handleConfigChange}
+          />
+        </div>
+      </div>
+    </BuilderLayout>
   );
 }

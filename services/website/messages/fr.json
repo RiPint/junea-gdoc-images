@@ -430,6 +430,13 @@
         "cover_placeholder": "Cliquez pour choisir une image",
         "cover_help": "Choisissez une photo pour illustrer votre cagnotte."
       },
+      "settings": {
+        "tab_title": "Sécurité",
+        "visibility_title": "Visibilité de la cagnotte",
+        "published": "Cagnotte publiée",
+        "unpublished": "Cagnotte non publiée",
+        "visibility_help": "Rendez votre cagnotte visible pour vos invités en l'activant."
+      },
       "form": {
         "title_label": "Titre",
         "title_placeholder": "Notre cagnotte de mariage",

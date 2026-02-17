@@ -430,6 +430,13 @@
         "cover_placeholder": "Click to choose an image",
         "cover_help": "Choose a photo to illustrate your money pot."
       },
+      "settings": {
+        "tab_title": "Security",
+        "visibility_title": "Money pot visibility",
+        "published": "Money pot published",
+        "unpublished": "Money pot unpublished",
+        "visibility_help": "Make your money pot visible to your guests by enabling it."
+      },
       "form": {
         "title_label": "Title",
         "title_placeholder": "Our wedding money pot",

@@ -3,10 +3,13 @@
 import { useTranslations } from 'next-intl';
 import { useState, useEffect, useCallback } from 'react';
 import { CagnotteCustomizePanel } from './cagnotte-customize-panel';
+import { CagnotteSettingsPanel } from './cagnotte-settings-panel';
 import { CagnotteMainView } from './cagnotte-main-view';
 import { CagnotteShareView } from './cagnotte-share-view';
 import { CagnotteContributionsView } from './cagnotte-contributions-view';
 import { PaymentSetupSection } from './payment-setup-section';
+import { BuilderLayout } from '@/components/builder/builder-layout';
+import { BuilderSidebar, type BuilderSidebarTab } from '@/components/builder/builder-sidebar';
 import type { CagnotteConfig, GiftItem, Contribution, CagnotteStats } from './cagnotte-types';
 import {
   getCagnotteConfig,
@@ -15,9 +18,11 @@ import {
   getCagnotteContributions,
   getCagnotteStats,
   getPaymentAccountStatus,
+  toggleCagnotteVisibility,
 } from '@actions/cagnotte';
 
 type TabType = 'customize' | 'share' | 'contributions';
+type SidebarTab = 'customize' | 'security';
 
 function createDefaultConfig(): CagnotteConfig {
   return {
@@ -35,8 +40,10 @@ function createDefaultConfig(): CagnotteConfig {
 export function CagnotteBuilder() {
   const t = useTranslations('cagnotte');
   const [activeTab, setActiveTab] = useState<TabType>('customize');
+  const [sidebarTab, setSidebarTab] = useState<SidebarTab>('customize');
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
+  const [isToggling, setIsToggling] = useState(false);
   const [config, setConfig] = useState<CagnotteConfig | null>(null);
   const [items, setItems] = useState<GiftItem[]>([]);
   const [contributions, setContributions] = useState<Contribution[]>([]);
@@ -122,6 +129,21 @@ export function CagnotteBuilder() {
     }
   }, []);
 
+  async function handleToggleVisibility() {
+    if (!config) return;
+    setIsToggling(true);
+    try {
+      const result = await toggleCagnotteVisibility();
+      if (result.success && result.isPublished !== undefined) {
+        setConfig({ ...config, isPublished: result.isPublished });
+      }
+    } catch (error) {
+      console.error('Failed to toggle cagnotte visibility:', error);
+    } finally {
+      setIsToggling(false);
+    }
+  }
+
   if (isLoading || !config) {
     return (
       <div className="flex flex-col flex-1 px-8 pt-6 items-center justify-center">
@@ -130,33 +152,42 @@ export function CagnotteBuilder() {
     );
   }
 
-  const tabs: { id: TabType; label: string }[] = [
+  const headerTabs: { id: TabType; label: string }[] = [
     { id: 'customize', label: t('builder.tabs.customize') },
     { id: 'share', label: t('builder.tabs.share') },
     { id: 'contributions', label: t('builder.tabs.contributions') },
   ];
 
+  const sidebarTabs: BuilderSidebarTab[] = [
+    {
+      id: 'customize',
+      label: t('builder.panel.title'),
+      icon: 'palette',
+      content: <CagnotteCustomizePanel config={config} onConfigChange={handleConfigChange} />,
+    },
+    {
+      id: 'security',
+      label: t('builder.settings.tab_title'),
+      icon: 'lock',
+      content: (
+        <CagnotteSettingsPanel
+          isPublished={config.isPublished}
+          isToggling={isToggling}
+          onTogglePublish={handleToggleVisibility}
+        />
+      ),
+    },
+  ];
+
   return (
-    <div className="flex flex-col flex-1 px-8 pt-6">
-      <div className="flex items-end justify-between mb-4">
-        <div>
-          <div className="flex items-center gap-2">
-            <h2 className="font-heading text-[32px] font-bold leading-[130%] tracking-[-0.03em] text-neutral-900">
-              {t('title')}
-            </h2>
-            {isSaving && (
-              <span className="text-xs text-neutral-500 flex items-center gap-1">
-                <span className="material-symbols-outlined text-[14px] animate-spin">sync</span>
-                {t('builder.saving')}
-              </span>
-            )}
-          </div>
-          <p className="text-xs text-neutral-900 tracking-[-0.02em] uppercase">
-            {t('builder.description')}
-          </p>
-        </div>
+    <BuilderLayout
+      title={t('title')}
+      subtitle={t('builder.description')}
+      isSaving={isSaving}
+      savingLabel={t('builder.saving')}
+      controls={
         <div className="flex items-center gap-1">
-          {tabs.map((tab) => (
+          {headerTabs.map((tab) => (
             <button
               key={tab.id}
               onClick={() => setActiveTab(tab.id)}
@@ -170,50 +201,47 @@ export function CagnotteBuilder() {
             </button>
           ))}
         </div>
-      </div>
-
-      <div className="w-full h-px bg-[#E5DFD1] mb-6" />
-
-      <div className="flex flex-1 gap-0 overflow-hidden">
-        <div className="flex-1 overflow-y-auto">
-          {activeTab === 'customize' && (
-            <>
-              <CagnotteMainView
-                config={config}
-                items={items}
-                stats={stats}
-                onConfigChange={handleConfigChange}
-                onItemsChange={setItems}
-              />
-              <div className="max-w-[700px] mt-6 pb-8">
-                <PaymentSetupSection
-                  kycStatus={paymentStatus.kycStatus}
-                  hasAccount={paymentStatus.hasAccount}
-                  hasWallet={paymentStatus.hasWallet}
-                  hasBankAccount={paymentStatus.hasBankAccount}
-                />
-              </div>
-            </>
-          )}
-          {activeTab === 'share' && (
-            <CagnotteShareView
-              weddingToken={weddingToken}
-              isPublished={config.isPublished}
-              onPublish={async () => {
-                const newConfig = { ...config, isPublished: true };
-                setConfig(newConfig);
-              }}
+      }
+      sidebar={
+        <BuilderSidebar
+          tabs={sidebarTabs}
+          activeTab={sidebarTab}
+          onTabChange={(id) => setSidebarTab(id as SidebarTab)}
+        />
+      }
+    >
+      {activeTab === 'customize' && (
+        <>
+          <CagnotteMainView
+            config={config}
+            items={items}
+            stats={stats}
+            onConfigChange={handleConfigChange}
+            onItemsChange={setItems}
+          />
+          <div className="max-w-[700px] mt-6 pb-8">
+            <PaymentSetupSection
+              kycStatus={paymentStatus.kycStatus}
+              hasAccount={paymentStatus.hasAccount}
+              hasWallet={paymentStatus.hasWallet}
+              hasBankAccount={paymentStatus.hasBankAccount}
             />
-          )}
-          {activeTab === 'contributions' && (
-            <CagnotteContributionsView contributions={contributions} stats={stats} />
-          )}
-        </div>
-
-        {activeTab === 'customize' && (
-          <CagnotteCustomizePanel config={config} onConfigChange={handleConfigChange} />
-        )}
-      </div>
-    </div>
+          </div>
+        </>
+      )}
+      {activeTab === 'share' && (
+        <CagnotteShareView
+          weddingToken={weddingToken}
+          isPublished={config.isPublished}
+          onPublish={async () => {
+            const newConfig = { ...config, isPublished: true };
+            setConfig(newConfig);
+          }}
+        />
+      )}
+      {activeTab === 'contributions' && (
+        <CagnotteContributionsView contributions={contributions} stats={stats} />
+      )}
+    </BuilderLayout>
   );
 }

@@ -8,11 +8,14 @@ import { ThemeCards } from './theme-cards';
 import { AddSectionDropdown } from './add-section-dropdown';
 import { FontDropdown } from '@/components/font-dropdown/font-dropdown';
 import { ColorPicker } from '@/components/color-picker/color-picker';
-import { 
-  useWeddingSite, 
-  useCreateWeddingSite, 
-  useUpdateWeddingSite, 
-  type WeddingSiteTheme 
+import { BuilderLayout } from '@/components/builder/builder-layout';
+import { BuilderSidebar, type BuilderSidebarTab } from '@/components/builder/builder-sidebar';
+import { DeviceToggle } from '@/components/builder/device-toggle';
+import {
+  useWeddingSite,
+  useCreateWeddingSite,
+  useUpdateWeddingSite,
+  type WeddingSiteTheme
 } from '@/hooks/use-wedding-site';
 import type { WeddingSiteStructure } from '@junea/database';
 
@@ -42,7 +45,7 @@ export function WeddingSiteBuilder() {
   const [previewRefreshKey, setPreviewRefreshKey] = useState(0);
   const [activeTab, setActiveTab] = useState<SidebarTab>('customize');
   const [hoveredSection, setHoveredSection] = useState<string | null>(null);
-  
+
   const { data: weddingSite, isLoading } = useWeddingSite();
   const { mutate: createSite, isPending: isCreating } = useCreateWeddingSite();
   const { mutate: updateSite, isPending: isUpdating } = useUpdateWeddingSite();
@@ -67,7 +70,7 @@ export function WeddingSiteBuilder() {
 
   function handleSubmit(formData: FormSubmitData) {
     if (siteExists) {
-      updateSite({ 
+      updateSite({
         slug: formData.slug,
         siteStructure: formData.structure,
       }, {
@@ -92,35 +95,27 @@ export function WeddingSiteBuilder() {
     setHoveredSection(sectionId);
   }, []);
 
-  /**
-   * Handles inline field updates from the preview iframe.
-   * Updates the site structure and refreshes the preview.
-   * 
-   * @param sectionId - The section containing the field (e.g., "header")
-   * @param fieldPath - The field path within the section (e.g., "title" or "events.0.title")
-   * @param value - The new value for the field
-   */
   const handleFieldUpdate = useCallback((sectionId: string, fieldPath: string, value: string) => {
     if (!siteExists || !weddingSite?.siteStructure) return;
 
     const currentStructure = weddingSite.siteStructure as WeddingSiteStructure;
-    
+
     // Deep clone the structure to avoid mutations
     const updatedStructure = JSON.parse(JSON.stringify(currentStructure)) as WeddingSiteStructure;
-    
+
     const sectionKey = sectionId as keyof WeddingSiteStructure;
     if (!updatedStructure[sectionKey]) return;
-    
+
     // Handle nested field paths (e.g., "events.0.title" or "locations.ceremony.address")
     const pathParts = fieldPath.split('.');
-    
+
     if (pathParts.length === 1) {
       // Simple field path (e.g., "title" in header section)
       (updatedStructure[sectionKey] as Record<string, unknown>)[fieldPath] = value;
     } else {
       // Nested field path - traverse and update
           let current: any = updatedStructure[sectionKey];
-      
+
       for (let i = 0; i < pathParts.length - 1; i++) {
         const key = pathParts[i];
         // Handle array indices (numeric keys)
@@ -134,14 +129,14 @@ export function WeddingSiteBuilder() {
           return;
         }
       }
-      
+
       if (current && typeof current === 'object') {
         current[pathParts[pathParts.length - 1]] = value;
       }
     }
 
     // Save the update
-    updateSite({ 
+    updateSite({
       siteStructure: updatedStructure,
     }, {
       onSuccess: () => {
@@ -154,44 +149,53 @@ export function WeddingSiteBuilder() {
   // Use site ID as key to reset form when site loads
   const formKey = weddingSite?.id ?? 'new';
 
-  return (
-    <div className="flex flex-col flex-1 px-8 pt-6">
-      {/* Section Header */}
-      <div className="flex items-end justify-between mb-4">
-        <div>
-          <div className="flex items-center gap-2">
-            <h2 className="font-heading text-[32px] font-bold leading-[130%] tracking-[-0.03em] text-neutral-900">
-              {t('title')}
-            </h2>
-            {isSaving && (
-              <span className="text-xs text-neutral-500 flex items-center gap-1">
-                <span className="material-symbols-outlined text-[14px] animate-spin">sync</span>
-                Sauvegarde...
-              </span>
-            )}
-          </div>
-          <p className="text-xs text-neutral-900 tracking-[-0.02em]">
-            {t('description')}
-          </p>
-        </div>
+  const sidebarTabs: BuilderSidebarTab[] = [
+    {
+      id: 'customize',
+      label: 'Personnaliser',
+      icon: 'edit',
+      content: (
+        <CustomizePanel
+          formKey={formKey}
+          weddingSite={weddingSite}
+          siteExists={siteExists}
+          currentTheme={currentTheme}
+          onThemeChange={handleThemeChange}
+          onSubmit={handleSubmit}
+          onChangeDetected={setHasFormChanges}
+        />
+      ),
+    },
+    {
+      id: 'security',
+      label: 'Sécurité & accès',
+      icon: 'group',
+      content: (
+        <SecurityPanel
+          weddingSite={weddingSite}
+          siteExists={siteExists}
+          onSecurityUpdate={handleSecurityUpdate}
+          isSaving={isSaving}
+        />
+      ),
+    },
+  ];
 
-        {/* Controls */}
-        <div className="flex items-center gap-3">
-          {/* Device Mode Toggle */}
-          <div className="flex items-center gap-1 bg-cream-100 rounded-lg p-1">
-            <DeviceButton 
-              icon="desktop_windows" 
-              title="Desktop view" 
-              active={deviceMode === 'desktop'}
-              onClick={() => setDeviceMode('desktop')}
-            />
-            <DeviceButton 
-              icon="phone_android" 
-              title="Mobile view" 
-              active={deviceMode === 'mobile'}
-              onClick={() => setDeviceMode('mobile')}
-            />
-          </div>
+  return (
+    <BuilderLayout
+      title={t('title')}
+      subtitle={t('description')}
+      isSaving={isSaving}
+      savingLabel="Sauvegarde..."
+      mainClassName="-mx-8"
+      controls={
+        <>
+          <DeviceToggle
+            mode={deviceMode}
+            onModeChange={setDeviceMode}
+            desktopTitle="Desktop view"
+            mobileTitle="Mobile view"
+          />
 
           {/* Preview Button */}
           <button
@@ -231,82 +235,68 @@ export function WeddingSiteBuilder() {
           >
             <span className="material-symbols-outlined text-neutral-800">publish</span>
           </button>
-        </div>
-      </div>
-
-      {/* Divider */}
-      <div className="w-full h-px bg-[#E5DFD1] mb-6" />
-
-      {/* Main Content - Preview left, Fixed sidebar right */}
-      <div className="flex flex-1 gap-0 overflow-hidden -mx-8">
-        {/* Left: Preview with section highlighting inside iframe */}
-        <div className="flex-1 overflow-hidden relative">
-          {/* Section label badge - shows when a section is hovered in the iframe */}
-          {hoveredSection && SECTION_LABELS[hoveredSection] && (
-            <div className="absolute top-2 right-[330px] z-10 px-3 py-1 bg-[#FF696C] text-white text-xs font-medium rounded">
-              Section : {SECTION_LABELS[hoveredSection]}
-            </div>
-          )}
-          
-          <div className="h-full bg-cream-100 overflow-hidden">
-            <WeddingSitePreview 
-              slug={weddingSite?.slug} 
-              deviceMode={deviceMode} 
-              refreshKey={previewRefreshKey}
-              onSectionHover={handleSectionHover}
-              hoveredSection={hoveredSection}
-              onFieldUpdate={handleFieldUpdate}
-              isReloading={isUpdating}
-            />
-          </div>
-
-          {/* Add Section Button */}
-          <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-10" style={{ marginLeft: '-157px' }}>
-            <AddSectionDropdown onAddSection={handleAddSection} />
-          </div>
-        </div>
-
-        {/* Right: Fixed Sidebar with tabs */}
-        <WeddingSiteSidebar
+        </>
+      }
+      sidebar={
+        <BuilderSidebar
+          tabs={sidebarTabs}
           activeTab={activeTab}
-          onTabChange={setActiveTab}
-          formKey={formKey}
-          weddingSite={weddingSite}
-          siteExists={siteExists}
-          currentTheme={currentTheme}
-          onThemeChange={handleThemeChange}
-          onSecurityUpdate={handleSecurityUpdate}
-          onSubmit={handleSubmit}
-          onChangeDetected={setHasFormChanges}
-          isSaving={isSaving}
+          onTabChange={(id) => setActiveTab(id as SidebarTab)}
         />
+      }
+    >
+      {/* Left: Preview with section highlighting inside iframe */}
+      <div className="h-full overflow-hidden relative">
+        {/* Section label badge - shows when a section is hovered in the iframe */}
+        {hoveredSection && SECTION_LABELS[hoveredSection] && (
+          <div className="absolute top-2 right-[330px] z-10 px-3 py-1 bg-[#FF696C] text-white text-xs font-medium rounded">
+            Section : {SECTION_LABELS[hoveredSection]}
+          </div>
+        )}
+
+        <div className="h-full bg-cream-100 overflow-hidden">
+          <WeddingSitePreview
+            slug={weddingSite?.slug}
+            deviceMode={deviceMode}
+            refreshKey={previewRefreshKey}
+            onSectionHover={handleSectionHover}
+            hoveredSection={hoveredSection}
+            onFieldUpdate={handleFieldUpdate}
+            isReloading={isUpdating}
+          />
+        </div>
+
+        {/* Add Section Button */}
+        <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-10" style={{ marginLeft: '-157px' }}>
+          <AddSectionDropdown onAddSection={handleAddSection} />
+        </div>
       </div>
-    </div>
+    </BuilderLayout>
   );
 }
 
 /**
  * Handles adding a new section to the wedding site.
- * 
+ *
  * IMPLEMENTATION GUIDE:
  * To implement the backend for this feature:
- * 
+ *
  * 1. Create an API endpoint: POST /api/wedding-site/sections
  *    - Request body: { sectionType: string, position?: number }
  *    - Response: { success: boolean, section: WeddingSiteSection }
- * 
+ *
  * 2. Update the wedding site schema to support dynamic sections:
  *    - Add a 'sections' array field to site_structure
  *    - Each section should have: id, type, enabled, position, config
- * 
+ *
  * 3. Server action (app/actions/wedding-site.ts):
  *    export async function addWeddingSiteSection(sectionType: string, position?: number) {
  *      const session = await auth();
  *      if (!session?.user) throw new Error('Unauthorized');
- *      
+ *
  *      const wedding = await findWeddingByUserId(db, session.user.id);
  *      const site = await findWeddingSiteByWeddingId(db, wedding.id);
- *      
+ *
  *      const newSection = {
  *        id: generateId(),
  *        type: sectionType,
@@ -314,17 +304,17 @@ export function WeddingSiteBuilder() {
  *        position: position ?? site.sections.length,
  *        config: getDefaultSectionConfig(sectionType),
  *      };
- *      
+ *
  *      await updateWeddingSite(db, site.id, {
  *        siteStructure: {
  *          ...site.siteStructure,
  *          sections: [...site.sections, newSection],
  *        },
  *      });
- *      
+ *
  *      return newSection;
  *    }
- * 
+ *
  * 4. Available section types:
  *    - 'header' - Site header with cover image
  *    - 'programme' - Wedding day timeline
@@ -337,96 +327,6 @@ export function WeddingSiteBuilder() {
 function handleAddSection(sectionType: string) {
   console.log('Add section:', sectionType);
   // TODO: Implement backend call to add section
-  // Example:
-  // await fetch('/api/wedding-site/sections', {
-  //   method: 'POST',
-  //   body: JSON.stringify({ sectionType }),
-  // });
-}
-
-type WeddingSiteSidebarProps = {
-  activeTab: SidebarTab;
-  onTabChange: (tab: SidebarTab) => void;
-  formKey: string;
-  weddingSite: ReturnType<typeof useWeddingSite>['data'];
-  siteExists: boolean;
-  currentTheme: WeddingSiteTheme;
-  onThemeChange: (theme: WeddingSiteTheme) => void;
-  onSecurityUpdate: (data: { private?: boolean; password?: string | null }) => void;
-  onSubmit: (data: FormSubmitData) => void;
-  onChangeDetected: (hasChanges: boolean) => void;
-  isSaving: boolean;
-};
-
-function WeddingSiteSidebar({
-  activeTab,
-  onTabChange,
-  formKey,
-  weddingSite,
-  siteExists,
-  currentTheme,
-  onThemeChange,
-  onSecurityUpdate,
-  onSubmit,
-  onChangeDetected,
-  isSaving,
-}: WeddingSiteSidebarProps) {
-  return (
-    <div className="w-[314px] h-full bg-cream-50 flex flex-col">
-      {/* Panel Tabs */}
-      <div className="flex items-center px-5 py-3.5 border-b border-[#E5DFD1] relative">
-        <button
-          type="button"
-          onClick={() => onTabChange('customize')}
-          className={`flex items-center gap-1.5 text-sm font-medium transition-colors ${
-            activeTab === 'customize' ? 'text-neutral-900' : 'text-neutral-500'
-          }`}
-        >
-          <span className="material-symbols-outlined text-[18px]">edit</span>
-          Personnaliser
-        </button>
-        <button
-          type="button"
-          onClick={() => onTabChange('security')}
-          className={`flex items-center gap-1.5 text-sm font-medium ml-6 transition-colors ${
-            activeTab === 'security' ? 'text-neutral-900' : 'text-neutral-500'
-          }`}
-        >
-          <span className="material-symbols-outlined text-[18px]">group</span>
-          Sécurité & accès
-        </button>
-        
-        {/* Active tab indicator */}
-        <div 
-          className={`absolute bottom-0 h-0.5 bg-[#FF696C] transition-all ${
-            activeTab === 'customize' ? 'left-5 w-[100px]' : 'left-[125px] w-[115px]'
-          }`}
-        />
-      </div>
-
-      {/* Panel Content */}
-      <div className="flex-1 overflow-y-auto">
-        {activeTab === 'customize' ? (
-          <CustomizePanel
-            formKey={formKey}
-            weddingSite={weddingSite}
-            siteExists={siteExists}
-            currentTheme={currentTheme}
-            onThemeChange={onThemeChange}
-            onSubmit={onSubmit}
-            onChangeDetected={onChangeDetected}
-          />
-        ) : (
-          <SecurityPanel
-            weddingSite={weddingSite}
-            siteExists={siteExists}
-            onSecurityUpdate={onSecurityUpdate}
-            isSaving={isSaving}
-          />
-        )}
-      </div>
-    </div>
-  );
 }
 
 type CustomizePanelProps = {
@@ -460,9 +360,9 @@ function CustomizePanel({
         <label className="text-[10px] font-medium text-neutral-900 tracking-[-0.02em]">
           Thème
         </label>
-        <ThemeCards 
-          selectedTheme={currentTheme} 
-          onSelect={onThemeChange} 
+        <ThemeCards
+          selectedTheme={currentTheme}
+          onSelect={onThemeChange}
         />
       </div>
 
@@ -471,8 +371,8 @@ function CustomizePanel({
           <label className="text-[10px] font-medium text-neutral-900 tracking-[-0.02em]">
           Titre
           </label>
-        <FontDropdown 
-          value={titleFont} 
+        <FontDropdown
+          value={titleFont}
           onChange={setTitleFont}
           fonts={['Instrument Serif', 'Source Serif Pro', 'Playfair Display', 'Cormorant Garamond']}
         />
@@ -483,8 +383,8 @@ function CustomizePanel({
         <label className="text-[10px] font-medium text-neutral-900 tracking-[-0.02em]">
           Texte
         </label>
-        <FontDropdown 
-          value={textFont} 
+        <FontDropdown
+          value={textFont}
           onChange={setTextFont}
           fonts={['Roboto', 'Montserrat', 'Poppins', 'Inter']}
         />
@@ -496,15 +396,15 @@ function CustomizePanel({
           Selection couleurs
           </label>
         <div className="space-y-2">
-          <ColorPicker 
-            label="Couleur de fond" 
-            value={backgroundColor} 
-            onChange={setBackgroundColor} 
+          <ColorPicker
+            label="Couleur de fond"
+            value={backgroundColor}
+            onChange={setBackgroundColor}
           />
-          <ColorPicker 
-            label="Couleur du texte" 
-            value={textColor} 
-            onChange={setTextColor} 
+          <ColorPicker
+            label="Couleur du texte"
+            value={textColor}
+            onChange={setTextColor}
           />
         </div>
         </div>
@@ -513,7 +413,7 @@ function CustomizePanel({
         <div className="w-full h-px bg-[#E5DFD1]" />
 
         {/* Form Sections */}
-        <WeddingSiteForm 
+        <WeddingSiteForm
           key={formKey}
           initialData={weddingSite}
           siteExists={siteExists}
@@ -531,9 +431,9 @@ type SecurityPanelProps = {
   isSaving: boolean;
 };
 
-function SecurityPanel({ 
+function SecurityPanel({
   weddingSite,
-  siteExists, 
+  siteExists,
   onSecurityUpdate,
   isSaving,
 }: SecurityPanelProps) {
@@ -556,14 +456,14 @@ function SecurityPanel({
     setIsPasswordProtected(!!dbPassword);
     setPassword(dbPassword || '');
   }
-  
+
   // Check if there are unsaved changes
   const visibilityChanged = isPrivate !== dbIsPrivate;
-  const passwordChanged = isPasswordProtected 
-    ? password !== (dbPassword || '') 
+  const passwordChanged = isPasswordProtected
+    ? password !== (dbPassword || '')
     : !!dbPassword; // If disabling password protection, check if there was a password before
   const hasChanges = visibilityChanged || passwordChanged;
-  
+
   // Validate password
   function validatePassword(): boolean {
     if (isPasswordProtected && password.length < 4) {
@@ -573,23 +473,23 @@ function SecurityPanel({
     setPasswordError(null);
     return true;
   }
-  
+
   function handleSave() {
     if (!validatePassword()) return;
-    
+
     const updateData: { private?: boolean; password?: string | null } = {};
-    
+
     if (visibilityChanged) {
       updateData.private = isPrivate;
     }
-    
+
     if (passwordChanged) {
       updateData.password = isPasswordProtected ? password : null;
     }
-    
+
     onSecurityUpdate(updateData);
   }
-  
+
   function handlePasswordProtectionToggle() {
     const newValue = !isPasswordProtected;
     setIsPasswordProtected(newValue);
@@ -598,7 +498,7 @@ function SecurityPanel({
       setPasswordError(null);
     }
   }
-  
+
   return (
     <div className="px-5 py-6 space-y-8">
       {/* Section 1: Accès au site de mariage */}
@@ -614,11 +514,11 @@ function SecurityPanel({
         {/* Checkbox Options */}
         <div className="flex flex-col gap-[5px]">
           {/* Public Option */}
-          <label 
+          <label
             className={`flex items-center gap-1 py-1 cursor-pointer ${!siteExists ? 'opacity-50 cursor-not-allowed' : ''}`}
           >
-            <Checkbox 
-              checked={!isPrivate} 
+            <Checkbox
+              checked={!isPrivate}
               onChange={() => siteExists && setIsPrivate(false)}
               disabled={!siteExists}
             />
@@ -628,11 +528,11 @@ function SecurityPanel({
           </label>
 
           {/* Private Option */}
-          <label 
+          <label
             className={`flex items-center gap-1 py-1 cursor-pointer ${!siteExists ? 'opacity-50 cursor-not-allowed' : ''}`}
           >
-            <Checkbox 
-              checked={isPrivate} 
+            <Checkbox
+              checked={isPrivate}
               onChange={() => siteExists && setIsPrivate(true)}
               disabled={!siteExists}
             />
@@ -654,11 +554,11 @@ function SecurityPanel({
         </div>
 
         {/* Password Protection Checkbox */}
-        <label 
+        <label
           className={`flex items-center gap-1 py-1 cursor-pointer ${!siteExists ? 'opacity-50 cursor-not-allowed' : ''}`}
         >
-          <Checkbox 
-            checked={isPasswordProtected} 
+          <Checkbox
+            checked={isPasswordProtected}
             onChange={() => siteExists && handlePasswordProtectionToggle()}
             disabled={!siteExists}
           />
@@ -733,18 +633,18 @@ function Checkbox({ checked, onChange, disabled }: CheckboxProps) {
       onClick={onChange}
       disabled={disabled}
       className={`w-[18px] h-[18px] rounded flex items-center justify-center shrink-0 transition-colors ${
-        checked 
-          ? 'bg-[#FFC2C3]' 
+        checked
+          ? 'bg-[#FFC2C3]'
           : 'bg-cream-50 border border-[#E5DFD1]'
       } ${disabled ? 'cursor-not-allowed' : 'cursor-pointer'}`}
     >
       {checked && (
         <svg width="12" height="9" viewBox="0 0 12 9" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <path 
-            d="M1 4L4.5 7.5L11 1" 
-            stroke="#FF696C" 
-            strokeWidth="2" 
-            strokeLinecap="round" 
+          <path
+            d="M1 4L4.5 7.5L11 1"
+            stroke="#FF696C"
+            strokeWidth="2"
+            strokeLinecap="round"
             strokeLinejoin="round"
           />
         </svg>
@@ -752,24 +652,3 @@ function Checkbox({ checked, onChange, disabled }: CheckboxProps) {
     </button>
   );
 }
-
-type DeviceButtonProps = {
-  icon: string;
-  title: string;
-  active?: boolean;
-  onClick?: () => void;
-};
-
-function DeviceButton({ icon, title, active, onClick }: DeviceButtonProps) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      className={`px-0.5 pt-0.5 rounded-[4px] ${active ? 'bg-cream-50' : ''}`}
-      title={title}
-    >
-      <span className="material-symbols-outlined text-neutral-800">{icon}</span>
-    </button>
-  );
-}
-

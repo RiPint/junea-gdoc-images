@@ -5,6 +5,7 @@ import { useRef, useState } from 'react';
 import { ThemeCards, type ThemeCardConfig } from '@/components/theme-cards/theme-cards';
 import { FontDropdown } from '@/components/font-dropdown/font-dropdown';
 import { ColorPicker } from '@/components/color-picker/color-picker';
+import { BuilderSidebar, type BuilderSidebarTab } from '@/components/builder/builder-sidebar';
 import { FormConfig } from './rsvp-types';
 
 type RsvpCustomizePanelProps = {
@@ -75,61 +76,42 @@ export function RsvpCustomizePanel({ config, onConfigChange }: RsvpCustomizePane
     }
   }
 
-  return (
-    <div className="w-[314px] h-full bg-cream-50 border-l border-[#E5DFD1] flex flex-col">
-      {/* Tabs Header */}
-      <div className="relative">
-        <div className="flex items-center justify-between px-5 py-3.5">
-          <button
-            type="button"
-            onClick={() => setActiveTab('customize')}
-            className={`flex items-center gap-1 text-sm font-medium transition-colors ${
-              activeTab === 'customize' ? 'text-neutral-800' : 'text-neutral-400 hover:text-neutral-600'
-            }`}
-          >
-            <span className="material-symbols-outlined text-[18px]">palette</span>
-            {t('title')}
-          </button>
-          <button
-            type="button"
-            onClick={() => setActiveTab('security')}
-            className={`flex items-center gap-1 text-sm font-medium transition-colors ${
-              activeTab === 'security' ? 'text-neutral-800' : 'text-neutral-400 hover:text-neutral-600'
-            }`}
-          >
-            <span className="material-symbols-outlined text-[19px]">lock</span>
-            {t('security_tab')}
-          </button>
-        </div>
-        {/* Tab indicator line */}
-        <div className="absolute bottom-0 left-0 right-0 h-[1px] bg-[#E5DFD1]" />
-        <div
-          className={`absolute bottom-0 h-[2px] bg-[#FF696C] transition-all duration-200 ${
-            activeTab === 'customize' ? 'left-0 w-[157px]' : 'left-[157px] w-[157px]'
-          }`}
+  const tabs: BuilderSidebarTab[] = [
+    {
+      id: 'customize',
+      label: t('title'),
+      icon: 'palette',
+      content: (
+        <CustomizeTabContent
+          config={config}
+          onConfigChange={onConfigChange}
+          fileInputRef={fileInputRef}
+          onFileSelect={handleFileSelect}
+          onUploadClick={handleUploadClick}
+          onRemoveCover={handleRemoveCover}
+          t={t}
         />
-      </div>
+      ),
+    },
+    {
+      id: 'security',
+      label: t('security_tab'),
+      icon: 'lock',
+      content: (
+        <SecurityTabContent
+          config={config}
+          onConfigChange={onConfigChange}
+        />
+      ),
+    },
+  ];
 
-      {/* Panel Content */}
-      <div className="flex-1 overflow-y-auto">
-        {activeTab === 'customize' ? (
-          <CustomizeTabContent
-            config={config}
-            onConfigChange={onConfigChange}
-            fileInputRef={fileInputRef}
-            onFileSelect={handleFileSelect}
-            onUploadClick={handleUploadClick}
-            onRemoveCover={handleRemoveCover}
-            t={t}
-          />
-        ) : (
-          <SecurityTabContent
-            config={config}
-            onConfigChange={onConfigChange}
-          />
-        )}
-      </div>
-    </div>
+  return (
+    <BuilderSidebar
+      tabs={tabs}
+      activeTab={activeTab}
+      onTabChange={(id) => setActiveTab(id as TabId)}
+    />
   );
 }
 

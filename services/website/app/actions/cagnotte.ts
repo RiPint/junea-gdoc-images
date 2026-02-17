@@ -145,6 +145,38 @@ export async function publishCagnotte(): Promise<{
   }
 }
 
+export async function toggleCagnotteVisibility(): Promise<{
+  success: boolean;
+  isPublished?: boolean;
+  error?: string;
+}> {
+  const weddingId = await getWeddingId();
+
+  if (!weddingId) {
+    return { success: false, error: "Unauthorized" };
+  }
+
+  const db = getDatabase();
+  const pot = await findPotByWedding(db, weddingId);
+
+  if (!pot) {
+    return { success: false, error: "No cagnotte found" };
+  }
+
+  // When publishing, require payment account
+  if (!pot.isPublished && !pot.whaWalletId) {
+    return { success: false, error: "Payment account must be configured before publishing" };
+  }
+
+  try {
+    await updatePot(db, pot.id, { isPublished: !pot.isPublished });
+    return { success: true, isPublished: !pot.isPublished };
+  } catch (error) {
+    console.error("Failed to toggle cagnotte visibility:", error instanceof Error ? error.message : "Unknown error");
+    return { success: false, error: "Failed to toggle visibility" };
+  }
+}
+
 export async function getCagnotteShareToken(): Promise<string | null> {
   const weddingId = await getWeddingId();
 
