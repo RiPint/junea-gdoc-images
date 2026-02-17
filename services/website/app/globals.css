@@ -139,6 +139,30 @@
     @apply bg-cream-50 text-black antialiased font-sans;
   }
 
+  /* Scrollbar styling */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: #C8C3B8 transparent;
+  }
+
+  *::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  *::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  *::-webkit-scrollbar-thumb {
+    background-color: #C8C3B8;
+    border-radius: 3px;
+  }
+
+  *::-webkit-scrollbar-thumb:hover {
+    background-color: #7E7C77;
+  }
+
   /* Restore cursor pointer for interactive elements (Tailwind Preflight removes it) */
   button,
   [role="button"],

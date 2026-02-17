@@ -13,19 +13,18 @@ import { useGuestTable } from './use-guest-table';
 import type { GuestSortKey } from '@/hooks/use-guests';
 
 const SORTABLE_COLUMNS: { key: GuestSortKey; labelKey: string; className: string }[] = [
-  { key: 'name', labelKey: 'table.name', className: 'w-[168px]' },
-  { key: 'attendanceStatus', labelKey: 'table.attendance', className: 'min-w-[88px] max-w-[240px]' },
+  { key: 'name', labelKey: 'table.name', className: 'min-w-[220px]' },
+  { key: 'attendanceStatus', labelKey: 'table.attendance', className: 'min-w-[130px]' },
 ];
 
 const STATIC_COLUMNS: { labelKey: string; className: string }[] = [
-  { labelKey: 'table.rsvp', className: 'min-w-[80px] max-w-[140px]' },
+  { labelKey: 'table.rsvp', className: 'min-w-[120px]' },
 ];
 
 const SORTABLE_COLUMNS_2: { key: GuestSortKey; labelKey: string; className: string }[] = [
-  { key: 'menu', labelKey: 'table.menu', className: 'min-w-[88px] max-w-[240px]' },
-  { key: 'address', labelKey: 'table.address', className: 'min-w-[88px] max-w-[400px]' },
-  { key: 'category', labelKey: 'table.infos', className: 'w-[168px]' },
-  { key: 'table', labelKey: 'table.table', className: 'min-w-[80px] max-w-[220px]' },
+  { key: 'table', labelKey: 'table.table', className: 'min-w-[110px]' },
+  { key: 'menu', labelKey: 'table.menu', className: 'min-w-[120px]' },
+  { key: 'category', labelKey: 'table.infos', className: 'min-w-[130px]' },
 ];
 
 export function GuestTable() {
@@ -62,10 +61,10 @@ export function GuestTable() {
         />
 
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-sm table-fixed">
+          <table className="w-full text-left text-sm">
             <thead>
               <tr className="border-b border-black/20">
-                <th className="w-8 px-2 py-2 font-normal">
+                <th className="min-w-[36px] w-[36px] px-2 py-2 font-normal">
                   <button
                     type="button"
                     className={`flex h-4 w-4 items-center justify-center rounded ${table.isAllSelected ? 'bg-black' : 'border border-black/20'}`}
@@ -82,15 +81,15 @@ export function GuestTable() {
                   </th>
                 ))}
                 {SORTABLE_COLUMNS_2.map(col => renderSortableHeader(col.key, col.labelKey, col.className))}
-                <th className="min-w-[120px] font-normal text-xs text-black/40 px-3 py-2">
+                <th className="min-w-[160px] font-normal text-xs text-black/40 px-3 py-2">
                   {t('table.family')}
                 </th>
                 {table.visibleQuestions.map((question) => (
-                  <th key={question.id} className="min-w-[100px] max-w-[200px] font-normal text-xs text-black/40 px-3 py-2">
+                  <th key={question.id} className="min-w-[140px] font-normal text-xs text-black/40 px-3 py-2">
                     <span className="truncate block" title={question.label}>{question.label}</span>
                   </th>
                 ))}
-                <th className="w-11 px-2 py-2 font-normal"></th>
+                <th className="min-w-[44px] w-[44px] px-2 py-2 font-normal"></th>
               </tr>
             </thead>
             <tbody>

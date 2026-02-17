@@ -87,8 +87,28 @@ export async function GET(request: NextRequest) {
       allFieldIds.add(response.fieldId);
     }
 
-    // Build custom questions list
-    const customQuestions: CustomQuestion[] = Array.from(allFieldIds).map((id) => ({
+    // Build custom questions list ordered by form config question/field order
+    const orderedFieldIds: string[] = [];
+    if (formConfig?.questions) {
+      for (const question of formConfig.questions) {
+        if (question.id === "default-coordinates" || question.id === "default-attendance") {
+          continue;
+        }
+        for (const field of question.fields) {
+          if (allFieldIds.has(field.id)) {
+            orderedFieldIds.push(field.id);
+          }
+        }
+      }
+    }
+    // Append any field IDs from responses that aren't in the config (orphaned)
+    for (const id of allFieldIds) {
+      if (!orderedFieldIds.includes(id)) {
+        orderedFieldIds.push(id);
+      }
+    }
+
+    const customQuestions: CustomQuestion[] = orderedFieldIds.map((id) => ({
       id,
       label: fieldLabels.get(id) || id,
     }));

@@ -66,16 +66,28 @@ export function GuestTableRow({
             {isSelected && <span className="material-symbols-outlined text-[12px] text-white">check</span>}
           </button>
         </td>
-        <td className="px-3 py-2" style={{ viewTransitionName: `guest-name-${guest.id}` }}>
-          <div className="flex items-center gap-2">
-            <div className="h-6 w-6 rounded-full bg-black/[0.04] flex items-center justify-center overflow-hidden">
+        <td className="px-3 py-1.5" style={{ viewTransitionName: `guest-name-${guest.id}` }}>
+          <div className="flex items-start gap-2">
+            <div className="mt-0.5 h-6 w-6 shrink-0 rounded-full bg-black/[0.04] flex items-center justify-center overflow-hidden">
               <span className="text-[10px] font-medium text-neutral-600">
                 {(guest.name || '?').charAt(0)}
               </span>
             </div>
-            <span className="text-sm font-medium leading-[150%] tracking-[-0.02em] text-black truncate">
-              {guest.name || t('table.unknown_guest')}
-            </span>
+            <div className="min-w-0">
+              <span className="text-sm font-medium leading-[150%] tracking-[-0.02em] text-black truncate block">
+                {guest.name || t('table.unknown_guest')}
+              </span>
+              {guest.telephone && (
+                <span className="text-[11px] leading-[140%] text-neutral-400 truncate block">
+                  {guest.telephone}
+                </span>
+              )}
+              {guest.address && (
+                <span className="text-[11px] leading-[140%] text-neutral-400 truncate block">
+                  {guest.address}
+                </span>
+              )}
+            </div>
           </div>
         </td>
         <td className="px-3 py-2 whitespace-nowrap" style={{ viewTransitionName: `guest-status-${guest.id}` }}>
@@ -93,25 +105,20 @@ export function GuestTableRow({
             hasMultiple={!!hasMultipleSubmissions}
           />
         </td>
-        <td className="px-3 py-2" style={{ viewTransitionName: `guest-menu-${guest.id}` }}>
-          <MenuBadge menuName={guest.menu?.name} />
-        </td>
-        <td className="px-3 py-2">
-          <span className="text-sm leading-[150%] tracking-[-0.02em] text-black truncate">
-            {guest.address || '-'}
-          </span>
-        </td>
-        <td className="px-3 py-2">
-          <div className="flex flex-wrap gap-1">
-            <InfoBadge label={guest.category?.name} />
-          </div>
-        </td>
         <td className="px-3 py-2">
           {guest.table && (
             <span className="whitespace-nowrap inline-flex items-center rounded-full bg-[#F6F2E9] px-2 py-[1.26px] text-[11px] font-medium leading-[150%] tracking-[-0.02em] text-neutral-500">
               {guest.table}
             </span>
           )}
+        </td>
+        <td className="px-3 py-2" style={{ viewTransitionName: `guest-menu-${guest.id}` }}>
+          <MenuBadge menuName={guest.menu?.name} />
+        </td>
+        <td className="px-3 py-2">
+          <div className="flex flex-wrap gap-1">
+            <InfoBadge label={guest.category?.name} />
+          </div>
         </td>
         <td className="px-3 py-2">
           <CompanionsBadge
@@ -168,7 +175,6 @@ export function GuestTableRow({
           <td className="px-3 py-1"></td>
           <td className="px-3 py-1"></td>
           <td className="px-3 py-1"></td>
-          <td className="px-3 py-1"></td>
           {visibleQuestions.map((question) => (
             <td key={question.id} className="px-3 py-1">
               <span className="text-xs text-neutral-600 whitespace-nowrap" title={submission.answers?.[question.id] || ''}>
@@ -191,14 +197,18 @@ export function GuestTableSkeleton({ visibleQuestions }: GuestTableSkeletonProps
   return (
     <>
       {Array.from({ length: 10 }).map((_, index) => (
-        <tr key={index} className="border-b border-black/[0.04] h-10">
+        <tr key={index} className="border-b border-black/[0.04]">
           <td className="px-2 py-2">
             <div className="h-4 w-4 rounded bg-black/[0.04] animate-pulse" />
           </td>
-          <td className="px-3 py-2">
-            <div className="flex items-center gap-2">
-              <div className="h-6 w-6 rounded-full bg-black/[0.04] animate-pulse" />
-              <div className="h-4 w-20 rounded bg-black/[0.04] animate-pulse" />
+          <td className="px-3 py-1.5">
+            <div className="flex items-start gap-2">
+              <div className="h-6 w-6 rounded-full bg-black/[0.04] animate-pulse shrink-0" />
+              <div className="flex flex-col gap-1">
+                <div className="h-4 w-24 rounded bg-black/[0.04] animate-pulse" />
+                <div className="h-3 w-16 rounded bg-black/[0.04] animate-pulse" />
+                <div className="h-3 w-20 rounded bg-black/[0.04] animate-pulse" />
+              </div>
             </div>
           </td>
           <td className="px-3 py-2">
@@ -209,9 +219,6 @@ export function GuestTableSkeleton({ visibleQuestions }: GuestTableSkeletonProps
           </td>
           <td className="px-3 py-2">
             <div className="h-5 w-16 rounded-full bg-black/[0.04] animate-pulse" />
-          </td>
-          <td className="px-3 py-2">
-            <div className="h-5 w-28 rounded bg-black/[0.04] animate-pulse" />
           </td>
           <td className="px-3 py-2">
             <div className="h-5 w-20 rounded-full bg-black/[0.04] animate-pulse" />
