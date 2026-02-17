@@ -193,36 +193,28 @@ function QuestionSection({
           >
             {question.title}
           </h4>
-          {isDefault && (
-            <span
-              className="material-symbols-outlined text-[16px] text-neutral-400"
-              title="Question obligatoire"
-            >
-              lock
-            </span>
-          )}
-          {!isDefault && (
-            <div className="flex items-center gap-1">
-              {onEditQuestion && (
-                <button
-                  onClick={() => onEditQuestion(question)}
-                  className="p-1 hover:bg-white/50 rounded transition-colors"
-                  title="Modifier cette question"
-                >
-                  <span className="material-symbols-outlined text-[16px] text-neutral-500">edit</span>
-                </button>
-              )}
-              {onDeleteQuestion && (
-                <button
-                  onClick={() => onDeleteQuestion(question.id)}
-                  className="p-1 hover:bg-white/50 rounded transition-colors"
-                  title="Supprimer cette question"
-                >
-                  <span className="material-symbols-outlined text-[16px] text-neutral-500">delete</span>
-                </button>
-              )}
-            </div>
-          )}
+          <div className="flex items-center gap-1">
+            {onEditQuestion && (
+              <button
+                onClick={() => onEditQuestion(question)}
+                className="p-1 hover:bg-white/50 rounded transition-colors"
+                title="Modifier cette question"
+              >
+                <span className="material-symbols-outlined text-[16px] text-neutral-500">edit</span>
+              </button>
+            )}
+            {isDefault ? (
+              <span className="material-symbols-outlined text-[14px] text-neutral-400">lock</span>
+            ) : onDeleteQuestion ? (
+              <button
+                onClick={() => onDeleteQuestion(question.id)}
+                className="p-1 hover:bg-white/50 rounded transition-colors"
+                title="Supprimer cette question"
+              >
+                <span className="material-symbols-outlined text-[16px] text-neutral-500">delete</span>
+              </button>
+            ) : null}
+          </div>
         </div>
       </div>
 
