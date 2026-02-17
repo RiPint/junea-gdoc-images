@@ -48,6 +48,15 @@ export function useGuestTable() {
   const [deleteConfirmId, setDeleteConfirmId] = useState<string | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
   const [isUpdatingStatus, setIsUpdatingStatus] = useState(false);
+  const [showBulkDeleteConfirm, setShowBulkDeleteConfirm] = useState(false);
+  const [isBulkDeleting, setIsBulkDeleting] = useState(false);
+  const [editingCell, setEditingCell] = useState<{ guestId: string; field: string } | null>(null);
+  const [menuDropdown, setMenuDropdown] = useState<{
+    guestId: string;
+    position: { top: number; left: number };
+    currentMenuId: string | null;
+    currentMenuName: string | undefined;
+  } | null>(null);
 
   // Refs
   const companionsDropdownRef = useRef<HTMLDivElement>(null);
@@ -57,6 +66,7 @@ export function useGuestTable() {
   const columnButtonRef = useRef<HTMLButtonElement>(null);
   const columnDropdownRef = useRef<HTMLDivElement>(null);
   const deleteDialogRef = useRef<HTMLDivElement>(null);
+  const bulkDeleteDialogRef = useRef<HTMLDivElement>(null);
 
   // Navigation helper
   const buildHref = useCallback((path: string) => {
@@ -66,7 +76,7 @@ export function useGuestTable() {
 
   // React Query
   const { data, isLoading } = useGuestsList();
-  const { removeGuest: optimisticRemoveGuest } = useOptimisticGuestUpdate();
+  const { removeGuest: optimisticRemoveGuest, updateGuest: optimisticUpdateGuest } = useOptimisticGuestUpdate();
   const { invalidateAll } = useInvalidateGuests();
 
   const customQuestions = useMemo(() => data?.customQuestions ?? [], [data?.customQuestions]);
@@ -164,13 +174,19 @@ export function useGuestTable() {
       ) {
         setDeleteConfirmId(null);
       }
+      if (
+        bulkDeleteDialogRef.current &&
+        !bulkDeleteDialogRef.current.contains(target)
+      ) {
+        setShowBulkDeleteConfirm(false);
+      }
     }
 
-    if (showFilterModal || showColumnModal || deleteConfirmId !== null) {
+    if (showFilterModal || showColumnModal || deleteConfirmId !== null || showBulkDeleteConfirm) {
       document.addEventListener('mousedown', handleClickOutside);
     }
     return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, [showFilterModal, showColumnModal, deleteConfirmId]);
+  }, [showFilterModal, showColumnModal, deleteConfirmId, showBulkDeleteConfirm]);
 
   useEffect(() => {
     if (!companionsDropdown) return;
@@ -393,6 +409,90 @@ export function useGuestTable() {
     }
   }, [optimisticRemoveGuest, invalidateAll]);
 
+  const clearSelection = useCallback(() => {
+    setSelectedIds(new Set());
+  }, []);
+
+  const handleBulkDelete = useCallback(async () => {
+    const ids = Array.from(selectedIds);
+    setIsBulkDeleting(true);
+
+    for (const id of ids) {
+      optimisticRemoveGuest(id);
+    }
+    setShowBulkDeleteConfirm(false);
+    setSelectedIds(new Set());
+
+    try {
+      await Promise.allSettled(ids.map((id) => deleteGuest(id)));
+    } catch (error) {
+      console.error('Error bulk deleting guests:', error);
+    } finally {
+      invalidateAll();
+      setIsBulkDeleting(false);
+    }
+  }, [selectedIds, optimisticRemoveGuest, invalidateAll]);
+
+  const startEditing = useCallback((guestId: string, field: string) => {
+    setEditingCell({ guestId, field });
+  }, []);
+
+  const cancelEditing = useCallback(() => {
+    setEditingCell(null);
+  }, []);
+
+  const handleInlineEdit = useCallback(async (guestId: string, field: string, value: string) => {
+    setEditingCell(null);
+    optimisticUpdateGuest(guestId, { [field]: value || null });
+    try {
+      await updateGuest(guestId, { [field]: value });
+    } catch (error) {
+      console.error('Error updating guest:', error);
+    } finally {
+      invalidateAll();
+    }
+  }, [optimisticUpdateGuest, invalidateAll]);
+
+  const handleInlineMenuChange = useCallback(async (guestId: string, menuId: string | null, menuName: string | null) => {
+    setMenuDropdown(null);
+    optimisticUpdateGuest(guestId, {
+      menuId,
+      menu: menuName ? { id: menuId!, name: menuName } : undefined,
+    });
+    try {
+      await updateGuest(guestId, { menuId });
+    } catch (error) {
+      console.error('Error updating guest menu:', error);
+    } finally {
+      invalidateAll();
+    }
+  }, [optimisticUpdateGuest, invalidateAll]);
+
+  const openMenuDropdown = useCallback((guestId: string, rect: DOMRect, currentMenuId: string | null, currentMenuName: string | undefined) => {
+    if (menuDropdown?.guestId === guestId) {
+      setMenuDropdown(null);
+    } else {
+      setMenuDropdown({
+        guestId,
+        position: { top: rect.bottom + 8, left: rect.left },
+        currentMenuId,
+        currentMenuName,
+      });
+    }
+  }, [menuDropdown]);
+
+  const handleInlineTableEdit = useCallback(async (guestId: string, _field: string, value: string) => {
+    setEditingCell(null);
+    optimisticUpdateGuest(guestId, { table: value || null });
+    try {
+      await updateGuest(guestId, { table: value });
+    } catch (error) {
+      console.error('Error updating guest table:', error);
+    } finally {
+      invalidateAll();
+    }
+  }, [optimisticUpdateGuest, invalidateAll]);
+
   return {
     guests,
     customQuestions,
@@ -443,5 +543,20 @@ export function useGuestTable() {
     expandedGuestIds,
     toggleGuestExpand,
     buildHref,
+    clearSelection,
+    showBulkDeleteConfirm,
+    setShowBulkDeleteConfirm,
+    handleBulkDelete,
+    isBulkDeleting,
+    bulkDeleteDialogRef,
+    editingCell,
+    startEditing,
+    cancelEditing,
+    handleInlineEdit,
+    handleInlineMenuChange,
+    menuDropdown,
+    setMenuDropdown,
+    openMenuDropdown,
+    handleInlineTableEdit,
   };
 }

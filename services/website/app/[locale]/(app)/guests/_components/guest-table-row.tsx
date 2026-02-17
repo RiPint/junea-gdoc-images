@@ -1,8 +1,10 @@
 'use client';
 
-import { Fragment } from 'react';
+import { Fragment, useRef } from 'react';
 import { useTranslations } from 'next-intl';
 import { GuestRowActions } from './guest-row-actions';
+import { GuestNameCell } from './guest-name-cell';
+import { InlineTextCell } from './inline-text-cell';
 import {
   StatusBadge,
   MenuBadge,
@@ -20,12 +22,19 @@ type GuestTableRowProps = {
   visibleQuestions: CustomQuestion[];
   statusDropdownGuestId: string | null;
   companionsDropdownGuestId: string | null;
+  editingCell: { guestId: string; field: string } | null;
+  menuDropdownGuestId: string | null;
   onToggleSelection: (id: string) => void;
   onToggleExpand: (id: string) => void;
   onOpenStatusDropdown: (guestId: string, rect: DOMRect, status: string) => void;
   onOpenCompanionsDropdown: (guestId: string, rect: DOMRect, children: ChildGuest[], plusOneName: string | null) => void;
   onRequestDelete: (id: string) => void;
   buildHref: (path: string) => string;
+  onStartEditing: (guestId: string, field: string) => void;
+  onCancelEditing: () => void;
+  onInlineEdit: (guestId: string, field: string, value: string) => void;
+  onInlineTableEdit: (guestId: string, field: string, value: string) => void;
+  onOpenMenuDropdown: (guestId: string, rect: DOMRect, menuId: string | null, menuName: string | undefined) => void;
 };
 
 export function GuestTableRow({
@@ -35,15 +44,24 @@ export function GuestTableRow({
   visibleQuestions,
   statusDropdownGuestId,
   companionsDropdownGuestId,
+  editingCell,
+  menuDropdownGuestId,
   onToggleSelection,
   onToggleExpand,
   onOpenStatusDropdown,
   onOpenCompanionsDropdown,
   onRequestDelete,
   buildHref,
+  onStartEditing,
+  onCancelEditing,
+  onInlineEdit,
+  onInlineTableEdit,
+  onOpenMenuDropdown,
 }: GuestTableRowProps) {
   const t = useTranslations('guests');
+  const menuButtonRef = useRef<HTMLTableCellElement>(null);
   const hasMultipleSubmissions = guest.rsvpSubmissions && guest.rsvpSubmissions.length > 1;
+  const editingFieldForGuest = editingCell?.guestId === guest.id ? editingCell.field : null;
 
   return (
     <Fragment>
@@ -56,7 +74,7 @@ export function GuestTableRow({
           if (hasMultipleSubmissions) onToggleExpand(guest.id);
         }}
       >
-        <td className="px-2 py-2">
+        <td className={`px-2 py-2 sticky left-0 z-10 ${isSelected ? 'bg-[#F5F2EB]' : 'bg-[#FFFCF5] group-hover:bg-[#F5F2EB]'}`}>
           <button
             type="button"
             className={`flex h-4 w-4 items-center justify-center rounded ${isSelected ? 'bg-black' : 'border border-black/20'}`}
@@ -66,29 +84,17 @@ export function GuestTableRow({
             {isSelected && <span className="material-symbols-outlined text-[12px] text-white">check</span>}
           </button>
         </td>
-        <td className="px-3 py-1.5" style={{ viewTransitionName: `guest-name-${guest.id}` }}>
-          <div className="flex items-start gap-2">
-            <div className="mt-0.5 h-6 w-6 shrink-0 rounded-full bg-black/[0.04] flex items-center justify-center overflow-hidden">
-              <span className="text-[10px] font-medium text-neutral-600">
-                {(guest.name || '?').charAt(0)}
-              </span>
-            </div>
-            <div className="min-w-0">
-              <span className="text-sm font-medium leading-[150%] tracking-[-0.02em] text-black truncate block">
-                {guest.name || t('table.unknown_guest')}
-              </span>
-              {guest.telephone && (
-                <span className="text-[11px] leading-[140%] text-neutral-400 truncate block">
-                  {guest.telephone}
-                </span>
-              )}
-              {guest.address && (
-                <span className="text-[11px] leading-[140%] text-neutral-400 truncate block">
-                  {guest.address}
-                </span>
-              )}
-            </div>
-          </div>
+        <td className={`px-3 py-1.5 sticky left-[36px] z-10 ${isSelected ? 'bg-[#F5F2EB]' : 'bg-[#FFFCF5] group-hover:bg-[#F5F2EB]'}`} style={{ viewTransitionName: `guest-name-${guest.id}`, boxShadow: '4px 0 8px -4px rgba(0,0,0,0.06)' }}>
+          <GuestNameCell
+            guestId={guest.id}
+            name={guest.name}
+            telephone={guest.telephone}
+            address={guest.address}
+            editingField={editingFieldForGuest}
+            onStartEditing={onStartEditing}
+            onSave={onInlineEdit}
+            onCancel={onCancelEditing}
+          />
         </td>
         <td className="px-3 py-2 whitespace-nowrap" style={{ viewTransitionName: `guest-status-${guest.id}` }}>
           <StatusBadge
@@ -106,14 +112,28 @@ export function GuestTableRow({
           />
         </td>
         <td className="px-3 py-2">
-          {guest.table && (
-            <span className="whitespace-nowrap inline-flex items-center rounded-full bg-[#F6F2E9] px-2 py-[1.26px] text-[11px] font-medium leading-[150%] tracking-[-0.02em] text-neutral-500">
-              {guest.table}
-            </span>
-          )}
+          <InlineTextCell
+            value={guest.table || ''}
+            guestId={guest.id}
+            field="table"
+            isEditing={editingFieldForGuest === 'table'}
+            onStartEditing={onStartEditing}
+            onSave={onInlineTableEdit}
+            onCancel={onCancelEditing}
+            className="whitespace-nowrap text-[11px] font-medium leading-[150%] tracking-[-0.02em] text-neutral-500"
+          />
         </td>
-        <td className="px-3 py-2" style={{ viewTransitionName: `guest-menu-${guest.id}` }}>
-          <MenuBadge menuName={guest.menu?.name} />
+        <td className="px-3 py-2" ref={menuButtonRef} style={{ viewTransitionName: `guest-menu-${guest.id}` }}>
+          <MenuBadge
+            menuName={guest.menu?.name}
+            onClick={(e) => {
+              e.stopPropagation();
+              if (menuButtonRef.current) {
+                const rect = menuButtonRef.current.getBoundingClientRect();
+                onOpenMenuDropdown(guest.id, rect, guest.menuId, guest.menu?.name);
+              }
+            }}
+          />
         </td>
         <td className="px-3 py-2">
           <div className="flex flex-wrap gap-1">
@@ -151,8 +171,8 @@ export function GuestTableRow({
           key={`${guest.id}-history-${submission.id}`}
           className="bg-[#F6F2E9]/50 h-8"
         >
-          <td className="px-2 py-1"></td>
-          <td className="px-3 py-1">
+          <td className="px-2 py-1 sticky left-0 z-10 bg-[#FBF9F4]"></td>
+          <td className="px-3 py-1 sticky left-[36px] z-10 bg-[#FBF9F4]" style={{ boxShadow: '4px 0 8px -4px rgba(0,0,0,0.06)' }}>
             <span className="text-xs text-neutral-400 whitespace-nowrap pl-6">
               {idx === 0 ? t('table.previous_responses') : ''}
             </span>
@@ -198,10 +218,10 @@ export function GuestTableSkeleton({ visibleQuestions }: GuestTableSkeletonProps
     <>
       {Array.from({ length: 10 }).map((_, index) => (
         <tr key={index} className="border-b border-black/[0.04]">
-          <td className="px-2 py-2">
+          <td className="px-2 py-2 sticky left-0 z-10 bg-[#FFFCF5]">
             <div className="h-4 w-4 rounded bg-black/[0.04] animate-pulse" />
           </td>
-          <td className="px-3 py-1.5">
+          <td className="px-3 py-1.5 sticky left-[36px] z-10 bg-[#FFFCF5]" style={{ boxShadow: '4px 0 8px -4px rgba(0,0,0,0.06)' }}>
             <div className="flex items-start gap-2">
               <div className="h-6 w-6 rounded-full bg-black/[0.04] animate-pulse shrink-0" />
               <div className="flex flex-col gap-1">

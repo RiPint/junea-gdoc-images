@@ -9,6 +9,7 @@ type GuestDeleteDialogProps = {
   onConfirm: () => void;
   isDeleting: boolean;
   dialogRef: RefObject<HTMLDivElement | null>;
+  count?: number;
 };
 
 export function GuestDeleteDialog({
@@ -16,6 +17,7 @@ export function GuestDeleteDialog({
   onConfirm,
   isDeleting,
   dialogRef,
+  count,
 }: GuestDeleteDialogProps) {
   const t = useTranslations('guests');
 
@@ -39,7 +41,9 @@ export function GuestDeleteDialog({
           </h3>
         </div>
         <p className="mb-6 text-sm text-neutral-600">
-          {t('actions.confirm_delete')}
+          {count && count > 1
+            ? t('actions.confirm_bulk_delete', { count })
+            : t('actions.confirm_delete')}
         </p>
         <div className="flex justify-end gap-3">
           <button

@@ -42,18 +42,38 @@ export function StatusBadge({ status, guestId, onOpenDropdown, isDropdownOpen }:
   );
 }
 
-export function MenuBadge({ menuName }: { menuName?: string }) {
-  if (!menuName) return null;
+type MenuBadgeProps = {
+  menuName?: string;
+  onClick?: (e: React.MouseEvent) => void;
+};
+
+export function MenuBadge({ menuName, onClick }: MenuBadgeProps) {
+  if (!menuName && !onClick) return null;
 
   let style = 'bg-[#FAE19E] text-[#BA8100]';
-  const normalized = menuName.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  if (menuName) {
+    const normalized = menuName.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 
-  if (normalized.includes('viande') || normalized.includes('meat')) {
-    style = 'bg-[#FFD7D8] text-[#FF450D]';
-  } else if (normalized.includes('poisson') || normalized.includes('fish')) {
-    style = 'bg-[#CDEDFF] text-[#428FE3]';
-  } else if (normalized.includes('vegetarien') || normalized.includes('vegan')) {
-    style = 'bg-[#FAE19E] text-[#BA8100]';
+    if (normalized.includes('viande') || normalized.includes('meat')) {
+      style = 'bg-[#FFD7D8] text-[#FF450D]';
+    } else if (normalized.includes('poisson') || normalized.includes('fish')) {
+      style = 'bg-[#CDEDFF] text-[#428FE3]';
+    } else if (normalized.includes('vegetarien') || normalized.includes('vegan')) {
+      style = 'bg-[#FAE19E] text-[#BA8100]';
+    }
+  }
+
+  if (onClick) {
+    return (
+      <button
+        type="button"
+        onClick={onClick}
+        className={`inline-flex items-center gap-1 rounded-full px-3 py-0.5 text-[11px] font-medium transition-opacity hover:opacity-80 ${menuName ? style : 'text-black/30'} cursor-pointer`}
+      >
+        {menuName || '—'}
+        <span className="material-symbols-outlined text-[12px]">expand_more</span>
+      </button>
+    );
   }
 
   return (

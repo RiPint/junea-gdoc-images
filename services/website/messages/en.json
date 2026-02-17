@@ -65,7 +65,10 @@
       "deleting": "Deleting...",
       "cancel": "Cancel",
       "more_options": "More options",
-      "confirm_delete": "Are you sure you want to delete this guest?"
+      "confirm_delete": "Are you sure you want to delete this guest?",
+      "selected_count": "{count} selected",
+      "confirm_bulk_delete": "Are you sure you want to delete {count} guests?",
+      "no_menu": "No menu"
     },
     "errors": {
       "guest_not_found": "Guest not found",

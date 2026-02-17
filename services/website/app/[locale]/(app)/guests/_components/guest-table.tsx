@@ -8,12 +8,13 @@ import { GuestColumnSelector } from './guest-column-selector';
 import { GuestStatusDropdown } from './guest-status-dropdown';
 import { GuestCompanionsDropdown } from './guest-companions-dropdown';
 import { GuestDeleteDialog } from './guest-delete-dialog';
+import { GuestBulkActionBar } from './guest-bulk-action-bar';
+import { InlineMenuSelect } from './inline-menu-select';
 import { GuestTableRow, GuestTableSkeleton } from './guest-table-row';
 import { useGuestTable } from './use-guest-table';
 import type { GuestSortKey } from '@/hooks/use-guests';
 
-const SORTABLE_COLUMNS: { key: GuestSortKey; labelKey: string; className: string }[] = [
-  { key: 'name', labelKey: 'table.name', className: 'min-w-[220px]' },
+const SORTABLE_COLUMNS_1: { key: GuestSortKey; labelKey: string; className: string }[] = [
   { key: 'attendanceStatus', labelKey: 'table.attendance', className: 'min-w-[130px]' },
 ];
 
@@ -64,7 +65,7 @@ export function GuestTable() {
           <table className="w-full text-left text-sm">
             <thead>
               <tr className="border-b border-black/20">
-                <th className="min-w-[36px] w-[36px] px-2 py-2 font-normal">
+                <th className="min-w-[36px] w-[36px] px-2 py-2 font-normal sticky left-0 z-10 bg-[#FFFCF5]">
                   <button
                     type="button"
                     className={`flex h-4 w-4 items-center justify-center rounded ${table.isAllSelected ? 'bg-black' : 'border border-black/20'}`}
@@ -74,7 +75,13 @@ export function GuestTable() {
                     {table.isAllSelected && <span className="material-symbols-outlined text-[12px] text-white">check</span>}
                   </button>
                 </th>
-                {SORTABLE_COLUMNS.map(col => renderSortableHeader(col.key, col.labelKey, col.className))}
+                <th className="whitespace-nowrap font-normal text-xs text-black/40 p-0 sticky left-[36px] z-10 bg-[#FFFCF5]" style={{ boxShadow: '4px 0 8px -4px rgba(0,0,0,0.06)' }}>
+                  <button type="button" className="flex w-full items-center gap-1 px-3 py-2 select-none hover:text-black/60 transition-colors" onClick={() => table.handleSort('name')}>
+                    {t('table.name')}
+                    <SortIcon columnKey="name" sortConfig={table.sortConfig} />
+                  </button>
+                </th>
+                {SORTABLE_COLUMNS_1.map(col => renderSortableHeader(col.key, col.labelKey, col.className))}
                 {STATIC_COLUMNS.map(col => (
                   <th key={col.labelKey} className={`${col.className} font-normal text-xs text-black/40 px-3 py-2`}>
                     {t(col.labelKey)}
@@ -104,12 +111,19 @@ export function GuestTable() {
                   visibleQuestions={table.visibleQuestions}
                   statusDropdownGuestId={table.statusDropdown?.guestId ?? null}
                   companionsDropdownGuestId={table.companionsDropdown?.guestId ?? null}
+                  editingCell={table.editingCell}
+                  menuDropdownGuestId={table.menuDropdown?.guestId ?? null}
                   onToggleSelection={table.toggleSelection}
                   onToggleExpand={table.toggleGuestExpand}
                   onOpenStatusDropdown={table.toggleStatusDropdown}
                   onOpenCompanionsDropdown={table.toggleCompanionsDropdown}
                   onRequestDelete={table.setDeleteConfirmId}
                   buildHref={table.buildHref}
+                  onStartEditing={table.startEditing}
+                  onCancelEditing={table.cancelEditing}
+                  onInlineEdit={table.handleInlineEdit}
+                  onInlineTableEdit={table.handleInlineTableEdit}
+                  onOpenMenuDropdown={table.openMenuDropdown}
                 />
               ))}
             </tbody>
@@ -164,12 +178,40 @@ export function GuestTable() {
         />
       )}
 
+      {table.menuDropdown && (
+        <InlineMenuSelect
+          position={table.menuDropdown.position}
+          currentMenuId={table.menuDropdown.currentMenuId}
+          currentMenuName={table.menuDropdown.currentMenuName}
+          onSelect={(menuId, menuName) => table.handleInlineMenuChange(table.menuDropdown!.guestId, menuId, menuName)}
+          onClose={() => table.setMenuDropdown(null)}
+        />
+      )}
+
       {table.deleteConfirmId !== null && (
         <GuestDeleteDialog
           onClose={() => table.setDeleteConfirmId(null)}
           onConfirm={() => table.handleDelete(table.deleteConfirmId!)}
           isDeleting={table.isDeleting}
           dialogRef={table.deleteDialogRef}
+        />
+      )}
+
+      {table.selectedIds.size > 0 && !table.showBulkDeleteConfirm && (
+        <GuestBulkActionBar
+          count={table.selectedIds.size}
+          onDelete={() => table.setShowBulkDeleteConfirm(true)}
+          onClear={table.clearSelection}
+        />
+      )}
+
+      {table.showBulkDeleteConfirm && (
+        <GuestDeleteDialog
+          onClose={() => table.setShowBulkDeleteConfirm(false)}
+          onConfirm={table.handleBulkDelete}
+          isDeleting={table.isBulkDeleting}
+          dialogRef={table.bulkDeleteDialogRef}
+          count={table.selectedIds.size}
         />
       )}
     </>
