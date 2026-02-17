@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { setRequestLocale } from "next-intl/server";
+import { setRequestLocale, getTranslations } from "next-intl/server";
 import {
   getDatabase,
   decodeId,
@@ -72,14 +72,33 @@ async function RsvpContent({ weddingToken }: { weddingToken: string }) {
 
   const db = getDatabase();
 
-  const [wedding, rsvpConfig, menus] = await Promise.all([
+  const [wedding, rsvpConfig, menus, t] = await Promise.all([
     findWeddingById(db, weddingId),
     findRsvpFormConfigByWeddingId(db, weddingId),
     findMenusByWedding(db, weddingId),
+    getTranslations("rsvp.unavailable"),
   ]);
 
   if (!wedding || !rsvpConfig) {
     notFound();
+  }
+
+  if (!rsvpConfig.isPublic) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-cream-50">
+        <div className="text-center max-w-sm px-6">
+          <span className="material-symbols-outlined text-[48px] text-neutral-300 mb-4 block">
+            lock
+          </span>
+          <h1 className="font-heading text-xl font-bold text-neutral-900 mb-2">
+            {t("title")}
+          </h1>
+          <p className="text-sm text-neutral-500">
+            {t("description")}
+          </p>
+        </div>
+      </div>
+    );
   }
 
   // Encode menu IDs for frontend

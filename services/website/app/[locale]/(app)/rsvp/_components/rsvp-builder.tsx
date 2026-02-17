@@ -4,11 +4,16 @@ import { useTranslations } from 'next-intl';
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { RsvpFormPreview } from './rsvp-form-preview';
 import { RsvpCustomizePanel } from './rsvp-customize-panel';
-import { RsvpShareView } from './rsvp-share-view';
+import { RsvpSharePopover } from './rsvp-share-view';
 import { FormConfig, createDefaultQuestions, Question } from './rsvp-types';
-import { getRsvpFormConfig, saveRsvpFormConfig, getWeddingShareToken } from '@actions/rsvp-form';
+import {
+  getRsvpFormConfig,
+  saveRsvpFormConfig,
+  getWeddingShareToken,
+  toggleRsvpFormVisibility,
+} from '@actions/rsvp-form';
 
-type TabType = 'form' | 'share';
+type DeviceMode = 'desktop' | 'mobile';
 
 function createDefaultConfig(): FormConfig {
   return {
@@ -32,11 +37,15 @@ function createDefaultConfig(): FormConfig {
 
 export function RsvpBuilder() {
   const t = useTranslations('rsvp');
-  const [activeTab, setActiveTab] = useState<TabType>('form');
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
+  const [isToggling, setIsToggling] = useState(false);
   const [formConfig, setFormConfig] = useState<FormConfig | null>(null);
   const [weddingToken, setWeddingToken] = useState<string | null>(null);
+  const [isPublic, setIsPublic] = useState(false);
+  const [deviceMode, setDeviceMode] = useState<DeviceMode>('desktop');
+  const [showSharePopover, setShowSharePopover] = useState(false);
+  const shareButtonRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     async function loadConfig() {
@@ -63,6 +72,7 @@ export function RsvpBuilder() {
             coverImagePosition: savedConfig.coverImagePosition ?? "center",
             childrenAgeThreshold: savedConfig.childrenAgeThreshold ?? 12,
           });
+          setIsPublic(savedConfig.isPublic);
         } else {
           setFormConfig(createDefaultConfig());
         }
@@ -77,7 +87,7 @@ export function RsvpBuilder() {
     loadConfig();
   }, []);
 
-  // Debounced save — updates state instantly, saves after 500ms of no changes
+  // Debounced save
   const saveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const handleConfigChange = useCallback((newConfig: FormConfig) => {
@@ -117,8 +127,25 @@ export function RsvpBuilder() {
     }, 500);
   }, []);
 
-  const isFormTab = activeTab === 'form';
-  const isShareTab = activeTab === 'share';
+  async function handleToggleVisibility() {
+    setIsToggling(true);
+    try {
+      const result = await toggleRsvpFormVisibility();
+      if (result.success && result.isPublic !== undefined) {
+        setIsPublic(result.isPublic);
+      }
+    } catch (error) {
+      console.error('Failed to toggle visibility:', error);
+    } finally {
+      setIsToggling(false);
+    }
+  }
+
+  function handlePreview() {
+    if (weddingToken) {
+      window.open(`/r/${weddingToken}`, '_blank');
+    }
+  }
 
   if (isLoading || !formConfig) {
     return (
@@ -149,58 +176,127 @@ export function RsvpBuilder() {
           </p>
         </div>
 
-        {/* Tab Switcher */}
-        <div className="flex items-center gap-5">
-          <div className="flex items-center gap-1">
-            <button
-              onClick={() => setActiveTab('form')}
-              className={`px-3 py-1 text-sm font-medium rounded-lg transition-colors ${
-                isFormTab
-                  ? 'bg-[#EBE6DB] text-neutral-900'
-                  : 'bg-[#F6F2E9] text-neutral-900 hover:bg-[#EBE6DB]/50'
-              }`}
-            >
-              Formulaire
-            </button>
-            <button
-              onClick={() => setActiveTab('share')}
-              className={`px-3 py-1 text-sm font-medium rounded-lg transition-colors ${
-                isShareTab
-                  ? 'bg-[#EBE6DB] text-neutral-900'
-                  : 'bg-[#F6F2E9] text-neutral-900 hover:bg-[#EBE6DB]/50'
-              }`}
-            >
-              {t('builder.tabs.preview')}
-            </button>
+        {/* Controls */}
+        <div className="relative flex items-center gap-3">
+          {/* Device Mode Toggle */}
+          <div className="flex items-center gap-1 bg-cream-100 rounded-lg p-1">
+            <DeviceButton
+              icon="desktop_windows"
+              title={t('builder.controls.desktop_view')}
+              active={deviceMode === 'desktop'}
+              onClick={() => setDeviceMode('desktop')}
+            />
+            <DeviceButton
+              icon="phone_android"
+              title={t('builder.controls.mobile_view')}
+              active={deviceMode === 'mobile'}
+              onClick={() => setDeviceMode('mobile')}
+            />
           </div>
+
+          {/* Preview Button */}
+          <button
+            type="button"
+            onClick={handlePreview}
+            disabled={!weddingToken}
+            className={`px-3 py-1 text-sm font-medium rounded-lg transition-colors ${
+              weddingToken
+                ? 'bg-[#F6F2E9] text-neutral-900 hover:bg-[#EBE6DB]'
+                : 'bg-[#F6F2E9] text-neutral-400 cursor-not-allowed'
+            }`}
+            title={!weddingToken ? t('builder.controls.preview_disabled') : t('builder.controls.preview_title')}
+          >
+            {t('builder.controls.preview')}
+          </button>
+
+          {/* Publish / Unpublish Button */}
+          <button
+            type="button"
+            onClick={handleToggleVisibility}
+            disabled={isToggling}
+            className={`px-4 py-1 text-[14px] font-medium leading-[150%] tracking-[-0.02em] rounded-[8px] transition-colors ${
+              isToggling
+                ? 'bg-cream-100 text-neutral-400 cursor-wait'
+                : isPublic
+                  ? 'bg-[#F6F2E9] text-neutral-900 hover:bg-[#EBE6DB]'
+                  : 'bg-[#FFDC8E] text-neutral-900 hover:bg-[#FFD470]'
+            }`}
+            title={isPublic ? t('builder.controls.unpublish_title') : t('builder.controls.publish_title')}
+          >
+            {isToggling ? (
+              <span className="material-symbols-outlined text-[14px] animate-spin">sync</span>
+            ) : isPublic ? (
+              t('builder.controls.unpublish')
+            ) : (
+              t('builder.controls.publish')
+            )}
+          </button>
+
+          {/* Share Button */}
+          <button
+            ref={shareButtonRef}
+            type="button"
+            onClick={() => setShowSharePopover(!showSharePopover)}
+            className="p-1.5 rounded-lg hover:bg-cream-100 transition-colors"
+            title={t('builder.controls.share')}
+          >
+            <span className="material-symbols-outlined text-neutral-800">ios_share</span>
+          </button>
+
+          {/* Share Popover */}
+          <RsvpSharePopover
+            weddingToken={weddingToken}
+            formConfig={formConfig}
+            isPublic={isPublic}
+            isOpen={showSharePopover}
+            onClose={() => setShowSharePopover(false)}
+            anchorRef={shareButtonRef}
+          />
         </div>
       </div>
 
       {/* Divider */}
       <div className="w-full h-px bg-[#E5DFD1] mb-6" />
 
-      {/* Main Content - Fixed sidebar always visible */}
+      {/* Main Content */}
       <div className="flex flex-1 gap-0 overflow-hidden">
         {/* Left Content Area */}
-        <div className="flex-1 overflow-y-auto">
-          {isFormTab && (
-            <RsvpFormPreview 
-              config={formConfig} 
+        <div className={`flex-1 overflow-y-auto ${deviceMode === 'mobile' ? 'flex justify-center bg-cream-100' : ''}`}>
+          <div className={deviceMode === 'mobile' ? 'w-[375px] my-4' : ''}>
+            <RsvpFormPreview
+              config={formConfig}
               onConfigChange={handleConfigChange}
               onQuestionChange={handleConfigChange}
             />
-          )}
-          {isShareTab && (
-            <RsvpShareView weddingToken={weddingToken} formConfig={formConfig} />
-          )}
+          </div>
         </div>
 
-        {/* Fixed Customize Panel - Always visible */}
+        {/* Fixed Customize Panel */}
         <RsvpCustomizePanel
           config={formConfig}
           onConfigChange={handleConfigChange}
         />
       </div>
     </div>
+  );
+}
+
+type DeviceButtonProps = {
+  icon: string;
+  title: string;
+  active?: boolean;
+  onClick?: () => void;
+};
+
+function DeviceButton({ icon, title, active, onClick }: DeviceButtonProps) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className={`px-0.5 pt-0.5 rounded-[4px] ${active ? 'bg-cream-50' : ''}`}
+      title={title}
+    >
+      <span className="material-symbols-outlined text-neutral-800">{icon}</span>
+    </button>
   );
 }

@@ -1,0 +1,1 @@
+ALTER TABLE "rsvp_form_configs" ADD COLUMN "is_public" boolean DEFAULT false NOT NULL;

@@ -191,6 +191,18 @@
         "hide": "Masquer le panneau",
         "save": "Enregistrer",
         "saving": "Enregistrement..."
+      },
+      "controls": {
+        "desktop_view": "Vue bureau",
+        "mobile_view": "Vue mobile",
+        "preview": "Aperçu",
+        "preview_disabled": "Sauvegardez votre formulaire pour voir l'aperçu",
+        "preview_title": "Ouvrir l'aperçu dans un nouvel onglet",
+        "publish": "Publier",
+        "unpublish": "Retirer",
+        "publish_title": "Publier le formulaire",
+        "unpublish_title": "Retirer le formulaire",
+        "share": "Partager"
       }
     },
     "responses": {
@@ -215,7 +227,13 @@
       "embed_checkbox": "Intégrer ce formulaire à mon site de mariage",
       "share_via": "Partager via :",
       "preview_title": "Aperçu du lien",
-      "preview_description": "Un aperçu du lien sera généré automatiquement lorsque vous le partagez."
+      "preview_description": "Un aperçu du lien sera généré automatiquement lorsque vous le partagez.",
+      "not_public": "Publiez votre formulaire pour obtenir le lien de partage",
+      "no_cover_image": "Aucune image de couverture"
+    },
+    "unavailable": {
+      "title": "Formulaire indisponible",
+      "description": "Ce formulaire RSVP n'est pas encore accessible. Veuillez réessayer plus tard."
     }
   },
   "vendors": {

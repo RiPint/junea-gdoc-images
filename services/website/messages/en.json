@@ -191,6 +191,18 @@
         "hide": "Hide panel",
         "save": "Save",
         "saving": "Saving..."
+      },
+      "controls": {
+        "desktop_view": "Desktop view",
+        "mobile_view": "Mobile view",
+        "preview": "Preview",
+        "preview_disabled": "Save your form to see the preview",
+        "preview_title": "Open preview in a new tab",
+        "publish": "Publish",
+        "unpublish": "Unpublish",
+        "publish_title": "Publish the form",
+        "unpublish_title": "Unpublish the form",
+        "share": "Share"
       }
     },
     "responses": {
@@ -215,7 +227,13 @@
       "embed_checkbox": "Embed this form on my wedding website",
       "share_via": "Share via:",
       "preview_title": "Link preview",
-      "preview_description": "A preview of the link will be generated automatically when you share it."
+      "preview_description": "A preview of the link will be generated automatically when you share it.",
+      "not_public": "Publish your form to get the share link",
+      "no_cover_image": "No cover image"
+    },
+    "unavailable": {
+      "title": "Form unavailable",
+      "description": "This RSVP form is not yet accessible. Please try again later."
     }
   },
   "vendors": {
