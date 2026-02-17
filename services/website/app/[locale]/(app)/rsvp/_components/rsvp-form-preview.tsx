@@ -69,12 +69,6 @@ function TextFieldPreview({ field, theme }: { field: FormField; theme: RsvpTheme
     <div className="relative">
       <div className={`flex items-center px-2.5 py-2 border rounded-xl ${theme.inputBackground} ${theme.inputBorder}`}>
         <span className="text-sm text-neutral-400 font-medium">{field.placeholder}</span>
-        <div className="ml-auto flex items-center gap-1">
-          <div className="flex flex-col gap-0.5">
-            <div className="w-2.5 h-px bg-neutral-400" />
-            <div className="w-2.5 h-px bg-neutral-400" />
-          </div>
-        </div>
       </div>
       {field.required && (
         <div className={`absolute -top-1.5 -right-1.5 w-2.5 h-2.5 rounded-full flex items-center justify-center ${theme.requiredBadgeBackground}`}>
