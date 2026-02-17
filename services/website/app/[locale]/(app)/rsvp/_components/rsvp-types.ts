@@ -43,6 +43,7 @@ export const DEFAULT_FIELD_IDS = {
   NOM: 'default-field-nom',
   EMAIL: 'default-field-email',
   TELEPHONE: 'default-field-telephone',
+  ADDRESS: 'default-field-address',
   ATTENDANCE: 'default-field-attendance',
 } as const;
 
@@ -61,6 +62,7 @@ export function createDefaultQuestions(): Question[] {
         { id: DEFAULT_FIELD_IDS.NOM, type: 'text', placeholder: 'Nom', required: true },
         { id: DEFAULT_FIELD_IDS.EMAIL, type: 'text', placeholder: 'Email', required: true },
         { id: DEFAULT_FIELD_IDS.TELEPHONE, type: 'text', placeholder: 'Téléphone', required: true },
+        { id: DEFAULT_FIELD_IDS.ADDRESS, type: 'text', placeholder: 'Adresse postale', required: false },
       ],
     },
     {

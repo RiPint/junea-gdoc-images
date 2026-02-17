@@ -24,6 +24,7 @@ const DEFAULT_FIELD_IDS = {
   NOM: "default-field-nom",
   EMAIL: "default-field-email",
   TELEPHONE: "default-field-telephone",
+  ADDRESS: "default-field-address",
   ATTENDANCE: "default-field-attendance",
 } as const;
 
@@ -109,6 +110,7 @@ export async function submitPublicRsvp(
   const lastName = getFieldValue(DEFAULT_FIELD_IDS.NOM);
   const email = getFieldValue(DEFAULT_FIELD_IDS.EMAIL);
   const telephone = getFieldValue(DEFAULT_FIELD_IDS.TELEPHONE);
+  const address = getFieldValue(DEFAULT_FIELD_IDS.ADDRESS);
   const attendanceValue = getFieldValue(DEFAULT_FIELD_IDS.ATTENDANCE);
 
   if (!firstName?.trim() || !lastName?.trim() || !email?.trim()) {
@@ -132,6 +134,7 @@ export async function submitPublicRsvp(
       name: `${firstName.trim()} ${lastName.trim()}`,
       contact: email.trim(),
       telephone: telephone?.trim() || null,
+      address: address?.trim() || null,
       attendanceStatus,
       plusOneName: plusOne?.name?.trim() || null,
     });
@@ -143,6 +146,7 @@ export async function submitPublicRsvp(
       name: `${firstName.trim()} ${lastName.trim()}`,
       contact: email.trim(),
       telephone: telephone?.trim() || null,
+      address: address?.trim() || null,
       weddingId,
       attendanceStatus,
       plusOneName: plusOne?.name?.trim() || null,
