@@ -202,3 +202,7 @@ services/website/
 - Icon buttons must have `title`
 - Never rebuild during dev (`bun lint` instead)
 - Fix all lint warnings before committing
+- NEVER write standalone test files — test through the actual app
+- NEVER pipe commands through head/sed/cut/etc — run plain `bun lint` or `bun tsc --noEmit`
+- NEVER manually modify database records
+- NEVER use git stash, git reset, git checkout, or any destructive git commands
