@@ -350,18 +350,30 @@ function SecurityTabContent({ config, onConfigChange }: SecurityTabContentProps)
         <PanelCheckbox
           label="Autoriser l'ajout d'un conjoint / +1"
           checked={config.allowPlusOne}
-          onChange={(checked) => onConfigChange({ ...config, allowPlusOne: checked })}
+          onChange={(checked) => onConfigChange({
+            ...config,
+            allowPlusOne: checked,
+            ...(checked ? { individualResponse: false } : {}),
+          })}
         />
         <PanelCheckbox
           label="Autoriser l'ajout d'enfants"
           checked={config.allowChildren}
-          onChange={(checked) => onConfigChange({ ...config, allowChildren: checked })}
+          onChange={(checked) => onConfigChange({
+            ...config,
+            allowChildren: checked,
+            ...(checked ? { individualResponse: false } : {}),
+          })}
         />
         <div className="w-full h-px bg-[#E5DFD1]" />
         <PanelCheckbox
           label="Chaque invité répond individuellement"
           checked={config.individualResponse}
-          onChange={(checked) => onConfigChange({ ...config, individualResponse: checked })}
+          onChange={(checked) => onConfigChange({
+            ...config,
+            individualResponse: checked,
+            ...(checked ? { allowPlusOne: false, allowChildren: false } : {}),
+          })}
         />
       </SettingsSection>
 
