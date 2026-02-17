@@ -251,6 +251,8 @@ export function PublicRsvpForm({ weddingToken, config, menus }: PublicRsvpFormPr
             />
           </div>
         </div>
+
+        <JuneaFooter />
       </div>
     );
   }
@@ -387,7 +389,25 @@ export function PublicRsvpForm({ weddingToken, config, menus }: PublicRsvpFormPr
           </button>
         </form>
       </div>
+
+      <JuneaFooter />
     </div>
+  );
+}
+
+function JuneaFooter() {
+  return (
+    <p className="py-4 text-center text-[11px] text-neutral-400 tracking-[-0.02em]">
+      Formulaire créé avec{' '}
+      <a
+        href="https://junéa.fr"
+        target="_blank"
+        rel="noopener noreferrer"
+        className="underline hover:text-neutral-500 transition-colors"
+      >
+        Junéa.fr
+      </a>
+    </p>
   );
 }
 
