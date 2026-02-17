@@ -1,4 +1,5 @@
 import { describe, test, expect } from "bun:test";
+import type { WeddingSiteTheme } from "@junea/database";
 import {
   getThemeConfig,
   getDefaultStructure,
@@ -21,7 +22,7 @@ const REQUIRED_COLORS = [
 const REQUIRED_FONTS = ["heading", "body", "tagline"] as const;
 
 describe("getThemeConfig", () => {
-  test.each(THEME_KEYS)("returns correct config for %s", (key) => {
+  test.each(THEME_KEYS)("returns correct config for %s", (key: WeddingSiteTheme) => {
     const config = getThemeConfig(key);
     expect(config).toBeDefined();
     expect(config.id).toBe(key);
@@ -30,7 +31,7 @@ describe("getThemeConfig", () => {
 
   test.each(THEME_KEYS)(
     "%s has all required color properties",
-    (key) => {
+    (key: WeddingSiteTheme) => {
       const config = getThemeConfig(key);
       for (const color of REQUIRED_COLORS) {
         expect(config.colors[color]).toBeString();
@@ -40,7 +41,7 @@ describe("getThemeConfig", () => {
 
   test.each(THEME_KEYS)(
     "%s has all required font properties",
-    (key) => {
+    (key: WeddingSiteTheme) => {
       const config = getThemeConfig(key);
       for (const font of REQUIRED_FONTS) {
         expect(config.fonts[font]).toBeString();

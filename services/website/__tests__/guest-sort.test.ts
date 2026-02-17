@@ -154,12 +154,12 @@ describe("sortGuests", () => {
 
   test("sorts by attendanceStatus", () => {
     const guests = [
-      makeGuest({ id: "1", attendanceStatus: "declined" }),
-      makeGuest({ id: "2", attendanceStatus: "confirmed" }),
+      makeGuest({ id: "1", attendanceStatus: "rsvp_declined" }),
+      makeGuest({ id: "2", attendanceStatus: "rsvp_accepted" }),
       makeGuest({ id: "3", attendanceStatus: "created" }),
     ];
     const sorted = sortGuests(guests, { key: "attendanceStatus", direction: "asc" });
-    expect(sorted.map((g) => g.attendanceStatus)).toEqual(["confirmed", "created", "declined"]);
+    expect(sorted.map((g) => g.attendanceStatus)).toEqual(["created", "rsvp_accepted", "rsvp_declined"]);
   });
 
   test("returns a new array without mutating the original", () => {

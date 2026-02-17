@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useCallback, useEffect } from 'react';
+import { useState, useCallback } from 'react';
 import { useTranslations } from 'next-intl';
 import { WeddingSiteForm } from './wedding-site-form';
 import { WeddingSitePreview } from './wedding-site-preview';
@@ -119,8 +119,7 @@ export function WeddingSiteBuilder() {
       (updatedStructure[sectionKey] as Record<string, unknown>)[fieldPath] = value;
     } else {
       // Nested field path - traverse and update
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      let current: any = updatedStructure[sectionKey];
+          let current: any = updatedStructure[sectionKey];
       
       for (let i = 0; i < pathParts.length - 1; i++) {
         const key = pathParts[i];
@@ -541,18 +540,22 @@ function SecurityPanel({
   // Initialize state from database values
   const dbIsPrivate = weddingSite?.private ?? true;
   const dbPassword = weddingSite?.password ?? null;
-  
+
+  // Use a key to reset local state when DB values change
+  const dbKey = `${dbIsPrivate}-${dbPassword}`;
+  const [prevDbKey, setPrevDbKey] = useState(dbKey);
   const [isPrivate, setIsPrivate] = useState(dbIsPrivate);
   const [isPasswordProtected, setIsPasswordProtected] = useState(!!dbPassword);
   const [password, setPassword] = useState(dbPassword || '');
   const [passwordError, setPasswordError] = useState<string | null>(null);
-  
-  // Sync state when database values change
-  useEffect(() => {
+
+  // Sync state when database values change (without useEffect)
+  if (dbKey !== prevDbKey) {
+    setPrevDbKey(dbKey);
     setIsPrivate(dbIsPrivate);
     setIsPasswordProtected(!!dbPassword);
     setPassword(dbPassword || '');
-  }, [dbIsPrivate, dbPassword]);
+  }
   
   // Check if there are unsaved changes
   const visibilityChanged = isPrivate !== dbIsPrivate;

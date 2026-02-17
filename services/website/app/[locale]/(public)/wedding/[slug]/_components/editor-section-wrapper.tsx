@@ -166,9 +166,8 @@ export function useEditorMode(): boolean {
   useEffect(() => {
     // Check if we're in an iframe
     const isInIframe = window !== window.parent;
-    
+
     if (!isInIframe) {
-      setIsEditorMode(false);
       return;
     }
 

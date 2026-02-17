@@ -34,17 +34,15 @@ export function WeddingSitePreview({
   const [containerHeight, setContainerHeight] = useState(0);
   const [iframeLoaded, setIframeLoaded] = useState(false);
   const [isIframeReloading, setIsIframeReloading] = useState(false);
-  const prevRefreshKeyRef = useRef(refreshKey);
+  const [prevRefreshKey, setPrevRefreshKey] = useState(refreshKey);
   const viewport = VIEWPORT_SIZES[deviceMode];
   const isMobile = deviceMode === 'mobile';
-  
+
   // Track when refreshKey changes to show loading state
-  useEffect(() => {
-    if (prevRefreshKeyRef.current !== refreshKey) {
-      setIsIframeReloading(true);
-      prevRefreshKeyRef.current = refreshKey;
-    }
-  }, [refreshKey]);
+  if (prevRefreshKey !== refreshKey) {
+    setPrevRefreshKey(refreshKey);
+    setIsIframeReloading(true);
+  }
   
   // Combined loading state
   const showLoadingOverlay = isReloading || isIframeReloading;
