@@ -169,7 +169,7 @@ export function WeddingSiteBuilder() {
     {
       id: 'security',
       label: 'Sécurité & accès',
-      icon: 'group',
+      icon: 'lock',
       content: (
         <SecurityPanel
           weddingSite={weddingSite}
@@ -511,35 +511,33 @@ function SecurityPanel({
           <div className="w-full h-px bg-[#E5DFD1]" />
         </div>
 
-        {/* Checkbox Options */}
         <div className="flex flex-col gap-[5px]">
-          {/* Public Option */}
-          <label
-            className={`flex items-center gap-1 py-1 cursor-pointer ${!siteExists ? 'opacity-50 cursor-not-allowed' : ''}`}
-          >
-            <Checkbox
-              checked={!isPrivate}
-              onChange={() => siteExists && setIsPrivate(false)}
-              disabled={!siteExists}
-            />
-            <span className="text-sm font-medium text-black tracking-[-0.02em] leading-[150%]">
-              Site public (par défaut)
+          <div className="flex items-center justify-between py-1">
+            <span className={`text-sm font-medium text-black leading-[150%] tracking-[-0.02em] ${!siteExists ? 'opacity-50' : ''}`}>
+              {isPrivate ? 'Site non publié' : 'Site publié'}
             </span>
-          </label>
-
-          {/* Private Option */}
-          <label
-            className={`flex items-center gap-1 py-1 cursor-pointer ${!siteExists ? 'opacity-50 cursor-not-allowed' : ''}`}
-          >
-            <Checkbox
-              checked={isPrivate}
-              onChange={() => siteExists && setIsPrivate(true)}
+            <button
+              type="button"
+              onClick={() => siteExists && setIsPrivate(!isPrivate)}
               disabled={!siteExists}
-            />
-            <span className="text-sm font-medium text-black tracking-[-0.02em] leading-[150%]">
-              Site privé
-            </span>
-          </label>
+              className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
+                !siteExists
+                  ? 'bg-neutral-200 cursor-not-allowed'
+                  : !isPrivate
+                    ? 'bg-[#FF696C]'
+                    : 'bg-[#E5DFD1]'
+              }`}
+            >
+              <span
+                className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
+                  !isPrivate ? 'translate-x-6' : 'translate-x-1'
+                }`}
+              />
+            </button>
+          </div>
+          <p className="text-[10px] text-neutral-400 leading-[150%] tracking-[-0.02em]">
+            Rendez votre site visible pour vos invités en l&apos;activant.
+          </p>
         </div>
       </div>
 
