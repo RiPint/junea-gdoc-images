@@ -1,3 +1,5 @@
+export { normalizeName, levenshtein, areNamesSimilar } from "./fuzzy-match";
+
 export const noop = (): void => {
   return undefined;
 };

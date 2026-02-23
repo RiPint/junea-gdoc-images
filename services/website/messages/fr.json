@@ -88,6 +88,12 @@
       "family": "Famille",
       "unknown_guest": "Invité inconnu"
     },
+    "duplicates": {
+      "title": "{count} doublon(s) potentiel(s) détecté(s)",
+      "same_email": "même email",
+      "similar_name": "nom similaire",
+      "dismiss": "Masquer"
+    },
     "form": {
       "add_title": "Ajouter un invité",
       "edit_title": "Modifier l'invité",
@@ -230,6 +236,14 @@
       "preview_description": "Un aperçu du lien sera généré automatiquement lorsque vous le partagez.",
       "not_public": "Publiez votre formulaire pour obtenir le lien de partage",
       "no_cover_image": "Aucune image de couverture"
+    },
+    "duplicate_check": {
+      "heading": "Avez-vous déjà répondu ?",
+      "body": "Un invité similaire a été trouvé :",
+      "confirm": "Oui, c'est moi",
+      "deny": "Non, ce n'est pas moi",
+      "cancel": "Retour au formulaire",
+      "submitting": "Envoi..."
     },
     "unavailable": {
       "title": "Formulaire indisponible",

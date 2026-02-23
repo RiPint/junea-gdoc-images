@@ -5,13 +5,16 @@ import {
   decodeId,
   findWeddingById,
   findGuestByEmailAndWedding,
+  findGuestById,
   createGuest,
   updateGuest,
   createRsvpHistory,
   createRsvpResponses,
   softDeleteRsvpResponsesByGuest,
+  softDeleteChildGuests,
   findRsvpFormConfigByWeddingId,
 } from "@junea/database";
+import { areNamesSimilar } from "@junea/utils";
 import { submitRsvpSchema } from "@/lib/validation";
 
 const DEFAULT_QUESTION_IDS = {
@@ -44,6 +47,8 @@ type RsvpSubmissionInput = {
   plusOne?: {
     name: string;
   };
+  confirmedMatchToken?: string;
+  forceNewGuest?: boolean;
 };
 
 type RsvpSubmissionResult = {
@@ -80,7 +85,7 @@ export async function submitPublicRsvp(
   }
   const data = parsed.data;
 
-  const { weddingToken, password, responses, children = [], plusOne } = data;
+  const { weddingToken, password, responses, children = [], plusOne, confirmedMatchToken, forceNewGuest } = data;
 
   const weddingId = decodeId(weddingToken);
   if (weddingId === null) {
@@ -124,14 +129,30 @@ export async function submitPublicRsvp(
   const attendanceStatus =
     attendanceValue === "Oui, avec plaisir" ? "rsvp_accepted" : "rsvp_declined";
 
-  const existingGuest = await findGuestByEmailAndWedding(db, email.trim(), weddingId);
-
   let guestId: number;
   let isNewGuest = false;
 
-  if (existingGuest) {
-    const updated = await updateGuest(db, existingGuest.id, {
-      name: `${firstName.trim()} ${lastName.trim()}`,
+  if (confirmedMatchToken) {
+    // User confirmed "yes that's me" — update existing record
+    const matchId = decodeId(confirmedMatchToken);
+    if (matchId === null) {
+      return { success: false, error: "Lien invalide" };
+    }
+    const matchedGuest = await findGuestById(db, matchId);
+    if (!matchedGuest || matchedGuest.weddingId !== weddingId) {
+      return { success: false, error: "Invité introuvable" };
+    }
+
+    // Server-side re-verify: submitter must actually match the guest (email or name)
+    const submittedName = `${firstName.trim()} ${lastName.trim()}`;
+    const emailMatch = matchedGuest.contact && matchedGuest.contact.toLowerCase() === email.trim().toLowerCase();
+    const nameMatch = matchedGuest.name && areNamesSimilar(matchedGuest.name, submittedName);
+    if (!emailMatch && !nameMatch) {
+      return { success: false, error: "Invité introuvable" };
+    }
+
+    const updated = await updateGuest(db, matchedGuest.id, {
+      name: submittedName,
       contact: email.trim(),
       telephone: telephone?.trim() || null,
       address: address?.trim() || null,
@@ -139,9 +160,10 @@ export async function submitPublicRsvp(
       plusOneName: plusOne?.name?.trim() || null,
     });
     guestId = updated.id;
-
     await softDeleteRsvpResponsesByGuest(db, guestId);
-  } else {
+    await softDeleteChildGuests(db, guestId);
+  } else if (forceNewGuest) {
+    // User said "not me" — create new guest, skip lookup
     const newGuest = await createGuest(db, {
       name: `${firstName.trim()} ${lastName.trim()}`,
       contact: email.trim(),
@@ -153,6 +175,35 @@ export async function submitPublicRsvp(
     });
     guestId = newGuest.id;
     isNewGuest = true;
+  } else {
+    // Default: email-based lookup for backward compat
+    const existingGuest = await findGuestByEmailAndWedding(db, email.trim(), weddingId);
+
+    if (existingGuest) {
+      const updated = await updateGuest(db, existingGuest.id, {
+        name: `${firstName.trim()} ${lastName.trim()}`,
+        contact: email.trim(),
+        telephone: telephone?.trim() || null,
+        address: address?.trim() || null,
+        attendanceStatus,
+        plusOneName: plusOne?.name?.trim() || null,
+      });
+      guestId = updated.id;
+      await softDeleteRsvpResponsesByGuest(db, guestId);
+      await softDeleteChildGuests(db, guestId);
+    } else {
+      const newGuest = await createGuest(db, {
+        name: `${firstName.trim()} ${lastName.trim()}`,
+        contact: email.trim(),
+        telephone: telephone?.trim() || null,
+        address: address?.trim() || null,
+        weddingId,
+        attendanceStatus,
+        plusOneName: plusOne?.name?.trim() || null,
+      });
+      guestId = newGuest.id;
+      isNewGuest = true;
+    }
   }
 
   // Handle children - create them as child guests linked to the parent

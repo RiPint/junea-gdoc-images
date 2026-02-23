@@ -11,6 +11,7 @@ import { GuestDeleteDialog } from './guest-delete-dialog';
 import { GuestBulkActionBar } from './guest-bulk-action-bar';
 import { InlineMenuSelect } from './inline-menu-select';
 import { GuestTableRow, GuestTableSkeleton } from './guest-table-row';
+import { DuplicateAlertBanner } from './duplicate-alert-banner';
 import { useGuestTable } from './use-guest-table';
 import type { GuestSortKey } from '@/hooks/use-guests';
 
@@ -60,6 +61,14 @@ export function GuestTable() {
           customQuestions={table.customQuestions}
           visibleQuestions={table.visibleQuestions}
         />
+
+        {!table.dismissedDuplicateAlert && table.duplicateGroups.length > 0 && (
+          <DuplicateAlertBanner
+            duplicateGroups={table.duplicateGroups}
+            guests={table.guests}
+            onDismiss={table.dismissDuplicateAlert}
+          />
+        )}
 
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">

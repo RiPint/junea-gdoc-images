@@ -7,6 +7,7 @@ import {
   findRsvpFormConfigByWeddingId,
   encodeId,
 } from '@junea/database';
+import { areNamesSimilar } from '@junea/utils';
 import { getWeddingId } from '@/lib/wedding';
 
 export type CustomQuestion = {
@@ -39,6 +40,7 @@ export async function GET(request: NextRequest) {
         total: 0,
         stats: { totalPersons: 0, totalGuests: 0, adults: 0, children: 0, childrenAgeThreshold: 12, responded: 0, pending: 0, declined: 0 },
         customQuestions: [],
+        duplicateGroups: [],
       });
     }
 
@@ -301,11 +303,30 @@ export async function GET(request: NextRequest) {
       };
     });
 
+    // Detect duplicate pairs among all parent guests (before filtering)
+    const duplicateGroups: Array<{ guestIds: [string, string]; reason: "same_email" | "similar_name" }> = [];
+    for (let i = 0; i < parentGuests.length; i++) {
+      for (let j = i + 1; j < parentGuests.length; j++) {
+        const a = parentGuests[i];
+        const b = parentGuests[j];
+
+        if (a.contact && b.contact && a.contact.toLowerCase() === b.contact.toLowerCase()) {
+          duplicateGroups.push({ guestIds: [encodeId(a.id), encodeId(b.id)], reason: "same_email" });
+          continue;
+        }
+
+        if (a.name && b.name && areNamesSimilar(a.name, b.name)) {
+          duplicateGroups.push({ guestIds: [encodeId(a.id), encodeId(b.id)], reason: "similar_name" });
+        }
+      }
+    }
+
     return NextResponse.json({
       data: transformedGuests,
       total: guests.length,
       stats,
       customQuestions,
+      duplicateGroups,
     });
   } catch (error) {
     console.error('Error fetching guests:', error);

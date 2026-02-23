@@ -164,6 +164,8 @@ export const submitRsvpSchema = z.object({
   plusOne: z.object({
     name: z.string().max(255),
   }).optional(),
+  confirmedMatchToken: z.string().max(20).optional(),
+  forceNewGuest: z.boolean().optional(),
 });
 
 // ── Wedding Site ─────────────────────────────────────────────────────

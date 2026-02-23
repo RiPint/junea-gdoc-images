@@ -88,6 +88,12 @@
       "family": "Family",
       "unknown_guest": "Unknown guest"
     },
+    "duplicates": {
+      "title": "{count} potential duplicate(s) detected",
+      "same_email": "same email",
+      "similar_name": "similar name",
+      "dismiss": "Dismiss"
+    },
     "form": {
       "add_title": "Add a guest",
       "edit_title": "Edit guest",
@@ -230,6 +236,14 @@
       "preview_description": "A preview of the link will be generated automatically when you share it.",
       "not_public": "Publish your form to get the share link",
       "no_cover_image": "No cover image"
+    },
+    "duplicate_check": {
+      "heading": "Have you already responded?",
+      "body": "A similar guest was found:",
+      "confirm": "Yes, that's me",
+      "deny": "No, that's not me",
+      "cancel": "Back to form",
+      "submitting": "Sending..."
     },
     "unavailable": {
       "title": "Form unavailable",

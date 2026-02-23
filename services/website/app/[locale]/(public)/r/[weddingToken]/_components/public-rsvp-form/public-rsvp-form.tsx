@@ -5,7 +5,9 @@ import { getTheme } from "../../../../../(app)/rsvp/_components/rsvp-themes";
 import type { RsvpQuestionConfig } from "@junea/database";
 import { RsvpFieldInput } from "../rsvp-field-input/rsvp-field-input";
 import { RsvpSuccessMessage } from "../rsvp-success-message/rsvp-success-message";
+import { DuplicateCheckDialog } from "./duplicate-check-dialog";
 import { submitPublicRsvp, validateRsvpPassword } from "@actions/public-rsvp";
+import { checkRsvpDuplicate } from "@actions/check-rsvp-duplicate";
 
 type FormConfig = {
   theme: string;
@@ -49,6 +51,9 @@ type PlusOne = {
 };
 
 const DEFAULT_FIELD_IDS = {
+  PRENOM: "default-field-prenom",
+  NOM: "default-field-nom",
+  EMAIL: "default-field-email",
   ATTENDANCE: "default-field-attendance",
 } as const;
 
@@ -65,6 +70,17 @@ export function PublicRsvpForm({ weddingToken, config, menus }: PublicRsvpFormPr
   const [passwordInput, setPasswordInput] = useState('');
   const [isUnlocked, setIsUnlocked] = useState(!config.hasPassword);
   const [passwordError, setPasswordError] = useState(false);
+  const [duplicateMatch, setDuplicateMatch] = useState<{
+    matchToken: string;
+    maskedName: string;
+    maskedEmail: string | null;
+  } | null>(null);
+  const [showDuplicateDialog, setShowDuplicateDialog] = useState(false);
+  const [pendingSubmission, setPendingSubmission] = useState<{
+    responses: Array<{ questionId: string; fieldId: string; value: string }>;
+    children: Array<{ firstName: string; menuId: string | null; age: string | null }>;
+    plusOne?: { name: string };
+  } | null>(null);
 
   // Apply custom overrides from config on top of theme defaults
   const theme = {
@@ -110,11 +126,7 @@ export function PublicRsvpForm({ weddingToken, config, menus }: PublicRsvpFormPr
     );
   }
 
-  async function handleSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    setError(null);
-    setIsSubmitting(true);
-
+  function buildSubmissionData() {
     const responses = Object.entries(formState).map(([fieldId, value]) => {
       const question = config.questions.find((q) =>
         q.fields.some((f) => f.id === fieldId)
@@ -126,18 +138,12 @@ export function PublicRsvpForm({ weddingToken, config, menus }: PublicRsvpFormPr
       };
     });
 
-    // Filter out empty children
     const validChildren = childGuests.filter((c) => c.firstName.trim());
+    const plusOneData = plusOne && plusOne.name.trim()
+      ? { name: plusOne.name.trim() }
+      : undefined;
 
-    // Prepare plusOne data if valid
-    const plusOneData = plusOne && plusOne.name.trim() ? {
-      name: plusOne.name.trim(),
-      menuId: plusOne.menuId || null,
-    } : undefined;
-
-    const result = await submitPublicRsvp({
-      weddingToken,
-      ...(passwordInput ? { password: passwordInput } : {}),
+    return {
       responses,
       children: validChildren.map((c) => ({
         firstName: c.firstName,
@@ -145,15 +151,97 @@ export function PublicRsvpForm({ weddingToken, config, menus }: PublicRsvpFormPr
         age: c.age || null,
       })),
       plusOne: plusOneData,
-    });
+    };
+  }
 
-    setIsSubmitting(false);
+  async function doSubmit(
+    data: {
+      responses: Array<{ questionId: string; fieldId: string; value: string }>;
+      children: Array<{ firstName: string; menuId: string | null; age: string | null }>;
+      plusOne?: { name: string };
+    },
+    opts?: { confirmedMatchToken?: string; forceNewGuest?: boolean },
+  ) {
+    setIsSubmitting(true);
+    setError(null);
 
-    if (result.success) {
-      setIsSubmitted(true);
-    } else {
-      setError(result.error || "Une erreur est survenue");
+    try {
+      const result = await submitPublicRsvp({
+        weddingToken,
+        ...(passwordInput ? { password: passwordInput } : {}),
+        responses: data.responses,
+        children: data.children,
+        plusOne: data.plusOne,
+        ...(opts?.confirmedMatchToken ? { confirmedMatchToken: opts.confirmedMatchToken } : {}),
+        ...(opts?.forceNewGuest ? { forceNewGuest: true } : {}),
+      });
+
+      if (result.success) {
+        setIsSubmitted(true);
+        setShowDuplicateDialog(false);
+        setPendingSubmission(null);
+        setDuplicateMatch(null);
+      } else {
+        setShowDuplicateDialog(false);
+        setError(result.error || "Une erreur est survenue");
+      }
+    } catch {
+      setShowDuplicateDialog(false);
+      setError("Une erreur est survenue. Veuillez réessayer.");
+    } finally {
+      setIsSubmitting(false);
     }
+  }
+
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    setError(null);
+    setIsSubmitting(true);
+
+    const data = buildSubmissionData();
+
+    const firstName = formState[DEFAULT_FIELD_IDS.PRENOM]?.trim() || "";
+    const lastName = formState[DEFAULT_FIELD_IDS.NOM]?.trim() || "";
+    const email = formState[DEFAULT_FIELD_IDS.EMAIL]?.trim() || "";
+
+    if (firstName && lastName) {
+      try {
+        const dupCheck = await checkRsvpDuplicate({
+          weddingToken,
+          firstName,
+          lastName,
+          email,
+        });
+
+        if (dupCheck.hasPotentialDuplicate && dupCheck.match) {
+          setPendingSubmission(data);
+          setDuplicateMatch(dupCheck.match);
+          setShowDuplicateDialog(true);
+          setIsSubmitting(false);
+          return;
+        }
+      } catch {
+        // Duplicate check failed — proceed with normal submission
+      }
+    }
+
+    await doSubmit(data);
+  }
+
+  async function handleDuplicateConfirm() {
+    if (!pendingSubmission || !duplicateMatch) return;
+    await doSubmit(pendingSubmission, { confirmedMatchToken: duplicateMatch.matchToken });
+  }
+
+  async function handleDuplicateDeny() {
+    if (!pendingSubmission) return;
+    await doSubmit(pendingSubmission, { forceNewGuest: true });
+  }
+
+  function handleDuplicateCancel() {
+    setShowDuplicateDialog(false);
+    setPendingSubmission(null);
+    setDuplicateMatch(null);
   }
 
   async function handlePasswordSubmit(e: React.FormEvent) {
@@ -391,6 +479,18 @@ export function PublicRsvpForm({ weddingToken, config, menus }: PublicRsvpFormPr
       </div>
 
       <JuneaFooter />
+
+      {showDuplicateDialog && duplicateMatch && (
+        <DuplicateCheckDialog
+          matchName={duplicateMatch.maskedName}
+          maskedEmail={duplicateMatch.maskedEmail}
+          headingColor={theme.headingColor}
+          onConfirm={handleDuplicateConfirm}
+          onDeny={handleDuplicateDeny}
+          onCancel={handleDuplicateCancel}
+          isSubmitting={isSubmitting}
+        />
+      )}
     </div>
   );
 }

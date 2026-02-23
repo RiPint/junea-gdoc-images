@@ -45,6 +45,7 @@
         "@dnd-kit/sortable": "^10.0.0",
         "@dnd-kit/utilities": "^3.2.2",
         "@junea/database": "workspace:*",
+        "@junea/utils": "workspace:*",
         "@tanstack/react-query": "^5.90.16",
         "@types/leaflet": "^1.9.21",
         "leaflet": "^1.9.4",

@@ -1,4 +1,4 @@
-import { eq } from "drizzle-orm";
+import { eq, and, isNull } from "drizzle-orm";
 import type { Database } from "../client";
 import * as schema from "../schemas";
 
@@ -102,6 +102,34 @@ export const updateGuest = async (
 
   return guest;
 };
+
+export async function findGuestsByWeddingForDuplicateCheck(db: Database, weddingId: number) {
+  return db.query.guests.findMany({
+    where: (guests, { eq, isNull, and, or }) => and(
+      eq(guests.weddingId, weddingId),
+      isNull(guests.deletedAt),
+      or(isNull(guests.isChild), eq(guests.isChild, false)),
+    ),
+    columns: {
+      id: true,
+      name: true,
+      contact: true,
+    },
+  });
+}
+
+export async function softDeleteChildGuests(db: Database, parentGuestId: number) {
+  return db
+    .update(schema.guests)
+    .set({ deletedAt: new Date() })
+    .where(
+      and(
+        eq(schema.guests.parentGuestId, parentGuestId),
+        eq(schema.guests.isChild, true),
+        isNull(schema.guests.deletedAt),
+      ),
+    );
+}
 
 export const softDeleteGuest = async (db: Database, id: number) => {
   const [guest] = await db

@@ -46,11 +46,17 @@ export type GuestFilters = {
   menu?: string[];
 };
 
+export type DuplicateGroup = {
+  guestIds: [string, string];
+  reason: "same_email" | "similar_name";
+};
+
 export type GuestsResponse = {
   data: ExtendedGuest[];
   total: number;
   stats: GuestStats;
   customQuestions: CustomQuestion[];
+  duplicateGroups?: DuplicateGroup[];
 };
 
 export type GuestStats = {

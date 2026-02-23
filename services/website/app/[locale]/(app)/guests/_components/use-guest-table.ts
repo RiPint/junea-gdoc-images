@@ -50,6 +50,7 @@ export function useGuestTable() {
   const [isUpdatingStatus, setIsUpdatingStatus] = useState(false);
   const [showBulkDeleteConfirm, setShowBulkDeleteConfirm] = useState(false);
   const [isBulkDeleting, setIsBulkDeleting] = useState(false);
+  const [dismissedDuplicateAlert, setDismissedDuplicateAlert] = useState(false);
   const [editingCell, setEditingCell] = useState<{ guestId: string; field: string } | null>(null);
   const [menuDropdown, setMenuDropdown] = useState<{
     guestId: string;
@@ -493,11 +494,22 @@ export function useGuestTable() {
     }
   }, [optimisticUpdateGuest, invalidateAll]);
 
+  const duplicateGroups = data?.duplicateGroups ?? [];
+
+  // Reset dismiss flag when duplicate groups change (e.g. new duplicates appear)
+  const duplicateGroupsKey = duplicateGroups.map(g => g.guestIds.join('-')).join(',');
+  useEffect(() => {
+    setDismissedDuplicateAlert(false);
+  }, [duplicateGroupsKey]);
+
   return {
     guests,
     customQuestions,
     visibleQuestions,
     isLoading,
+    duplicateGroups,
+    dismissedDuplicateAlert,
+    dismissDuplicateAlert: () => setDismissedDuplicateAlert(true),
     searchQuery,
     handleSearch,
     clearSearch,
