@@ -87,6 +87,15 @@ export default async function middleware(request: NextRequest) {
     return NextResponse.redirect(new URL(homePath, request.url));
   }
 
+  // Show landing page for unauthenticated users at root
+  const route = getRouteWithoutLocale(pathname);
+  if (route === '/' && !token) {
+    const locale = getLocaleFromPath(pathname);
+    const url = request.nextUrl.clone();
+    url.pathname = `/${locale}/landing`;
+    return NextResponse.rewrite(url);
+  }
+
   // Let next-intl handle all i18n routing
   return intlMiddleware(request);
 }

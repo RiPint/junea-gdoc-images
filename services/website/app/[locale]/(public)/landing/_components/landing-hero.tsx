@@ -1,0 +1,85 @@
+import Image from "next/image";
+import { Link } from "@/i18n/routing";
+
+const heroCards = [
+  { src: "/hero/hero-1.png", alt: "Wedding guests", left: -1.36, top: 0, rotate: 6.29 },
+  { src: "/hero/hero-2.png", alt: "Budget feature", left: 317.64, top: 31, rotate: 0 },
+  { src: "/hero/hero-3.png", alt: "Wedding couple", left: 582.64, top: 18, rotate: 4.85 },
+  { src: "/hero/hero-4.png", alt: "Cagnotte feature", left: 903.25, top: 28.35, rotate: -1.13 },
+];
+
+export function LandingHero() {
+  return (
+    <section className="relative overflow-hidden rounded-[20px] mx-4 md:mx-8 mt-20 bg-cream-100">
+      {/* Gradient blobs */}
+      <div
+        className="absolute w-[400px] h-[400px] rounded-full blur-[100px]"
+        style={{ background: "#F6C75F", top: "-80px", left: "-80px" }}
+      />
+      <div
+        className="absolute w-[350px] h-[350px] rounded-full blur-[100px]"
+        style={{ background: "#FF696C", bottom: "-60px", right: "-60px" }}
+      />
+
+      {/* Content container */}
+      <div className="relative z-10 flex flex-col items-center max-w-[1215px] mx-auto pt-16 pb-0">
+        {/* Text column */}
+        <div className="flex flex-col items-center gap-[30px] px-6 md:px-0 max-w-[729px]">
+          {/* Badge */}
+          <span
+            className="inline-flex items-center justify-center h-[43px] px-5 rounded-full font-sans font-bold text-[16px] leading-[96%] uppercase tracking-normal text-neutral-700"
+            style={{ background: "rgba(250, 249, 242, 0.4)", mixBlendMode: "hard-light" }}
+          >
+            NOUVELLE PLATEFORME ✦
+          </span>
+
+          {/* Headline + subtitle */}
+          <div className="flex flex-col items-center gap-[23px]">
+            <h1 className="font-sans font-medium text-4xl md:text-[72px] md:leading-[100%] tracking-[-0.06em] text-neutral-700 text-center">
+              Tout votre mariage.
+              <br />
+              Enfin réuni au{" "}
+              <em className="font-serif font-normal italic">même endroit.</em>
+            </h1>
+            <p className="font-sans font-medium text-base md:text-[20px] md:leading-[150%] tracking-[-0.02em] text-black text-center">
+              Son organisation. Son cérémonie. Tout simplifié.
+            </p>
+          </div>
+
+          {/* CTA */}
+          <Link
+            href="/register"
+            className="flex items-center justify-center rounded-full bg-[#20201E] border border-black px-[23px] py-[11px] font-sans font-medium text-[18px] leading-[150%] tracking-[-0.04em] text-white transition-opacity hover:opacity-90"
+          >
+            Créer mon espace mariage
+          </Link>
+        </div>
+
+        {/* Cards area — fixed layout, clips at section boundary */}
+        <div className="relative w-full h-[200px] md:h-[500px] mt-[76px]">
+          <div className="absolute left-1/2 -translate-x-1/2 w-[1218px] h-full">
+            {heroCards.map((card) => (
+              <div
+                key={card.src}
+                className="absolute w-[304px] h-[461px] rounded-[20px] overflow-hidden shadow-large"
+                style={{
+                  left: `${card.left}px`,
+                  top: `${card.top}px`,
+                  transform: `rotate(${card.rotate}deg)`,
+                }}
+              >
+                <Image
+                  src={card.src}
+                  alt={card.alt}
+                  fill
+                  className="object-cover"
+                  sizes="304px"
+                />
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
