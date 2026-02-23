@@ -8,21 +8,29 @@ const features = [
     title: "Vos invités, parfaitement organisés",
     description:
       "Centralisez votre liste d'invités, suivez les réponses RSVP et gérez les tables en un seul endroit. Plus besoin de tableurs compliqués.",
+    image: "/landing-features.png",
+    alt: "Junéa guest management interface",
   },
   {
     title: "Un budget clair, sans prise de tête",
     description:
       "Suivez vos dépenses en temps réel, comparez les devis de vos prestataires et gardez le contrôle total de votre budget mariage.",
+    image: "/landing-features-2.png",
+    alt: "Junéa budget management interface",
   },
   {
     title: "Un site de mariage, prêt en quelques minutes",
     description:
       "Créez un site élégant pour partager les détails de votre journée avec vos invités. Personnalisable et facile à utiliser.",
+    image: "/landing-features-3.png",
+    alt: "Junéa wedding site builder",
   },
   {
     title: "Une cagnotte avec une commission parmi les plus basses du marché",
     description:
       "Recevez les contributions de vos proches avec des frais réduits. Simple, sécurisé et transparent.",
+    image: "/landing-features-4.png",
+    alt: "Junéa cagnotte interface",
   },
 ];
 
@@ -42,7 +50,6 @@ export function LandingFeatures() {
                 onClick={() => setActiveIndex(index)}
                 className="flex flex-col items-start gap-[11px] text-left"
               >
-                {/* Active: title + description + CTA */}
                 {isActive ? (
                   <>
                     <h3 className="font-sans font-medium text-[28px] leading-[150%] tracking-[-0.04em] text-black">
@@ -60,23 +67,27 @@ export function LandingFeatures() {
                     {feature.title}
                   </h3>
                 )}
-                {/* Divider */}
                 <div className="w-full h-0 border-t border-[#D3D0C8]" />
               </button>
             );
           })}
         </div>
 
-        {/* Right column — app screenshot */}
-        <div className="relative rounded-2xl overflow-hidden">
-          <Image
-            src="/landing-features.png"
-            alt="Junéa guest management interface"
-            width={780}
-            height={780}
-            className="w-full h-auto"
-            sizes="(max-width: 768px) 100vw, 50vw"
-          />
+        {/* Right column — crossfade between images */}
+        <div className="relative rounded-2xl overflow-hidden aspect-square">
+          {features.map((feature, index) => (
+            <Image
+              key={feature.image}
+              src={feature.image}
+              alt={feature.alt}
+              fill
+              className={`object-cover transition-opacity duration-500 ease-in-out ${
+                activeIndex === index ? "opacity-100" : "opacity-0"
+              }`}
+              sizes="(max-width: 768px) 100vw, 50vw"
+              priority={index === 0}
+            />
+          ))}
         </div>
       </div>
     </section>

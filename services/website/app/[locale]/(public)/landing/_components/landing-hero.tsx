@@ -55,8 +55,26 @@ export function LandingHero() {
           </Link>
         </div>
 
-        {/* Cards area — fixed layout, clips at section boundary */}
-        <div className="relative w-full h-[200px] md:h-[500px] mt-[76px]">
+        {/* Mobile cards — vertical stack, no rotation */}
+        <div className="flex md:hidden flex-col gap-4 w-full px-6 mt-10 pb-6">
+          {heroCards.map((card) => (
+            <div
+              key={card.src}
+              className="relative w-full aspect-[304/461] rounded-[20px] overflow-hidden shadow-large"
+            >
+              <Image
+                src={card.src}
+                alt={card.alt}
+                fill
+                className="object-cover"
+                sizes="(max-width: 768px) 100vw, 304px"
+              />
+            </div>
+          ))}
+        </div>
+
+        {/* Desktop cards — absolute positioned with rotations */}
+        <div className="hidden md:block relative w-full h-[500px] mt-[76px]">
           <div className="absolute left-1/2 -translate-x-1/2 w-[1218px] h-full">
             {heroCards.map((card) => (
               <div
