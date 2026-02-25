@@ -65,7 +65,9 @@ export type GuestStats = {
   adults: number;
   children: number;
   childrenAgeThreshold: number;
-  responded: number;
+  confirmed: number;
+  confirmedAdults: number;
+  confirmedChildren: number;
   pending: number;
   declined: number;
 };

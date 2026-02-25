@@ -153,10 +153,36 @@ export async function GET(request: NextRequest) {
       const guestChildren = childrenByParent.get(guest.id) || [];
       for (const child of guestChildren) {
         totalPersons += 1;
-        if (child.age != null && child.age < childrenAgeThreshold) {
-          children += 1;
-        } else {
+        if (child.age != null && child.age >= childrenAgeThreshold) {
           adults += 1;
+        } else {
+          children += 1;
+        }
+      }
+    }
+
+    // Compute confirmed person breakdown (adults + children among rsvp_accepted)
+    let confirmedAdults = 0;
+    let confirmedChildren = 0;
+
+    for (const guest of parentGuests) {
+      if (guest.attendanceStatus !== 'rsvp_accepted') continue;
+
+      // The guest themselves
+      confirmedAdults += 1;
+
+      // +1 / spouse
+      if (guest.plusOneName) {
+        confirmedAdults += 1;
+      }
+
+      // Children linked to this parent
+      const guestChildren = childrenByParent.get(guest.id) || [];
+      for (const child of guestChildren) {
+        if (child.age != null && child.age >= childrenAgeThreshold) {
+          confirmedAdults += 1;
+        } else {
+          confirmedChildren += 1;
         }
       }
     }
@@ -167,12 +193,15 @@ export async function GET(request: NextRequest) {
       adults,
       children,
       childrenAgeThreshold,
-      responded: parentGuests.filter(g => g.attendanceStatus === 'rsvp_accepted').length,
+      confirmed: parentGuests.filter(g => g.attendanceStatus === 'rsvp_accepted').length,
+      confirmedAdults,
+      confirmedChildren,
       pending: parentGuests.filter(g =>
-        g.attendanceStatus === 'created' ||
+        (g.attendanceStatus === 'created' ||
         g.attendanceStatus === 'rsvp_sent_sms' ||
         g.attendanceStatus === 'rsvp_sent_email' ||
-        g.attendanceStatus === 'seen'
+        g.attendanceStatus === 'seen') &&
+        (!g.rsvpHistory || g.rsvpHistory.length === 0)
       ).length,
       declined: parentGuests.filter(g =>
         g.attendanceStatus === 'rsvp_declined' ||

@@ -127,7 +127,6 @@ export function GuestTable() {
                   onOpenStatusDropdown={table.toggleStatusDropdown}
                   onOpenCompanionsDropdown={table.toggleCompanionsDropdown}
                   onRequestDelete={table.setDeleteConfirmId}
-                  buildHref={table.buildHref}
                   onStartEditing={table.startEditing}
                   onCancelEditing={table.cancelEditing}
                   onInlineEdit={table.handleInlineEdit}

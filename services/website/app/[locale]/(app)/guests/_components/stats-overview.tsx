@@ -5,33 +5,31 @@ import { useTranslations } from 'next-intl';
 import { useGuestsList, type GuestsResponse } from '@/hooks/use-guests';
 import { saveChildrenAgeThreshold } from '@actions/rsvp-form';
 
-function computePersonStats(data: GuestsResponse | undefined, threshold: number) {
-  if (!data) return { totalPersons: 0, adults: 0, children: 0 };
+function computeConfirmedBreakdown(data: GuestsResponse | undefined, threshold: number) {
+  if (!data) return { adults: 0, children: 0 };
 
-  let totalPersons = 0;
   let adults = 0;
   let children = 0;
 
   for (const guest of data.data) {
-    totalPersons += 1;
+    if (guest.attendanceStatus !== 'rsvp_accepted') continue;
+
     adults += 1;
 
     if (guest.plusOneName) {
-      totalPersons += 1;
       adults += 1;
     }
 
     for (const child of guest.children ?? []) {
-      totalPersons += 1;
-      if (child.age != null && child.age < threshold) {
-        children += 1;
-      } else {
+      if (child.age != null && child.age >= threshold) {
         adults += 1;
+      } else {
+        children += 1;
       }
     }
   }
 
-  return { totalPersons, adults, children };
+  return { adults, children };
 }
 
 export function StatsOverview() {
@@ -43,8 +41,8 @@ export function StatsOverview() {
   const [localThreshold, setLocalThreshold] = useState<number | null>(null);
   const threshold = localThreshold ?? serverThreshold;
 
-  const { totalPersons, adults, children } = useMemo(
-    () => computePersonStats(data, threshold),
+  const { adults: confirmedAdults, children: confirmedChildren } = useMemo(
+    () => computeConfirmedBreakdown(data, threshold),
     [data, threshold]
   );
 
@@ -75,16 +73,32 @@ export function StatsOverview() {
           {isLoading ? (
             <div className="h-[42px] w-16 rounded bg-[#E5DFD1] animate-pulse" />
           ) : (
+            <p className="font-heading text-[32px] font-bold leading-[130%] tracking-[-0.03em] text-neutral-800">
+              {stats?.totalPersons ?? 0}
+            </p>
+          )}
+        </div>
+      </div>
+
+      {/* Confirmed badge with adult/children breakdown + threshold */}
+      <div className="flex-1 rounded-2xl border border-[#E5DFD1] bg-[#FFFCF5] p-4">
+        <div className="flex flex-col gap-[2.5px]">
+          <p className="text-sm font-medium leading-[150%] tracking-[-0.02em] text-neutral-800">
+            {t('confirmed')}
+          </p>
+          {isLoading ? (
+            <div className="h-[42px] w-16 rounded bg-[#E5DFD1] animate-pulse" />
+          ) : (
             <>
               <p className="font-heading text-[32px] font-bold leading-[130%] tracking-[-0.03em] text-neutral-800">
-                {totalPersons}
+                {confirmedAdults + confirmedChildren}
               </p>
               <div className="flex items-center gap-3 mt-1">
                 <span className="text-xs text-neutral-500">
-                  {adults} {t('adults').toLowerCase()}
+                  {confirmedAdults} {t('adults').toLowerCase()}
                 </span>
                 <span className="text-xs text-neutral-500">
-                  {children} {t('children').toLowerCase()} ({'<'} {threshold} {t('years_old')})
+                  {confirmedChildren} {t('children').toLowerCase()} ({'<'} {threshold} {t('years_old')})
                 </span>
               </div>
               <div className="flex items-center gap-2 mt-2">
@@ -106,9 +120,8 @@ export function StatsOverview() {
         </div>
       </div>
 
-      {/* Responded / Pending / Declined badges */}
+      {/* Pending / Declined badges */}
       {[
-        { label: t('responded'), value: stats?.responded ?? 0 },
         { label: t('pending'), value: stats?.pending ?? 0 },
         { label: t('declined'), value: stats?.declined ?? 0 },
       ].map((stat) => (

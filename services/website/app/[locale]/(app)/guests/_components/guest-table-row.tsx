@@ -29,7 +29,6 @@ type GuestTableRowProps = {
   onOpenStatusDropdown: (guestId: string, rect: DOMRect, status: string) => void;
   onOpenCompanionsDropdown: (guestId: string, rect: DOMRect, children: ChildGuest[], plusOneName: string | null) => void;
   onRequestDelete: (id: string) => void;
-  buildHref: (path: string) => string;
   onStartEditing: (guestId: string, field: string) => void;
   onCancelEditing: () => void;
   onInlineEdit: (guestId: string, field: string, value: string) => void;
@@ -51,7 +50,6 @@ export function GuestTableRow({
   onOpenStatusDropdown,
   onOpenCompanionsDropdown,
   onRequestDelete,
-  buildHref,
   onStartEditing,
   onCancelEditing,
   onInlineEdit,
@@ -160,7 +158,6 @@ export function GuestTableRow({
           <div className="opacity-0 group-hover:opacity-100 transition-opacity">
             <GuestRowActions
               guestId={guest.id}
-              buildHref={buildHref}
               onDelete={() => onRequestDelete(guest.id)}
             />
           </div>

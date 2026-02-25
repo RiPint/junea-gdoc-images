@@ -3,15 +3,12 @@
 import { useTranslations } from 'next-intl';
 import { useState, useRef, useEffect, useCallback } from 'react';
 import { createPortal } from 'react-dom';
-import { Link } from '@/i18n/routing';
-
 type GuestRowActionsProps = {
   guestId: string;
-  buildHref: (path: string) => string;
   onDelete: () => void;
 };
 
-export function GuestRowActions({ guestId, buildHref, onDelete }: GuestRowActionsProps) {
+export function GuestRowActions({ guestId, onDelete }: GuestRowActionsProps) {
   const t = useTranslations('guests');
   const [showDropdown, setShowDropdown] = useState(false);
   const [dropdownPosition, setDropdownPosition] = useState({ top: 0, left: 0 });
@@ -82,15 +79,6 @@ export function GuestRowActions({ guestId, buildHref, onDelete }: GuestRowAction
           className="fixed z-[9999] w-40 rounded-xl border border-[#E5DFD1] bg-white py-1 shadow-xlarge"
           style={{ top: dropdownPosition.top, left: dropdownPosition.left }}
         >
-          <Link
-            href={buildHref(`/guests/${guestId}/edit`)}
-            prefetch={false}
-            onClick={() => setShowDropdown(false)}
-            className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm text-neutral-700 transition-colors hover:bg-cream-100"
-          >
-            <span className="material-symbols-outlined text-[18px]">edit</span>
-            {t('actions.edit')}
-          </Link>
           <button
             type="button"
             onClick={handleDelete}
