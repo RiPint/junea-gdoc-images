@@ -54,6 +54,24 @@
   font-display: swap;
 }
 
+/* Playfair Display - Classic display serif */
+@font-face {
+  font-family: "Playfair Display";
+  src: url("/fonts/playfair-display.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* Cormorant Garamond - Elegant garamond serif */
+@font-face {
+  font-family: "Cormorant Garamond";
+  src: url("/fonts/cormorant-garamond.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
 /* Inter - Clean sans-serif for body text */
 @font-face {
   font-family: "Inter";

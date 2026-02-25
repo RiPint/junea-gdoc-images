@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useRef, useEffect } from 'react';
 import { useTranslations } from 'next-intl';
 import { WeddingSiteForm } from './wedding-site-form';
 import { WeddingSitePreview } from './wedding-site-preview';
@@ -339,6 +339,77 @@ type CustomizePanelProps = {
   onChangeDetected: (hasChanges: boolean) => void;
 };
 
+type CustomizationState = {
+  titleFont: string;
+  textFont: string;
+  backgroundColor: string;
+  textColor: string;
+};
+
+function useAutoSaveCustomization(
+  siteExists: boolean,
+  serverState: CustomizationState,
+  localState: CustomizationState,
+  updateSite: ReturnType<typeof useUpdateWeddingSite>['mutate'],
+) {
+  const lastSavedRef = useRef<string>(JSON.stringify(serverState));
+  const localRef = useRef<CustomizationState>(localState);
+  const isSavingRef = useRef(false);
+  const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
+
+  // Keep localRef in sync
+  useEffect(() => {
+    localRef.current = localState;
+  });
+
+  // Update lastSaved when server state changes (from GET response)
+  useEffect(() => {
+    lastSavedRef.current = JSON.stringify(serverState);
+  }, [serverState]);
+
+  // Single interval — created once, destroyed once
+  useEffect(() => {
+    if (!siteExists) return;
+
+    // Guard: only one interval ever
+    if (intervalRef.current) return;
+
+    intervalRef.current = setInterval(() => {
+      if (isSavingRef.current) return;
+
+      const currentJson = JSON.stringify(localRef.current);
+      if (currentJson === lastSavedRef.current) return;
+
+      isSavingRef.current = true;
+      const snapshot = { ...localRef.current };
+
+      updateSite(
+        {
+          titleFont: snapshot.titleFont,
+          textFont: snapshot.textFont,
+          backgroundColor: snapshot.backgroundColor,
+          textColor: snapshot.textColor,
+        },
+        {
+          onSuccess: () => {
+            lastSavedRef.current = JSON.stringify(snapshot);
+          },
+          onSettled: () => {
+            isSavingRef.current = false;
+          },
+        },
+      );
+    }, 5000);
+
+    return () => {
+      if (intervalRef.current) {
+        clearInterval(intervalRef.current);
+        intervalRef.current = null;
+      }
+    };
+  }, [siteExists, updateSite]);
+}
+
 function CustomizePanel({
   formKey,
   weddingSite,
@@ -348,10 +419,23 @@ function CustomizePanel({
   onSubmit,
   onChangeDetected,
 }: CustomizePanelProps) {
-  const [titleFont, setTitleFont] = useState('Instrument Serif');
-  const [textFont, setTextFont] = useState('Roboto');
-  const [backgroundColor, setBackgroundColor] = useState('#FAF4E7');
-  const [textColor, setTextColor] = useState('#2A2825');
+  const { mutate: updateSite } = useUpdateWeddingSite();
+
+  const serverState: CustomizationState = {
+    titleFont: weddingSite?.titleFont || 'Instrument Serif',
+    textFont: weddingSite?.textFont || 'Roboto',
+    backgroundColor: weddingSite?.backgroundColor || '#FAF4E7',
+    textColor: weddingSite?.textColor || '#2A2825',
+  };
+
+  const [titleFont, setTitleFont] = useState(serverState.titleFont);
+  const [textFont, setTextFont] = useState(serverState.textFont);
+  const [backgroundColor, setBackgroundColor] = useState(serverState.backgroundColor);
+  const [textColor, setTextColor] = useState(serverState.textColor);
+
+  const localState: CustomizationState = { titleFont, textFont, backgroundColor, textColor };
+
+  useAutoSaveCustomization(siteExists, serverState, localState, updateSite);
 
   return (
     <div className="px-5 py-4 space-y-4">
@@ -367,16 +451,16 @@ function CustomizePanel({
       </div>
 
       {/* Title Font */}
-        <div className="space-y-1">
-          <label className="text-[10px] font-medium text-neutral-900 tracking-[-0.02em]">
+      <div className="space-y-1">
+        <label className="text-[10px] font-medium text-neutral-900 tracking-[-0.02em]">
           Titre
-          </label>
+        </label>
         <FontDropdown
           value={titleFont}
           onChange={setTitleFont}
           fonts={['Instrument Serif', 'Source Serif Pro', 'Playfair Display', 'Cormorant Garamond']}
         />
-          </div>
+      </div>
 
       {/* Text Font */}
       <div className="space-y-1">
@@ -388,13 +472,13 @@ function CustomizePanel({
           onChange={setTextFont}
           fonts={['Roboto', 'Montserrat', 'Poppins', 'Inter']}
         />
-        </div>
+      </div>
 
       {/* Color Selection */}
-        <div className="space-y-1">
-          <label className="text-[10px] font-medium text-neutral-900 tracking-[-0.02em]">
+      <div className="space-y-1">
+        <label className="text-[10px] font-medium text-neutral-900 tracking-[-0.02em]">
           Selection couleurs
-          </label>
+        </label>
         <div className="space-y-2">
           <ColorPicker
             label="Couleur de fond"
@@ -407,19 +491,19 @@ function CustomizePanel({
             onChange={setTextColor}
           />
         </div>
-        </div>
+      </div>
 
-        {/* Divider */}
-        <div className="w-full h-px bg-[#E5DFD1]" />
+      {/* Divider */}
+      <div className="w-full h-px bg-[#E5DFD1]" />
 
-        {/* Form Sections */}
-        <WeddingSiteForm
-          key={formKey}
-          initialData={weddingSite}
-          siteExists={siteExists}
-          onSubmit={onSubmit}
-          onChangeDetected={onChangeDetected}
-        />
+      {/* Form Sections */}
+      <WeddingSiteForm
+        key={formKey}
+        initialData={weddingSite}
+        siteExists={siteExists}
+        onSubmit={onSubmit}
+        onChangeDetected={onChangeDetected}
+      />
     </div>
   );
 }

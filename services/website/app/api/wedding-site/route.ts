@@ -132,6 +132,22 @@ export async function PATCH(request: NextRequest) {
       updateData.theme = data.theme;
     }
 
+    if (data.titleFont !== undefined) {
+      updateData.titleFont = data.titleFont;
+    }
+
+    if (data.textFont !== undefined) {
+      updateData.textFont = data.textFont;
+    }
+
+    if (data.backgroundColor !== undefined) {
+      updateData.backgroundColor = data.backgroundColor;
+    }
+
+    if (data.textColor !== undefined) {
+      updateData.textColor = data.textColor;
+    }
+
     if (data.coverImage !== undefined) {
       updateData.coverImage = data.coverImage;
     }

@@ -126,6 +126,7 @@ type QuestionSectionProps = {
   question: Question;
   theme: RsvpTheme;
   headingFontClass: string;
+  headingFontStyle?: React.CSSProperties;
   onFieldsReorder: (questionId: string, fields: FormField[]) => void;
   onEditQuestion?: (question: Question) => void;
   onDeleteQuestion?: (questionId: string) => void;
@@ -139,6 +140,7 @@ function QuestionSection({
   question,
   theme,
   headingFontClass,
+  headingFontStyle,
   onFieldsReorder,
   onEditQuestion,
   onDeleteQuestion,
@@ -183,7 +185,7 @@ function QuestionSection({
         <div className="flex items-center gap-2">
           <h4
             className={`${headingFontClass} ${theme.sectionHeadingSize} font-normal leading-[100%] tracking-[-0.02em]`}
-            style={{ color: theme.headingColor }}
+            style={{ color: theme.headingColor, ...headingFontStyle }}
           >
             {question.title}
           </h4>
@@ -410,8 +412,9 @@ export function RsvpFormPreview({ config, onConfigChange, onQuestionChange }: Rs
   const theme = getTheme(config.theme);
   const [showAddQuestionModal, setShowAddQuestionModal] = useState(false);
   const [editingQuestion, setEditingQuestion] = useState<Question | null>(null);
-  const headingFontClass = theme.headingFont;
-  
+  const headingFontClass = config.titleFont ? '' : theme.headingFont;
+  const headingFontStyle = config.titleFont ? { fontFamily: `"${config.titleFont}", serif` } : undefined;
+
   // Use onQuestionChange for question operations (immediate save), fallback to onConfigChange
   const handleQuestionUpdate = onQuestionChange || onConfigChange;
 
@@ -515,7 +518,7 @@ export function RsvpFormPreview({ config, onConfigChange, onQuestionChange }: Rs
                 value={config.title}
                 onChange={(title) => onConfigChange({ ...config, title })}
                 className={`${headingFontClass} ${theme.headingSize} font-normal leading-[130%] tracking-[-0.02em]`}
-                style={{ color: theme.headingColor }}
+                style={{ color: theme.headingColor, ...headingFontStyle }}
                 placeholder="Titre du formulaire"
                 label="Titre"
               />
@@ -537,6 +540,7 @@ export function RsvpFormPreview({ config, onConfigChange, onQuestionChange }: Rs
                   question={question}
                   theme={theme}
                   headingFontClass={headingFontClass}
+                  headingFontStyle={headingFontStyle}
                   onFieldsReorder={handleFieldsReorder}
                   onEditQuestion={setEditingQuestion}
                 />
@@ -560,6 +564,7 @@ export function RsvpFormPreview({ config, onConfigChange, onQuestionChange }: Rs
                       question={question}
                       theme={theme}
                       headingFontClass={headingFontClass}
+                      headingFontStyle={headingFontStyle}
                       onFieldsReorder={handleFieldsReorder}
                       onEditQuestion={setEditingQuestion}
                       onDeleteQuestion={handleDeleteQuestion}

@@ -175,6 +175,10 @@ export const createWeddingSiteSchema = z.object({
   private: z.boolean().optional(),
   password: z.string().max(100).optional(),
   theme: z.string().max(50).optional(),
+  titleFont: z.string().max(100).optional(),
+  textFont: z.string().max(100).optional(),
+  backgroundColor: z.string().max(20).optional(),
+  textColor: z.string().max(20).optional(),
   coverImage: z.string().max(500_000).optional(),
   siteStructure: z.unknown(),
 });
@@ -184,6 +188,10 @@ export const updateWeddingSiteSchema = z.object({
   private: z.boolean().optional(),
   password: z.string().max(100).nullable().optional(),
   theme: z.string().max(50).optional(),
+  titleFont: z.string().max(100).nullable().optional(),
+  textFont: z.string().max(100).nullable().optional(),
+  backgroundColor: z.string().max(20).nullable().optional(),
+  textColor: z.string().max(20).nullable().optional(),
   coverImage: z.string().max(500_000).optional(),
   siteStructure: z.unknown().optional(),
 });

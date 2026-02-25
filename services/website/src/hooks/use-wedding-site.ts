@@ -8,6 +8,10 @@ export type CreateWeddingSiteRequest = {
   private?: boolean;
   password?: string | null;
   theme?: WeddingSiteTheme;
+  titleFont?: string | null;
+  textFont?: string | null;
+  backgroundColor?: string | null;
+  textColor?: string | null;
   coverImage?: string;
   siteStructure: WeddingSiteStructure;
 };
