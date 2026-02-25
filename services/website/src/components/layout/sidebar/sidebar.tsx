@@ -23,7 +23,7 @@ export function Sidebar({ isCollapsed, onToggle }: SidebarProps) {
     { href: '/vendors', label: t('vendors'), icon: 'handshake' },
     { href: '/rsvp', label: t('rsvp'), icon: 'send' },
     { href: '/wedding-site', label: t('wedding_site'), icon: 'language' },
-    { href: '/seating-plan', label: t('seating_plan'), icon: 'restaurant' },
+    { href: '/seating-plan', label: t('seating_plan'), icon: 'restaurant', disabled: true },
     { href: '/cagnotte', label: t('registry'), icon: 'card_giftcard' },
   ];
 
@@ -88,7 +88,38 @@ export function Sidebar({ isCollapsed, onToggle }: SidebarProps) {
       <div className="flex-1 flex flex-col px-4 pt-2 gap-6 overflow-hidden">
         <nav className="flex flex-col gap-3 w-full">
           {navItems.map((item) => {
-            const active = isActive(item.href);
+            const active = !item.disabled && isActive(item.href);
+
+            if (item.disabled) {
+              return (
+                <div
+                  key={item.href}
+                  className={`group relative flex items-center h-[40px] rounded-[100px] cursor-not-allowed opacity-50 ${isCollapsed ? 'pl-4 pr-0' : 'px-3'}`}
+                  title={isCollapsed ? item.label : undefined}
+                >
+                  <span className="material-symbols-outlined shrink-0 text-[24px] text-neutral-500">
+                    {item.icon}
+                  </span>
+                  <div
+                    className={`grid transition-[grid-template-columns] duration-300 ease-in-out ${
+                      isCollapsed ? 'grid-cols-[0fr]' : 'grid-cols-[1fr]'
+                    }`}
+                  >
+                    <div className="flex items-center overflow-hidden pl-3">
+                      <span className="whitespace-nowrap font-bold text-[16px] leading-[140%] tracking-[-0.02em] text-neutral-500">
+                        {item.label}
+                      </span>
+                    </div>
+                  </div>
+                  {!isCollapsed && (
+                    <span className="absolute -top-2 -right-1 rounded-full bg-neutral-700 px-2 py-0.5 text-[10px] font-bold leading-tight text-white">
+                      {t('coming_soon')}
+                    </span>
+                  )}
+                </div>
+              );
+            }
+
             return (
               <Link
                 key={item.href}
