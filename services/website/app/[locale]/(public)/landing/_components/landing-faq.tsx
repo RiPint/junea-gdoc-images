@@ -10,24 +10,39 @@ const faqs = [
       "Oui, Junéa est entièrement gratuit pour l'organisation de votre mariage. La gestion des invités, le budget, le site de mariage et le plan de table sont inclus sans frais. Seule la cagnotte applique une commission réduite sur les contributions reçues.",
   },
   {
-    question: "Mes données sont-elles sécurisées ?",
-    answer:
-      "Absolument. Vos données sont hébergées en Europe et protégées par un chiffrement de bout en bout. Nous ne partageons jamais vos informations avec des tiers. Votre vie privée est notre priorité et nous respectons scrupuleusement le RGPD.",
-  },
-  {
-    question: "Comment créer mon compte ?",
-    answer:
-      "Il vous suffit de cliquer sur « Créer mon espace mariage » et de renseigner votre adresse e-mail. Votre espace est prêt en moins d'une minute.",
-  },
-  {
     question: "Puis-je personnaliser mon site de mariage ?",
     answer:
       "Oui, vous pouvez personnaliser les couleurs, les polices, les photos et le contenu de votre site de mariage pour qu'il vous ressemble parfaitement. Plusieurs thèmes sont disponibles.",
   },
   {
-    question: "Comment fonctionne la cagnotte ?",
+    question: "Mes invités doivent-ils créer un compte ?",
     answer:
-      "Vos invités peuvent contribuer en ligne de manière sécurisée. Les fonds sont transférés directement sur votre compte bancaire avec une commission parmi les plus basses du marché.",
+      "Non, vos invités n'ont pas besoin de créer de compte. Ils peuvent accéder à votre site de mariage, répondre au RSVP et contribuer à la cagnotte directement via le lien que vous leur partagez.",
+  },
+  {
+    question: "La cagnotte est-elle sécurisée ?",
+    answer:
+      "Oui, la cagnotte est entièrement sécurisée. Les paiements sont traités par notre prestataire agréé et les fonds sont protégés à chaque étape. Vos données bancaires ne sont jamais stockées sur nos serveurs.",
+  },
+  {
+    question: "Comment les invités participent-ils à la cagnotte ?",
+    answer:
+      "Vos invités peuvent contribuer en ligne de manière sécurisée directement depuis votre site de mariage. Ils choisissent le montant de leur contribution et procèdent au paiement en quelques clics.",
+  },
+  {
+    question: "Quels sont les moyens de paiement disponibles pour les contributeurs ?",
+    answer:
+      "Les contributeurs peuvent payer par carte bancaire (Visa, Mastercard) ainsi que par virement bancaire. Tous les paiements sont sécurisés et traités par notre prestataire agréé.",
+  },
+  {
+    question: "Comment fonctionne la galerie photo après le mariage ?",
+    answer:
+      "La galerie photo permet à vos invités de partager leurs photos et vidéos du mariage dans un espace centralisé. Vous pouvez ensuite les consulter, les télécharger et les partager facilement.",
+  },
+  {
+    question: "La galerie photo est-elle privée et sécurisée ?",
+    answer:
+      "Oui, la galerie photo est privée et accessible uniquement aux personnes disposant du lien de partage. Vos souvenirs restent protégés et ne sont jamais partagés publiquement.",
   },
 ];
 

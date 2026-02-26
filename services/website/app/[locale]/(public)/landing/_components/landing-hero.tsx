@@ -58,9 +58,10 @@ export function LandingHero() {
         {/* Mobile cards — vertical stack, no rotation */}
         <div className="flex md:hidden flex-col gap-4 w-full px-6 mt-10 pb-6">
           {heroCards.map((card) => (
-            <div
+            <Link
               key={card.src}
-              className="relative w-full aspect-[304/461] rounded-[20px] overflow-hidden shadow-large"
+              href="/register"
+              className="relative w-full aspect-[304/461] rounded-[20px] overflow-hidden shadow-large transition-transform duration-300 hover:scale-[1.03]"
             >
               <Image
                 src={card.src}
@@ -69,7 +70,7 @@ export function LandingHero() {
                 className="object-cover"
                 sizes="(max-width: 768px) 100vw, 304px"
               />
-            </div>
+            </Link>
           ))}
         </div>
 
@@ -77,9 +78,10 @@ export function LandingHero() {
         <div className="hidden md:block relative w-full h-[500px] mt-[76px]">
           <div className="absolute left-1/2 -translate-x-1/2 w-[1218px] h-full">
             {heroCards.map((card) => (
-              <div
+              <Link
                 key={card.src}
-                className="absolute w-[304px] h-[461px] rounded-[20px] overflow-hidden shadow-large"
+                href="/register"
+                className="absolute w-[304px] h-[461px] rounded-[20px] overflow-hidden shadow-large transition-transform duration-300 hover:scale-[1.03]"
                 style={{
                   left: `${card.left}px`,
                   top: `${card.top}px`,
@@ -93,7 +95,7 @@ export function LandingHero() {
                   className="object-cover"
                   sizes="304px"
                 />
-              </div>
+              </Link>
             ))}
           </div>
         </div>
