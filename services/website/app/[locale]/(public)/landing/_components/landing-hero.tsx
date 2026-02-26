@@ -74,30 +74,33 @@ export function LandingHero() {
           ))}
         </div>
 
-        {/* Desktop cards — absolute positioned with rotations */}
-        <div className="hidden md:block relative w-full h-[500px] mt-[76px]">
-          <div className="absolute left-1/2 -translate-x-1/2 w-[1218px] h-full">
-            {heroCards.map((card) => (
-              <Link
-                key={card.src}
-                href="/register"
-                className="absolute w-[304px] h-[461px] rounded-[20px] overflow-hidden shadow-large transition-transform duration-300 hover:scale-[1.03]"
-                style={{
-                  left: `${card.left}px`,
-                  top: `${card.top}px`,
-                  transform: `rotate(${card.rotate}deg)`,
-                }}
-              >
-                <Image
-                  src={card.src}
-                  alt={card.alt}
-                  fill
-                  className="object-cover"
-                  sizes="304px"
-                />
-              </Link>
-            ))}
-          </div>
+        {/* Desktop cards — responsive with proportional scaling */}
+        <div
+          className="hidden md:block relative w-full mt-[76px]"
+          style={{ aspectRatio: "1218 / 500" }}
+        >
+          {heroCards.map((card) => (
+            <Link
+              key={card.src}
+              href="/register"
+              className="absolute rounded-[20px] overflow-hidden shadow-large transition-[scale] duration-300 hover:scale-[1.03]"
+              style={{
+                width: "24.96%",
+                aspectRatio: "304 / 461",
+                left: `${(card.left / 1218) * 100}%`,
+                top: `${(card.top / 500) * 100}%`,
+                rotate: `${card.rotate}deg`,
+              }}
+            >
+              <Image
+                src={card.src}
+                alt={card.alt}
+                fill
+                className="object-cover"
+                sizes="(max-width: 1352px) 25vw, 304px"
+              />
+            </Link>
+          ))}
         </div>
       </div>
     </section>
