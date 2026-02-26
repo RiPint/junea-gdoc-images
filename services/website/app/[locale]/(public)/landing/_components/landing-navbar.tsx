@@ -36,12 +36,20 @@ export function LandingNavbar() {
         </span>
       </Link>
 
-      <Link
-        href="/register"
-        className="rounded-full bg-neutral-900 px-6 py-2.5 text-sm font-bold text-white transition-opacity hover:opacity-90"
-      >
-        Créer mon espace mariage
-      </Link>
+      <div className="flex items-center gap-3">
+        <Link
+          href="/login"
+          className="rounded-full px-6 py-2.5 text-sm font-bold text-neutral-700 transition-opacity hover:opacity-70"
+        >
+          Se connecter
+        </Link>
+        <Link
+          href="/register"
+          className="rounded-full bg-neutral-900 px-6 py-2.5 text-sm font-bold text-white transition-opacity hover:opacity-90"
+        >
+          Créer mon espace mariage
+        </Link>
+      </div>
     </header>
   );
 }
