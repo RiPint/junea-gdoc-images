@@ -157,6 +157,11 @@
     @apply bg-cream-50 text-black antialiased font-sans;
   }
 
+  ::selection {
+    background-color: #d7d2c6;
+    color: #1D1D1B;
+  }
+
   /* Scrollbar styling */
   * {
     scrollbar-width: thin;
