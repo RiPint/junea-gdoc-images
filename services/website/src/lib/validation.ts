@@ -38,6 +38,7 @@ const attendanceStatuses = [
 export const updateGuestSchema = z.object({
   name: z.string().min(1).max(255).trim().optional(),
   telephone: z.string().max(30).trim().optional(),
+  contact: z.string().max(255).trim().optional(),
   address: z.string().max(255).trim().optional(),
   table: z.string().max(255).trim().optional(),
   menuId: z.string().nullable().optional(),

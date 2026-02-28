@@ -87,6 +87,7 @@ export function GuestTableRow({
             guestId={guest.id}
             name={guest.name}
             telephone={guest.telephone}
+            contact={guest.contact}
             address={guest.address}
             editingField={editingFieldForGuest}
             onStartEditing={onStartEditing}

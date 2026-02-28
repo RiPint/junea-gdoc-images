@@ -57,6 +57,7 @@ export async function createGuest(input: {
 export async function updateGuest(id: string, input: {
   name?: string;
   telephone?: string;
+  contact?: string;
   address?: string;
   table?: string;
   menuId?: string | null;
@@ -91,6 +92,7 @@ export async function updateGuest(id: string, input: {
 
   if (data.name !== undefined) updateData.name = data.name;
   if (data.telephone !== undefined) updateData.telephone = data.telephone || null;
+  if (data.contact !== undefined) updateData.contact = data.contact || null;
   if (data.address !== undefined) updateData.address = data.address || null;
   if (data.table !== undefined) updateData.table = data.table || null;
   // Decode menuId if provided (it's encoded in the frontend)

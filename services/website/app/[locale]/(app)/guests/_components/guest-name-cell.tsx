@@ -7,6 +7,7 @@ type GuestNameCellProps = {
   guestId: string;
   name: string;
   telephone: string | null;
+  contact: string | null;
   address: string | null;
   editingField: string | null;
   onStartEditing: (guestId: string, field: string) => void;
@@ -18,6 +19,7 @@ export function GuestNameCell({
   guestId,
   name,
   telephone,
+  contact,
   address,
   editingField,
   onStartEditing,
@@ -50,6 +52,16 @@ export function GuestNameCell({
           guestId={guestId}
           field="telephone"
           isEditing={editingField === 'telephone'}
+          onStartEditing={onStartEditing}
+          onSave={onSave}
+          onCancel={onCancel}
+          className="text-[11px] leading-[140%] text-neutral-400"
+        />
+        <InlineTextCell
+          value={contact || ''}
+          guestId={guestId}
+          field="contact"
+          isEditing={editingField === 'contact'}
           onStartEditing={onStartEditing}
           onSave={onSave}
           onCancel={onCancel}

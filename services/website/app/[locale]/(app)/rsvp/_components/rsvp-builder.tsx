@@ -5,7 +5,7 @@ import { useState, useEffect, useCallback, useRef } from 'react';
 import { RsvpFormPreview } from './rsvp-form-preview';
 import { RsvpCustomizePanel } from './rsvp-customize-panel';
 import { RsvpSharePopover } from './rsvp-share-view';
-import { FormConfig, createDefaultQuestions, Question } from './rsvp-types';
+import { FormConfig, createDefaultQuestions, mergeDefaultFields, Question } from './rsvp-types';
 import { BuilderLayout } from '@/components/builder/builder-layout';
 import { DeviceToggle } from '@/components/builder/device-toggle';
 import {
@@ -62,7 +62,7 @@ export function RsvpBuilder() {
             coverImage: savedConfig.coverImage,
             title: savedConfig.title,
             subtitle: savedConfig.subtitle,
-            questions: savedConfig.questions as Question[],
+            questions: mergeDefaultFields(savedConfig.questions as Question[]),
             allowPlusOne: savedConfig.allowPlusOne ?? true,
             allowChildren: savedConfig.allowChildren ?? true,
             individualResponse: savedConfig.individualResponse ?? false,

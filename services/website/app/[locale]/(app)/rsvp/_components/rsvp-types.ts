@@ -51,6 +51,26 @@ export function generateId(): string {
   return Math.random().toString(36).substring(2, 9);
 }
 
+/**
+ * Ensures saved default questions contain all expected default fields.
+ * If a default field was added after the config was first saved, it gets appended.
+ */
+export function mergeDefaultFields(savedQuestions: Question[]): Question[] {
+  const defaults = createDefaultQuestions();
+
+  return savedQuestions.map((q) => {
+    const defaultQ = defaults.find((d) => d.id === q.id);
+    if (!defaultQ || !q.isDefault) return q;
+
+    const existingFieldIds = new Set(q.fields.map((f) => f.id));
+    const missingFields = defaultQ.fields.filter((f) => !existingFieldIds.has(f.id));
+
+    if (missingFields.length === 0) return q;
+
+    return { ...q, fields: [...q.fields, ...missingFields] };
+  });
+}
+
 export function createDefaultQuestions(): Question[] {
   return [
     {
