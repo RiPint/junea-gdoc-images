@@ -46,35 +46,21 @@ function SingleChoiceField({ field, theme }: { field: FormField; theme: RsvpThem
   const options = field.options || [];
 
   return (
-    <div className="relative">
-      <div className="flex flex-col gap-2">
-        {options.map((option, index) => (
-          <label key={index} className={`flex items-center gap-2 px-2.5 py-2 border rounded-xl cursor-pointer ${theme.inputBackground} ${theme.inputBorder}`}>
-            <div className="w-4 h-4 rounded-full border-2 border-neutral-300 flex-shrink-0" />
-            <span className="text-sm text-neutral-600">{option}</span>
-          </label>
-        ))}
-      </div>
-      {field.required && (
-        <div className={`absolute -top-1.5 -right-1.5 w-2.5 h-2.5 rounded-full flex items-center justify-center ${theme.requiredBadgeBackground}`}>
-          <span className={`text-[10px] font-medium ${theme.requiredBadgeTextColor}`}>*</span>
-        </div>
-      )}
+    <div className="flex flex-col gap-2">
+      {options.map((option, index) => (
+        <label key={index} className={`flex items-center gap-2 px-2.5 py-2 border rounded-xl cursor-pointer ${theme.inputBackground} ${theme.inputBorder}`}>
+          <div className="w-4 h-4 rounded-full border-2 border-neutral-300 flex-shrink-0" />
+          <span className="text-sm text-neutral-600">{option}</span>
+        </label>
+      ))}
     </div>
   );
 }
 
 function TextFieldPreview({ field, theme }: { field: FormField; theme: RsvpTheme }) {
   return (
-    <div className="relative">
-      <div className={`flex items-center px-2.5 py-2 border rounded-xl ${theme.inputBackground} ${theme.inputBorder}`}>
-        <span className="text-sm text-neutral-400 font-medium">{field.placeholder}</span>
-      </div>
-      {field.required && (
-        <div className={`absolute -top-1.5 -right-1.5 w-2.5 h-2.5 rounded-full flex items-center justify-center ${theme.requiredBadgeBackground}`}>
-          <span className={`text-[10px] font-medium ${theme.requiredBadgeTextColor}`}>*</span>
-        </div>
-      )}
+    <div className={`flex items-center px-2.5 py-2 border rounded-xl ${theme.inputBackground} ${theme.inputBorder}`}>
+      <span className="text-sm text-neutral-400 font-medium">{field.placeholder}</span>
     </div>
   );
 }

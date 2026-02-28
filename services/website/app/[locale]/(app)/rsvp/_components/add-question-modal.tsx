@@ -189,36 +189,18 @@ export function AddQuestionModal({ onClose, onAdd, editQuestion }: AddQuestionMo
                   )}
                 </div>
 
-                <div className="grid grid-cols-2 gap-3">
-                  <div className="space-y-1">
-                    <label className="text-xs text-neutral-500">Type</label>
-                    <select
-                      value={field.type}
-                      onChange={(e) => handleFieldChange(field.id, { type: e.target.value as FieldType })}
-                      disabled={isDefault}
-                      className="w-full px-2.5 py-2 bg-cream-50 border border-[#E5DFD1] rounded-lg text-sm text-neutral-900 focus:outline-none focus:ring-1 focus:ring-neutral-300 disabled:cursor-not-allowed"
-                    >
-                      {Object.entries(FIELD_TYPE_LABELS).map(([value, label]) => (
-                        <option key={value} value={value}>{label}</option>
-                      ))}
-                    </select>
-                  </div>
-
-                  <div className="space-y-1">
-                    <label className="text-xs text-neutral-500">Obligatoire</label>
-                    <button
-                      type="button"
-                      onClick={() => !isDefault && handleFieldChange(field.id, { required: !field.required })}
-                      disabled={isDefault}
-                      className={`w-full px-2.5 py-2 border rounded-lg text-sm font-medium transition-colors disabled:cursor-not-allowed ${
-                        field.required
-                          ? 'bg-neutral-900 text-white border-neutral-900'
-                          : 'bg-cream-50 text-neutral-500 border-[#E5DFD1]'
-                      }`}
-                    >
-                      {field.required ? 'Oui' : 'Non'}
-                    </button>
-                  </div>
+                <div className="space-y-1">
+                  <label className="text-xs text-neutral-500">Type</label>
+                  <select
+                    value={field.type}
+                    onChange={(e) => handleFieldChange(field.id, { type: e.target.value as FieldType })}
+                    disabled={isDefault}
+                    className="w-full px-2.5 py-2 bg-cream-50 border border-[#E5DFD1] rounded-lg text-sm text-neutral-900 focus:outline-none focus:ring-1 focus:ring-neutral-300 disabled:cursor-not-allowed"
+                  >
+                    {Object.entries(FIELD_TYPE_LABELS).map(([value, label]) => (
+                      <option key={value} value={value}>{label}</option>
+                    ))}
+                  </select>
                 </div>
 
                 {field.type === 'single_choice' ? (

@@ -60,15 +60,6 @@ export function RsvpFieldInput({
             );
           })}
         </div>
-        {required && (
-          <div
-            className={`absolute -top-1.5 -right-1.5 w-2.5 h-2.5 rounded-full flex items-center justify-center ${theme.requiredBadgeBackground}`}
-          >
-            <span className={`text-[10px] font-medium ${theme.requiredBadgeTextColor}`}>
-              *
-            </span>
-          </div>
-        )}
       </div>
     );
   }
@@ -86,15 +77,6 @@ export function RsvpFieldInput({
         required={required}
         className={`w-full px-2.5 py-2 border rounded-xl text-sm text-neutral-700 placeholder:text-neutral-400 placeholder:font-medium focus:outline-none focus:ring-2 focus:ring-neutral-400 ${theme.inputBackground} ${theme.inputBorder}`}
       />
-      {required && (
-        <div
-          className={`absolute -top-1.5 -right-1.5 w-2.5 h-2.5 rounded-full flex items-center justify-center ${theme.requiredBadgeBackground}`}
-        >
-          <span className={`text-[10px] font-medium ${theme.requiredBadgeTextColor}`}>
-            *
-          </span>
-        </div>
-      )}
     </div>
   );
 }

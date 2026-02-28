@@ -196,6 +196,15 @@ export function PublicRsvpForm({ weddingToken, config, menus }: PublicRsvpFormPr
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
+
+    // Check all fields are filled
+    const allFields = config.questions.flatMap((q) => q.fields);
+    const hasEmptyFields = allFields.some((field) => !formState[field.id]?.trim());
+    if (hasEmptyFields) {
+      setError("Pouvez-vous répondre à toutes les questions s'il vous plaît ?");
+      return;
+    }
+
     setIsSubmitting(true);
 
     const data = buildSubmissionData();
