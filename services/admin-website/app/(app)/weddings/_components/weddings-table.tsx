@@ -13,7 +13,7 @@ type WeddingRow = {
 };
 
 function formatDate(dateStr: string | null) {
-  if (!dateStr) return "-";
+  if (!dateStr) return "—";
   return new Intl.DateTimeFormat("fr-FR", {
     day: "numeric",
     month: "short",
@@ -25,17 +25,18 @@ function formatCurrency(value: number) {
   return new Intl.NumberFormat("fr-FR", {
     style: "currency",
     currency: "EUR",
+    minimumFractionDigits: 0,
   }).format(value);
 }
 
 export function WeddingsTable({ weddings }: { weddings: WeddingRow[] }) {
   if (weddings.length === 0) {
     return (
-      <div className="rounded-xl border border-slate-200 bg-white p-10 text-center dark:border-slate-800 dark:bg-slate-900">
-        <span className="material-symbols-outlined mb-2 text-[40px] text-slate-300 dark:text-slate-600">
+      <div className="card-surface p-12 text-center">
+        <span className="material-symbols-outlined mb-2 text-[36px] text-slate-300 dark:text-slate-600">
           favorite
         </span>
-        <p className="text-sm text-slate-500 dark:text-slate-400">
+        <p className="text-[13px] text-slate-400">
           Aucun mariage trouv&eacute;
         </p>
       </div>
@@ -43,27 +44,27 @@ export function WeddingsTable({ weddings }: { weddings: WeddingRow[] }) {
   }
 
   return (
-    <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
+    <div className="card-surface overflow-x-auto">
       <table className="w-full">
         <thead>
-          <tr className="border-b border-slate-200 dark:border-slate-800">
-            <th className="px-4 py-3 text-left text-sm font-medium text-slate-500 dark:text-slate-400">
+          <tr className="border-b border-slate-100 dark:border-slate-800/60">
+            <th className="px-5 py-3 text-left text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">
               Nom
             </th>
-            <th className="px-4 py-3 text-left text-sm font-medium text-slate-500 dark:text-slate-400">
+            <th className="px-5 py-3 text-left text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">
               Date
             </th>
-            <th className="px-4 py-3 text-left text-sm font-medium text-slate-500 dark:text-slate-400">
+            <th className="px-5 py-3 text-left text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">
               Lieu
             </th>
-            <th className="px-4 py-3 text-left text-sm font-medium text-slate-500 dark:text-slate-400">
+            <th className="px-5 py-3 text-left text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">
               Invit&eacute;s
             </th>
-            <th className="px-4 py-3 text-left text-sm font-medium text-slate-500 dark:text-slate-400">
+            <th className="px-5 py-3 text-left text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">
               Budget
             </th>
-            <th className="px-4 py-3 text-left text-sm font-medium text-slate-500 dark:text-slate-400">
-              Date de cr&eacute;ation
+            <th className="px-5 py-3 text-left text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+              Cr&eacute;&eacute; le
             </th>
           </tr>
         </thead>
@@ -71,29 +72,29 @@ export function WeddingsTable({ weddings }: { weddings: WeddingRow[] }) {
           {weddings.map((wedding) => (
             <tr
               key={wedding.id}
-              className="border-b border-slate-100 last:border-0 dark:border-slate-800/50"
+              className="border-b border-slate-50 transition-colors last:border-0 hover:bg-slate-50/80 dark:border-slate-800/30 dark:hover:bg-slate-800/40"
             >
-              <td className="px-4 py-3">
+              <td className="px-5 py-3.5">
                 <Link
                   href={`/weddings/${wedding.id}` as `/weddings/${string}`}
-                  className="text-sm font-medium text-slate-900 hover:text-blue-600 dark:text-slate-100 dark:hover:text-blue-400"
+                  className="text-[13px] font-medium text-slate-900 transition-colors hover:text-blue-600 dark:text-white dark:hover:text-blue-400"
                 >
                   {wedding.name}
                 </Link>
               </td>
-              <td className="px-4 py-3 text-sm text-slate-600 dark:text-slate-300">
+              <td className="px-5 py-3.5 text-[13px] text-slate-500 dark:text-slate-400">
                 {formatDate(wedding.wedding_date)}
               </td>
-              <td className="px-4 py-3 text-sm text-slate-600 dark:text-slate-300">
-                {wedding.location || "-"}
+              <td className="px-5 py-3.5 text-[13px] text-slate-500 dark:text-slate-400">
+                {wedding.location || "—"}
               </td>
-              <td className="px-4 py-3 text-sm text-slate-600 dark:text-slate-300">
+              <td className="px-5 py-3.5 font-mono text-[13px] tabular-nums text-slate-500 dark:text-slate-400">
                 {wedding.guest_count}
               </td>
-              <td className="px-4 py-3 text-sm text-slate-600 dark:text-slate-300">
+              <td className="px-5 py-3.5 font-mono text-[13px] tabular-nums text-slate-500 dark:text-slate-400">
                 {formatCurrency(wedding.budget_total)}
               </td>
-              <td className="px-4 py-3 text-sm text-slate-500 dark:text-slate-400">
+              <td className="px-5 py-3.5 text-[13px] text-slate-400 dark:text-slate-500">
                 {formatDate(wedding.created_at)}
               </td>
             </tr>

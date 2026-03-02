@@ -30,7 +30,7 @@ export function UserDetail({ id }: { id: string }) {
 
   if (isLoading) {
     return (
-      <div className="flex items-center justify-center p-12 text-slate-500 dark:text-slate-400">
+      <div className="flex items-center justify-center p-12 text-sm text-slate-400">
         Chargement...
       </div>
     );
@@ -38,7 +38,7 @@ export function UserDetail({ id }: { id: string }) {
 
   if (error || !data) {
     return (
-      <div className="flex items-center justify-center p-12 text-red-500">
+      <div className="flex items-center justify-center p-12 text-sm text-red-500">
         Erreur lors du chargement de l&apos;utilisateur
       </div>
     );
@@ -53,31 +53,31 @@ export function UserDetail({ id }: { id: string }) {
     : "Inconnu";
 
   return (
-    <div className="flex flex-col gap-6 p-6">
+    <div className="flex flex-col gap-8 p-8">
       <div className="flex items-center justify-between">
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-4">
           <Link
             href={"/users" as const}
-            className="flex items-center justify-center rounded-lg border border-slate-200 p-1.5 text-slate-500 transition-colors hover:bg-slate-50 hover:text-slate-900 dark:border-slate-800 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100"
+            className="flex items-center justify-center rounded-xl border border-slate-200/60 bg-white p-2 text-slate-400 shadow-sm transition-colors hover:bg-slate-50 hover:text-slate-700 dark:border-slate-800/60 dark:bg-slate-900 dark:text-slate-500 dark:hover:bg-slate-800 dark:hover:text-slate-300"
             title="Retour aux utilisateurs"
           >
-            <span className="material-symbols-outlined text-[20px]">
+            <span className="material-symbols-outlined text-[18px]">
               arrow_back
             </span>
           </Link>
           <div>
-            <h1 className="text-2xl font-bold text-slate-900 dark:text-slate-100">
-              Utilisateur
+            <h1 className="text-[22px] font-bold tracking-tight text-slate-900 dark:text-white">
+              {data.email || "Utilisateur"}
             </h1>
-            <p className="mt-0.5 font-mono text-sm text-slate-500 dark:text-slate-400">
-              {data.organizerId}
+            <p className="mt-0.5 font-mono text-[12px] text-slate-400 dark:text-slate-500">
+              ID {data.organizerId}
             </p>
           </div>
         </div>
         <button
           onClick={handleImpersonate}
           disabled={impersonating}
-          className="flex items-center gap-2 rounded-lg border border-slate-200 px-3 py-1.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 hover:text-slate-900 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-slate-100"
+          className="flex items-center gap-2 rounded-xl border border-slate-200/60 bg-white px-4 py-2 text-[13px] font-medium text-slate-600 shadow-sm transition-all hover:bg-slate-50 hover:text-slate-900 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-800/60 dark:bg-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white"
           title="Se connecter en tant que cet utilisateur"
         >
           <span className="material-symbols-outlined text-[18px]">
@@ -87,14 +87,13 @@ export function UserDetail({ id }: { id: string }) {
         </button>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-3">
-        <StatCard icon="badge" label="ID Utilisateur" value={data.organizerId} />
-        <StatCard icon="favorite" label="Mariages" value={String(data.weddingCount)} />
+      <div className="grid gap-5 sm:grid-cols-2">
+        <StatCard icon="mail" label="Email" value={data.email || "—"} />
         <StatCard icon="calendar_today" label="Inscrit depuis" value={firstWedding} />
       </div>
 
       <div>
-        <h2 className="mb-3 text-lg font-semibold text-slate-900 dark:text-slate-100">
+        <h2 className="mb-4 text-[15px] font-semibold text-slate-900 dark:text-white">
           Mariages ({data.weddingCount})
         </h2>
         <WeddingCards weddings={data.weddings} />
@@ -113,12 +112,12 @@ function StatCard({
   value: string;
 }) {
   return (
-    <div className="rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
-      <div className="flex items-center gap-2 text-slate-500 dark:text-slate-400">
-        <span className="material-symbols-outlined text-[20px]">{icon}</span>
-        <span className="text-sm">{label}</span>
+    <div className="card-surface p-5">
+      <div className="flex items-center gap-2 text-slate-400 dark:text-slate-500">
+        <span className="material-symbols-outlined text-[18px]">{icon}</span>
+        <span className="text-[13px] font-medium">{label}</span>
       </div>
-      <p className="mt-2 text-lg font-semibold text-slate-900 dark:text-slate-100">
+      <p className="mt-2 text-[17px] font-semibold text-slate-900 dark:text-white">
         {value}
       </p>
     </div>

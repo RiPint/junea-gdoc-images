@@ -2,6 +2,31 @@ import { NextResponse } from "next/server";
 import { getDatabase, sql, encodeId } from "@junea/database";
 import { auth } from "@/lib/auth";
 
+function getAuthentikBaseUrl(): string {
+  const issuer = process.env.AUTH_AUTHENTIK_ISSUER || "";
+  const match = issuer.match(/^(https?:\/\/[^/]+)/);
+  return match ? match[1] : "http://localhost:9000";
+}
+
+async function fetchAuthentikEmail(pk: number): Promise<string | null> {
+  const token = process.env.AUTH_AUTHENTIK_API_TOKEN;
+  if (!token) return null;
+
+  try {
+    const response = await fetch(`${getAuthentikBaseUrl()}/api/v3/core/users/${pk}/`, {
+      headers: {
+        Authorization: `Bearer ${token}`,
+        Accept: "application/json",
+      },
+    });
+    if (!response.ok) return null;
+    const user = await response.json();
+    return user.email || null;
+  } catch {
+    return null;
+  }
+}
+
 export async function GET(
   _request: Request,
   { params }: { params: Promise<{ id: string }> }
@@ -53,8 +78,13 @@ export async function GET(
       ).created_at
     : null;
 
+  // Fetch email from Authentik
+  const pk = parseInt(id, 10);
+  const email = !isNaN(pk) ? await fetchAuthentikEmail(pk) : null;
+
   return NextResponse.json({
     organizerId: id,
+    email,
     weddingCount: weddings.length,
     firstWedding,
     weddings: weddings.map((w) => ({ ...w, id: encodeId(w.id) })),

@@ -2,12 +2,14 @@ import { useQuery } from "@tanstack/react-query";
 
 type User = {
   organizer_id: string;
+  email: string | null;
   wedding_count: number;
   first_wedding: string;
 };
 
 type UserDetail = {
   organizerId: string;
+  email: string | null;
   weddingCount: number;
   firstWedding: string | null;
   weddings: Array<{

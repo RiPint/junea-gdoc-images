@@ -10,15 +10,18 @@ export function UsersTable() {
   const [search, setSearch] = useState("");
 
   const users = data?.users ?? [];
-  const filtered = search
-    ? users.filter((u) =>
-        u.organizer_id.toLowerCase().includes(search.toLowerCase())
+  const query = search.toLowerCase();
+  const filtered = query
+    ? users.filter(
+        (u) =>
+          u.organizer_id.toLowerCase().includes(query) ||
+          (u.email && u.email.toLowerCase().includes(query))
       )
     : users;
 
   if (isLoading) {
     return (
-      <div className="flex items-center justify-center py-12 text-slate-500 dark:text-slate-400">
+      <div className="flex items-center justify-center py-12 text-sm text-slate-400">
         Chargement...
       </div>
     );
@@ -26,38 +29,35 @@ export function UsersTable() {
 
   if (error) {
     return (
-      <div className="flex items-center justify-center py-12 text-red-500">
+      <div className="flex items-center justify-center py-12 text-sm text-red-500">
         Erreur lors du chargement des utilisateurs
       </div>
     );
   }
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-5">
       <div className="relative">
-        <span className="material-symbols-outlined pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[20px] text-slate-400">
+        <span className="material-symbols-outlined pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[18px] text-slate-400">
           search
         </span>
         <input
           type="text"
-          placeholder="Rechercher par ID utilisateur..."
+          placeholder="Rechercher par email ou ID..."
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          className="w-full rounded-lg border border-slate-200 bg-white py-2 pl-10 pr-4 text-sm text-slate-900 placeholder:text-slate-400 focus:border-slate-400 focus:outline-none dark:border-slate-800 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-slate-600"
+          className="w-full rounded-xl border border-slate-200/60 bg-white py-2.5 pl-10 pr-4 text-[13px] text-slate-900 placeholder:text-slate-400 focus:border-slate-300 focus:outline-none focus:ring-2 focus:ring-slate-100 dark:border-slate-800/60 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-slate-700 dark:focus:ring-slate-800/50"
         />
       </div>
 
-      <div className="overflow-hidden rounded-xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
+      <div className="card-surface overflow-hidden">
         <table className="w-full">
           <thead>
-            <tr className="border-b border-slate-200 dark:border-slate-800">
-              <th className="px-5 py-3 text-left text-sm font-medium text-slate-500 dark:text-slate-400">
-                ID Utilisateur
+            <tr className="border-b border-slate-100 dark:border-slate-800/60">
+              <th className="px-5 py-3 text-left text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+                Email
               </th>
-              <th className="px-5 py-3 text-left text-sm font-medium text-slate-500 dark:text-slate-400">
-                Mariages
-              </th>
-              <th className="px-5 py-3 text-left text-sm font-medium text-slate-500 dark:text-slate-400">
+              <th className="px-5 py-3 text-left text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">
                 Inscrit depuis
               </th>
             </tr>
@@ -66,8 +66,8 @@ export function UsersTable() {
             {filtered.length === 0 ? (
               <tr>
                 <td
-                  colSpan={3}
-                  className="px-5 py-8 text-center text-sm text-slate-500 dark:text-slate-400"
+                  colSpan={2}
+                  className="px-5 py-10 text-center text-[13px] text-slate-400"
                 >
                   Aucun utilisateur trouv{"\u00e9"}
                 </td>
@@ -85,7 +85,7 @@ export function UsersTable() {
         </table>
       </div>
 
-      <p className="text-sm text-slate-500 dark:text-slate-400">
+      <p className="text-[12px] font-medium text-slate-400 dark:text-slate-500">
         {filtered.length} utilisateur{filtered.length !== 1 ? "s" : ""}
       </p>
     </div>
@@ -96,10 +96,9 @@ function UserRow({
   user,
   onClick,
 }: {
-  user: { organizer_id: string; wedding_count: number; first_wedding: string };
+  user: { organizer_id: string; email: string | null; first_wedding: string };
   onClick: () => void;
 }) {
-  const displayId = user.organizer_id;
   const date = new Date(user.first_wedding).toLocaleDateString("fr-FR", {
     day: "numeric",
     month: "long",
@@ -109,15 +108,17 @@ function UserRow({
   return (
     <tr
       onClick={onClick}
-      className="cursor-pointer border-b border-slate-100 last:border-0 hover:bg-slate-50 dark:border-slate-800/50 dark:hover:bg-slate-800/50"
+      className="cursor-pointer border-b border-slate-50 transition-colors last:border-0 hover:bg-slate-50/80 dark:border-slate-800/30 dark:hover:bg-slate-800/40"
     >
-      <td className="px-5 py-3 text-sm font-mono text-slate-900 dark:text-slate-100">
-        {displayId}
+      <td className="px-5 py-3.5">
+        <div className="text-[13px] font-medium text-slate-900 dark:text-slate-100">
+          {user.email || "—"}
+        </div>
+        <div className="mt-0.5 font-mono text-[11px] text-slate-400 dark:text-slate-500">
+          ID {user.organizer_id}
+        </div>
       </td>
-      <td className="px-5 py-3 text-sm text-slate-900 dark:text-slate-100">
-        {user.wedding_count}
-      </td>
-      <td className="px-5 py-3 text-sm text-slate-500 dark:text-slate-400">
+      <td className="px-5 py-3.5 text-[13px] text-slate-500 dark:text-slate-400">
         {date}
       </td>
     </tr>

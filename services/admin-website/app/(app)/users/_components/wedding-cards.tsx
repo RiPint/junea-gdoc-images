@@ -14,14 +14,14 @@ type Wedding = {
 export function WeddingCards({ weddings }: { weddings: Wedding[] }) {
   if (weddings.length === 0) {
     return (
-      <p className="py-8 text-center text-sm text-slate-500 dark:text-slate-400">
+      <p className="py-10 text-center text-[13px] text-slate-400">
         Aucun mariage trouv{"\u00e9"}
       </p>
     );
   }
 
   return (
-    <div className="grid gap-4 sm:grid-cols-2">
+    <div className="grid gap-5 sm:grid-cols-2">
       {weddings.map((wedding) => (
         <WeddingCard key={wedding.id} wedding={wedding} />
       ))}
@@ -41,27 +41,28 @@ function WeddingCard({ wedding }: { wedding: Wedding }) {
   const budget = new Intl.NumberFormat("fr-FR", {
     style: "currency",
     currency: "EUR",
+    minimumFractionDigits: 0,
   }).format(wedding.budget_total);
 
   return (
     <Link
       href={`/weddings/${wedding.id}` as `/weddings/${string}`}
-      className="rounded-xl border border-slate-200 bg-white p-5 transition-colors hover:border-slate-300 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-slate-700"
+      className="card-surface p-5 transition-all hover:shadow-md dark:hover:border-slate-700"
     >
-      <h3 className="font-semibold text-slate-900 dark:text-slate-100">
+      <h3 className="text-[15px] font-semibold text-slate-900 dark:text-white">
         {wedding.name}
       </h3>
-      <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+      <p className="mt-1 text-[13px] text-slate-400 dark:text-slate-500">
         {weddingDate}
       </p>
-      <div className="mt-3 flex items-center gap-4 text-sm text-slate-500 dark:text-slate-400">
-        <span className="flex items-center gap-1">
-          <span className="material-symbols-outlined text-[18px]">group</span>
+      <div className="mt-4 flex items-center gap-4 text-[13px] text-slate-500 dark:text-slate-400">
+        <span className="flex items-center gap-1.5">
+          <span className="material-symbols-outlined text-[16px]">group</span>
           {wedding.guest_count} invit{"\u00e9"}{wedding.guest_count !== 1 ? "s" : ""}
         </span>
-        <span className="flex items-center gap-1">
-          <span className="material-symbols-outlined text-[18px]">payments</span>
-          {budget}
+        <span className="flex items-center gap-1.5">
+          <span className="material-symbols-outlined text-[16px]">payments</span>
+          <span className="font-mono tabular-nums">{budget}</span>
         </span>
       </div>
     </Link>
