@@ -47,8 +47,9 @@ export function SetupPopover() {
         weddingDate: date ? new Date(date) : null,
         location: location.trim() || null,
       });
-      invalidateAll();
-      router.push("/");
+      await invalidateAll();
+      router.replace("/");
+      router.refresh();
     } catch (err) {
       console.error("Failed to complete setup:", err);
     } finally {

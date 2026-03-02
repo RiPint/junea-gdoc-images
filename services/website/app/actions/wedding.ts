@@ -87,8 +87,11 @@ export async function completeSetup(input: {
 
   const wedding = await updateWedding(db, weddingId, updateData);
 
-  // Invalidate cached pages so the layout guard sees the updated setupCompleted
-  revalidatePath("/");
+  // Invalidate cached layouts/pages so setup guards read the latest state immediately
+  revalidatePath("/", "layout");
+  revalidatePath("/en", "layout");
+  revalidatePath("/setup");
+  revalidatePath("/en/setup");
 
   return {
     ...wedding,
