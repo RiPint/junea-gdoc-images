@@ -1,5 +1,6 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { getDatabase, updateWedding, encodeId } from "@junea/database";
 import { getWeddingId, getOrCreateWeddingId } from "@/lib/wedding";
 import { updateWeddingSchema, completeSetupSchema } from "@/lib/validation";
@@ -85,6 +86,9 @@ export async function completeSetup(input: {
   }
 
   const wedding = await updateWedding(db, weddingId, updateData);
+
+  // Invalidate cached pages so the layout guard sees the updated setupCompleted
+  revalidatePath("/");
 
   return {
     ...wedding,
