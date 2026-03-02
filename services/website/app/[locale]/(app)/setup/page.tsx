@@ -12,6 +12,23 @@ type PageProps = {
   params: Promise<{ locale: string }>;
 };
 
+async function SetupRedirectGuard({ locale }: { locale: string }) {
+  const session = await auth();
+  if (!session?.user?.id) {
+    return null;
+  }
+
+  const db = getDatabase();
+  const weddings = await findWeddingsByOrganizer(db, session.user.id);
+  const wedding = weddings[0];
+
+  if (wedding?.setupCompleted) {
+    redirect({ href: "/", locale });
+  }
+
+  return null;
+}
+
 async function DashboardWithData() {
   const cagnotteData = await fetchCagnotteData();
   return <DashboardContent cagnotteData={cagnotteData} />;
@@ -21,19 +38,11 @@ export default async function SetupPage({ params }: PageProps) {
   const { locale } = await params;
   setRequestLocale(locale);
 
-  const session = await auth();
-  if (session?.user?.id) {
-    const db = getDatabase();
-    const weddings = await findWeddingsByOrganizer(db, session.user.id);
-    const wedding = weddings[0];
-
-    if (wedding?.setupCompleted) {
-      redirect({ href: "/", locale });
-    }
-  }
-
   return (
     <ViewTransition>
+      <Suspense fallback={null}>
+        <SetupRedirectGuard locale={locale} />
+      </Suspense>
       <Suspense fallback={<DashboardSkeleton />}>
         <DashboardWithData />
       </Suspense>
