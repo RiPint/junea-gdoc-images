@@ -64,7 +64,7 @@ export function RecentEvents() {
           {data?.weddings.map((w) => (
             <Link
               key={w.id}
-              href={`/weddings/${w.id}` as `/weddings/${string}`}
+              href={w.organizer_id ? (`/users/${w.organizer_id}` as `/users/${string}`) : "#"}
               className="group flex items-center justify-between rounded-lg px-3 py-2 transition-colors hover:bg-slate-50 dark:hover:bg-slate-800/50"
             >
               <span className="text-[13px] font-medium text-slate-700 transition-colors group-hover:text-slate-900 dark:text-slate-300 dark:group-hover:text-white">

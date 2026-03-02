@@ -11,7 +11,6 @@ interface SidebarProps {
 
 const navItems = [
   { href: '/dashboard' as const, label: 'Tableau de bord', icon: 'dashboard' },
-  { href: '/weddings' as const, label: 'Mariages', icon: 'favorite' },
   { href: '/users' as const, label: 'Utilisateurs', icon: 'group' },
   { href: '/payments' as const, label: 'Paiements', icon: 'payments' },
 ];
