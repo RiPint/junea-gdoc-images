@@ -11,7 +11,7 @@ import {
   findMenusByWedding,
 } from "@junea/database";
 import { PublicRsvpForm } from "./_components/public-rsvp-form/public-rsvp-form";
-import { mergeDefaultFields } from "../../../(app)/rsvp/_components/rsvp-types";
+import { mergeDefaultFields } from "../../../(app)/(main)/rsvp/_components/rsvp-types";
 
 type PageProps = {
   params: Promise<{ locale: string; weddingToken: string }>;

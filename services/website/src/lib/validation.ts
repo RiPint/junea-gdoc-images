@@ -14,6 +14,13 @@ export const createWeddingSchema = z.object({
   name: z.string().min(1).max(200).trim().optional(),
 });
 
+export const completeSetupSchema = z.object({
+  firstName: z.string().min(1).max(100).trim(),
+  partnerName: z.string().min(1).max(100).trim(),
+  weddingDate: z.union([z.coerce.date(), z.null()]).optional(),
+  location: z.string().max(500).trim().nullable().optional(),
+});
+
 // ── Guests ───────────────────────────────────────────────────────────
 
 export const createGuestSchema = z.object({

@@ -1,8 +1,8 @@
 "use server";
 
 import { getDatabase, updateWedding, encodeId } from "@junea/database";
-import { getWeddingId } from "@/lib/wedding";
-import { updateWeddingSchema } from "@/lib/validation";
+import { getWeddingId, getOrCreateWeddingId } from "@/lib/wedding";
+import { updateWeddingSchema, completeSetupSchema } from "@/lib/validation";
 
 export async function updateWeddingDetails(input: {
   weddingDate?: Date | null;
@@ -40,6 +40,52 @@ export async function updateWeddingDetails(input: {
   const wedding = await updateWedding(db, weddingId, updateData);
 
   // Encode the ID before returning to frontend
+  return {
+    ...wedding,
+    id: encodeId(wedding.id),
+  };
+}
+
+export async function completeSetup(input: {
+  firstName: string;
+  partnerName: string;
+  weddingDate?: Date | null;
+  location?: string | null;
+}) {
+  const parsed = completeSetupSchema.safeParse(input);
+  if (!parsed.success) {
+    throw new Error("Invalid input");
+  }
+  const data = parsed.data;
+
+  const weddingId = await getOrCreateWeddingId();
+
+  if (!weddingId) {
+    throw new Error("Unauthorized");
+  }
+
+  const db = getDatabase();
+
+  const updateData: {
+    name: string;
+    setupCompleted: boolean;
+    weddingDate?: Date | null;
+    location?: string | null;
+  } = {
+    name: `${data.firstName} & ${data.partnerName}`,
+    setupCompleted: true,
+  };
+
+  if (data.weddingDate !== undefined) {
+    updateData.weddingDate = data.weddingDate;
+  }
+
+  if (data.location !== undefined) {
+    updateData.location = data.location;
+  }
+
+  const wedding = await updateWedding(db, weddingId, updateData);
+
   return {
     ...wedding,
     id: encodeId(wedding.id),

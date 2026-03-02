@@ -1,4 +1,4 @@
-import type { RsvpTheme } from "../../../../../(app)/rsvp/_components/rsvp-themes";
+import type { RsvpTheme } from "../../../../../(app)/(main)/rsvp/_components/rsvp-themes";
 
 type RsvpSuccessMessageProps = {
   theme: RsvpTheme;

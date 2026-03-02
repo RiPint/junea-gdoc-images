@@ -17,6 +17,7 @@ const protectedRoutes = [
   '/vendors',
   '/registry',
   '/seating-plan',
+  '/setup',
 ];
 
 // Auth routes that should redirect to dashboard if already logged in

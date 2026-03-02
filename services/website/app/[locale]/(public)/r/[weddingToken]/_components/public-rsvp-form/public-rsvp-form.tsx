@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { getTheme } from "../../../../../(app)/rsvp/_components/rsvp-themes";
+import { getTheme } from "../../../../../(app)/(main)/rsvp/_components/rsvp-themes";
 import type { RsvpQuestionConfig } from "@junea/database";
 import { RsvpFieldInput } from "../rsvp-field-input/rsvp-field-input";
 import { RsvpSuccessMessage } from "../rsvp-success-message/rsvp-success-message";

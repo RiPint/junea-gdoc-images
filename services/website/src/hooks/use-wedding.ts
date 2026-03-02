@@ -7,6 +7,7 @@ export type Wedding = {
   organizerId: string | null;
   weddingDate: string | null;
   location: string | null;
+  setupCompleted: boolean;
   status: string;
   createdAt: string;
   updatedAt: string;

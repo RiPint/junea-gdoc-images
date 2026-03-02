@@ -1,6 +1,6 @@
 "use client";
 
-import type { RsvpTheme } from "../../../../../(app)/rsvp/_components/rsvp-themes";
+import type { RsvpTheme } from "../../../../../(app)/(main)/rsvp/_components/rsvp-themes";
 
 type FieldType = "text" | "number" | "yes_no" | "date" | "single_choice";
 

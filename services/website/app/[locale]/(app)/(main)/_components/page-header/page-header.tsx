@@ -2,13 +2,16 @@
 
 import { useTranslations } from "next-intl";
 import { useSession } from "next-auth/react";
+import { useWedding } from "@/hooks/use-wedding";
+import { Link } from "@/i18n/routing";
 import { AuthControls } from "../auth-controls/auth-controls";
 
 export function PageHeader() {
   const t = useTranslations("common");
   const { data: session } = useSession();
+  const { data: wedding } = useWedding();
 
-  const userName = session?.user?.name || "Guest";
+  const userName = wedding?.name || session?.user?.name || "Guest";
 
   return (
     <div className="flex items-center justify-between">
@@ -17,7 +20,13 @@ export function PageHeader() {
         style={{ viewTransitionName: "header-greeting" }}
       >
         <span className="text-neutral-400">{t("greeting")},</span>{" "}
-        <span className="text-neutral-700">{userName}</span>
+        <Link
+          href="/setup"
+          className="text-neutral-700 transition-colors hover:text-neutral-500"
+          title="Modifier les informations du mariage"
+        >
+          {userName}
+        </Link>
       </h1>
 
       <div className="flex items-center gap-7">
