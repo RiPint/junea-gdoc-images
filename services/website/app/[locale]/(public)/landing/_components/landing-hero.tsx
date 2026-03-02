@@ -2,10 +2,46 @@ import Image from "next/image";
 import { Link } from "@/i18n/routing";
 
 const heroCards = [
-  { src: "/hero/hero-1.png", alt: "Wedding guests", left: -1.36, top: 0, rotate: 6.29 },
-  { src: "/hero/hero-2.png", alt: "Budget feature", left: 317.64, top: 31, rotate: 0 },
-  { src: "/hero/hero-3.png", alt: "Wedding couple", left: 582.64, top: 18, rotate: 4.85 },
-  { src: "/hero/hero-4.png", alt: "Cagnotte feature", left: 903.25, top: 28.35, rotate: -1.13 },
+  {
+    src: "/hero/hero-1.png",
+    alt: "Wedding guests",
+    left: -1.36,
+    top: 0,
+    rotate: 6.29,
+    subtitle: "Invités et RSVP",
+    title: "Gérez votre liste d’invités, suivez les réponses et centralisez toutes les informations.",
+    gradient: true,
+  },
+  {
+    src: "/hero/hero-2.png",
+    alt: "Budget feature",
+    left: 317.64,
+    top: 31,
+    rotate: 0,
+    subtitle: "Budget maîtrisé",
+    title: "Suivez vos dépenses, visualisez votre budget et gardez le contrôle simplement.",
+    gradient: false,
+  },
+  {
+    src: "/hero/hero-3.png",
+    alt: "Wedding couple",
+    left: 582.64,
+    top: 18,
+    rotate: 4.85,
+    subtitle: "Site de mariage & Photos",
+    title: "100% personnalisable, à l'image de votre mariage. Puis prolongez la magie grâce à une galerie photo partagée.",
+    gradient: true,
+  },
+  {
+    src: "/hero/hero-4.png",
+    alt: "Cagnotte feature",
+    left: 903.25,
+    top: 28.35,
+    rotate: -1.13,
+    subtitle: "Cagnotte intégrée",
+    title: "Centralisez les attentions de vos invités, avec l’une des commissions les plus basses du marché.",
+    gradient: false,
+  },
 ];
 
 export function LandingHero() {
@@ -67,9 +103,20 @@ export function LandingHero() {
                 src={card.src}
                 alt={card.alt}
                 fill
-                className="object-cover"
+                className={`object-cover${card.gradient ? " scale-110" : ""}`}
                 sizes="(max-width: 768px) 100vw, 304px"
               />
+              {card.gradient && (
+                <div className="absolute inset-0 bg-gradient-to-b from-black/40 to-transparent to-60%" />
+              )}
+              <div className="absolute top-[25px] left-[30px] right-[20px] z-10">
+                <p className="font-sans font-medium text-sm uppercase text-cream-50 leading-[150%]">
+                  {card.subtitle}
+                </p>
+                <h3 className="font-sans font-medium text-[26px] leading-[100%] tracking-[-0.06em] text-cream-50 mt-1">
+                  {card.title}
+                </h3>
+              </div>
             </Link>
           ))}
         </div>
@@ -96,9 +143,20 @@ export function LandingHero() {
                 src={card.src}
                 alt={card.alt}
                 fill
-                className="object-cover"
+                className={`object-cover${card.gradient ? " scale-110" : ""}`}
                 sizes="(max-width: 1352px) 25vw, 304px"
               />
+              {card.gradient && (
+                <div className="absolute inset-0 bg-gradient-to-b from-black/40 to-transparent to-60%" />
+              )}
+              <div className="absolute top-[5%] left-[10%] right-[7%] z-10">
+                <p className="font-sans font-medium text-[10px] lg:text-xs uppercase text-cream-50 leading-[150%]">
+                  {card.subtitle}
+                </p>
+                <h3 className="font-sans font-medium text-sm lg:text-lg xl:text-[22px] leading-[100%] tracking-[-0.06em] text-cream-50 mt-0.5 lg:mt-1">
+                  {card.title}
+                </h3>
+              </div>
             </Link>
           ))}
         </div>

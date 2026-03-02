@@ -99,16 +99,6 @@ export function PublicRsvpForm({ weddingToken, config, menus }: PublicRsvpFormPr
     setFormState((prev) => ({ ...prev, [fieldId]: value }));
   }
 
-  function resetForm() {
-    setFormState({});
-    setChildGuests([]);
-    setShowChildrenSection(false);
-    setPlusOne(null);
-    setShowPlusOneSection(false);
-    setIsSubmitted(false);
-    setError(null);
-  }
-
   function addChild() {
     setChildGuests((prev) => [
       ...prev,
@@ -342,9 +332,6 @@ export function PublicRsvpForm({ weddingToken, config, menus }: PublicRsvpFormPr
             <RsvpSuccessMessage
               theme={theme}
               isAccepted={isAccepted}
-              onModify={resetForm}
-              allowPlusOne={config.allowPlusOne}
-              weddingToken={weddingToken}
             />
           </div>
         </div>

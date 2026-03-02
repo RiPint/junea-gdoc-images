@@ -569,6 +569,11 @@ export function RsvpFormPreview({ config, onConfigChange, onQuestionChange }: Rs
                 + Ajouter une question
               </span>
             </button>
+
+            <div className="w-full pt-4 text-center text-[11px] text-neutral-400 tracking-[-0.02em]">
+              <p>Formulaire créé avec <span className="underline">Junéa.fr</span></p>
+              <p>La nouvelle référence de l&apos;organisation.</p>
+            </div>
           </div>
         </div>
       </div>
