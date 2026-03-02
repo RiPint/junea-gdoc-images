@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { useRouter } from "@/i18n/routing";
+import { usePathname, useRouter } from "@/i18n/routing";
 import { useWedding, useInvalidateWedding } from "@/hooks/use-wedding";
 import { completeSetup } from "@actions/wedding";
 
@@ -15,6 +15,7 @@ function parseCoupleNames(weddingName: string): { firstName: string; partnerName
 
 export function SetupPopover() {
   const router = useRouter();
+  const pathname = usePathname();
   const { data: wedding, isLoading } = useWedding();
   const { invalidateAll } = useInvalidateWedding();
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -69,7 +70,8 @@ export function SetupPopover() {
         location: location.trim() || null,
       });
       await invalidateAll();
-      router.replace("/");
+      const homePath = pathname.startsWith("/en") ? "/en" : "/";
+      window.location.replace(homePath);
     } catch (err) {
       console.error("Failed to complete setup:", err);
       setSubmitError("Impossible d'enregistrer pour le moment. Réessayez dans quelques secondes.");
