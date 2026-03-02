@@ -175,17 +175,8 @@ export async function authenticateUser(
           if (userInfo) {
             return { success: true, user: userInfo };
           }
-          // Fallback if we can't get user info
-          return {
-            success: true,
-            user: {
-              pk: 0,
-              username: email,
-              name: email.split('@')[0],
-              email: email,
-              is_active: true,
-            },
-          };
+          // Avoid creating invalid sessions with a fake user id.
+          return { success: false, error: 'Authentication failed' };
         }
 
         // Check for access denied

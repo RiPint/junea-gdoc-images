@@ -18,7 +18,6 @@ export function SetupPopover() {
   const { data: wedding, isLoading } = useWedding();
   const { invalidateAll } = useInvalidateWedding();
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [hasCompletedSetup, setHasCompletedSetup] = useState(false);
 
   const isEditing = wedding?.setupCompleted === true;
 
@@ -39,8 +38,12 @@ export function SetupPopover() {
     setLocation(wedding.location ?? "");
   }, [wedding]);
 
-  if (isLoading || hasCompletedSetup) {
-    return null;
+  if (isLoading) {
+    return (
+      <div className="fixed inset-0 z-50 flex items-center justify-center bg-white/40 backdrop-blur-sm">
+        <div className="h-8 w-8 animate-spin rounded-full border-2 border-neutral-300 border-t-neutral-700" />
+      </div>
+    );
   }
 
   const isValid = firstName.trim().length > 0 && partnerName.trim().length > 0;
@@ -61,7 +64,6 @@ export function SetupPopover() {
         weddingDate: date ? new Date(date) : null,
         location: location.trim() || null,
       });
-      setHasCompletedSetup(true);
       await invalidateAll();
       router.replace("/");
       router.refresh();
