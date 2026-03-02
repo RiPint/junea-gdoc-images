@@ -2,7 +2,6 @@
 
 import { useState, useCallback } from "react";
 import { useUserDetail } from "@/hooks/use-users";
-import { WeddingCards } from "../../_components/wedding-cards";
 import Link from "next/link";
 
 export function UserDetail({ id }: { id: string }) {
@@ -44,13 +43,27 @@ export function UserDetail({ id }: { id: string }) {
     );
   }
 
-  const firstWedding = data.firstWedding
-    ? new Date(data.firstWedding).toLocaleDateString("fr-FR", {
+  const wedding = data.weddings[0] ?? null;
+
+  const weddingDate = wedding?.wedding_date
+    ? new Date(wedding.wedding_date).toLocaleDateString("fr-FR", {
+        day: "numeric",
+        month: "long",
+        year: "numeric",
+      })
+    : "Non définie";
+
+  const createdAt = wedding?.created_at
+    ? new Date(wedding.created_at).toLocaleDateString("fr-FR", {
         day: "numeric",
         month: "long",
         year: "numeric",
       })
     : "Inconnu";
+
+  const budget = wedding
+    ? new Intl.NumberFormat("fr-FR", { style: "currency", currency: "EUR", minimumFractionDigits: 0 }).format(wedding.budget_total)
+    : "—";
 
   return (
     <div className="flex flex-col gap-8 p-8">
@@ -87,17 +100,35 @@ export function UserDetail({ id }: { id: string }) {
         </button>
       </div>
 
-      <div className="grid gap-5 sm:grid-cols-2">
-        <StatCard icon="mail" label="Email" value={data.email || "—"} />
-        <StatCard icon="calendar_today" label="Inscrit depuis" value={firstWedding} />
-      </div>
-
-      <div>
-        <h2 className="mb-4 text-[15px] font-semibold text-slate-900 dark:text-white">
-          Mariages ({data.weddingCount})
-        </h2>
-        <WeddingCards weddings={data.weddings} />
-      </div>
+      {wedding ? (
+        <>
+          <div className="flex items-center justify-between">
+            <h2 className="text-[15px] font-semibold text-slate-900 dark:text-white">
+              {wedding.name}
+            </h2>
+            <Link
+              href={`/weddings/${wedding.id}` as `/weddings/${string}`}
+              className="flex items-center gap-1 text-[13px] font-medium text-slate-400 transition-colors hover:text-slate-700 dark:text-slate-500 dark:hover:text-slate-300"
+            >
+              Voir le mariage
+              <span className="material-symbols-outlined text-[16px]">arrow_forward</span>
+            </Link>
+          </div>
+          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            <StatCard icon="calendar_today" label="Date du mariage" value={weddingDate} />
+            <StatCard icon="schedule" label="Inscrit depuis" value={createdAt} />
+            <StatCard icon="group" label="Invités" value={String(wedding.guest_count)} mono />
+            <StatCard icon="payments" label="Budget" value={budget} mono />
+          </div>
+        </>
+      ) : (
+        <div className="card-surface p-10 text-center">
+          <span className="material-symbols-outlined mb-2 text-[36px] text-slate-300 dark:text-slate-600">
+            favorite
+          </span>
+          <p className="text-[13px] text-slate-400">Aucun mariage</p>
+        </div>
+      )}
     </div>
   );
 }
@@ -106,10 +137,12 @@ function StatCard({
   icon,
   label,
   value,
+  mono,
 }: {
   icon: string;
   label: string;
   value: string;
+  mono?: boolean;
 }) {
   return (
     <div className="card-surface p-5">
@@ -117,7 +150,7 @@ function StatCard({
         <span className="material-symbols-outlined text-[18px]">{icon}</span>
         <span className="text-[13px] font-medium">{label}</span>
       </div>
-      <p className="mt-2 text-[17px] font-semibold text-slate-900 dark:text-white">
+      <p className={`mt-2 text-[17px] font-semibold text-slate-900 dark:text-white ${mono ? "font-mono tabular-nums" : ""}`}>
         {value}
       </p>
     </div>
