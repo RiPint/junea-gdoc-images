@@ -88,7 +88,7 @@ export function UserDetail({ id }: { id: string }) {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-3">
-        <StatCard icon="badge" label="ID Utilisateur" value={data.organizerId.slice(0, 8) + "..."} />
+        <StatCard icon="badge" label="ID Utilisateur" value={data.organizerId} />
         <StatCard icon="favorite" label="Mariages" value={String(data.weddingCount)} />
         <StatCard icon="calendar_today" label="Inscrit depuis" value={firstWedding} />
       </div>

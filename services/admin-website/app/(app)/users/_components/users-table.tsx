@@ -99,7 +99,7 @@ function UserRow({
   user: { organizer_id: string; wedding_count: number; first_wedding: string };
   onClick: () => void;
 }) {
-  const displayId = user.organizer_id.slice(0, 8) + "...";
+  const displayId = user.organizer_id;
   const date = new Date(user.first_wedding).toLocaleDateString("fr-FR", {
     day: "numeric",
     month: "long",
