@@ -62,9 +62,13 @@ export default async function middleware(request: NextRequest) {
     return NextResponse.next();
   }
 
+  const useSecureCookies =
+    process.env.AUTH_URL?.startsWith('https://') ?? false;
+
   const token = await getToken({
     req: request,
     secret: process.env.AUTH_SECRET,
+    secureCookie: useSecureCookies,
   });
 
   // Check if user is authenticated for protected routes
