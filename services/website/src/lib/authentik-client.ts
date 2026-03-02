@@ -433,6 +433,30 @@ export async function activateUser(pk: number): Promise<{ success: boolean; erro
 }
 
 /**
+ * Get user info by PK using the admin API
+ */
+export async function getUserByPk(pk: number): Promise<AuthentikUser | null> {
+  try {
+    const response = await authentikFetch(`/core/users/${pk}/`);
+
+    if (!response.ok) {
+      return null;
+    }
+
+    const user = await response.json();
+    return {
+      pk: user.pk,
+      username: user.username,
+      name: user.name,
+      email: user.email,
+      is_active: user.is_active,
+    };
+  } catch {
+    return null;
+  }
+}
+
+/**
  * Complete password reset with token
  */
 export async function resetPassword(

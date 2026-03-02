@@ -16,7 +16,7 @@ export async function GET() {
     first_wedding: string;
   }>(
     sql`
-      SELECT DISTINCT organizer_id,
+      SELECT organizer_id,
              count(*)::int as wedding_count,
              min(created_at)::text as first_wedding
       FROM weddings
