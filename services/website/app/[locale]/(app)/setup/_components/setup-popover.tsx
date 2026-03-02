@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "@/i18n/routing";
 import { useWedding, useInvalidateWedding } from "@/hooks/use-wedding";
 import { completeSetup } from "@actions/wedding";
@@ -18,6 +18,8 @@ export function SetupPopover() {
   const { data: wedding, isLoading } = useWedding();
   const { invalidateAll } = useInvalidateWedding();
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const hasInitializedFromWedding = useRef(false);
 
   const isEditing = wedding?.setupCompleted === true;
 
@@ -27,7 +29,7 @@ export function SetupPopover() {
   const [location, setLocation] = useState("");
 
   useEffect(() => {
-    if (!wedding?.setupCompleted) {
+    if (!wedding?.setupCompleted || hasInitializedFromWedding.current) {
       return;
     }
 
@@ -36,6 +38,7 @@ export function SetupPopover() {
     setPartnerName(existing.partnerName);
     setDate(wedding.weddingDate ? new Date(wedding.weddingDate).toISOString().split("T")[0] : "");
     setLocation(wedding.location ?? "");
+    hasInitializedFromWedding.current = true;
   }, [wedding]);
 
   if (isLoading) {
@@ -56,6 +59,7 @@ export function SetupPopover() {
     e.preventDefault();
     if (!isValid || isSubmitting) return;
     setIsSubmitting(true);
+    setSubmitError(null);
 
     try {
       await completeSetup({
@@ -66,9 +70,9 @@ export function SetupPopover() {
       });
       await invalidateAll();
       router.replace("/");
-      router.refresh();
     } catch (err) {
       console.error("Failed to complete setup:", err);
+      setSubmitError("Impossible d'enregistrer pour le moment. Réessayez dans quelques secondes.");
     } finally {
       setIsSubmitting(false);
     }
@@ -179,6 +183,11 @@ export function SetupPopover() {
           <p className="mt-6 text-center text-sm text-neutral-400">
             Rien n&apos;est définitif, vous pourrez tout modifier plus tard.
           </p>
+          {submitError && (
+            <p className="mt-3 text-center text-sm text-red-500">
+              {submitError}
+            </p>
+          )}
 
           <button
             type="submit"
