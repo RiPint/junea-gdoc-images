@@ -12,18 +12,29 @@ async function SetupGuard({
   children: ReactNode;
 }) {
   const session = await auth();
+  const userId = session?.user?.id;
 
-  if (session?.user?.id) {
-    const db = getDatabase();
-    const weddings = await findWeddingsByOrganizer(db, session.user.id);
-    const wedding = weddings[0];
+  if (!userId) {
+    redirect({ href: "/login", locale });
+  }
 
-    if (!wedding || !wedding.setupCompleted) {
-      redirect({ href: "/setup", locale });
-    }
+  const db = getDatabase();
+  const weddings = await findWeddingsByOrganizer(db, userId!);
+  const wedding = weddings[0];
+
+  if (!wedding || !wedding.setupCompleted) {
+    redirect({ href: "/setup", locale });
   }
 
   return <>{children}</>;
+}
+
+function MainLayoutFallback() {
+  return (
+    <div className="flex min-h-[60vh] items-center justify-center">
+      <div className="h-8 w-8 animate-spin rounded-full border-2 border-neutral-300 border-t-neutral-700" />
+    </div>
+  );
 }
 
 export default async function MainLayout({
@@ -36,7 +47,7 @@ export default async function MainLayout({
   const { locale } = await params;
 
   return (
-    <Suspense fallback={null}>
+    <Suspense fallback={<MainLayoutFallback />}>
       <SetupGuard locale={locale}>{children}</SetupGuard>
     </Suspense>
   );
