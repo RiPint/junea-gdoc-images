@@ -215,7 +215,7 @@ export async function authenticateUser(
 /**
  * Get user info by email using the admin API
  */
-async function getUserByEmail(email: string): Promise<AuthentikUser | null> {
+export async function getUserByEmail(email: string): Promise<AuthentikUser | null> {
   const token = process.env.AUTH_AUTHENTIK_API_TOKEN;
   if (!token) {
     return null;
@@ -285,7 +285,7 @@ export async function createUser(data: {
         username: data.email,
         email: data.email,
         name: data.email.split('@')[0],
-        is_active: true,
+        is_active: false,
         groups: [],
       }),
     });
@@ -392,6 +392,43 @@ export async function initiatePasswordReset(
   } catch (error) {
     console.error('Password reset initiation error:', error);
     return { success: true }; // Return success to prevent email enumeration
+  }
+}
+
+/**
+ * Update a user's password
+ */
+export async function setUserPassword(pk: number, password: string): Promise<{ success: boolean }> {
+  try {
+    const response = await authentikFetch(`/core/users/${pk}/set_password/`, {
+      method: 'POST',
+      body: JSON.stringify({ password }),
+    });
+    return { success: response.ok };
+  } catch {
+    return { success: false };
+  }
+}
+
+/**
+ * Activate a user account (set is_active to true)
+ */
+export async function activateUser(pk: number): Promise<{ success: boolean; error?: string }> {
+  try {
+    const response = await authentikFetch(`/core/users/${pk}/`, {
+      method: 'PATCH',
+      body: JSON.stringify({ is_active: true }),
+    });
+
+    if (!response.ok) {
+      console.error('Authentik activateUser failed:', response.status);
+      return { success: false, error: 'Failed to activate account' };
+    }
+
+    return { success: true };
+  } catch (error) {
+    console.error('User activation error:', error);
+    return { success: false, error: 'Failed to activate account' };
   }
 }
 

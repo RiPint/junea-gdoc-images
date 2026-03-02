@@ -12,6 +12,31 @@ export function RegisterForm() {
     null
   );
 
+  // Show "check your email" screen after successful registration
+  if (state?.success) {
+    return (
+      <div className="w-full max-w-md rounded-2xl bg-white p-8 shadow-medium">
+        <div className="text-center">
+          <span className="material-symbols-outlined mb-4 text-5xl text-neutral-900">
+            mark_email_read
+          </span>
+          <h1 className="font-heading text-2xl font-bold text-neutral-900">
+            {t('checkEmail')}
+          </h1>
+          <p className="mt-3 text-sm leading-relaxed text-neutral-500">
+            {t('verificationEmailSent')}
+          </p>
+          <Link
+            href="/login"
+            className="mt-6 inline-block text-sm font-medium text-neutral-900 transition-colors hover:underline"
+          >
+            {t('backToLogin')}
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="w-full max-w-md rounded-2xl bg-white p-8 shadow-medium">
       <div className="mb-8 text-center">

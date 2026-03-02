@@ -1,15 +1,26 @@
 'use server';
 
 import { signIn } from '@/lib/auth';
-import { createUser, initiatePasswordReset } from '@/lib/authentik-client';
+import { createUser, initiatePasswordReset, activateUser, getUserByEmail, setUserPassword } from '@/lib/authentik-client';
 import { redirect } from 'next/navigation';
 import { AuthError } from 'next-auth';
 import { loginSchema, registerSchema } from '@/lib/validation';
+import { generateVerificationToken, verifyToken } from '@/lib/verification-token';
+import { sendEmail } from '@/lib/email';
 
 export type AuthActionResult = {
   success: boolean;
   error?: string;
 };
+
+function getAppUrl(): string {
+  const url = process.env.APP_URL;
+  if (!url) {
+    throw new Error('APP_URL must be configured');
+  }
+  // Strip trailing slash
+  return url.replace(/\/+$/, '');
+}
 
 /**
  * Sanitize callback URL to ensure it's a relative path
@@ -30,6 +41,24 @@ function sanitizeCallbackUrl(url: string | null): string {
   } catch {
     return '/';
   }
+}
+
+function buildVerificationEmail(verifyUrl: string): string {
+  return `
+    <div style="font-family: sans-serif; max-width: 480px; margin: 0 auto; padding: 32px;">
+      <h2 style="color: #171717; margin-bottom: 16px;">Bienvenue sur Junea</h2>
+      <p style="color: #525252; line-height: 1.6;">
+        Cliquez sur le bouton ci-dessous pour confirmer votre adresse email et activer votre compte.
+      </p>
+      <a href="${verifyUrl}"
+         style="display: inline-block; margin: 24px 0; padding: 12px 24px; background: #171717; color: #fff; text-decoration: none; border-radius: 8px; font-weight: 500;">
+        Confirmer mon email
+      </a>
+      <p style="color: #a3a3a3; font-size: 13px; line-height: 1.5;">
+        Ce lien expire dans 30 minutes. Si vous n'avez pas créé de compte, ignorez cet email.
+      </p>
+    </div>
+  `;
 }
 
 /**
@@ -58,6 +87,11 @@ export async function login(
     });
   } catch (error) {
     if (error instanceof AuthError) {
+      // Check if the user exists but is inactive (unverified email)
+      const user = await getUserByEmail(email);
+      if (user && !user.is_active) {
+        return { success: false, error: 'account_not_verified' };
+      }
       return { success: false, error: 'Invalid email or password' };
     }
     throw error;
@@ -91,28 +125,83 @@ export async function register(
   }
   const { email, password } = parsed.data;
 
-  // Create user in Authentik
+  // Create user in Authentik (is_active: false)
   const result = await createUser({ email, password });
 
   if (!result.success) {
+    // If email already registered, check if account is inactive and resend verification
+    if (result.error === 'Email already registered') {
+      const existingUser = await getUserByEmail(email);
+      if (existingUser && !existingUser.is_active) {
+        // Update password in case user is retrying with a different one
+        await setUserPassword(existingUser.pk, password);
+        return await sendVerificationEmailToUser(existingUser.pk, email);
+      }
+    }
     return { success: false, error: result.error || 'Registration failed' };
   }
 
-  // Auto-login after registration
+  // Generate verification token and send email
+  return await sendVerificationEmailToUser(result.user!.pk, email);
+}
+
+/**
+ * Send verification email to a user
+ */
+async function sendVerificationEmailToUser(
+  userPk: number,
+  email: string
+): Promise<AuthActionResult> {
+  const token = generateVerificationToken(userPk);
+  const verifyUrl = `${getAppUrl()}/verify-email?token=${token}`;
+
   try {
-    await signIn('credentials', {
-      email,
-      password,
-      redirect: false,
+    await sendEmail({
+      to: email,
+      subject: 'Confirmez votre email — Junea',
+      html: buildVerificationEmail(verifyUrl),
     });
-  } catch {
-    // Registration succeeded but login failed - redirect to login page
-    redirect('/login?registered=true');
-    return { success: true }; // Never reached
+  } catch (error) {
+    console.error('Failed to send verification email:', error);
+    return { success: false, error: 'Failed to send verification email' };
   }
 
-  redirect('/');
-  return { success: true }; // Never reached due to redirect
+  return { success: true };
+}
+
+/**
+ * Verify email with token and activate user
+ */
+export async function verifyEmail(token: string): Promise<AuthActionResult> {
+  const payload = verifyToken(token);
+
+  if (!payload) {
+    return { success: false, error: 'Invalid or expired verification link' };
+  }
+
+  const result = await activateUser(payload.pk);
+
+  if (!result.success) {
+    return { success: false, error: result.error || 'Failed to activate account' };
+  }
+
+  return { success: true };
+}
+
+/**
+ * Resend verification email for an inactive account
+ */
+export async function resendVerificationEmail(
+  email: string
+): Promise<AuthActionResult> {
+  const user = await getUserByEmail(email);
+
+  if (!user || user.is_active) {
+    // Don't reveal whether account exists
+    return { success: true };
+  }
+
+  return await sendVerificationEmailToUser(user.pk, email);
 }
 
 /**
