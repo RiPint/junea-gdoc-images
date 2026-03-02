@@ -16,22 +16,22 @@ export function WeddingStats({ guests, budget, pot }: {
     <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
       <MiniStat
         icon="group" iconColor="text-blue-500" iconBg="bg-blue-50 dark:bg-blue-950/40"
-        label="Invit\u00e9s" value={String(guests.total)}
-        sub={`${accepted} accept\u00e9s, ${declined} d\u00e9clin\u00e9s`}
+        label="Invités" value={String(guests.total)}
+        sub={`${accepted} acceptés, ${declined} déclinés`}
       />
       <MiniStat
         icon="account_balance_wallet" iconColor="text-emerald-500" iconBg="bg-emerald-50 dark:bg-emerald-950/40"
-        label="Budget estim\u00e9" value={formatCurrency(budget.estimated)}
+        label="Budget estimé" value={formatCurrency(budget.estimated)}
         sub={`${budget.itemsCount} postes`}
       />
       <MiniStat
         icon="payments" iconColor="text-amber-500" iconBg="bg-amber-50 dark:bg-amber-950/40"
-        label="Pay\u00e9" value={formatCurrency(budget.paid)}
+        label="Payé" value={formatCurrency(budget.paid)}
         sub={`Reste: ${formatCurrency(budget.remaining)}`}
       />
       <MiniStat
         icon="volunteer_activism" iconColor="text-rose-500" iconBg="bg-rose-50 dark:bg-rose-950/40"
-        label="Contributions" value={pot ? formatCurrency(pot.total_contributed) : "\u2014"}
+        label="Contributions" value={pot ? formatCurrency(pot.total_contributed) : "—"}
         sub={pot ? `${pot.contributions_count} contributions` : "Pas de cagnotte"}
       />
     </div>

@@ -1,14 +1,14 @@
 "use client";
 
 const guestStatusLabels: Record<string, string> = {
-  rsvp_accepted: "Accept\u00e9", rsvp_declined: "D\u00e9clin\u00e9",
-  rsvp_sent_sms: "SMS envoy\u00e9", rsvp_sent_email: "Email envoy\u00e9",
-  created: "Cr\u00e9\u00e9", seen: "Vu", guest_cancelled: "Annul\u00e9",
+  rsvp_accepted: "Accepté", rsvp_declined: "Décliné",
+  rsvp_sent_sms: "SMS envoyé", rsvp_sent_email: "Email envoyé",
+  created: "Créé", seen: "Vu", guest_cancelled: "Annulé",
 };
 
 const budgetStatusLabels: Record<string, string> = {
-  pending: "En attente", to_pay: "\u00c0 payer",
-  deposit_paid: "Acompte pay\u00e9", paid: "Pay\u00e9",
+  pending: "En attente", to_pay: "À payer",
+  deposit_paid: "Acompte payé", paid: "Payé",
 };
 
 function statusDot(status: string) {
@@ -20,7 +20,7 @@ function statusDot(status: string) {
 }
 
 function formatCurrency(value: number | null) {
-  if (value == null) return "\u2014";
+  if (value == null) return "—";
   return new Intl.NumberFormat("fr-FR", { style: "currency", currency: "EUR", minimumFractionDigits: 0 }).format(value);
 }
 

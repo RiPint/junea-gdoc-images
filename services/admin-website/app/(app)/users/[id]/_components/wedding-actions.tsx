@@ -30,7 +30,7 @@ export function WeddingActions({ weddingId, status, organizerId }: {
           <span className="material-symbols-outlined text-[18px]">
             {isSuspended ? "check_circle" : "block"}
           </span>
-          {isSuspended ? "R\u00e9activer" : "Suspendre"}
+          {isSuspended ? "Réactiver" : "Suspendre"}
         </button>
 
         <button
@@ -51,13 +51,13 @@ export function WeddingActions({ weddingId, status, organizerId }: {
             onSuccess: () => setShowSuspend(false),
           });
         }}
-        title={isSuspended ? "R\u00e9activer le mariage" : "Suspendre le mariage"}
+        title={isSuspended ? "Réactiver le mariage" : "Suspendre le mariage"}
         description={
           isSuspended
             ? "Le mariage redeviendra actif et visible pour les utilisateurs."
             : "Le mariage sera suspendu et le site ne sera plus accessible."
         }
-        confirmLabel={isSuspended ? "R\u00e9activer" : "Suspendre"}
+        confirmLabel={isSuspended ? "Réactiver" : "Suspendre"}
         variant={isSuspended ? "default" : "warning"}
         loading={suspendMutation.isPending}
       />
@@ -71,7 +71,7 @@ export function WeddingActions({ weddingId, status, organizerId }: {
           });
         }}
         title="Supprimer le mariage"
-        description="Cette action est irr\u00e9versible. Le mariage sera d\u00e9finitivement supprim\u00e9."
+        description="Cette action est irréversible. Le mariage sera définitivement supprimé."
         confirmLabel="Supprimer"
         variant="destructive"
         loading={deleteMutation.isPending}
