@@ -185,8 +185,8 @@ const authConfig: NextAuthConfig = {
         token.firstName = profile.given_name as string | undefined;
         token.lastName = profile.family_name as string | undefined;
       }
-      // On sign in, check if user has completed setup
-      if (trigger === 'signIn' && token.id) {
+      // On sign in or when token is missing setupCompleted, check DB
+      if ((trigger === 'signIn' || token.setupCompleted === undefined) && token.id) {
         const db = getDatabase();
         const weddings = await findWeddingsByOrganizer(db, token.id as string);
         const wedding = weddings[0];
