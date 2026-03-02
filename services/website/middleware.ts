@@ -85,6 +85,16 @@ export default async function middleware(request: NextRequest) {
     }
   }
 
+  // Redirect authenticated users who haven't completed setup
+  if (token && !token.setupCompleted) {
+    const route = getRouteWithoutLocale(pathname);
+    if (!route.startsWith('/setup') && isProtectedRoute(pathname)) {
+      const locale = getLocaleFromPath(pathname);
+      const setupPath = locale === 'en' ? '/en/setup' : '/setup';
+      return NextResponse.redirect(new URL(setupPath, request.url));
+    }
+  }
+
   // Redirect authenticated users away from auth pages
   if (isAuthRoute(pathname) && token) {
     const locale = getLocaleFromPath(pathname);

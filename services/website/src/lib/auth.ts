@@ -2,6 +2,7 @@ import NextAuth from 'next-auth';
 import Credentials from 'next-auth/providers/credentials';
 import type { NextAuthConfig } from 'next-auth';
 import { authenticateUser } from './authentik-client';
+import { getDatabase, findWeddingsByOrganizer } from '@junea/database';
 
 // Determine if we should use secure cookies (HTTPS)
 // AUTH_URL starting with https:// means we're behind HTTPS
@@ -171,7 +172,7 @@ const authConfig: NextAuthConfig = {
 
       return true;
     },
-    jwt({ token, user, profile }) {
+    async jwt({ token, user, profile, trigger, session }) {
       if (user) {
         token.id = user.id;
         token.name = user.name;
@@ -183,6 +184,17 @@ const authConfig: NextAuthConfig = {
       if (profile) {
         token.firstName = profile.given_name as string | undefined;
         token.lastName = profile.family_name as string | undefined;
+      }
+      // On sign in, check if user has completed setup
+      if (trigger === 'signIn' && token.id) {
+        const db = getDatabase();
+        const weddings = await findWeddingsByOrganizer(db, token.id as string);
+        const wedding = weddings[0];
+        token.setupCompleted = wedding?.setupCompleted ?? false;
+      }
+      // On session update (after setup completion), refresh the flag
+      if (trigger === 'update' && session?.setupCompleted !== undefined) {
+        token.setupCompleted = session.setupCompleted as boolean;
       }
       return token;
     },

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useSession } from "next-auth/react";
 import { useRouter } from "@/i18n/routing";
 import { useWedding, useInvalidateWedding } from "@/hooks/use-wedding";
 import { completeSetup } from "@actions/wedding";
@@ -15,6 +16,7 @@ function parseCoupleNames(weddingName: string): { firstName: string; partnerName
 
 export function SetupPopover() {
   const router = useRouter();
+  const { update: updateSession } = useSession();
   const { data: wedding } = useWedding();
   const { invalidateAll } = useInvalidateWedding();
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -47,6 +49,7 @@ export function SetupPopover() {
         weddingDate: date ? new Date(date) : null,
         location: location.trim() || null,
       });
+      await updateSession({ setupCompleted: true });
       invalidateAll();
       router.push("/");
     } catch (err) {
