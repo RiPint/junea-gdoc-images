@@ -1,28 +1,31 @@
 'use client';
 
+import { useState, useEffect } from "react";
 import { StatCards } from "./_components/stat-cards";
 import { ActivityChart } from "./_components/activity-chart";
 import { RecentEvents } from "./_components/recent-events";
 
-function getGreeting() {
-  const hour = new Date().getHours();
-  if (hour < 12) return "Bonjour";
-  if (hour < 18) return "Bon après-midi";
-  return "Bonsoir";
-}
+function useClientDate() {
+  const [info, setInfo] = useState({ greeting: "Bonjour", date: "" });
 
-function getFormattedDate() {
-  return new Date().toLocaleDateString("fr-FR", {
-    weekday: "long",
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-  });
+  useEffect(() => {
+    const now = new Date();
+    const hour = now.getHours();
+    const greeting = hour < 12 ? "Bonjour" : hour < 18 ? "Bon après-midi" : "Bonsoir";
+    const date = now.toLocaleDateString("fr-FR", {
+      weekday: "long",
+      day: "numeric",
+      month: "long",
+      year: "numeric",
+    });
+    setInfo({ greeting, date });
+  }, []);
+
+  return info;
 }
 
 export default function DashboardPage() {
-  const greeting = getGreeting();
-  const date = getFormattedDate();
+  const { greeting, date } = useClientDate();
 
   return (
     <div className="flex flex-col gap-8 p-8">
@@ -31,7 +34,7 @@ export default function DashboardPage() {
           {greeting}
         </h1>
         <p className="mt-1 text-sm text-slate-400 dark:text-slate-500">
-          {date}
+          {date || "\u00a0"}
         </p>
       </div>
       <StatCards />
