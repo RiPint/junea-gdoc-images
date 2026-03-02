@@ -35,7 +35,7 @@ export async function getOrCreateWeddingId(): Promise<number | null> {
   // Auto-create a wedding for the user
   const { createWedding } = await import("@junea/database");
   const wedding = await createWedding(db, {
-    name: `${session.user.name || "My"}'s Wedding`,
+    name: `Mariage de ${session.user.name || "Mon mariage"}`,
     organizerId: session.user.id,
   });
 
