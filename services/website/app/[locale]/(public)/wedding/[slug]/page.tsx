@@ -34,6 +34,25 @@ async function WeddingSiteContent({ slug }: { slug: string }) {
     notFound();
   }
 
+  // If wedding is suspended, block public access (owner can still preview)
+  if (site.wedding?.status === 'suspended' && !isOwner) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-cream-50">
+        <div className="max-w-sm px-6 text-center">
+          <span className="material-symbols-outlined mb-4 block text-[48px] text-neutral-300">
+            block
+          </span>
+          <h1 className="font-heading mb-2 text-xl font-bold text-neutral-900">
+            Page indisponible
+          </h1>
+          <p className="text-sm text-neutral-500">
+            Ce site de mariage n&apos;est pas disponible pour le moment.
+          </p>
+        </div>
+      </div>
+    );
+  }
+
   // Fetch cagnotte token for the gift section link
   let cagnotteToken: string | null = null;
   if (site.weddingId) {

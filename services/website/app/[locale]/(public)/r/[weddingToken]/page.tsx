@@ -84,6 +84,25 @@ async function RsvpContent({ weddingToken }: { weddingToken: string }) {
     notFound();
   }
 
+  // Block public access if wedding is suspended
+  if (wedding.status === 'suspended') {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-cream-50">
+        <div className="max-w-sm px-6 text-center">
+          <span className="material-symbols-outlined mb-4 block text-[48px] text-neutral-300">
+            block
+          </span>
+          <h1 className="font-heading mb-2 text-xl font-bold text-neutral-900">
+            {t("title")}
+          </h1>
+          <p className="text-sm text-neutral-500">
+            {t("description")}
+          </p>
+        </div>
+      </div>
+    );
+  }
+
   if (!rsvpConfig.isPublic) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-cream-50">

@@ -600,6 +600,12 @@
     "paragraph1": "Junea is an innovative platform designed to simplify your daily life.",
     "paragraph2": "Our team works tirelessly to provide you with the best possible experience.",
     "paragraph3": "Discover how we can help you achieve your goals."
+  },
+  "dashboard": {
+    "suspended": {
+      "title": "Wedding suspended",
+      "description": "Your wedding site and public pages are disabled. For questions, contact us at contact@junea.fr."
+    }
   }
 }
 

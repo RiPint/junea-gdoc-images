@@ -25,6 +25,11 @@ export async function GET(request: NextRequest, { params }: RouteParams) {
       return NextResponse.json({ error: 'This wedding site is private' }, { status: 403 });
     }
 
+    // Block if wedding is suspended
+    if (site.wedding?.status === 'suspended') {
+      return NextResponse.json({ error: 'This wedding site is unavailable' }, { status: 403 });
+    }
+
     return NextResponse.json({ data: site });
   } catch (error) {
     console.error('Error fetching wedding site by slug:', error);

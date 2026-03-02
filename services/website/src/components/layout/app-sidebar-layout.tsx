@@ -2,6 +2,7 @@
 
 import { useState, type ReactNode } from 'react';
 import { Sidebar } from './sidebar/sidebar';
+import { SuspendedBanner } from './suspended-banner';
 
 interface AppSidebarLayoutProps {
   children: ReactNode;
@@ -14,6 +15,7 @@ export function AppSidebarLayout({ children }: AppSidebarLayoutProps) {
     <div className="flex h-screen w-full overflow-hidden bg-cream-100">
       <Sidebar isCollapsed={isCollapsed} onToggle={() => setIsCollapsed(!isCollapsed)} />
       <main className="flex flex-1 flex-col overflow-auto">
+        <SuspendedBanner />
         {children}
       </main>
     </div>

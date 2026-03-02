@@ -98,6 +98,10 @@ export async function submitPublicRsvp(
     return { success: false, error: "Mariage introuvable" };
   }
 
+  if (wedding.status === 'suspended') {
+    return { success: false, error: "Ce formulaire n'est plus disponible" };
+  }
+
   // Server-side password validation
   const rsvpConfig = await findRsvpFormConfigByWeddingId(db, weddingId);
   if (rsvpConfig?.password) {
