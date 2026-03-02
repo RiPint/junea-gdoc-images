@@ -4,7 +4,6 @@ import {
   getDatabase,
   decodeId,
   findWeddingById,
-  findGuestByEmailAndWedding,
   findGuestById,
   createGuest,
   updateGuest,
@@ -14,7 +13,7 @@ import {
   softDeleteChildGuests,
   findRsvpFormConfigByWeddingId,
 } from "@junea/database";
-import { areNamesSimilar } from "@junea/utils";
+import { normalizeName } from "@junea/utils";
 import { submitRsvpSchema } from "@/lib/validation";
 
 const DEFAULT_QUESTION_IDS = {
@@ -143,11 +142,9 @@ export async function submitPublicRsvp(
       return { success: false, error: "Invité introuvable" };
     }
 
-    // Server-side re-verify: submitter must actually match the guest (email or name)
+    // Server-side re-verify: submitter name must match the guest (exact normalized)
     const submittedName = `${firstName.trim()} ${lastName.trim()}`;
-    const emailMatch = matchedGuest.contact && matchedGuest.contact.toLowerCase() === email.trim().toLowerCase();
-    const nameMatch = matchedGuest.name && areNamesSimilar(matchedGuest.name, submittedName);
-    if (!emailMatch && !nameMatch) {
+    if (!matchedGuest.name || normalizeName(matchedGuest.name) !== normalizeName(submittedName)) {
       return { success: false, error: "Invité introuvable" };
     }
 
@@ -176,34 +173,18 @@ export async function submitPublicRsvp(
     guestId = newGuest.id;
     isNewGuest = true;
   } else {
-    // Default: email-based lookup for backward compat
-    const existingGuest = await findGuestByEmailAndWedding(db, email.trim(), weddingId);
-
-    if (existingGuest) {
-      const updated = await updateGuest(db, existingGuest.id, {
-        name: `${firstName.trim()} ${lastName.trim()}`,
-        contact: email.trim(),
-        telephone: telephone?.trim() || null,
-        address: address?.trim() || null,
-        attendanceStatus,
-        plusOneName: plusOne?.name?.trim() || null,
-      });
-      guestId = updated.id;
-      await softDeleteRsvpResponsesByGuest(db, guestId);
-      await softDeleteChildGuests(db, guestId);
-    } else {
-      const newGuest = await createGuest(db, {
-        name: `${firstName.trim()} ${lastName.trim()}`,
-        contact: email.trim(),
-        telephone: telephone?.trim() || null,
-        address: address?.trim() || null,
-        weddingId,
-        attendanceStatus,
-        plusOneName: plusOne?.name?.trim() || null,
-      });
-      guestId = newGuest.id;
-      isNewGuest = true;
-    }
+    // No match token and not forced — create new guest
+    const newGuest = await createGuest(db, {
+      name: `${firstName.trim()} ${lastName.trim()}`,
+      contact: email.trim(),
+      telephone: telephone?.trim() || null,
+      address: address?.trim() || null,
+      weddingId,
+      attendanceStatus,
+      plusOneName: plusOne?.name?.trim() || null,
+    });
+    guestId = newGuest.id;
+    isNewGuest = true;
   }
 
   // Handle children - create them as child guests linked to the parent

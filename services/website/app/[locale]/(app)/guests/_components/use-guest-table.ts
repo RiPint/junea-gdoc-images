@@ -13,7 +13,7 @@ import {
   type GuestSortKey,
   type ChildGuest,
 } from '@/hooks/use-guests';
-import { deleteGuest, updateGuest } from '@actions/guests';
+import { deleteGuest, updateGuest, dismissDuplicateAlerts } from '@actions/guests';
 
 export function useGuestTable() {
   const router = useRouter();
@@ -50,7 +50,7 @@ export function useGuestTable() {
   const [isUpdatingStatus, setIsUpdatingStatus] = useState(false);
   const [showBulkDeleteConfirm, setShowBulkDeleteConfirm] = useState(false);
   const [isBulkDeleting, setIsBulkDeleting] = useState(false);
-  const [dismissedDuplicateAlert, setDismissedDuplicateAlert] = useState(false);
+  const [isDismissingDuplicates, setIsDismissingDuplicates] = useState(false);
   const [editingCell, setEditingCell] = useState<{ guestId: string; field: string } | null>(null);
   const [menuDropdown, setMenuDropdown] = useState<{
     guestId: string;
@@ -496,11 +496,17 @@ export function useGuestTable() {
 
   const duplicateGroups = data?.duplicateGroups ?? [];
 
-  // Reset dismiss flag when duplicate groups change (e.g. new duplicates appear)
-  const duplicateGroupsKey = duplicateGroups.map(g => g.guestIds.join('-')).join(',');
-  useEffect(() => {
-    setDismissedDuplicateAlert(false);
-  }, [duplicateGroupsKey]);
+  const handleDismissDuplicates = useCallback(async () => {
+    setIsDismissingDuplicates(true);
+    try {
+      await dismissDuplicateAlerts();
+      invalidateAll();
+    } catch (error) {
+      console.error('Error dismissing duplicate alerts:', error);
+    } finally {
+      setIsDismissingDuplicates(false);
+    }
+  }, [invalidateAll]);
 
   return {
     guests,
@@ -508,8 +514,8 @@ export function useGuestTable() {
     visibleQuestions,
     isLoading,
     duplicateGroups,
-    dismissedDuplicateAlert,
-    dismissDuplicateAlert: () => setDismissedDuplicateAlert(true),
+    isDismissingDuplicates,
+    handleDismissDuplicates,
     searchQuery,
     handleSearch,
     clearSearch,

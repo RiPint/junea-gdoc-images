@@ -62,11 +62,12 @@ export function GuestTable() {
           visibleQuestions={table.visibleQuestions}
         />
 
-        {!table.dismissedDuplicateAlert && table.duplicateGroups.length > 0 && (
+        {table.duplicateGroups.length > 0 && (
           <DuplicateAlertBanner
             duplicateGroups={table.duplicateGroups}
             guests={table.guests}
-            onDismiss={table.dismissDuplicateAlert}
+            onDismiss={table.handleDismissDuplicates}
+            isDismissing={table.isDismissingDuplicates}
           />
         )}
 

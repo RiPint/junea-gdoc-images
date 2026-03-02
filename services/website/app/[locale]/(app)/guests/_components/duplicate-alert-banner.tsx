@@ -7,9 +7,10 @@ type DuplicateAlertBannerProps = {
   duplicateGroups: DuplicateGroup[];
   guests: ExtendedGuest[];
   onDismiss: () => void;
+  isDismissing?: boolean;
 };
 
-export function DuplicateAlertBanner({ duplicateGroups, guests, onDismiss }: DuplicateAlertBannerProps) {
+export function DuplicateAlertBanner({ duplicateGroups, guests, onDismiss, isDismissing }: DuplicateAlertBannerProps) {
   const t = useTranslations('guests.duplicates');
 
   if (duplicateGroups.length === 0) return null;
@@ -41,7 +42,8 @@ export function DuplicateAlertBanner({ duplicateGroups, guests, onDismiss }: Dup
       <button
         type="button"
         onClick={onDismiss}
-        className="shrink-0 p-1 rounded hover:bg-amber-100 transition-colors"
+        disabled={isDismissing}
+        className="shrink-0 p-1 rounded hover:bg-amber-100 transition-colors disabled:opacity-50"
         title={t('dismiss')}
       >
         <span className="material-symbols-outlined text-[18px] text-amber-500">close</span>

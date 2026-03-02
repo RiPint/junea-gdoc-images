@@ -1,4 +1,4 @@
-import { pgTable, serial, varchar, timestamp, integer, boolean } from "drizzle-orm/pg-core";
+import { pgTable, serial, varchar, timestamp, integer, boolean, jsonb } from "drizzle-orm/pg-core";
 import { relations } from "drizzle-orm";
 import { categories } from "./categories";
 import { menus } from "./menus";
@@ -21,6 +21,7 @@ export const guests = pgTable("guests", {
   parentGuestId: integer("parent_guest_id"),
   isChild: boolean("is_child").default(false).notNull(),
   age: integer("age"),
+  duplicateOfGuestIds: jsonb("duplicate_of_guest_ids").$type<number[]>(),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull().$onUpdate(() => new Date()),
   deletedAt: timestamp("deleted_at"),

@@ -72,8 +72,8 @@ export function PublicRsvpForm({ weddingToken, config, menus }: PublicRsvpFormPr
   const [passwordError, setPasswordError] = useState(false);
   const [duplicateMatch, setDuplicateMatch] = useState<{
     matchToken: string;
-    maskedName: string;
-    maskedEmail: string | null;
+    name: string;
+    email: string | null;
   } | null>(null);
   const [showDuplicateDialog, setShowDuplicateDialog] = useState(false);
   const [pendingSubmission, setPendingSubmission] = useState<{
@@ -209,7 +209,6 @@ export function PublicRsvpForm({ weddingToken, config, menus }: PublicRsvpFormPr
           weddingToken,
           firstName,
           lastName,
-          email,
         });
 
         if (dupCheck.hasPotentialDuplicate && dupCheck.match) {
@@ -478,8 +477,8 @@ export function PublicRsvpForm({ weddingToken, config, menus }: PublicRsvpFormPr
 
       {showDuplicateDialog && duplicateMatch && (
         <DuplicateCheckDialog
-          matchName={duplicateMatch.maskedName}
-          maskedEmail={duplicateMatch.maskedEmail}
+          matchName={duplicateMatch.name}
+          matchEmail={duplicateMatch.email}
           headingColor={theme.headingColor}
           onConfirm={handleDuplicateConfirm}
           onDeny={handleDuplicateDeny}

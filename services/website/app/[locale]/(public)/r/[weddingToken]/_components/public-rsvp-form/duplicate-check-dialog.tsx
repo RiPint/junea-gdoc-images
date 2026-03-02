@@ -4,7 +4,7 @@ import { useTranslations } from 'next-intl';
 
 type DuplicateCheckDialogProps = {
   matchName: string;
-  maskedEmail: string | null;
+  matchEmail: string | null;
   headingColor: string;
   onConfirm: () => void;
   onDeny: () => void;
@@ -14,7 +14,7 @@ type DuplicateCheckDialogProps = {
 
 export function DuplicateCheckDialog({
   matchName,
-  maskedEmail,
+  matchEmail,
   headingColor,
   onConfirm,
   onDeny,
@@ -39,10 +39,10 @@ export function DuplicateCheckDialog({
         <p className="text-sm font-medium text-neutral-800 mb-1">
           {matchName}
         </p>
-        {maskedEmail && (
-          <p className="text-xs text-neutral-400 mb-4">{maskedEmail}</p>
+        {matchEmail && (
+          <p className="text-xs text-neutral-400 mb-4">{matchEmail}</p>
         )}
-        {!maskedEmail && <div className="mb-4" />}
+        {!matchEmail && <div className="mb-4" />}
 
         <div className="flex flex-col gap-2">
           <button

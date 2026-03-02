@@ -148,6 +148,13 @@
       "when": 1771996134639,
       "tag": "0020_add_wedding_site_customization",
       "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1772427246083,
+      "tag": "0021_add_guest_duplicate_of",
+      "breakpoints": true
     }
   ]
 }

@@ -1,4 +1,4 @@
-import { eq, and, isNull } from "drizzle-orm";
+import { eq, and, isNull, isNotNull } from "drizzle-orm";
 import type { Database } from "../client";
 import * as schema from "../schemas";
 
@@ -127,6 +127,40 @@ export async function softDeleteChildGuests(db: Database, parentGuestId: number)
         eq(schema.guests.parentGuestId, parentGuestId),
         eq(schema.guests.isChild, true),
         isNull(schema.guests.deletedAt),
+      ),
+    );
+}
+
+export async function setGuestDuplicateIds(
+  db: Database,
+  guestId: number,
+  duplicateIds: number[],
+) {
+  return db
+    .update(schema.guests)
+    .set({ duplicateOfGuestIds: duplicateIds })
+    .where(eq(schema.guests.id, guestId));
+}
+
+export async function clearGuestDuplicateIds(db: Database, guestId: number) {
+  return db
+    .update(schema.guests)
+    .set({ duplicateOfGuestIds: null })
+    .where(eq(schema.guests.id, guestId));
+}
+
+export async function dismissDuplicateAlertsByWedding(db: Database, weddingId: number) {
+  // Set to empty array (not null) to mark as "dismissed"
+  // null = never detected, [] = dismissed, [ids] = active
+  // Only touch guests that actually have duplicate data (not null)
+  return db
+    .update(schema.guests)
+    .set({ duplicateOfGuestIds: [] })
+    .where(
+      and(
+        eq(schema.guests.weddingId, weddingId),
+        isNull(schema.guests.deletedAt),
+        isNotNull(schema.guests.duplicateOfGuestIds),
       ),
     );
 }

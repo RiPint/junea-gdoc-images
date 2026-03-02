@@ -6,6 +6,8 @@ import {
   findAllRsvpResponsesByWedding,
   findRsvpFormConfigByWeddingId,
   encodeId,
+  setGuestDuplicateIds,
+  clearGuestDuplicateIds,
 } from '@junea/database';
 import { areNamesSimilar } from '@junea/utils';
 import { getWeddingId } from '@/lib/wedding';
@@ -333,21 +335,63 @@ export async function GET(request: NextRequest) {
     });
 
     // Detect duplicate pairs among all parent guests (before filtering)
+    // duplicateOfGuestIds column states: null = fresh, [] = dismissed, [ids] = active
     const duplicateGroups: Array<{ guestIds: [string, string]; reason: "same_email" | "similar_name" }> = [];
+    const duplicateMap = new Map<number, number[]>();
+
     for (let i = 0; i < parentGuests.length; i++) {
       for (let j = i + 1; j < parentGuests.length; j++) {
         const a = parentGuests[i];
         const b = parentGuests[j];
 
+        // Skip pairs where both guests were previously dismissed
+        const aDismissed = Array.isArray(a.duplicateOfGuestIds) && a.duplicateOfGuestIds.length === 0;
+        const bDismissed = Array.isArray(b.duplicateOfGuestIds) && b.duplicateOfGuestIds.length === 0;
+        if (aDismissed && bDismissed) continue;
+
+        let reason: "same_email" | "similar_name" | null = null;
+
         if (a.contact && b.contact && a.contact.toLowerCase() === b.contact.toLowerCase()) {
-          duplicateGroups.push({ guestIds: [encodeId(a.id), encodeId(b.id)], reason: "same_email" });
-          continue;
+          reason = "same_email";
+        } else if (a.name && b.name && areNamesSimilar(a.name, b.name, 0.10)) {
+          reason = "similar_name";
         }
 
-        if (a.name && b.name && areNamesSimilar(a.name, b.name)) {
-          duplicateGroups.push({ guestIds: [encodeId(a.id), encodeId(b.id)], reason: "similar_name" });
+        if (reason) {
+          duplicateGroups.push({ guestIds: [encodeId(a.id), encodeId(b.id)], reason });
+          if (!duplicateMap.has(a.id)) duplicateMap.set(a.id, []);
+          if (!duplicateMap.has(b.id)) duplicateMap.set(b.id, []);
+          duplicateMap.get(a.id)!.push(b.id);
+          duplicateMap.get(b.id)!.push(a.id);
         }
       }
+    }
+
+    // Persist detected duplicates to DB
+    const dbUpdates: Promise<unknown>[] = [];
+    for (const guest of parentGuests) {
+      const detected = duplicateMap.get(guest.id);
+      const current = guest.duplicateOfGuestIds;
+      const isDismissed = Array.isArray(current) && current.length === 0;
+
+      if (detected) {
+        if (isDismissed) {
+          // Guest was dismissed — don't re-populate
+          continue;
+        }
+        // Write if column is null (fresh) or if detected IDs changed
+        const detectedSorted = [...detected].sort();
+        const currentSorted = Array.isArray(current) ? [...current].sort() : null;
+        if (!currentSorted || JSON.stringify(detectedSorted) !== JSON.stringify(currentSorted)) {
+          dbUpdates.push(setGuestDuplicateIds(db, guest.id, detected));
+        }
+      } else if (Array.isArray(current) && current.length > 0) {
+        // Guest was in a pair but no longer is — clear back to null
+        dbUpdates.push(clearGuestDuplicateIds(db, guest.id));
+      }
+    }
+    if (dbUpdates.length > 0) {
+      await Promise.all(dbUpdates);
     }
 
     return NextResponse.json({

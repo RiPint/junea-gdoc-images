@@ -1,0 +1,1 @@
+ALTER TABLE "guests" ADD COLUMN "duplicate_of_guest_ids" jsonb;

@@ -321,6 +321,7 @@ export function useOptimisticGuestUpdate() {
         parentGuestId: null,
         isChild: false,
         age: null,
+        duplicateOfGuestIds: null,
       };
 
       // Add to list queries and apply proper sort

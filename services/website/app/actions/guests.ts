@@ -6,6 +6,7 @@ import {
   createGuest as dbCreateGuest,
   updateGuest as dbUpdateGuest,
   softDeleteGuest,
+  dismissDuplicateAlertsByWedding,
   decodeId,
   encodeId,
 } from "@junea/database";
@@ -130,6 +131,19 @@ export async function deleteGuest(id: string) {
   }
 
   await softDeleteGuest(db, numericId);
+
+  return { success: true };
+}
+
+export async function dismissDuplicateAlerts() {
+  const weddingId = await getWeddingId();
+
+  if (!weddingId) {
+    throw new Error("Unauthorized or no wedding found");
+  }
+
+  const db = getDatabase();
+  await dismissDuplicateAlertsByWedding(db, weddingId);
 
   return { success: true };
 }
