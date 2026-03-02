@@ -20,7 +20,7 @@ import {
   transformPotItemForResponse,
   transformContributionForResponse,
 } from "@junea/database";
-import { getWeddingId, getOrCreateWeddingId } from "@/lib/wedding";
+import { getWeddingId } from "@/lib/wedding";
 import {
   createCoupleAccount,
   createPotWallet,
@@ -72,7 +72,7 @@ export async function getCagnotteConfig() {
 export async function saveCagnotteConfig(
   input: SaveCagnotteConfigInput
 ): Promise<{ success: boolean; error?: string }> {
-  const weddingId = await getOrCreateWeddingId();
+  const weddingId = await getWeddingId();
 
   if (!weddingId) {
     return { success: false, error: "Unauthorized or no wedding found" };

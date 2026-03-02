@@ -1,8 +1,9 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { getDatabase, updateWedding, encodeId } from "@junea/database";
-import { getWeddingId, getOrCreateWeddingId } from "@/lib/wedding";
+import { auth } from "@/lib/auth";
+import { getDatabase, updateWedding, createWedding, findWeddingsByOrganizer, encodeId } from "@junea/database";
+import { getWeddingId } from "@/lib/wedding";
 import { updateWeddingSchema, completeSetupSchema } from "@/lib/validation";
 
 export async function updateWeddingDetails(input: {
@@ -58,16 +59,13 @@ export async function completeSetup(input: {
     throw new Error("Invalid input");
   }
   const data = parsed.data;
-
-  const weddingId = await getOrCreateWeddingId();
-
-  if (!weddingId) {
+  const session = await auth();
+  if (!session?.user?.id) {
     throw new Error("Unauthorized");
   }
 
   const db = getDatabase();
-
-  const updateData: {
+  const setupData: {
     name: string;
     setupCompleted: boolean;
     weddingDate?: Date | null;
@@ -78,14 +76,22 @@ export async function completeSetup(input: {
   };
 
   if (data.weddingDate !== undefined) {
-    updateData.weddingDate = data.weddingDate;
+    setupData.weddingDate = data.weddingDate;
   }
 
   if (data.location !== undefined) {
-    updateData.location = data.location;
+    setupData.location = data.location;
   }
 
-  const wedding = await updateWedding(db, weddingId, updateData);
+  const weddings = await findWeddingsByOrganizer(db, session.user.id);
+  const existingWedding = weddings[0];
+
+  const wedding = existingWedding
+    ? await updateWedding(db, existingWedding.id, setupData)
+    : await createWedding(db, {
+        organizerId: session.user.id,
+        ...setupData,
+      });
 
   // Invalidate cached layouts/pages so setup guards read the latest state immediately
   revalidatePath("/", "layout");

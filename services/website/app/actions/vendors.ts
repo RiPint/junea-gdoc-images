@@ -13,7 +13,7 @@ import {
   type NewVendor,
   type VendorCategory,
 } from "@junea/database";
-import { getWeddingId, getOrCreateWeddingId } from "@/lib/wedding";
+import { getWeddingId } from "@/lib/wedding";
 import { createVendorSchema, updateVendorSchema } from "@/lib/validation";
 
 export async function createVendor(input: {
@@ -30,7 +30,7 @@ export async function createVendor(input: {
   }
   const data = parsed.data;
 
-  const weddingId = await getOrCreateWeddingId();
+  const weddingId = await getWeddingId();
 
   if (!weddingId) {
     throw new Error("Unauthorized or no wedding found");

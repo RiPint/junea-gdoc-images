@@ -1,6 +1,9 @@
 import { Suspense } from "react";
 import { ViewTransition } from "react";
 import { setRequestLocale } from "next-intl/server";
+import { redirect } from "@/i18n/routing";
+import { auth } from "@/lib/auth";
+import { getDatabase, findWeddingsByOrganizer } from "@junea/database";
 import { DashboardContent, DashboardSkeleton } from "../(main)/_components/dashboard-content/dashboard-content";
 import { SetupPopover } from "./_components/setup-popover";
 import { fetchCagnotteData } from "../(main)/_components/cagnotte-section/cagnotte-data";
@@ -17,6 +20,17 @@ async function DashboardWithData() {
 export default async function SetupPage({ params }: PageProps) {
   const { locale } = await params;
   setRequestLocale(locale);
+
+  const session = await auth();
+  if (session?.user?.id) {
+    const db = getDatabase();
+    const weddings = await findWeddingsByOrganizer(db, session.user.id);
+    const wedding = weddings[0];
+
+    if (wedding?.setupCompleted) {
+      redirect({ href: "/", locale });
+    }
+  }
 
   return (
     <ViewTransition>

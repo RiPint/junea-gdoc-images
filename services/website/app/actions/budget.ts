@@ -15,7 +15,7 @@ import {
   type NewPayment,
   type BudgetItemStatus,
 } from "@junea/database";
-import { getWeddingId, getOrCreateWeddingId } from "@/lib/wedding";
+import { getWeddingId } from "@/lib/wedding";
 import { getDefaultStatus, calculateNewStatus } from "@/lib/budget-status";
 import {
   createBudgetItemSchema,
@@ -38,7 +38,7 @@ export async function createBudgetItem(input: {
   }
   const data = parsed.data;
 
-  const weddingId = await getOrCreateWeddingId();
+  const weddingId = await getWeddingId();
 
   if (!weddingId) {
     throw new Error("Unauthorized or no wedding found");
@@ -76,7 +76,7 @@ export async function createBudgetItemWithDeposit(input: {
   }
   const data = parsed.data;
 
-  const weddingId = await getOrCreateWeddingId();
+  const weddingId = await getWeddingId();
 
   if (!weddingId) {
     throw new Error("Unauthorized or no wedding found");

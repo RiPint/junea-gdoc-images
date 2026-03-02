@@ -7,7 +7,7 @@ import {
   findWeddingSiteBySlug,
   type WeddingSiteStructure,
 } from '@junea/database';
-import { getWeddingId, getOrCreateWeddingId } from '@/lib/wedding';
+import { getWeddingId } from '@/lib/wedding';
 import { createWeddingSiteSchema, updateWeddingSiteSchema } from '@/lib/validation';
 
 export async function GET() {
@@ -30,7 +30,7 @@ export async function GET() {
 
 export async function POST(request: NextRequest) {
   try {
-    const weddingId = await getOrCreateWeddingId();
+    const weddingId = await getWeddingId();
 
     if (!weddingId) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });

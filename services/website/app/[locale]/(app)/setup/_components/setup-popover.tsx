@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "@/i18n/routing";
 import { useWedding, useInvalidateWedding } from "@/hooks/use-wedding";
 import { completeSetup } from "@actions/wedding";
@@ -20,14 +20,23 @@ export function SetupPopover() {
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const isEditing = wedding?.setupCompleted === true;
-  const existing = isEditing && wedding ? parseCoupleNames(wedding.name) : null;
 
-  const [firstName, setFirstName] = useState(existing?.firstName ?? "");
-  const [partnerName, setPartnerName] = useState(existing?.partnerName ?? "");
-  const [date, setDate] = useState(
-    wedding?.weddingDate ? new Date(wedding.weddingDate).toISOString().split("T")[0] : ""
-  );
-  const [location, setLocation] = useState(wedding?.location ?? "");
+  const [firstName, setFirstName] = useState("");
+  const [partnerName, setPartnerName] = useState("");
+  const [date, setDate] = useState("");
+  const [location, setLocation] = useState("");
+
+  useEffect(() => {
+    if (!wedding?.setupCompleted) {
+      return;
+    }
+
+    const existing = parseCoupleNames(wedding.name);
+    setFirstName(existing.firstName);
+    setPartnerName(existing.partnerName);
+    setDate(wedding.weddingDate ? new Date(wedding.weddingDate).toISOString().split("T")[0] : "");
+    setLocation(wedding.location ?? "");
+  }, [wedding]);
 
   const isValid = firstName.trim().length > 0 && partnerName.trim().length > 0;
 

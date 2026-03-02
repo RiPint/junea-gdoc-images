@@ -8,7 +8,8 @@ export const findWeddingsByOrganizer = async (db: Database, organizerId: string)
       eq(weddings.organizerId, organizerId),
       isNull(weddings.deletedAt)
     ),
-    orderBy: (weddings, { desc }) => [desc(weddings.createdAt)],
+    // Prefer completed setup records if duplicates exist for an organizer.
+    orderBy: (weddings, { desc }) => [desc(weddings.setupCompleted), desc(weddings.createdAt)],
   });
 };
 
@@ -76,4 +77,3 @@ export const unsuspendWedding = async (db: Database, id: number) => {
 
   return wedding;
 };
-

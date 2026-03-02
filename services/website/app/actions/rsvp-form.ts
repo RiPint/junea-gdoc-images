@@ -9,7 +9,7 @@ import {
   encodeId,
   type RsvpQuestionConfig,
 } from "@junea/database";
-import { getWeddingId, getOrCreateWeddingId } from "@/lib/wedding";
+import { getWeddingId } from "@/lib/wedding";
 import { saveRsvpFormConfigSchema } from "@/lib/validation";
 
 export type SaveRsvpFormConfigInput = {
@@ -60,7 +60,7 @@ export async function saveRsvpFormConfig(
   }
   const data = parsed.data;
 
-  const weddingId = await getOrCreateWeddingId();
+  const weddingId = await getWeddingId();
 
   if (!weddingId) {
     return { success: false, error: "Unauthorized or no wedding found" };
