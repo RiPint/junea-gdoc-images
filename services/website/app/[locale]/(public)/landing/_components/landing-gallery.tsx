@@ -1,4 +1,7 @@
+"use client";
+
 import Image from "next/image";
+import { useState } from "react";
 
 const galleryCards = [
   {
@@ -6,15 +9,16 @@ const galleryCards = [
     src: "/second_carousel/second_carousel_1.png",
     title: "Son organisation",
     description:
-      "Centralisez la gestion de vos invités, votre budget et vos prestataires en un seul endroit. Junéa simplifie chaque étape pour que vous puissiez profiter pleinement de vos préparatifs.",
+      "Vos données et votre cagnotte sont protégées selon les standards les plus stricts. Hébergement sécurisé et conformité européenne.",
     gradient:
       "linear-gradient(179.9deg, rgba(0,0,0,0) 3.15%, rgba(0,0,0,0.5) 102.59%)",
-    wide: true,
   },
   {
     id: "gallery-2",
     src: "/second_carousel/second_carousel_2.png",
     title: "Ses prestataires",
+    description:
+      "Invités, RSVP, budget et site : tout est centralisé dans un seul espace clair, sans tableur ni outils dispersés.",
     gradient:
       "linear-gradient(355.99deg, rgba(0,0,0,0) 2.93%, rgba(0,0,0,0.5) 97.44%)",
   },
@@ -22,6 +26,8 @@ const galleryCards = [
     id: "gallery-3",
     src: "/second_carousel/second_carousel_3.png",
     title: "Sa cérémonie",
+    description:
+      "Seulement 1% et 30 centimes de commission sur la cagnotte. Pas de frais cachés, pas de surprises.",
     gradient:
       "linear-gradient(177.29deg, rgba(0,0,0,0) 40.92%, rgba(0,0,0,0.5) 93.09%)",
   },
@@ -29,17 +35,28 @@ const galleryCards = [
     id: "gallery-4",
     src: "/second_carousel/second_carousel_4.png",
     title: "Ses souvenirs",
+    description:
+      "Créez un site, une cagnotte ou gérez vos invités indépendamment, ou utilisez Junéa pour tout centraliser.",
     gradient:
       "linear-gradient(189.97deg, rgba(0,0,0,0) 41.17%, rgba(0,0,0,0.5) 85.42%)",
   },
 ];
 
-function GalleryCard({ card }: { card: (typeof galleryCards)[number] }) {
+function GalleryCard({
+  card,
+  expanded,
+  onClick,
+}: {
+  card: (typeof galleryCards)[number];
+  expanded: boolean;
+  onClick: () => void;
+}) {
   return (
     <div
       id={card.id}
-      className={`relative shrink-0 overflow-hidden rounded-[20px] h-[400px] md:h-[636px] snap-start scroll-ml-4 md:scroll-ml-8 ${
-        card.wide ? "w-[85vw] md:w-[519px]" : "w-[60vw] md:w-[237px]"
+      onClick={onClick}
+      className={`relative shrink-0 overflow-hidden rounded-[20px] h-[400px] md:h-[636px] snap-start scroll-ml-4 md:scroll-ml-8 cursor-pointer transition-[width] duration-500 ease-in-out ${
+        expanded ? "w-[85vw] md:w-[519px]" : "w-[60vw] md:w-[237px]"
       }`}
     >
       <Image
@@ -47,24 +64,37 @@ function GalleryCard({ card }: { card: (typeof galleryCards)[number] }) {
         alt={card.title}
         fill
         className="object-cover"
-        sizes={card.wide ? "519px" : "237px"}
+        sizes="519px"
       />
-      <div className="absolute inset-0" style={{ background: card.gradient }} />
+      <div
+        className="absolute inset-0"
+        style={{ background: card.gradient }}
+      />
       <div className="absolute bottom-5 left-5 right-5">
         <p className="font-sans font-medium text-[28px] leading-[100%] tracking-[-0.06em] text-cream-50">
           {card.title}
         </p>
-        {"description" in card && card.description && (
-          <p className="font-sans font-medium text-[20px] leading-[150%] tracking-[-0.02em] text-cream-50 mt-3">
-            {card.description}
-          </p>
-        )}
+        <div
+          className={`grid transition-[grid-template-rows,opacity] duration-500 ease-in-out ${
+            expanded
+              ? "grid-rows-[1fr] opacity-100"
+              : "grid-rows-[0fr] opacity-0"
+          }`}
+        >
+          <div className="overflow-hidden">
+            <p className="font-sans font-medium text-[20px] leading-[150%] tracking-[-0.02em] text-cream-50 mt-3">
+              {card.description}
+            </p>
+          </div>
+        </div>
       </div>
     </div>
   );
 }
 
 export function LandingGallery() {
+  const [expandedIndex, setExpandedIndex] = useState(0);
+
   return (
     <section className="py-20 md:py-28">
       <div className="max-w-[1298px] mx-auto flex flex-col items-center gap-16 md:gap-[86px] px-4 md:px-8">
@@ -83,29 +113,42 @@ export function LandingGallery() {
           className="gallery-scroll flex gap-[23px] overflow-x-auto scroll-smooth snap-x snap-mandatory px-4 md:px-8 mx-auto"
           style={{ maxWidth: "calc(1298px + 4rem)" }}
         >
-          {galleryCards.map((card) => (
-            <GalleryCard key={card.id} card={card} />
+          {galleryCards.map((card, index) => (
+            <GalleryCard
+              key={card.id}
+              card={card}
+              expanded={index === expandedIndex}
+              onClick={() => setExpandedIndex(index)}
+            />
           ))}
         </div>
 
         {/* Nav arrows — visible only when carousel overflows (small screens) */}
         <div className="flex justify-center gap-3 mt-6 @[1298px]/gallery:hidden">
-          <a
-            href="#gallery-1"
+          <button
+            type="button"
+            onClick={() =>
+              setExpandedIndex((prev) => Math.max(0, prev - 1))
+            }
             className="flex items-center justify-center w-10 h-10 rounded-full border border-neutral-700 bg-cream-50 hover:bg-cream-100 transition-colors"
           >
             <span className="material-symbols-outlined text-lg text-neutral-700">
               chevron_left
             </span>
-          </a>
-          <a
-            href="#gallery-4"
+          </button>
+          <button
+            type="button"
+            onClick={() =>
+              setExpandedIndex((prev) =>
+                Math.min(galleryCards.length - 1, prev + 1)
+              )
+            }
             className="flex items-center justify-center w-10 h-10 rounded-full border border-neutral-700 bg-cream-50 hover:bg-cream-100 transition-colors"
           >
             <span className="material-symbols-outlined text-lg text-neutral-700">
               chevron_right
             </span>
-          </a>
+          </button>
         </div>
       </div>
 
