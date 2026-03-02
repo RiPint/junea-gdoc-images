@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useSession } from "next-auth/react";
 import { useRouter } from "@/i18n/routing";
-import { useWedding } from "@/hooks/use-wedding";
+import { useWedding, useInvalidateWedding } from "@/hooks/use-wedding";
 import { completeSetup } from "@actions/wedding";
 
 function parseCoupleNames(weddingName: string): { firstName: string; partnerName: string } {
@@ -18,6 +18,7 @@ export function SetupPopover() {
   const router = useRouter();
   const { update: updateSession } = useSession();
   const { data: wedding } = useWedding();
+  const { invalidateAll } = useInvalidateWedding();
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const isEditing = wedding?.setupCompleted === true;
@@ -49,8 +50,8 @@ export function SetupPopover() {
         location: location.trim() || null,
       });
       await updateSession({ setupCompleted: true });
-      // Full reload to ensure middleware picks up the updated JWT
-      window.location.href = "/";
+      invalidateAll();
+      router.push("/");
     } catch (err) {
       console.error("Failed to complete setup:", err);
     } finally {
