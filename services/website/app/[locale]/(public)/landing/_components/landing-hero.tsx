@@ -78,7 +78,7 @@ export function LandingHero() {
               <em className="font-serif font-normal italic">même endroit.</em>
             </h1>
             <p className="font-sans font-medium text-base md:text-[20px] md:leading-[150%] tracking-[-0.02em] text-black text-center">
-              Son organisation. Son cérémonie. Tout simplifié.
+              Tout organiser. Tout centraliser. Tout simplifier.
             </p>
           </div>
 
