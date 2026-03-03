@@ -163,17 +163,8 @@ export function useGuest(id: string) {
 }
 
 export function useGuestStats() {
-  return useQuery({
-    queryKey: guestKeys.stats(),
-    queryFn: async () => {
-      const response = await fetch("/api/guests");
-      if (!response.ok) {
-        throw new Error("fetch_failed");
-      }
-      const data: GuestsResponse = await response.json();
-      return data.stats;
-    },
-  });
+  const { data, ...rest } = useGuestsList();
+  return { data: data?.stats, ...rest };
 }
 
 export function useInvalidateGuests() {
@@ -287,18 +278,6 @@ export function useOptimisticGuestUpdate() {
           };
         }
       );
-
-      // Also update the stats query
-      queryClient.setQueryData<GuestStats>(guestKeys.stats(), (old) => {
-        if (!old) return old;
-        return {
-          ...old,
-          totalGuests: old.totalGuests - 1,
-          totalPersons: old.totalPersons - 1,
-          adults: old.adults - 1,
-          pending: old.pending - 1,
-        };
-      });
     },
 
     addGuest: (guestData: { name: string; telephone?: string | null; address?: string | null; table?: string | null; menuId?: string | null }) => {
@@ -345,18 +324,6 @@ export function useOptimisticGuestUpdate() {
             };
           });
         });
-
-      // Also update the stats query
-      queryClient.setQueryData<GuestStats>(guestKeys.stats(), (old) => {
-        if (!old) return old;
-        return {
-          ...old,
-          totalGuests: old.totalGuests + 1,
-          totalPersons: old.totalPersons + 1,
-          adults: old.adults + 1,
-          pending: old.pending + 1,
-        };
-      });
     },
   };
 }
