@@ -17,7 +17,7 @@ function makeGuest(overrides: Partial<ExtendedGuest> = {}): ExtendedGuest {
     address: null,
     table: null,
     menuId: null,
-    categoryId: null,
+    infoText: null,
     contact: null,
     plusOneName: null,
     parentGuestId: null,
@@ -58,7 +58,7 @@ describe("parseGuestSortFromParams", () => {
   });
 
   test("accepts all 6 valid sort keys", () => {
-    const validKeys = ["name", "attendanceStatus", "menu", "address", "category", "table"];
+    const validKeys = ["name", "attendanceStatus", "menu", "address", "infoText", "table"];
     for (const key of validKeys) {
       const params = new URLSearchParams(`sort=${key}`);
       const result = parseGuestSortFromParams(params);
@@ -139,17 +139,17 @@ describe("sortGuests", () => {
     expect(sorted.map((g) => g.menu?.name ?? null)).toEqual([null, "Normal", "Vegan"]);
   });
 
-  test("sorts by category name with null handling", () => {
+  test("sorts by infoText with null handling", () => {
     const guests = [
-      makeGuest({ id: "1", name: "A", category: { name: "Family" } }),
-      makeGuest({ id: "2", name: "B", category: undefined }),
-      makeGuest({ id: "3", name: "C", category: { name: "Colleagues" } }),
+      makeGuest({ id: "1", name: "A", infoText: "Family" }),
+      makeGuest({ id: "2", name: "B", infoText: null }),
+      makeGuest({ id: "3", name: "C", infoText: "Colleagues" }),
     ];
-    const sortedAsc = sortGuests(guests, { key: "category", direction: "asc" });
-    expect(sortedAsc.map((g) => g.category?.name ?? null)).toEqual([null, "Colleagues", "Family"]);
+    const sortedAsc = sortGuests(guests, { key: "infoText", direction: "asc" });
+    expect(sortedAsc.map((g) => g.infoText ?? null)).toEqual([null, "Colleagues", "Family"]);
 
-    const sortedDesc = sortGuests(guests, { key: "category", direction: "desc" });
-    expect(sortedDesc.map((g) => g.category?.name ?? null)).toEqual(["Family", "Colleagues", null]);
+    const sortedDesc = sortGuests(guests, { key: "infoText", direction: "desc" });
+    expect(sortedDesc.map((g) => g.infoText ?? null)).toEqual(["Family", "Colleagues", null]);
   });
 
   test("sorts by attendanceStatus", () => {

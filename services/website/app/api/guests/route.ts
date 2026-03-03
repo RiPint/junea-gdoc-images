@@ -222,7 +222,7 @@ export async function GET(request: NextRequest) {
         guest.name?.toLowerCase().includes(lowerQuery) ||
         guest.address?.toLowerCase().includes(lowerQuery) ||
         guest.menu?.name?.toLowerCase().includes(lowerQuery) ||
-        guest.category?.name?.toLowerCase().includes(lowerQuery)
+        guest.infoText?.toLowerCase().includes(lowerQuery)
       );
     }
 
@@ -252,9 +252,9 @@ export async function GET(request: NextRequest) {
           bValue = b.menu?.name;
         }
 
-        if (sortKey === 'category') {
-          aValue = a.category?.name;
-          bValue = b.category?.name;
+        if (sortKey === 'infoText') {
+          aValue = a.infoText;
+          bValue = b.infoText;
         }
 
         if (aValue === undefined && bValue === undefined) return 0;

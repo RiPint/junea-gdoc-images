@@ -92,7 +92,7 @@ export function useGuestTable() {
         guest.name?.toLowerCase().includes(query) ||
         guest.address?.toLowerCase().includes(query) ||
         guest.menu?.name?.toLowerCase().includes(query) ||
-        guest.category?.name?.toLowerCase().includes(query)
+        guest.infoText?.toLowerCase().includes(query)
       );
     }
 

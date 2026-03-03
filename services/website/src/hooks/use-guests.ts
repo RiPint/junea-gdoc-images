@@ -9,14 +9,12 @@ export type ChildGuest = {
   age: number | null;
 };
 
-// Types - Override id/menuId/categoryId to string since API returns encoded IDs
-export type ExtendedGuest = Omit<Guest, "id" | "menuId" | "categoryId"> & {
+// Types - Override id/menuId to string since API returns encoded IDs
+export type ExtendedGuest = Omit<Guest, "id" | "menuId"> & {
   id: string;
   menuId: string | null;
-  categoryId: string | null;
   selected?: boolean;
   menu?: { id: string; name: string };
-  category?: { name: string };
   customAnswers?: Record<string, string>;
   rsvpSubmissions?: RsvpSubmission[];
   children?: ChildGuest[];
@@ -34,7 +32,7 @@ export type RsvpSubmission = {
   answers: Record<string, string>;
 };
 
-export type GuestSortKey = "name" | "attendanceStatus" | "menu" | "address" | "category" | "table";
+export type GuestSortKey = "name" | "attendanceStatus" | "menu" | "address" | "infoText" | "table";
 export type GuestSortConfig = { key: GuestSortKey; direction: "asc" | "desc" } | null;
 export type GuestFilterConfig = { status: string[]; menu: string[] };
 
@@ -73,7 +71,7 @@ export type GuestStats = {
 };
 
 // Valid sort keys for validation
-const VALID_SORT_KEYS: GuestSortKey[] = ["name", "attendanceStatus", "menu", "address", "category", "table"];
+const VALID_SORT_KEYS: GuestSortKey[] = ["name", "attendanceStatus", "menu", "address", "infoText", "table"];
 
 // URL parsing helpers
 export function parseGuestSortFromParams(searchParams: URLSearchParams): GuestSortConfig {
@@ -202,9 +200,9 @@ function compareGuests(a: ExtendedGuest, b: ExtendedGuest, sortConfig: NonNullab
     bValue = b.menu?.name;
   }
 
-  if (key === "category") {
-    aValue = a.category?.name;
-    bValue = b.category?.name;
+  if (key === "infoText") {
+    aValue = a.infoText;
+    bValue = b.infoText;
   }
 
   if (aValue == null && bValue == null) return 0;
@@ -294,7 +292,7 @@ export function useOptimisticGuestUpdate() {
         createdAt: new Date(),
         updatedAt: new Date(),
         deletedAt: null,
-        categoryId: null,
+        infoText: null,
         contact: null,
         plusOneName: null,
         parentGuestId: null,

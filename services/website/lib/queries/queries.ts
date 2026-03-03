@@ -3,7 +3,6 @@ import { guestQueries } from './queries-guests'
 import { potQueries } from './queries-pots'
 import { rsvpQueries } from './queries-rsvp'
 import { menuQueries } from './queries-menus'
-import { categoryQueries } from './queries-categories'
 import { weddingSiteQueries } from './queries-wedding-sites'
 
 // Re-export all types
@@ -46,13 +45,6 @@ export type {
 } from './queries-menus'
 
 export type {
-  Category,
-  NewCategory,
-  CreateCategoryRequest,
-  UpdateCategoryRequest,
-} from './queries-categories'
-
-export type {
   WeddingSite,
   NewWeddingSite,
   WeddingSiteStructure,
@@ -68,7 +60,6 @@ export const queries = {
   pot: potQueries,
   rsvp: rsvpQueries,
   menu: menuQueries,
-  category: categoryQueries,
   weddingSite: weddingSiteQueries,
 }
 

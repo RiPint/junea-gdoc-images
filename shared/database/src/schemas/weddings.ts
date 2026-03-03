@@ -1,7 +1,6 @@
 import { pgTable, serial, varchar, text, timestamp, boolean } from "drizzle-orm/pg-core";
 import { relations } from "drizzle-orm";
 import { weddingStatusEnum } from "./enums";
-import { categories } from "./categories";
 import { menus } from "./menus";
 import { guests } from "./guests";
 import { rsvpHistory } from "./rsvp-history";
@@ -37,7 +36,6 @@ export const weddingsRelations = relations(weddings, ({ one, many }) => ({
     fields: [weddings.id],
     references: [weddingSites.weddingId],
   }),
-  categories: many(categories),
   menus: many(menus),
   guests: many(guests),
   rsvpHistory: many(rsvpHistory),

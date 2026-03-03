@@ -69,7 +69,8 @@
       "confirm_delete": "Êtes-vous sûr de vouloir supprimer cet invité ?",
       "selected_count": "{count} sélectionné(s)",
       "confirm_bulk_delete": "Êtes-vous sûr de vouloir supprimer {count} invités ?",
-      "no_menu": "Pas de menu"
+      "no_menu": "Pas de menu",
+      "add_info": "+ Ajouter"
     },
     "errors": {
       "guest_not_found": "Invité introuvable",

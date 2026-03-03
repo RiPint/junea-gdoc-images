@@ -72,16 +72,6 @@ export function MenuBadge({ menuName, onClick }: MenuBadgeProps) {
   );
 }
 
-export function InfoBadge({ label }: { label?: string }) {
-  if (!label) return null;
-
-  return (
-    <span className="inline-flex items-center rounded-full bg-[#CDEDFF] px-3 py-0.5 text-[11px] font-medium text-[#428FE3]">
-      {label}
-    </span>
-  );
-}
-
 type CompanionsBadgeProps = {
   childGuests: ChildGuest[];
   plusOneName: string | null;

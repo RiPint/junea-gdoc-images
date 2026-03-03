@@ -26,7 +26,7 @@ const STATIC_COLUMNS: { labelKey: string; className: string }[] = [
 const SORTABLE_COLUMNS_2: { key: GuestSortKey; labelKey: string; className: string }[] = [
   { key: 'table', labelKey: 'table.table', className: 'min-w-[110px]' },
   { key: 'menu', labelKey: 'table.menu', className: 'min-w-[120px]' },
-  { key: 'category', labelKey: 'table.infos', className: 'min-w-[130px]' },
+  { key: 'infoText', labelKey: 'table.infos', className: 'min-w-[130px]' },
 ];
 
 export function GuestTable() {

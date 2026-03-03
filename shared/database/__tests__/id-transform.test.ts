@@ -41,42 +41,33 @@ describe("transformIdsArray", () => {
 });
 
 describe("transformGuestForResponse", () => {
-  test("encodes id, menuId, and categoryId", () => {
+  test("encodes id and menuId", () => {
     const result = transformGuestForResponse({
       id: 10,
       menuId: 20,
-      categoryId: 30,
       menu: null,
-      category: null,
     });
     expect(result.id).toBe(encodeId(10));
     expect(result.menuId).toBe(encodeId(20));
-    expect(result.categoryId).toBe(encodeId(30));
   });
 
-  test("handles null menuId and categoryId", () => {
+  test("handles null menuId", () => {
     const result = transformGuestForResponse({
       id: 10,
       menuId: null,
-      categoryId: null,
       menu: null,
-      category: null,
     });
     expect(result.id).toBe(encodeId(10));
     expect(result.menuId).toBeNull();
-    expect(result.categoryId).toBeNull();
   });
 
-  test("transforms nested menu and category objects", () => {
+  test("transforms nested menu object", () => {
     const result = transformGuestForResponse({
       id: 10,
       menuId: 20,
-      categoryId: 30,
       menu: { id: 20, name: "Menu A" },
-      category: { id: 30, name: "Category B" },
     });
     expect(result.menu).toEqual({ id: encodeId(20), name: "Menu A" });
-    expect(result.category).toEqual({ id: encodeId(30), name: "Category B" });
   });
 });
 

@@ -2,7 +2,7 @@ import { encodeId } from "./id-encoder";
 
 /**
  * Transform an object by encoding its `id` field to a string.
- * Also encodes common related ID fields like `menuId`, `categoryId`, etc.
+ * Also encodes common related ID fields like `menuId`, etc.
  */
 export function transformIds<T extends { id: number }>(
   obj: T
@@ -24,24 +24,20 @@ export function transformIdsArray<T extends { id: number }>(
 
 /**
  * Transform a guest object for API response.
- * Encodes id, menuId, categoryId, and nested menu/category objects.
+ * Encodes id, menuId, and nested menu object.
  */
 export function transformGuestForResponse<
   T extends {
     id: number;
     menuId?: number | null;
-    categoryId?: number | null;
     menu?: { id: number; name: string } | null;
-    category?: { id: number; name: string } | null;
   }
 >(guest: T) {
   return {
     ...guest,
     id: encodeId(guest.id),
     menuId: guest.menuId ? encodeId(guest.menuId) : null,
-    categoryId: guest.categoryId ? encodeId(guest.categoryId) : null,
     menu: guest.menu ? { ...guest.menu, id: encodeId(guest.menu.id) } : null,
-    category: guest.category ? { ...guest.category, id: encodeId(guest.category.id) } : null,
   };
 }
 

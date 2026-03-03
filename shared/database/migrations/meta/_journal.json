@@ -162,6 +162,13 @@
       "when": 1772457797233,
       "tag": "0022_marvelous_adam_warlock",
       "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1772870400000,
+      "tag": "0023_replace_category_with_info_text",
+      "breakpoints": true
     }
   ]
 }

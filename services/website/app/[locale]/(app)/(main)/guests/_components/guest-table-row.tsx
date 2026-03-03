@@ -8,7 +8,6 @@ import { InlineTextCell } from './inline-text-cell';
 import {
   StatusBadge,
   MenuBadge,
-  InfoBadge,
   CompanionsBadge,
   RsvpSubmissionCell,
   formatRsvpDateTime,
@@ -135,9 +134,17 @@ export function GuestTableRow({
           />
         </td>
         <td className="px-3 py-2">
-          <div className="flex flex-wrap gap-1">
-            <InfoBadge label={guest.category?.name} />
-          </div>
+          <InlineTextCell
+            value={guest.infoText || ''}
+            guestId={guest.id}
+            field="infoText"
+            isEditing={editingFieldForGuest === 'infoText'}
+            onStartEditing={onStartEditing}
+            onSave={onInlineEdit}
+            onCancel={onCancelEditing}
+            placeholder={t('actions.add_info')}
+            className="whitespace-nowrap text-[11px] font-medium leading-[150%] tracking-[-0.02em] text-neutral-500"
+          />
         </td>
         <td className="px-3 py-2">
           <CompanionsBadge

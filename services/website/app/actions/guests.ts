@@ -51,7 +51,6 @@ export async function createGuest(input: {
     ...guest,
     id: encodeId(guest.id),
     menuId: guest.menuId ? encodeId(guest.menuId) : null,
-    categoryId: guest.categoryId ? encodeId(guest.categoryId) : null,
   };
 }
 
@@ -61,6 +60,7 @@ export async function updateGuest(id: string, input: {
   contact?: string;
   address?: string;
   table?: string;
+  infoText?: string;
   menuId?: string | null;
   attendanceStatus?: "created" | "rsvp_accepted" | "rsvp_declined";
 }) {
@@ -96,6 +96,7 @@ export async function updateGuest(id: string, input: {
   if (data.contact !== undefined) updateData.contact = data.contact || null;
   if (data.address !== undefined) updateData.address = data.address || null;
   if (data.table !== undefined) updateData.table = data.table || null;
+  if (data.infoText !== undefined) updateData.infoText = data.infoText || null;
   // Decode menuId if provided (it's encoded in the frontend)
   if (data.menuId !== undefined) updateData.menuId = data.menuId ? decodeId(data.menuId) : null;
   if (data.attendanceStatus !== undefined) updateData.attendanceStatus = data.attendanceStatus;
@@ -106,7 +107,6 @@ export async function updateGuest(id: string, input: {
     ...guest,
     id: encodeId(guest.id),
     menuId: guest.menuId ? encodeId(guest.menuId) : null,
-    categoryId: guest.categoryId ? encodeId(guest.categoryId) : null,
   };
 }
 

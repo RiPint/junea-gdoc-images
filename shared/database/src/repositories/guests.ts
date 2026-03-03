@@ -18,7 +18,6 @@ export const findGuestWithRelationsById = async (db: Database, id: number) => {
       isNull(guests.deletedAt)
     ),
     with: {
-      category: true,
       menu: true,
     },
   });
@@ -32,7 +31,6 @@ export const findGuestsByWedding = async (db: Database, weddingId: number) => {
     ),
     orderBy: (guests, { asc }) => [asc(guests.name)],
     with: {
-      category: true,
       menu: true,
       rsvpHistory: {
         where: (rsvpHistory, { isNull }) => isNull(rsvpHistory.deletedAt),
@@ -56,7 +54,6 @@ export const findGuestsByWeddingLight = async (db: Database, weddingId: number) 
     ),
     orderBy: (guests, { asc }) => [asc(guests.name)],
     with: {
-      category: true,
       menu: true,
     },
   });

@@ -1,6 +1,5 @@
 import { pgTable, serial, varchar, timestamp, integer, boolean, jsonb } from "drizzle-orm/pg-core";
 import { relations } from "drizzle-orm";
-import { categories } from "./categories";
 import { menus } from "./menus";
 import { rsvpHistory } from "./rsvp-history";
 import { weddings } from "./weddings";
@@ -9,7 +8,7 @@ import { attendanceStatusEnum } from "./enums";
 export const guests = pgTable("guests", {
   id: serial("id").primaryKey(),
   name: varchar("name", { length: 255 }).notNull(),
-  categoryId: integer("category_id").references(() => categories.id),
+  infoText: varchar("info_text", { length: 255 }),
   contact: varchar("contact", { length: 255 }),
   telephone: varchar("telephone", { length: 30 }),
   address: varchar("address", { length: 255 }),
@@ -28,10 +27,6 @@ export const guests = pgTable("guests", {
 });
 
 export const guestsRelations = relations(guests, ({ one, many }) => ({
-  category: one(categories, {
-    fields: [guests.categoryId],
-    references: [categories.id],
-  }),
   menu: one(menus, {
     fields: [guests.menuId],
     references: [menus.id],
