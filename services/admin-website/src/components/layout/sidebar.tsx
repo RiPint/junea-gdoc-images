@@ -1,5 +1,6 @@
 'use client';
 
+import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 import Link from 'next/link';
 import { useSession } from 'next-auth/react';
@@ -45,18 +46,17 @@ export function Sidebar({ isCollapsed, onToggle }: SidebarProps) {
 
       {/* Logo */}
       <div className={`flex h-16 items-center gap-3 border-b border-slate-100 px-5 dark:border-slate-800/60 ${isCollapsed ? 'justify-center px-0' : ''}`}>
-        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-slate-900 shadow-sm dark:bg-white">
-          <span className="text-sm font-extrabold tracking-tight text-white dark:text-slate-900">J</span>
-        </div>
+        <Image
+          src="/logos/full_logo_black.svg"
+          alt="Junea"
+          width={isCollapsed ? 32 : 120}
+          height={isCollapsed ? 8 : 30}
+          className="shrink-0 transition-all duration-300"
+        />
         {!isCollapsed && (
-          <div className="flex flex-col">
-            <span className="text-[15px] font-bold tracking-tight text-slate-900 dark:text-white">
-              Junea
-            </span>
-            <span className="text-[11px] font-medium tracking-wide text-slate-400 dark:text-slate-500">
-              ADMIN
-            </span>
-          </div>
+          <span className="text-[11px] font-medium tracking-wide text-slate-400 dark:text-slate-500">
+            ADMIN
+          </span>
         )}
       </div>
 
