@@ -3,21 +3,21 @@ import { Link } from "@/i18n/routing";
 const steps = [
   {
     number: "1",
-    title: "Créez votre compte",
+    title: "Créez votre espace",
     description:
-      "Inscrivez-vous gratuitement en quelques secondes et accédez à votre espace mariage personnalisé.",
+      "Créez votre espace mariage gratuitement en quelques clics, depuis votre ordinateur ou votre mobile.",
   },
   {
     number: "2",
     title: "Configurez votre mariage",
     description:
-      "Ajoutez vos invités, définissez votre budget et personnalisez votre site de mariage à votre image.",
+      "Importez vos invités, créez votre site, activez votre cagnotte et définissez votre budget. Tout est centralisé au même endroit.",
   },
   {
     number: "3",
-    title: "Profitez de votre journée",
+    title: "Partagez et suivez simplement",
     description:
-      "Tout est organisé, il ne vous reste plus qu'à profiter du plus beau jour de votre vie.",
+      "Partagez votre lien avec vos invités et suivez les réponses, les contributions et votre organisation en temps réel.",
   },
 ];
 

@@ -8,6 +8,7 @@ const features = [
     title: "Vos invités, parfaitement organisés",
     description:
       "Centralisez votre liste d'invités, suivez les réponses RSVP et gérez les tables en un seul endroit. Plus besoin de tableurs compliqués.",
+    cta: "Créer ma liste d'invités",
     image: "/landing-features.png",
     alt: "Junéa guest management interface",
   },
@@ -15,6 +16,7 @@ const features = [
     title: "Un budget clair, sans prise de tête",
     description:
       "Suivez vos dépenses en temps réel, comparez les devis de vos prestataires et gardez le contrôle total de votre budget mariage.",
+    cta: "Suivre mon budget",
     image: "/landing-features-2.png",
     alt: "Junéa budget management interface",
   },
@@ -22,6 +24,7 @@ const features = [
     title: "Un site de mariage, prêt en quelques minutes",
     description:
       "Créez un site élégant pour partager les détails de votre journée avec vos invités. Personnalisable et facile à utiliser.",
+    cta: "Créer mon site de mariage",
     image: "/landing-features-3.png",
     alt: "Junéa wedding site builder",
   },
@@ -29,6 +32,7 @@ const features = [
     title: "Une cagnotte avec une commission parmi les plus basses du marché",
     description:
       "Recevez les contributions de vos proches avec des frais réduits. Simple, sécurisé et transparent.",
+    cta: "Créer ma cagnotte",
     image: "/landing-features-4.png",
     alt: "Junéa cagnotte interface",
   },
@@ -59,7 +63,7 @@ export function LandingFeatures() {
                       {feature.description}
                     </p>
                     <span className="inline-flex items-center justify-center h-[50px] px-[23px] rounded-full bg-cream-100 font-sans font-medium text-[18px] leading-[150%] tracking-[-0.04em] text-neutral-700">
-                      Voir les détails
+                        {feature.cta}
                     </span>
                   </>
                 ) : (
