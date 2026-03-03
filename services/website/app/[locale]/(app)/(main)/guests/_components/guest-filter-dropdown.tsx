@@ -3,6 +3,7 @@
 import type { RefObject } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslations } from 'next-intl';
+import { useMenus } from '@/hooks/use-menus';
 
 type GuestFilterDropdownProps = {
   position: { top: number; left: number };
@@ -22,6 +23,12 @@ export function GuestFilterDropdown({
   dropdownRef,
 }: GuestFilterDropdownProps) {
   const t = useTranslations('guests');
+  const { data: menus = [] } = useMenus();
+
+  const menuOptions = menus.map((menu) => ({
+    value: menu.name,
+    label: menu.name,
+  }));
 
   return createPortal(
     <div
@@ -48,17 +55,14 @@ export function GuestFilterDropdown({
           onChange={(value) => onFilterChange('status', value)}
         />
 
-        <FilterSection
-          label={t('table.menu')}
-          options={[
-            { value: 'Viande', label: 'Viande' },
-            { value: 'Poisson', label: 'Poisson' },
-            { value: 'Végétarien', label: 'Végétarien' },
-            { value: 'Vegan', label: 'Vegan' },
-          ]}
-          selected={activeFilters.menu}
-          onChange={(value) => onFilterChange('menu', value)}
-        />
+        {menuOptions.length > 0 && (
+          <FilterSection
+            label={t('table.menu')}
+            options={menuOptions}
+            selected={activeFilters.menu}
+            onChange={(value) => onFilterChange('menu', value)}
+          />
+        )}
 
         {(activeFilters.status.length > 0 || activeFilters.menu.length > 0) && (
           <button

@@ -50,18 +50,7 @@ type MenuBadgeProps = {
 export function MenuBadge({ menuName, onClick }: MenuBadgeProps) {
   if (!menuName && !onClick) return null;
 
-  let style = 'bg-[#FAE19E] text-[#BA8100]';
-  if (menuName) {
-    const normalized = menuName.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-
-    if (normalized.includes('viande') || normalized.includes('meat')) {
-      style = 'bg-[#FFD7D8] text-[#FF450D]';
-    } else if (normalized.includes('poisson') || normalized.includes('fish')) {
-      style = 'bg-[#CDEDFF] text-[#428FE3]';
-    } else if (normalized.includes('vegetarien') || normalized.includes('vegan')) {
-      style = 'bg-[#FAE19E] text-[#BA8100]';
-    }
-  }
+  const style = 'bg-[#FAE19E] text-[#BA8100]';
 
   if (onClick) {
     return (
@@ -86,13 +75,8 @@ export function MenuBadge({ menuName, onClick }: MenuBadgeProps) {
 export function InfoBadge({ label }: { label?: string }) {
   if (!label) return null;
 
-  let style = 'bg-[#CDEDFF] text-[#428FE3]';
-  if (label === 'Brunch') style = 'bg-[#CDEDFF] text-[#428FE3]';
-  if (label === 'Logement') style = 'bg-[#FAE19E] text-[#BA8100]';
-  if (label === 'Allergie') style = 'bg-[#FFD7D8] text-[#FF450D]';
-
   return (
-    <span className={`inline-flex items-center rounded-full px-3 py-0.5 text-[11px] font-medium ${style}`}>
+    <span className="inline-flex items-center rounded-full bg-[#CDEDFF] px-3 py-0.5 text-[11px] font-medium text-[#428FE3]">
       {label}
     </span>
   );
