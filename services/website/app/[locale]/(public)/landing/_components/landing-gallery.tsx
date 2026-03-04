@@ -59,13 +59,15 @@ function GalleryCard({
         expanded ? "w-[85vw] md:w-[519px]" : "w-[60vw] md:w-[237px]"
       }`}
     >
-      <Image
-        src={card.src}
-        alt={card.title}
-        fill
-        className="object-cover"
-        sizes="519px"
-      />
+      <div className="absolute inset-y-0 left-1/2 -translate-x-1/2 w-[85vw] md:w-[519px]">
+        <Image
+          src={card.src}
+          alt={card.title}
+          fill
+          className="object-cover"
+          sizes="519px"
+        />
+      </div>
       <div
         className="absolute inset-0"
         style={{ background: card.gradient }}
