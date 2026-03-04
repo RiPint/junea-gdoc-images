@@ -63,8 +63,13 @@ export async function GET(request: NextRequest) {
         if (question.id === "default-coordinates" || question.id === "default-attendance") {
           continue;
         }
-        for (const field of question.fields) {
-          fieldLabels.set(field.id, field.placeholder || question.title || field.id);
+        if (question.type === "text" && question.textFields) {
+          for (const tf of question.textFields) {
+            fieldLabels.set(tf.id, tf.placeholder || question.title);
+          }
+        } else {
+          // single_choice / multiple_choice: fieldId = question.id
+          fieldLabels.set(question.id, question.title);
         }
       }
     }
@@ -98,9 +103,16 @@ export async function GET(request: NextRequest) {
         if (question.id === "default-coordinates" || question.id === "default-attendance") {
           continue;
         }
-        for (const field of question.fields) {
-          if (allFieldIds.has(field.id)) {
-            orderedFieldIds.push(field.id);
+        if (question.type === "text" && question.textFields) {
+          for (const tf of question.textFields) {
+            if (allFieldIds.has(tf.id)) {
+              orderedFieldIds.push(tf.id);
+            }
+          }
+        } else {
+          // single_choice / multiple_choice: fieldId = question.id
+          if (allFieldIds.has(question.id)) {
+            orderedFieldIds.push(question.id);
           }
         }
       }

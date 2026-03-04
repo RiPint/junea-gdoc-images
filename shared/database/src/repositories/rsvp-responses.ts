@@ -1,4 +1,4 @@
-import { eq } from "drizzle-orm";
+import { and, eq, isNull } from "drizzle-orm";
 import type { Database } from "../client";
 import * as schema from "../schemas";
 
@@ -41,6 +41,6 @@ export async function softDeleteRsvpResponsesByGuest(db: Database, guestId: numb
   return db
     .update(schema.rsvpResponses)
     .set({ deletedAt: new Date() })
-    .where(eq(schema.rsvpResponses.guestId, guestId))
+    .where(and(eq(schema.rsvpResponses.guestId, guestId), isNull(schema.rsvpResponses.deletedAt)))
     .returning();
 }

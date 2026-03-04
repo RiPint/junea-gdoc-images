@@ -11,19 +11,30 @@ import {
 import { relations } from "drizzle-orm";
 import { weddings } from "./weddings";
 
-export type RsvpFieldConfig = {
+export type QuestionType = "multiple_choice" | "single_choice" | "text";
+
+export type RsvpTextField = {
   id: string;
-  type: "text" | "number" | "yes_no" | "date" | "single_choice";
   placeholder: string;
-  required: boolean;
-  options?: string[];
 };
 
 export type RsvpQuestionConfig = {
   id: string;
   title: string;
-  fields: RsvpFieldConfig[];
+  type: QuestionType;
+  required: boolean;
+  options?: string[];
+  textFields?: RsvpTextField[];
   isDefault?: boolean;
+};
+
+/** @deprecated Legacy field config — kept for migration reference only */
+export type LegacyRsvpFieldConfig = {
+  id: string;
+  type: "text" | "number" | "yes_no" | "date" | "single_choice";
+  placeholder: string;
+  required: boolean;
+  options?: string[];
 };
 
 export const rsvpFormConfigs = pgTable("rsvp_form_configs", {

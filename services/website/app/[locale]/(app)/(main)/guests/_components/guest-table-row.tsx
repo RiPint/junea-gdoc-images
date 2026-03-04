@@ -155,13 +155,23 @@ export function GuestTableRow({
             onToggle={(guestId, rect) => onOpenCompanionsDropdown(guestId, rect, guest.children || [], guest.plusOneName)}
           />
         </td>
-        {visibleQuestions.map((question) => (
-          <td key={question.id} className="px-3 py-2">
-            <span className="text-sm leading-[150%] tracking-[-0.02em] text-black truncate block max-w-[180px]" title={guest.customAnswers?.[question.id] || ''}>
-              {guest.customAnswers?.[question.id] || '—'}
-            </span>
-          </td>
-        ))}
+        {visibleQuestions.map((question) => {
+          const raw = guest.customAnswers?.[question.id] || '';
+          let display = raw;
+          if (raw.startsWith('[')) {
+            try {
+              const arr = JSON.parse(raw);
+              if (Array.isArray(arr)) display = arr.join(', ');
+            } catch { /* keep raw */ }
+          }
+          return (
+            <td key={question.id} className="px-3 py-2">
+              <span className="text-sm leading-[150%] tracking-[-0.02em] text-black truncate block max-w-[180px]" title={display}>
+                {display || '—'}
+              </span>
+            </td>
+          );
+        })}
         <td className="px-2 py-1" style={{ viewTransitionName: `guest-actions-${guest.id}` }}>
           <div className="opacity-0 group-hover:opacity-100 transition-opacity">
             <GuestRowActions
@@ -200,13 +210,23 @@ export function GuestTableRow({
           <td className="px-3 py-1"></td>
           <td className="px-3 py-1"></td>
           <td className="px-3 py-1"></td>
-          {visibleQuestions.map((question) => (
-            <td key={question.id} className="px-3 py-1">
-              <span className="text-xs text-neutral-600 whitespace-nowrap" title={submission.answers?.[question.id] || ''}>
-                {submission.answers?.[question.id] || '—'}
-              </span>
-            </td>
-          ))}
+          {visibleQuestions.map((question) => {
+            const raw = submission.answers?.[question.id] || '';
+            let display = raw;
+            if (raw.startsWith('[')) {
+              try {
+                const arr = JSON.parse(raw);
+                if (Array.isArray(arr)) display = arr.join(', ');
+              } catch { /* keep raw */ }
+            }
+            return (
+              <td key={question.id} className="px-3 py-1">
+                <span className="text-xs text-neutral-600 whitespace-nowrap" title={display}>
+                  {display || '—'}
+                </span>
+              </td>
+            );
+          })}
           <td className="px-2 py-1"></td>
         </tr>
       ))}

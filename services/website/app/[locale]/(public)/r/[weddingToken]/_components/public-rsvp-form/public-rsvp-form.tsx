@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { getTheme } from "../../../../../(app)/(main)/rsvp/_components/rsvp-themes";
 import type { RsvpQuestionConfig } from "@junea/database";
-import { RsvpFieldInput } from "../rsvp-field-input/rsvp-field-input";
+import { RsvpQuestionInput } from "../rsvp-field-input/rsvp-field-input";
 import { RsvpSuccessMessage } from "../rsvp-success-message/rsvp-success-message";
 import { DuplicateCheckDialog } from "./duplicate-check-dialog";
 import { submitPublicRsvp, validateRsvpPassword } from "@actions/public-rsvp";
@@ -54,7 +54,7 @@ const DEFAULT_FIELD_IDS = {
   PRENOM: "default-field-prenom",
   NOM: "default-field-nom",
   EMAIL: "default-field-email",
-  ATTENDANCE: "default-field-attendance",
+  ATTENDANCE: "default-attendance",
 } as const;
 
 export function PublicRsvpForm({ weddingToken, config, menus }: PublicRsvpFormProps) {
@@ -117,16 +117,24 @@ export function PublicRsvpForm({ weddingToken, config, menus }: PublicRsvpFormPr
   }
 
   function buildSubmissionData() {
-    const responses = Object.entries(formState).map(([fieldId, value]) => {
-      const question = config.questions.find((q) =>
-        q.fields.some((f) => f.id === fieldId)
-      );
-      return {
-        questionId: question?.id || "",
-        fieldId,
-        value,
-      };
-    });
+    const responses: Array<{ questionId: string; fieldId: string; value: string }> = [];
+
+    for (const question of config.questions) {
+      if (question.type === 'text' && question.textFields) {
+        for (const tf of question.textFields) {
+          const value = formState[tf.id];
+          if (value !== undefined) {
+            responses.push({ questionId: question.id, fieldId: tf.id, value });
+          }
+        }
+      } else {
+        // single_choice / multiple_choice: fieldId = question.id
+        const value = formState[question.id];
+        if (value !== undefined) {
+          responses.push({ questionId: question.id, fieldId: question.id, value });
+        }
+      }
+    }
 
     const validChildren = childGuests.filter((c) => c.firstName.trim());
     const plusOneData = plusOne && plusOne.name.trim()
@@ -187,10 +195,26 @@ export function PublicRsvpForm({ weddingToken, config, menus }: PublicRsvpFormPr
     e.preventDefault();
     setError(null);
 
-    // Check all fields are filled
-    const allFields = config.questions.flatMap((q) => q.fields);
-    const hasEmptyFields = allFields.some((field) => !formState[field.id]?.trim());
-    if (hasEmptyFields) {
+    // Check all required fields are filled
+    const hasEmptyRequired = config.questions.some((question) => {
+      if (!question.required) return false;
+      if (question.type === 'text' && question.textFields) {
+        return question.textFields.some((tf) => !formState[tf.id]?.trim());
+      }
+      // single_choice / multiple_choice
+      const val = formState[question.id];
+      if (!val?.trim()) return true;
+      if (question.type === 'multiple_choice') {
+        try {
+          const arr = JSON.parse(val);
+          return !Array.isArray(arr) || arr.length === 0;
+        } catch {
+          return true;
+        }
+      }
+      return false;
+    });
+    if (hasEmptyRequired) {
       setError("Pouvez-vous répondre à toutes les questions s'il vous plaît ?");
       return;
     }
@@ -680,21 +704,12 @@ function QuestionSection({
         {question.title}
       </h4>
 
-      <div className="flex flex-col gap-1.5">
-        {question.fields.map((field) => (
-          <RsvpFieldInput
-            key={field.id}
-            id={field.id}
-            type={field.type}
-            placeholder={field.placeholder}
-            required={field.required}
-            options={field.options}
-            value={formState[field.id] || ""}
-            onChange={(value) => onFieldChange(field.id, value)}
-            theme={theme}
-          />
-        ))}
-      </div>
+      <RsvpQuestionInput
+        question={question}
+        formState={formState}
+        onFieldChange={onFieldChange}
+        theme={theme}
+      />
     </div>
   );
 }
