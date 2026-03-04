@@ -28,7 +28,12 @@ type RsvpFormPreviewProps = {
 };
 
 export function RsvpFormPreview({ config, onConfigChange, onQuestionChange }: RsvpFormPreviewProps) {
-  const theme = getTheme(config.theme);
+  const baseTheme = getTheme(config.theme);
+  const theme = {
+    ...baseTheme,
+    ...(config.backgroundColor ? { background: config.backgroundColor } : {}),
+    ...(config.textColor ? { headingColor: config.textColor, subtitleColor: config.textColor } : {}),
+  };
   const [editingQuestionId, setEditingQuestionId] = useState<string | null>(null);
   const [pendingNewQuestion, setPendingNewQuestion] = useState<Question | null>(null);
   const headingFontClass = config.titleFont ? '' : theme.headingFont;

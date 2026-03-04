@@ -171,6 +171,7 @@ export function WeddingSiteBuilder() {
           onThemeChange={handleThemeChange}
           onSubmit={handleSubmit}
           onChangeDetected={setHasFormChanges}
+          onPreviewRefresh={() => setPreviewRefreshKey(k => k + 1)}
         />
       ),
     },
@@ -345,6 +346,7 @@ type CustomizePanelProps = {
   onThemeChange: (theme: WeddingSiteTheme) => void;
   onSubmit: (data: FormSubmitData) => void;
   onChangeDetected: (hasChanges: boolean) => void;
+  onPreviewRefresh: () => void;
 };
 
 type CustomizationState = {
@@ -360,6 +362,7 @@ function useAutoSaveCustomization(
   serverState: CustomizationState,
   localState: CustomizationState,
   updateSite: ReturnType<typeof useUpdateWeddingSite>['mutate'],
+  onSaved?: () => void,
 ) {
   const lastSavedRef = useRef<string>(JSON.stringify(serverState));
   const localRef = useRef<CustomizationState>(localState);
@@ -403,6 +406,7 @@ function useAutoSaveCustomization(
         {
           onSuccess: () => {
             lastSavedRef.current = JSON.stringify(snapshot);
+            onSaved?.();
           },
           onSettled: () => {
             isSavingRef.current = false;
@@ -428,6 +432,7 @@ function CustomizePanel({
   onThemeChange,
   onSubmit,
   onChangeDetected,
+  onPreviewRefresh,
 }: CustomizePanelProps) {
   const { mutate: updateSite } = useUpdateWeddingSite();
 
@@ -459,7 +464,7 @@ function CustomizePanel({
 
   const localState: CustomizationState = { theme, titleFont, backgroundColor, textColor, accentColor };
 
-  useAutoSaveCustomization(siteExists, serverState, localState, updateSite);
+  useAutoSaveCustomization(siteExists, serverState, localState, updateSite, onPreviewRefresh);
 
   return (
     <div className="px-5 py-4 space-y-4">
