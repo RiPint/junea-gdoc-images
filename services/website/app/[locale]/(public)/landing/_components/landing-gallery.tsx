@@ -7,7 +7,7 @@ const galleryCards = [
   {
     id: "gallery-1",
     src: "/second_carousel/second_carousel_1.png",
-    title: "Son organisation",
+    title: "Sécurisé et fiable",
     description:
       "Vos données et votre cagnotte sont protégées selon les standards les plus stricts. Hébergement sécurisé et conformité européenne.",
     gradient:
@@ -16,7 +16,7 @@ const galleryCards = [
   {
     id: "gallery-2",
     src: "/second_carousel/second_carousel_2.png",
-    title: "Ses prestataires",
+    title: "Simple à utiliser",
     description:
       "Invités, RSVP, budget et site : tout est centralisé dans un seul espace clair, sans tableur ni outils dispersés.",
     gradient:
@@ -25,7 +25,7 @@ const galleryCards = [
   {
     id: "gallery-3",
     src: "/second_carousel/second_carousel_3.png",
-    title: "Sa cérémonie",
+    title: "Sans frais cachés",
     description:
       "Seulement 1% et 30 centimes de commission sur la cagnotte. Pas de frais cachés, pas de surprises.",
     gradient:
@@ -34,7 +34,7 @@ const galleryCards = [
   {
     id: "gallery-4",
     src: "/second_carousel/second_carousel_4.png",
-    title: "Ses souvenirs",
+    title: "Pensé pour vous",
     description:
       "Créez un site, une cagnotte ou gérez vos invités indépendamment, ou utilisez Junéa pour tout centraliser.",
     gradient:
