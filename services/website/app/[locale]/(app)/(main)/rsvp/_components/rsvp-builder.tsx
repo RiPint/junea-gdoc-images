@@ -5,7 +5,7 @@ import { useState, useEffect, useCallback, useRef } from 'react';
 import { RsvpFormPreview } from './rsvp-form-preview';
 import { RsvpCustomizePanel } from './rsvp-customize-panel';
 import { RsvpSharePopover } from './rsvp-share-view';
-import { FormConfig, createDefaultQuestions, mergeDefaultFields, Question } from './rsvp-types';
+import { FormConfig, createDefaultQuestions, migrateQuestions } from './rsvp-types';
 import { BuilderLayout } from '@/components/builder/builder-layout';
 import { DeviceToggle } from '@/components/builder/device-toggle';
 import {
@@ -57,12 +57,13 @@ export function RsvpBuilder() {
           getWeddingShareToken(),
         ]);
         if (savedConfig) {
-          setFormConfig({
+          const { questions, migrated } = migrateQuestions(savedConfig.questions as unknown[]);
+          const loadedConfig: FormConfig = {
             theme: savedConfig.theme,
             coverImage: savedConfig.coverImage,
             title: savedConfig.title,
             subtitle: savedConfig.subtitle,
-            questions: mergeDefaultFields(savedConfig.questions as Question[]),
+            questions,
             allowPlusOne: savedConfig.allowPlusOne ?? true,
             allowChildren: savedConfig.allowChildren ?? true,
             individualResponse: savedConfig.individualResponse ?? false,
@@ -73,8 +74,30 @@ export function RsvpBuilder() {
             coverImageHeight: savedConfig.coverImageHeight ?? 200,
             coverImagePosition: savedConfig.coverImagePosition ?? "center",
             childrenAgeThreshold: savedConfig.childrenAgeThreshold ?? 12,
-          });
+          };
+          setFormConfig(loadedConfig);
           setIsPublic(savedConfig.isPublic);
+
+          // Auto-persist migration so it only runs once
+          if (migrated) {
+            await saveRsvpFormConfig({
+              theme: loadedConfig.theme,
+              coverImage: loadedConfig.coverImage,
+              title: loadedConfig.title,
+              subtitle: loadedConfig.subtitle,
+              questions: loadedConfig.questions,
+              allowPlusOne: loadedConfig.allowPlusOne,
+              allowChildren: loadedConfig.allowChildren,
+              individualResponse: loadedConfig.individualResponse,
+              password: loadedConfig.password,
+              titleFont: loadedConfig.titleFont,
+              backgroundColor: loadedConfig.backgroundColor,
+              textColor: loadedConfig.textColor,
+              coverImageHeight: loadedConfig.coverImageHeight,
+              coverImagePosition: loadedConfig.coverImagePosition,
+              childrenAgeThreshold: loadedConfig.childrenAgeThreshold,
+            });
+          }
         } else {
           setFormConfig(createDefaultConfig());
         }
@@ -117,6 +140,7 @@ export function RsvpBuilder() {
           textColor: newConfig.textColor,
           coverImageHeight: newConfig.coverImageHeight,
           coverImagePosition: newConfig.coverImagePosition,
+          childrenAgeThreshold: newConfig.childrenAgeThreshold,
         });
         if (!result.success) {
           console.error('Failed to save RSVP config:', result.error);

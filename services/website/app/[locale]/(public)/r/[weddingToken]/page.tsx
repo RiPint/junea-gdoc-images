@@ -11,7 +11,7 @@ import {
   findMenusByWedding,
 } from "@junea/database";
 import { PublicRsvpForm } from "./_components/public-rsvp-form/public-rsvp-form";
-import { mergeDefaultFields } from "../../../(app)/(main)/rsvp/_components/rsvp-types";
+import { migrateQuestions } from "../../../(app)/(main)/rsvp/_components/rsvp-types";
 
 type PageProps = {
   params: Promise<{ locale: string; weddingToken: string }>;
@@ -135,7 +135,7 @@ async function RsvpContent({ weddingToken }: { weddingToken: string }) {
         coverImage: rsvpConfig.coverImage,
         title: rsvpConfig.title,
         subtitle: rsvpConfig.subtitle,
-        questions: mergeDefaultFields(rsvpConfig.questions),
+        questions: migrateQuestions(rsvpConfig.questions as unknown[]).questions,
         allowPlusOne: rsvpConfig.allowPlusOne,
         allowChildren: rsvpConfig.allowChildren,
         titleFont: rsvpConfig.titleFont,

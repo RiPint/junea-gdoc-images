@@ -153,10 +153,20 @@ export const saveRsvpFormConfigSchema = z.object({
   title: z.string().max(500),
   subtitle: z.string().max(1000),
   questions: z.array(z.object({
-    id: z.string(),
+    id: z.string().min(1).max(50),
     title: z.string().max(500),
-    fields: z.array(z.unknown()),
-  }).passthrough()).max(50),
+    type: z.enum(["multiple_choice", "single_choice", "text"]),
+    required: z.boolean(),
+    options: z.array(z.string().max(500)).max(20).optional(),
+    textFields: z.array(z.object({
+      id: z.string().min(1).max(50),
+      placeholder: z.string().max(500),
+    })).max(20).optional(),
+    isDefault: z.boolean().optional(),
+  }).strip().refine((q) => {
+    if (q.type === "text") return q.textFields && q.textFields.length >= 1;
+    return q.options && q.options.length >= 2;
+  }, { message: "Choice questions need ≥2 options, text questions need ≥1 field" })).max(50),
   coverImageHeight: z.number().min(80).max(400).optional(),
   coverImagePosition: z.enum(["top", "center", "bottom"]).optional(),
   allowPlusOne: z.boolean().optional(),

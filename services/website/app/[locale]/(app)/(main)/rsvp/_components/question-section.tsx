@@ -1,0 +1,168 @@
+'use client';
+
+import { useSortable } from '@dnd-kit/sortable';
+import { CSS } from '@dnd-kit/utilities';
+import type { RsvpTheme } from './rsvp-themes';
+import type { Question } from './rsvp-types';
+import { InlineQuestionEditor } from './inline-question-editor';
+
+export function DragHandleIcon({ color }: { color: string }) {
+  return (
+    <svg width="11" height="11" viewBox="0 0 11 11" fill="none" xmlns="http://www.w3.org/2000/svg" className="shrink-0">
+      <path d="M1.08574 10.275C0.779332 10.275 0.521799 10.1706 0.313143 9.96186C0.104381 9.7532 0 9.49567 0 9.18926C0 8.88285 0.104381 8.62553 0.313143 8.41729C0.521799 8.20895 0.779332 8.10478 1.08574 8.10478C1.39215 8.10478 1.64947 8.20895 1.85771 8.41729C2.06605 8.62553 2.17022 8.88285 2.17022 9.18926C2.17022 9.49567 2.06605 9.7532 1.85771 9.96186C1.64947 10.1706 1.39215 10.275 1.08574 10.275ZM5.13892 10.275C4.83325 10.275 4.57608 10.1706 4.36743 9.96186C4.15867 9.7532 4.05428 9.49567 4.05428 9.18926C4.05428 8.88285 4.15819 8.62553 4.36601 8.41729C4.57372 8.20895 4.83041 8.10478 5.13608 8.10478C5.44175 8.10478 5.69892 8.20895 5.90757 8.41729C6.11633 8.62553 6.22072 8.88285 6.22072 9.18926C6.22072 9.49567 6.11681 9.7532 5.90899 9.96186C5.70128 10.1706 5.44459 10.275 5.13892 10.275ZM9.18926 10.275C8.88285 10.275 8.62553 10.1706 8.41729 9.96186C8.20895 9.7532 8.10478 9.49567 8.10478 9.18926C8.10478 8.88285 8.20895 8.62553 8.41729 8.41729C8.62553 8.20895 8.88285 8.10478 9.18926 8.10478C9.49567 8.10478 9.7532 8.20895 9.96186 8.41729C10.1706 8.62553 10.275 8.88285 10.275 9.18926C10.275 9.49567 10.1706 9.7532 9.96186 9.96186C9.7532 10.1706 9.49567 10.275 9.18926 10.275ZM1.08574 6.22072C0.779332 6.22072 0.521799 6.11681 0.313143 5.90899C0.104381 5.70128 0 5.44459 0 5.13892C0 4.83325 0.104381 4.57608 0.313143 4.36743C0.521799 4.15867 0.779332 4.05428 1.08574 4.05428C1.39215 4.05428 1.64947 4.15819 1.85771 4.36601C2.06605 4.57372 2.17022 4.83041 2.17022 5.13608C2.17022 5.44175 2.06605 5.69892 1.85771 5.90757C1.64947 6.11633 1.39215 6.22072 1.08574 6.22072ZM5.13892 6.22072C4.83325 6.22072 4.57608 6.11681 4.36743 5.90899C4.15867 5.70128 4.05428 5.44459 4.05428 5.13892C4.05428 4.83325 4.15819 4.57608 4.36601 4.36743C4.57372 4.15867 4.83041 4.05428 5.13608 4.05428C5.44175 4.05428 5.69892 4.15819 5.90757 4.36601C6.11633 4.57372 6.22072 4.83041 6.22072 5.13608C6.22072 5.44175 6.11681 5.69892 5.90899 5.90757C5.70128 6.11633 5.44459 6.22072 5.13892 6.22072ZM9.18926 6.22072C8.88285 6.22072 8.62553 6.11681 8.41729 5.90899C8.20895 5.70128 8.10478 5.44459 8.10478 5.13892C8.10478 4.83325 8.20895 4.57608 8.41729 4.36743C8.62553 4.15867 8.88285 4.05428 9.18926 4.05428C9.49567 4.05428 9.7532 4.15819 9.96186 4.36601C10.1706 4.57372 10.275 4.83041 10.275 5.13608C10.275 5.44175 10.1706 5.69892 9.96186 5.90757C9.7532 6.11633 9.49567 6.22072 9.18926 6.22072ZM1.08574 2.17022C0.779332 2.17022 0.521799 2.06605 0.313143 1.85771C0.104381 1.64947 0 1.39215 0 1.08574C0 0.779332 0.104381 0.5218 0.313143 0.313143C0.521799 0.104381 0.779332 0 1.08574 0C1.39215 0 1.64947 0.104381 1.85771 0.313143C2.06605 0.5218 2.17022 0.779332 2.17022 1.08574C2.17022 1.39215 2.06605 1.64947 1.85771 1.85771C1.64947 2.06605 1.39215 2.17022 1.08574 2.17022ZM5.13892 2.17022C4.83325 2.17022 4.57608 2.06605 4.36743 1.85771C4.15867 1.64947 4.05428 1.39215 4.05428 1.08574C4.05428 0.779332 4.15819 0.5218 4.36601 0.313143C4.57372 0.104381 4.83041 0 5.13608 0C5.44175 0 5.69892 0.104381 5.90757 0.313143C6.11633 0.5218 6.22072 0.779332 6.22072 1.08574C6.22072 1.39215 6.11681 1.64947 5.90899 1.85771C5.70128 2.06605 5.44459 2.17022 5.13892 2.17022ZM9.18926 2.17022C8.88285 2.17022 8.62553 2.06605 8.41729 1.85771C8.20895 1.64947 8.10478 1.39215 8.10478 1.08574C8.10478 0.779332 8.20895 0.5218 8.41729 0.313143C8.62553 0.104381 8.88285 0 9.18926 0C9.49567 0 9.7532 0.104381 9.96186 0.313143C10.1706 0.5218 10.275 0.779332 10.275 1.08574C10.275 1.39215 10.1706 1.64947 9.96186 1.85771C9.7532 2.06605 9.49567 2.17022 9.18926 2.17022Z" fill={color}/>
+    </svg>
+  );
+}
+
+function QuestionViewMode({ question, theme }: { question: Question; theme: RsvpTheme }) {
+  if (question.type === 'text') {
+    return (
+      <div className="flex flex-col gap-1.5">
+        {(question.textFields || []).map((tf) => (
+          <div key={tf.id} className={`flex items-center px-2.5 py-2 border rounded-xl ${theme.inputBackground} ${theme.inputBorder}`}>
+            <span className="text-sm text-neutral-400 font-medium">{tf.placeholder}</span>
+          </div>
+        ))}
+      </div>
+    );
+  }
+
+  const isRadio = question.type === 'single_choice';
+
+  return (
+    <div className="flex flex-col gap-2">
+      {(question.options || []).map((option, index) => (
+        <div key={`${index}-${option}`} className={`flex items-center gap-2 px-2.5 py-2 border rounded-xl ${theme.inputBackground} ${theme.inputBorder}`}>
+          <div className={`w-4 h-4 ${isRadio ? 'rounded-full' : 'rounded'} border-2 border-neutral-300 flex-shrink-0`} />
+          <span className="text-sm text-neutral-600">{option}</span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+export type QuestionSectionProps = {
+  question: Question;
+  theme: RsvpTheme;
+  headingFontClass: string;
+  headingFontStyle?: React.CSSProperties;
+  isEditing: boolean;
+  onStartEdit: () => void;
+  onSaveEdit: (updated: Question) => void;
+  onCancelEdit: () => void;
+  onDeleteQuestion?: () => void;
+  dragHandleProps?: {
+    attributes: ReturnType<typeof useSortable>['attributes'];
+    listeners: ReturnType<typeof useSortable>['listeners'];
+  };
+};
+
+export function QuestionSection({
+  question,
+  theme,
+  headingFontClass,
+  headingFontStyle,
+  isEditing,
+  onStartEdit,
+  onSaveEdit,
+  onCancelEdit,
+  onDeleteQuestion,
+  dragHandleProps,
+}: QuestionSectionProps) {
+  const isDefault = question.isDefault === true;
+
+  if (isEditing) {
+    return (
+      <div className="w-full">
+        <div className="grid grid-cols-[20px_1fr] gap-2 items-start">
+          <div />
+          <InlineQuestionEditor
+            question={question}
+            theme={theme}
+            headingFontClass={headingFontClass}
+            headingFontStyle={headingFontStyle}
+            onSave={onSaveEdit}
+            onCancel={onCancelEdit}
+            onDelete={onDeleteQuestion}
+          />
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="w-full group">
+      <div className="grid grid-cols-[20px_1fr] gap-2 items-center mb-3">
+        {dragHandleProps ? (
+          <div
+            {...dragHandleProps.attributes}
+            {...dragHandleProps.listeners}
+            className="flex items-center justify-center cursor-grab active:cursor-grabbing hover:bg-white/30 rounded transition-colors h-6"
+            title="Glisser pour réordonner"
+          >
+            <DragHandleIcon color={theme.dragHandleColor} />
+          </div>
+        ) : (
+          <div />
+        )}
+        <div className="flex items-center gap-2">
+          <h4
+            className={`${headingFontClass} ${theme.sectionHeadingSize} font-normal leading-[100%] tracking-[-0.02em]`}
+            style={{ color: theme.headingColor, ...headingFontStyle }}
+          >
+            {question.title}
+          </h4>
+          <div className="flex items-center gap-1">
+            <button
+              onClick={onStartEdit}
+              className="p-1 hover:bg-white/50 rounded transition-colors"
+              title="Modifier cette question"
+            >
+              <span className="material-symbols-outlined text-[16px] text-neutral-500">edit</span>
+            </button>
+            {isDefault ? (
+              <span className="material-symbols-outlined text-[14px] text-neutral-400">lock</span>
+            ) : onDeleteQuestion ? (
+              <button
+                onClick={onDeleteQuestion}
+                className="p-1 hover:bg-white/50 rounded transition-colors"
+                title="Supprimer cette question"
+              >
+                <span className="material-symbols-outlined text-[16px] text-neutral-500">delete</span>
+              </button>
+            ) : null}
+          </div>
+        </div>
+      </div>
+      <div className="pl-7">
+        <QuestionViewMode question={question} theme={theme} />
+      </div>
+    </div>
+  );
+}
+
+export function SortableQuestion(props: Omit<QuestionSectionProps, 'dragHandleProps'> & { disableDrag?: boolean }) {
+  const {
+    attributes,
+    listeners,
+    setNodeRef,
+    transform,
+    transition,
+    isDragging,
+  } = useSortable({ id: props.question.id, disabled: props.disableDrag });
+
+  const style = {
+    transform: CSS.Transform.toString(transform),
+    transition,
+    opacity: isDragging ? 0.5 : 1,
+  };
+
+  return (
+    <div ref={setNodeRef} style={style}>
+      <QuestionSection
+        {...props}
+        dragHandleProps={props.disableDrag ? undefined : { attributes, listeners }}
+      />
+    </div>
+  );
+}

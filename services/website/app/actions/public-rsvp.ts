@@ -27,7 +27,7 @@ const DEFAULT_FIELD_IDS = {
   EMAIL: "default-field-email",
   TELEPHONE: "default-field-telephone",
   ADDRESS: "default-field-address",
-  ATTENDANCE: "default-field-attendance",
+  ATTENDANCE: "default-attendance",
 } as const;
 
 type RsvpSubmissionInput = {
