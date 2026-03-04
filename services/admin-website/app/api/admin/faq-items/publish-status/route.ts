@@ -31,9 +31,16 @@ export async function GET() {
       latestPublishedAt = pub.publishedAt.toISOString();
     }
 
-    const publishedSerialized = JSON.stringify(pub.items);
-    if (JSON.stringify(draftSerialized) !== publishedSerialized) {
+    const pubItems = pub.items as { question: string; answer: string }[];
+    if (draftSerialized.length !== pubItems.length) {
       hasUnpublishedChanges = true;
+    } else {
+      for (let i = 0; i < draftSerialized.length; i++) {
+        if (draftSerialized[i].question !== pubItems[i].question || draftSerialized[i].answer !== pubItems[i].answer) {
+          hasUnpublishedChanges = true;
+          break;
+        }
+      }
     }
   }
 
