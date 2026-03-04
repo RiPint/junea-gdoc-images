@@ -10,32 +10,32 @@ type ThemeCardsProps = {
 
 const THEMES: ThemeCardConfig[] = [
   {
-    id: 'romantique',
-    name: 'Source Serif Pro',
-    titleFont: 'Source Serif Pro',
-    bodyFont: 'Suisse Int\'l',
-    colors: ['#695D23', '#ABB3C6', '#FFEAE1', '#EDC6E7', '#490013'],
-  },
-  {
-    id: 'boheme',
-    name: 'Source Serif Pro',
-    titleFont: 'The Qualified',
-    bodyFont: 'Montserrat',
-    colors: ['#5D6623', '#D4DA93', '#F1F1D1', '#CA7783', '#8A3942'],
-  },
-  {
-    id: 'dolce_vita',
-    name: 'Tilt Warp',
-    titleFont: 'Tilt Warp',
-    bodyFont: 'Satoshi',
-    colors: ['#8096C5', '#B2BCC6', '#F4F4E0', '#E55133', '#F8AF14'],
-  },
-  {
     id: 'elegant',
     name: 'Instrument Serif',
     titleFont: 'Instrument Serif',
-    bodyFont: 'Poppins',
+    bodyFont: 'Satoshi',
     colors: ['#F6F2E9', '#000000', '#E2D3B2'],
+  },
+  {
+    id: 'dolce_vita',
+    name: 'Anton',
+    titleFont: 'Anton',
+    bodyFont: 'Satoshi',
+    colors: ['#F4F4E0', '#8096C5', '#E55133'],
+  },
+  {
+    id: 'romantique',
+    name: 'IM Fell French Canon',
+    titleFont: 'IM Fell French Canon',
+    bodyFont: 'Satoshi',
+    colors: ['#FFEAE1', '#490013', '#695D23'],
+  },
+  {
+    id: 'boheme',
+    name: 'Just Another Hand',
+    titleFont: 'Just Another Hand',
+    bodyFont: 'Satoshi',
+    colors: ['#F1F1D1', '#5D6623', '#8A3942'],
   },
 ];
 

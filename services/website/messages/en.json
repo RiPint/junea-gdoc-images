@@ -195,6 +195,7 @@
         "color_selection": "Color selection",
         "background_color": "Background color",
         "text_color": "Text color",
+        "accent_color": "Accent color",
         "show": "Show panel",
         "hide": "Hide panel",
         "save": "Save",
@@ -460,7 +461,12 @@
         "theme": "Theme",
         "cover": "Cover image",
         "cover_placeholder": "Click to choose an image",
-        "cover_help": "Choose a photo to illustrate your money pot."
+        "cover_help": "Choose a photo to illustrate your money pot.",
+        "typography": "Typography",
+        "color_selection": "Color selection",
+        "background_color": "Background color",
+        "text_color": "Text color",
+        "accent_color": "Accent color"
       },
       "settings": {
         "tab_title": "Security",

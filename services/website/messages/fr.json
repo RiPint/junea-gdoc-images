@@ -195,6 +195,7 @@
         "color_selection": "Selection couleurs",
         "background_color": "Couleur de fond",
         "text_color": "Couleur du texte",
+        "accent_color": "Couleur d'accent",
         "show": "Afficher le panneau",
         "hide": "Masquer le panneau",
         "save": "Enregistrer",
@@ -460,7 +461,12 @@
         "theme": "Thème",
         "cover": "Couverture",
         "cover_placeholder": "Cliquez pour choisir une image",
-        "cover_help": "Choisissez une photo pour illustrer votre cagnotte."
+        "cover_help": "Choisissez une photo pour illustrer votre cagnotte.",
+        "typography": "Typography",
+        "color_selection": "Selection couleurs",
+        "background_color": "Couleur de fond",
+        "text_color": "Couleur du texte",
+        "accent_color": "Couleur d'accent"
       },
       "settings": {
         "tab_title": "Sécurité",

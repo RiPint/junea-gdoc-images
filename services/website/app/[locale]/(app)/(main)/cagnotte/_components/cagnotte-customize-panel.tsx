@@ -3,7 +3,9 @@
 import { useTranslations } from 'next-intl';
 import { useRef } from 'react';
 import { ThemeCards } from '@/components/theme-cards/theme-cards';
-import { CAGNOTTE_THEMES } from './cagnotte-themes';
+import { FontDropdown } from '@/components/font-dropdown/font-dropdown';
+import { ColorPicker } from '@/components/color-picker/color-picker';
+import { CAGNOTTE_THEMES, cagnotteThemePresets } from './cagnotte-themes';
 import type { CagnotteConfig, CagnotteMode } from './cagnotte-types';
 
 type CagnotteCustomizePanelProps = {
@@ -16,6 +18,8 @@ const MODE_OPTIONS: { id: CagnotteMode; icon: string }[] = [
   { id: 'gift_list', icon: 'redeem' },
   { id: 'both', icon: 'celebration' },
 ];
+
+const TITLE_FONTS = ['Instrument Serif', 'Anton', 'IM Fell French Canon', 'Just Another Hand', 'Playfair Display', 'Cormorant Garamond'];
 
 export function CagnotteCustomizePanel({ config, onConfigChange }: CagnotteCustomizePanelProps) {
   const t = useTranslations('cagnotte.builder');
@@ -89,8 +93,58 @@ export function CagnotteCustomizePanel({ config, onConfigChange }: CagnotteCusto
         <ThemeCards
           themes={CAGNOTTE_THEMES}
           selectedTheme={config.theme}
-          onSelect={(themeId) => onConfigChange({ ...config, theme: themeId })}
+          onSelect={(themeId) => {
+            const preset = cagnotteThemePresets[themeId];
+            if (preset) {
+              onConfigChange({
+                ...config,
+                theme: themeId,
+                titleFont: preset.font,
+                backgroundColor: preset.backgroundColor,
+                textColor: preset.textColor,
+                accentColor: preset.accentColor,
+              });
+            } else {
+              onConfigChange({ ...config, theme: themeId });
+            }
+          }}
         />
+      </div>
+
+      {/* Typography */}
+      <div className="space-y-1">
+        <label className="text-[10px] font-medium text-neutral-900 tracking-[-0.02em]">
+          {t('panel.typography')}
+        </label>
+        <FontDropdown
+          value={config.titleFont || 'Instrument Serif'}
+          onChange={(font) => onConfigChange({ ...config, titleFont: font })}
+          fonts={TITLE_FONTS}
+        />
+      </div>
+
+      {/* Color Selection */}
+      <div className="space-y-1">
+        <label className="text-[10px] font-medium text-neutral-900 tracking-[-0.02em]">
+          {t('panel.color_selection')}
+        </label>
+        <div className="space-y-2">
+          <ColorPicker
+            label={t('panel.background_color')}
+            value={config.backgroundColor || '#F6F2E9'}
+            onChange={(color) => onConfigChange({ ...config, backgroundColor: color })}
+          />
+          <ColorPicker
+            label={t('panel.text_color')}
+            value={config.textColor || '#000000'}
+            onChange={(color) => onConfigChange({ ...config, textColor: color })}
+          />
+          <ColorPicker
+            label={t('panel.accent_color')}
+            value={config.accentColor || '#E2D3B2'}
+            onChange={(color) => onConfigChange({ ...config, accentColor: color })}
+          />
+        </div>
       </div>
 
       {/* Mode */}

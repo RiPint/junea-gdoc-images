@@ -38,6 +38,10 @@ export type SaveCagnotteConfigInput = {
   mode: string;
   theme: string;
   coverImage: string | null;
+  titleFont?: string | null;
+  backgroundColor?: string | null;
+  textColor?: string | null;
+  accentColor?: string | null;
 };
 
 const VALID_MODES = ["free", "gift_list", "both"];
@@ -99,6 +103,10 @@ export async function saveCagnotteConfig(
       mode,
       theme,
       coverImage: input.coverImage,
+      titleFont: input.titleFont ?? null,
+      backgroundColor: input.backgroundColor ?? null,
+      textColor: input.textColor ?? null,
+      accentColor: input.accentColor ?? null,
     };
 
     if (existingPot) {

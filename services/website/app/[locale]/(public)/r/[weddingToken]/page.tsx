@@ -141,6 +141,7 @@ async function RsvpContent({ weddingToken }: { weddingToken: string }) {
         titleFont: rsvpConfig.titleFont,
         backgroundColor: rsvpConfig.backgroundColor,
         textColor: rsvpConfig.textColor,
+        accentColor: rsvpConfig.accentColor,
         hasPassword: rsvpConfig.password !== null && rsvpConfig.password.length > 0,
         coverImageHeight: rsvpConfig.coverImageHeight ?? 200,
         coverImagePosition: rsvpConfig.coverImagePosition ?? "center",

@@ -36,8 +36,6 @@ type ThemeCardProps = {
 };
 
 function ThemeCard({ theme, isSelected, onSelect }: ThemeCardProps) {
-  const isMinimal = theme.colors.length <= 3;
-
   return (
     <button
       type="button"
@@ -56,7 +54,7 @@ function ThemeCard({ theme, isSelected, onSelect }: ThemeCardProps) {
             className="flex-1 rounded"
             style={{
               backgroundColor: color,
-              width: isMinimal ? '29px' : '17.27px',
+              width: '29px',
             }}
           />
         ))}

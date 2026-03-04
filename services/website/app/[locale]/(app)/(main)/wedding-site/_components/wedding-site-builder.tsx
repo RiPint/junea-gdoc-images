@@ -17,6 +17,7 @@ import {
   useUpdateWeddingSite,
   type WeddingSiteTheme
 } from '@/hooks/use-wedding-site';
+import { weddingSiteThemePresets } from '@/lib/wedding-site-themes';
 import type { WeddingSiteStructure } from '@junea/database';
 
 type FormSubmitData = {
@@ -56,7 +57,14 @@ export function WeddingSiteBuilder() {
 
   function handleThemeChange(theme: WeddingSiteTheme) {
     if (siteExists) {
-      updateSite({ theme }, {
+      const preset = weddingSiteThemePresets[theme];
+      updateSite({
+        theme,
+        titleFont: preset.font,
+        backgroundColor: preset.backgroundColor,
+        textColor: preset.textColor,
+        accentColor: preset.accentColor,
+      }, {
         onSuccess: () => setPreviewRefreshKey(k => k + 1),
       });
     }
@@ -341,9 +349,9 @@ type CustomizePanelProps = {
 
 type CustomizationState = {
   titleFont: string;
-  textFont: string;
   backgroundColor: string;
   textColor: string;
+  accentColor: string;
 };
 
 function useAutoSaveCustomization(
@@ -386,9 +394,9 @@ function useAutoSaveCustomization(
       updateSite(
         {
           titleFont: snapshot.titleFont,
-          textFont: snapshot.textFont,
           backgroundColor: snapshot.backgroundColor,
           textColor: snapshot.textColor,
+          accentColor: snapshot.accentColor,
         },
         {
           onSuccess: () => {
@@ -423,17 +431,28 @@ function CustomizePanel({
 
   const serverState: CustomizationState = {
     titleFont: weddingSite?.titleFont || 'Instrument Serif',
-    textFont: weddingSite?.textFont || 'Roboto',
     backgroundColor: weddingSite?.backgroundColor || '#FAF4E7',
     textColor: weddingSite?.textColor || '#2A2825',
+    accentColor: (weddingSite as Record<string, unknown> | null)?.accentColor as string || '#E2D3B2',
   };
 
   const [titleFont, setTitleFont] = useState(serverState.titleFont);
-  const [textFont, setTextFont] = useState(serverState.textFont);
   const [backgroundColor, setBackgroundColor] = useState(serverState.backgroundColor);
   const [textColor, setTextColor] = useState(serverState.textColor);
+  const [accentColor, setAccentColor] = useState(serverState.accentColor);
 
-  const localState: CustomizationState = { titleFont, textFont, backgroundColor, textColor };
+  // Sync local state when server data changes (e.g., after theme change)
+  const [prevServerKey, setPrevServerKey] = useState(JSON.stringify(serverState));
+  const serverKey = JSON.stringify(serverState);
+  if (serverKey !== prevServerKey) {
+    setPrevServerKey(serverKey);
+    setTitleFont(serverState.titleFont);
+    setBackgroundColor(serverState.backgroundColor);
+    setTextColor(serverState.textColor);
+    setAccentColor(serverState.accentColor);
+  }
+
+  const localState: CustomizationState = { titleFont, backgroundColor, textColor, accentColor };
 
   useAutoSaveCustomization(siteExists, serverState, localState, updateSite);
 
@@ -450,27 +469,15 @@ function CustomizePanel({
         />
       </div>
 
-      {/* Title Font */}
+      {/* Font */}
       <div className="space-y-1">
         <label className="text-[10px] font-medium text-neutral-900 tracking-[-0.02em]">
-          Titre
+          Typography
         </label>
         <FontDropdown
           value={titleFont}
           onChange={setTitleFont}
-          fonts={['Instrument Serif', 'Source Serif Pro', 'Playfair Display', 'Cormorant Garamond']}
-        />
-      </div>
-
-      {/* Text Font */}
-      <div className="space-y-1">
-        <label className="text-[10px] font-medium text-neutral-900 tracking-[-0.02em]">
-          Texte
-        </label>
-        <FontDropdown
-          value={textFont}
-          onChange={setTextFont}
-          fonts={['Roboto', 'Montserrat', 'Poppins', 'Inter']}
+          fonts={['Instrument Serif', 'Anton', 'IM Fell French Canon', 'Just Another Hand', 'Playfair Display', 'Cormorant Garamond']}
         />
       </div>
 
@@ -489,6 +496,11 @@ function CustomizePanel({
             label="Couleur du texte"
             value={textColor}
             onChange={setTextColor}
+          />
+          <ColorPicker
+            label="Couleur d'accent"
+            value={accentColor}
+            onChange={setAccentColor}
           />
         </div>
       </div>

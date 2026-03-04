@@ -35,6 +35,10 @@ export async function GET(
     mode: pot.mode,
     theme: pot.theme,
     coverImage: pot.coverImage,
+    titleFont: pot.titleFont ?? null,
+    backgroundColor: pot.backgroundColor ?? null,
+    textColor: pot.textColor ?? null,
+    accentColor: pot.accentColor ?? null,
     totalCollected: stats.totalAmount,
     contributionsCount: stats.count,
     items: pot.items?.map((item) => ({

@@ -34,6 +34,10 @@ function createDefaultConfig(): CagnotteConfig {
     theme: 'elegant',
     coverImage: null,
     isPublished: false,
+    titleFont: null,
+    backgroundColor: null,
+    textColor: null,
+    accentColor: null,
   };
 }
 
@@ -76,6 +80,10 @@ export function CagnotteBuilder() {
             theme: savedConfig.theme,
             coverImage: savedConfig.coverImage,
             isPublished: savedConfig.isPublished,
+            titleFont: savedConfig.titleFont ?? null,
+            backgroundColor: savedConfig.backgroundColor ?? null,
+            textColor: savedConfig.textColor ?? null,
+            accentColor: savedConfig.accentColor ?? null,
           });
           setItems((savedConfig.items ?? []).map((item: Record<string, unknown>) => ({
             id: String(item.id),
@@ -121,6 +129,10 @@ export function CagnotteBuilder() {
         mode: newConfig.mode,
         theme: newConfig.theme,
         coverImage: newConfig.coverImage,
+        titleFont: newConfig.titleFont,
+        backgroundColor: newConfig.backgroundColor,
+        textColor: newConfig.textColor,
+        accentColor: newConfig.accentColor,
       });
     } catch (error) {
       console.error('Failed to save cagnotte config:', error);

@@ -23,6 +23,7 @@ export type FormConfig = {
   titleFont: string | null;
   backgroundColor: string | null;
   textColor: string | null;
+  accentColor: string | null;
   coverImageHeight: number;
   coverImagePosition: string;
   childrenAgeThreshold: number;

@@ -9,6 +9,10 @@ export type CagnotteConfig = {
   theme: string;
   coverImage: string | null;
   isPublished: boolean;
+  titleFont: string | null;
+  backgroundColor: string | null;
+  textColor: string | null;
+  accentColor: string | null;
 };
 
 export type GiftItem = {

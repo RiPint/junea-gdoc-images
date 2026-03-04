@@ -30,8 +30,23 @@ export function WeddingSiteDisplay({
   isOwner = false,
   cagnotteToken,
 }: WeddingSiteDisplayProps) {
-  const theme = getThemeConfig((site.theme as WeddingSiteTheme) || 'elegant');
+  const baseTheme = getThemeConfig((site.theme as WeddingSiteTheme) || 'elegant');
   const structure = site.siteStructure as WeddingSiteStructure | null;
+
+  // Merge user overrides on top of base theme
+  const theme = {
+    ...baseTheme,
+    fonts: {
+      ...baseTheme.fonts,
+      ...(site.titleFont ? { heading: `'${site.titleFont}'`, body: `'${site.titleFont}'` } : {}),
+    },
+    colors: {
+      ...baseTheme.colors,
+      ...(site.backgroundColor ? { background: site.backgroundColor } : {}),
+      ...(site.textColor ? { text: site.textColor, textMuted: site.textColor, primary: site.textColor } : {}),
+      ...(site.accentColor ? { buttonBg: site.accentColor } : {}),
+    },
+  };
   const isEditorMode = useEditorMode();
   
   // Edit mode is enabled if:

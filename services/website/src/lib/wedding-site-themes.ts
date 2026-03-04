@@ -99,6 +99,18 @@ export const THEMES: Record<WeddingSiteTheme, ThemeConfig> = {
   },
 };
 
+export const weddingSiteThemePresets: Record<WeddingSiteTheme, {
+  font: string;
+  backgroundColor: string;
+  textColor: string;
+  accentColor: string;
+}> = {
+  elegant:    { font: 'Instrument Serif',    backgroundColor: '#F6F2E9', textColor: '#000000', accentColor: '#E2D3B2' },
+  dolce_vita: { font: 'Anton',               backgroundColor: '#F4F4E0', textColor: '#8096C5', accentColor: '#E55133' },
+  romantique: { font: 'IM Fell French Canon', backgroundColor: '#FFEAE1', textColor: '#490013', accentColor: '#695D23' },
+  boheme:     { font: 'Just Another Hand',    backgroundColor: '#F1F1D1', textColor: '#5D6623', accentColor: '#8A3942' },
+};
+
 export function getThemeConfig(theme: WeddingSiteTheme): ThemeConfig {
   return THEMES[theme] || THEMES.elegant;
 }

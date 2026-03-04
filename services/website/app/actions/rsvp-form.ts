@@ -25,6 +25,7 @@ export type SaveRsvpFormConfigInput = {
   titleFont?: string | null;
   backgroundColor?: string | null;
   textColor?: string | null;
+  accentColor?: string | null;
   coverImageHeight?: number;
   coverImagePosition?: string;
   childrenAgeThreshold?: number;
@@ -44,6 +45,7 @@ export type RsvpFormConfigResult = {
   titleFont: string | null;
   backgroundColor: string | null;
   textColor: string | null;
+  accentColor: string | null;
   coverImageHeight: number;
   coverImagePosition: string;
   childrenAgeThreshold: number;
@@ -82,6 +84,7 @@ export async function saveRsvpFormConfig(
       titleFont: data.titleFont ?? null,
       backgroundColor: data.backgroundColor ?? null,
       textColor: data.textColor ?? null,
+      accentColor: data.accentColor ?? null,
       coverImageHeight: data.coverImageHeight,
       coverImagePosition: data.coverImagePosition,
       childrenAgeThreshold: data.childrenAgeThreshold,
@@ -122,6 +125,7 @@ export async function getRsvpFormConfig(): Promise<RsvpFormConfigResult> {
     titleFont: config.titleFont,
     backgroundColor: config.backgroundColor,
     textColor: config.textColor,
+    accentColor: config.accentColor,
     coverImageHeight: config.coverImageHeight ?? 200,
     coverImagePosition: config.coverImagePosition ?? "center",
     childrenAgeThreshold: config.childrenAgeThreshold ?? 12,

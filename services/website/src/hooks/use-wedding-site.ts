@@ -12,6 +12,7 @@ export type CreateWeddingSiteRequest = {
   textFont?: string | null;
   backgroundColor?: string | null;
   textColor?: string | null;
+  accentColor?: string | null;
   coverImage?: string;
   siteStructure: WeddingSiteStructure;
 };

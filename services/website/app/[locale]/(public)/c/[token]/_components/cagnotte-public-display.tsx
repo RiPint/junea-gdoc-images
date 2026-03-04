@@ -13,6 +13,10 @@ type PublicPotData = {
   mode: 'free' | 'gift_list' | 'both';
   theme: string;
   coverImage: string | null;
+  titleFont: string | null;
+  backgroundColor: string | null;
+  textColor: string | null;
+  accentColor: string | null;
   totalCollected: number;
   contributionsCount: number;
   items: Array<{
@@ -33,9 +37,17 @@ export function CagnottePublicDisplay({ data, token }: CagnottePublicDisplayProp
   const t = useTranslations('cagnotte.public');
   const [selectedItemId, setSelectedItemId] = useState<string | null>(null);
   const progress = data.goal > 0 ? Math.min(100, (data.totalCollected / data.goal) * 100) : 0;
+  const accentColor = data.accentColor || '#FF696C';
 
   return (
-    <div className="min-h-screen bg-cream-50">
+    <div
+      className="min-h-screen"
+      style={{
+        backgroundColor: data.backgroundColor || undefined,
+        fontFamily: data.titleFont ? `'${data.titleFont}', sans-serif` : undefined,
+        color: data.textColor || undefined,
+      }}
+    >
       {/* Hero */}
       <div className="relative w-full">
         {data.coverImage && (
@@ -71,8 +83,8 @@ export function CagnottePublicDisplay({ data, token }: CagnottePublicDisplayProp
               </div>
               <div className="w-full h-2.5 bg-[#E5DFD1] rounded-full overflow-hidden">
                 <div
-                  className="h-full bg-[#FF696C] rounded-full transition-all duration-500"
-                  style={{ width: `${progress}%` }}
+                  className="h-full rounded-full transition-all duration-500"
+                  style={{ width: `${progress}%`, backgroundColor: accentColor }}
                 />
               </div>
               <p className="text-xs text-neutral-400">
@@ -91,17 +103,18 @@ export function CagnottePublicDisplay({ data, token }: CagnottePublicDisplayProp
             items={data.items}
             selectedItemId={selectedItemId}
             onSelectItem={setSelectedItemId}
+            accentColor={accentColor}
           />
         )}
 
         {/* Contribution form */}
         {(data.mode === 'free' || data.mode === 'both') && (
-          <ContributionForm token={token} selectedItemId={selectedItemId} />
+          <ContributionForm token={token} selectedItemId={selectedItemId} accentColor={accentColor} />
         )}
 
         {/* Gift list only mode — show form for selected item */}
         {data.mode === 'gift_list' && selectedItemId && (
-          <ContributionForm token={token} selectedItemId={selectedItemId} />
+          <ContributionForm token={token} selectedItemId={selectedItemId} accentColor={accentColor} />
         )}
       </div>
     </div>

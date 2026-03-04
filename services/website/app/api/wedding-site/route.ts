@@ -148,6 +148,10 @@ export async function PATCH(request: NextRequest) {
       updateData.textColor = data.textColor;
     }
 
+    if (data.accentColor !== undefined) {
+      updateData.accentColor = data.accentColor;
+    }
+
     if (data.coverImage !== undefined) {
       updateData.coverImage = data.coverImage;
     }

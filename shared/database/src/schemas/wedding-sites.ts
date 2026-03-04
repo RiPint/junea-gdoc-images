@@ -122,6 +122,7 @@ export const weddingSites = pgTable("wedding_sites", {
   textFont: varchar("text_font", { length: 100 }),
   backgroundColor: varchar("background_color", { length: 20 }),
   textColor: varchar("text_color", { length: 20 }),
+  accentColor: varchar("accent_color", { length: 20 }),
   coverImage: text("cover_image").default("https://cataas.com/cat"),
   siteStructure: jsonb("site_structure").$type<WeddingSiteStructure>().notNull(),
   createdAt: timestamp("created_at").defaultNow().notNull(),

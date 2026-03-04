@@ -17,36 +17,48 @@ type TabId = 'customize' | 'security';
 
 const RSVP_THEMES: ThemeCardConfig[] = [
   {
-    id: 'romantique',
-    name: 'Source Serif Pro',
-    titleFont: 'Source Serif Pro',
-    bodyFont: 'Suisse Int\'l',
-    colors: ['#695D23', '#ABB3C6', '#FFEAE1', '#EDC6E7', '#490013'],
-  },
-  {
-    id: 'boheme',
-    name: 'Source Serif Pro',
-    titleFont: 'The Qualified',
-    bodyFont: 'Montserrat',
-    colors: ['#5D6623', '#D4DA93', '#F1F1D1', '#CA7783', '#8A3942'],
-  },
-  {
-    id: 'dolce_vita',
-    name: 'Tilt Warp',
-    titleFont: 'Tilt Warp',
-    bodyFont: 'Satoshi',
-    colors: ['#8096C5', '#B2BCC6', '#F4F4E0', '#E55133', '#F8AF14'],
-  },
-  {
     id: 'elegant',
     name: 'Instrument Serif',
     titleFont: 'Instrument Serif',
-    bodyFont: 'Poppins',
+    bodyFont: 'Satoshi',
     colors: ['#F6F2E9', '#000000', '#E2D3B2'],
+  },
+  {
+    id: 'dolce_vita',
+    name: 'Anton',
+    titleFont: 'Anton',
+    bodyFont: 'Satoshi',
+    colors: ['#F4F4E0', '#8096C5', '#E55133'],
+  },
+  {
+    id: 'romantique',
+    name: 'IM Fell French Canon',
+    titleFont: 'IM Fell French Canon',
+    bodyFont: 'Satoshi',
+    colors: ['#FFEAE1', '#490013', '#695D23'],
+  },
+  {
+    id: 'boheme',
+    name: 'Just Another Hand',
+    titleFont: 'Just Another Hand',
+    bodyFont: 'Satoshi',
+    colors: ['#F1F1D1', '#5D6623', '#8A3942'],
   },
 ];
 
-const TITLE_FONTS = ['Instrument Serif', 'Source Serif Pro', 'Playfair Display', 'Cormorant Garamond'];
+const TITLE_FONTS = ['Instrument Serif', 'Anton', 'IM Fell French Canon', 'Just Another Hand', 'Playfair Display', 'Cormorant Garamond'];
+
+const rsvpThemePresets: Record<string, {
+  font: string;
+  backgroundColor: string;
+  textColor: string;
+  accentColor: string;
+}> = {
+  elegant:    { font: 'Instrument Serif',    backgroundColor: '#F6F2E9', textColor: '#000000', accentColor: '#E2D3B2' },
+  dolce_vita: { font: 'Anton',               backgroundColor: '#F4F4E0', textColor: '#8096C5', accentColor: '#E55133' },
+  romantique: { font: 'IM Fell French Canon', backgroundColor: '#FFEAE1', textColor: '#490013', accentColor: '#695D23' },
+  boheme:     { font: 'Just Another Hand',    backgroundColor: '#F1F1D1', textColor: '#5D6623', accentColor: '#8A3942' },
+};
 
 export function RsvpCustomizePanel({ config, onConfigChange }: RsvpCustomizePanelProps) {
   const t = useTranslations('rsvp.builder.panel');
@@ -164,7 +176,21 @@ function CustomizeTabContent({
         <ThemeCards
           themes={RSVP_THEMES}
           selectedTheme={config.theme}
-          onSelect={(themeId) => onConfigChange({ ...config, theme: themeId })}
+          onSelect={(themeId) => {
+            const preset = rsvpThemePresets[themeId];
+            if (preset) {
+              onConfigChange({
+                ...config,
+                theme: themeId,
+                titleFont: preset.font,
+                backgroundColor: preset.backgroundColor,
+                textColor: preset.textColor,
+                accentColor: preset.accentColor,
+              });
+            } else {
+              onConfigChange({ ...config, theme: themeId });
+            }
+          }}
         />
       </div>
 
@@ -195,6 +221,11 @@ function CustomizeTabContent({
             label={t('text_color')}
             value={config.textColor || '#2A2825'}
             onChange={(color) => onConfigChange({ ...config, textColor: color })}
+          />
+          <ColorPicker
+            label={t('accent_color')}
+            value={config.accentColor || '#E2D3B2'}
+            onChange={(color) => onConfigChange({ ...config, accentColor: color })}
           />
         </div>
       </div>

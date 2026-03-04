@@ -14,9 +14,10 @@ type GiftListPublicProps = {
   items: GiftItem[];
   selectedItemId: string | null;
   onSelectItem: (id: string | null) => void;
+  accentColor?: string;
 };
 
-export function GiftListPublic({ items, selectedItemId, onSelectItem }: GiftListPublicProps) {
+export function GiftListPublic({ items, selectedItemId, onSelectItem, accentColor = '#FF696C' }: GiftListPublicProps) {
   const t = useTranslations('cagnotte.public');
 
   return (
@@ -34,9 +35,10 @@ export function GiftListPublic({ items, selectedItemId, onSelectItem }: GiftList
               onClick={() => onSelectItem(isSelected ? null : item.id)}
               className={`text-left rounded-xl border p-4 transition-colors ${
                 isSelected
-                  ? 'border-[#FF696C] bg-[#FFF0F0]'
+                  ? ''
                   : 'border-[#E5DFD1] bg-cream-50 hover:border-neutral-300'
               }`}
+              style={isSelected ? { borderColor: accentColor, backgroundColor: `${accentColor}15` } : undefined}
             >
               {item.imageUrl && (
                 <div
@@ -53,7 +55,7 @@ export function GiftListPublic({ items, selectedItemId, onSelectItem }: GiftList
                   {item.targetAmount.toLocaleString('fr-FR')} €
                 </span>
                 {isSelected && (
-                  <span className="text-xs font-medium text-[#FF696C]">{t('contribute')}</span>
+                  <span className="text-xs font-medium" style={{ color: accentColor }}>{t('contribute')}</span>
                 )}
               </div>
             </button>

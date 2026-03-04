@@ -176,6 +176,7 @@ export const saveRsvpFormConfigSchema = z.object({
   titleFont: z.string().max(100).nullable().optional(),
   backgroundColor: z.string().max(50).nullable().optional(),
   textColor: z.string().max(50).nullable().optional(),
+  accentColor: z.string().max(50).nullable().optional(),
   childrenAgeThreshold: z.number().int().min(1).max(25).optional(),
 });
 
@@ -212,6 +213,7 @@ export const createWeddingSiteSchema = z.object({
   textFont: z.string().max(100).optional(),
   backgroundColor: z.string().max(20).optional(),
   textColor: z.string().max(20).optional(),
+  accentColor: z.string().max(20).optional(),
   coverImage: z.string().max(500_000).optional(),
   siteStructure: z.unknown(),
 });
@@ -225,6 +227,7 @@ export const updateWeddingSiteSchema = z.object({
   textFont: z.string().max(100).nullable().optional(),
   backgroundColor: z.string().max(20).nullable().optional(),
   textColor: z.string().max(20).nullable().optional(),
+  accentColor: z.string().max(20).nullable().optional(),
   coverImage: z.string().max(500_000).optional(),
   siteStructure: z.unknown().optional(),
 });

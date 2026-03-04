@@ -23,6 +23,7 @@ export type UpsertRsvpFormConfigInput = {
   titleFont: string | null;
   backgroundColor: string | null;
   textColor: string | null;
+  accentColor: string | null;
   coverImageHeight?: number | null;
   coverImagePosition?: string | null;
   childrenAgeThreshold?: number | null;
@@ -51,6 +52,7 @@ export async function upsertRsvpFormConfig(
         titleFont: input.titleFont,
         backgroundColor: input.backgroundColor,
         textColor: input.textColor,
+        accentColor: input.accentColor,
         coverImageHeight: input.coverImageHeight ?? 200,
         coverImagePosition: input.coverImagePosition ?? "center",
         ...(input.childrenAgeThreshold !== undefined && {
@@ -78,6 +80,7 @@ export async function upsertRsvpFormConfig(
       titleFont: input.titleFont,
       backgroundColor: input.backgroundColor,
       textColor: input.textColor,
+      accentColor: input.accentColor,
       coverImageHeight: input.coverImageHeight ?? 200,
       coverImagePosition: input.coverImagePosition ?? "center",
       ...(input.childrenAgeThreshold !== undefined && {

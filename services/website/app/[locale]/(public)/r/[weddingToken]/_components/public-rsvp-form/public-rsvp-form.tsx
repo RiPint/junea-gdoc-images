@@ -20,6 +20,7 @@ type FormConfig = {
   titleFont: string | null;
   backgroundColor: string | null;
   textColor: string | null;
+  accentColor: string | null;
   hasPassword: boolean;
   coverImageHeight: number;
   coverImagePosition: string;
@@ -88,6 +89,9 @@ export function PublicRsvpForm({ weddingToken, config, menus }: PublicRsvpFormPr
     ...(config.backgroundColor ? { background: config.backgroundColor } : {}),
     ...(config.textColor ? { headingColor: config.textColor, subtitleColor: config.textColor } : {}),
   };
+
+  // Accent color for submit buttons (falls back to theme heading color)
+  const accentColor = config.accentColor || theme.headingColor;
 
   const attendanceValue = formState[DEFAULT_FIELD_IDS.ATTENDANCE];
   const isAccepted = attendanceValue === "Oui, avec plaisir";
@@ -323,7 +327,7 @@ export function PublicRsvpForm({ weddingToken, config, menus }: PublicRsvpFormPr
             <button
               type="submit"
               className="w-full py-3 rounded-xl text-white font-medium transition-opacity hover:opacity-90"
-              style={{ backgroundColor: theme.headingColor }}
+              style={{ backgroundColor: accentColor }}
             >
               Accéder
             </button>
@@ -483,7 +487,7 @@ export function PublicRsvpForm({ weddingToken, config, menus }: PublicRsvpFormPr
             type="submit"
             disabled={isSubmitting}
             className="mt-8 w-full py-3 rounded-xl text-white font-medium transition-opacity hover:opacity-90 disabled:opacity-50"
-            style={{ backgroundColor: theme.headingColor }}
+            style={{ backgroundColor: accentColor }}
           >
             {isSubmitting ? (
               <span className="flex items-center justify-center gap-2">

@@ -6,11 +6,12 @@ import { useState } from 'react';
 type ContributionFormProps = {
   token: string;
   selectedItemId: string | null;
+  accentColor?: string;
 };
 
 const AMOUNT_PRESETS = [25, 50, 100, 150];
 
-export function ContributionForm({ token, selectedItemId }: ContributionFormProps) {
+export function ContributionForm({ token, selectedItemId, accentColor = '#FF696C' }: ContributionFormProps) {
   const t = useTranslations('cagnotte.public');
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -75,11 +76,12 @@ export function ContributionForm({ token, selectedItemId }: ContributionFormProp
                 key={preset}
                 type="button"
                 onClick={() => { setAmount(preset); setCustomAmount(''); }}
-                className={`px-4 py-2 rounded-xl text-sm font-medium transition-colors border ${
+                className="px-4 py-2 rounded-xl text-sm font-medium transition-colors border"
+                style={
                   amount === preset
-                    ? 'border-[#FF696C] bg-[#FFF0F0] text-[#FF696C]'
-                    : 'border-[#E5DFD1] text-neutral-700 hover:border-neutral-300'
-                }`}
+                    ? { borderColor: accentColor, backgroundColor: `${accentColor}15`, color: accentColor }
+                    : { borderColor: '#E5DFD1', color: '#525252' }
+                }
               >
                 {preset} €
               </button>
@@ -87,11 +89,12 @@ export function ContributionForm({ token, selectedItemId }: ContributionFormProp
             <button
               type="button"
               onClick={() => setAmount(null)}
-              className={`px-4 py-2 rounded-xl text-sm font-medium transition-colors border ${
+              className="px-4 py-2 rounded-xl text-sm font-medium transition-colors border"
+              style={
                 isCustom
-                  ? 'border-[#FF696C] bg-[#FFF0F0] text-[#FF696C]'
-                  : 'border-[#E5DFD1] text-neutral-700 hover:border-neutral-300'
-              }`}
+                  ? { borderColor: accentColor, backgroundColor: `${accentColor}15`, color: accentColor }
+                  : { borderColor: '#E5DFD1', color: '#525252' }
+              }
             >
               {t('custom_amount')}
             </button>
@@ -152,7 +155,8 @@ export function ContributionForm({ token, selectedItemId }: ContributionFormProp
         <button
           type="submit"
           disabled={isSubmitting || !finalAmount || !name || !email}
-          className="w-full py-3 bg-[#FF696C] text-white text-sm font-medium rounded-full hover:bg-[#e85c5f] transition-colors disabled:opacity-50"
+          className="w-full py-3 text-white text-sm font-medium rounded-full transition-colors disabled:opacity-50 hover:opacity-90"
+          style={{ backgroundColor: accentColor }}
         >
           {isSubmitting ? '...' : t('submit', { amount: finalAmount })}
         </button>
