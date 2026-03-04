@@ -16,7 +16,14 @@ export function CagnotteMainView({ config, items, stats, onConfigChange, onItems
   const t = useTranslations('cagnotte.builder');
 
   return (
-    <div className="max-w-[700px] space-y-6 pb-8">
+    <div
+      className="max-w-[700px] space-y-6 pb-8 rounded-2xl p-6"
+      style={{
+        backgroundColor: config.backgroundColor || undefined,
+        fontFamily: config.titleFont ? `'${config.titleFont}', sans-serif` : undefined,
+        color: config.textColor || undefined,
+      }}
+    >
       {/* Stats Banner */}
       <div className="relative overflow-hidden rounded-2xl border border-[#E5DFD1] bg-cream-100 py-4">
         <div className="absolute -top-[7px] left-[205px] h-[109px] w-[174px] rounded-full bg-[#FFCE60] opacity-60 blur-[54px]" />
