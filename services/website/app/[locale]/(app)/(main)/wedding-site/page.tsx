@@ -1,7 +1,7 @@
 import { Suspense } from 'react';
 import { ViewTransition } from 'react';
 import { setRequestLocale } from 'next-intl/server';
-import { PageHeader } from './_components/page-header';
+import { PageHeader } from '../_components/page-header/page-header';
 import { WeddingSiteBuilder } from './_components/wedding-site-builder';
 
 type PageProps = {

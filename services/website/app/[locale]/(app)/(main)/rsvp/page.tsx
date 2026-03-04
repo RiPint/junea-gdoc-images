@@ -1,7 +1,7 @@
 import { Suspense } from 'react';
 import { ViewTransition } from 'react';
 import { setRequestLocale } from 'next-intl/server';
-import { PageHeader } from './_components/page-header';
+import { PageHeader } from '../_components/page-header/page-header';
 import { RsvpBuilder } from './_components/rsvp-builder';
 
 type PageProps = {
