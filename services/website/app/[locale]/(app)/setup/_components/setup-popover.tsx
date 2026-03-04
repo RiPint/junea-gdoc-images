@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { usePathname, useRouter } from "@/i18n/routing";
+import { useRouter } from "@/i18n/routing";
 import { useWedding, useInvalidateWedding } from "@/hooks/use-wedding";
 import { completeSetup } from "@actions/wedding";
 
@@ -15,7 +15,6 @@ function parseCoupleNames(weddingName: string): { firstName: string; partnerName
 
 export function SetupPopover() {
   const router = useRouter();
-  const pathname = usePathname();
   const { data: wedding, isLoading } = useWedding();
   const { invalidateAll } = useInvalidateWedding();
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -53,7 +52,7 @@ export function SetupPopover() {
   const isValid = firstName.trim().length > 0 && partnerName.trim().length > 0;
 
   function handleClose() {
-    router.push("/");
+    router.back();
   }
 
   async function handleSubmit(e: React.FormEvent) {
@@ -70,8 +69,7 @@ export function SetupPopover() {
         location: location.trim() || null,
       });
       await invalidateAll();
-      const homePath = pathname.startsWith("/en") ? "/en" : "/";
-      window.location.replace(homePath);
+      router.push("/");
     } catch (err) {
       console.error("Failed to complete setup:", err);
       setSubmitError("Impossible d'enregistrer pour le moment. Réessayez dans quelques secondes.");
@@ -88,7 +86,7 @@ export function SetupPopover() {
         aria-hidden="true"
       />
 
-      <div className="relative z-10 w-full max-w-lg rounded-2xl bg-cream-50 p-8 shadow-xlarge animate-[fadeIn_150ms_ease-out]">
+      <div className="relative z-10 w-full max-w-lg rounded-2xl bg-cream-50 p-8 shadow-xlarge">
         <div className="flex items-center justify-between">
           <h2 className="font-heading text-xl font-bold text-neutral-900">
             Votre mariage

@@ -3,13 +3,14 @@
 import { useTranslations } from "next-intl";
 import { useSession } from "next-auth/react";
 import { useWedding } from "@/hooks/use-wedding";
-import { Link } from "@/i18n/routing";
+import { useSetupPopover } from "@/components/setup-popover/setup-popover-provider";
 import { AuthControls } from "../auth-controls/auth-controls";
 
 export function PageHeader() {
   const t = useTranslations("common");
   const { data: session } = useSession();
   const { data: wedding } = useWedding();
+  const { open: openSetup } = useSetupPopover();
 
   const userName = wedding?.name || session?.user?.name || "Guest";
 
@@ -20,13 +21,13 @@ export function PageHeader() {
         style={{ viewTransitionName: "header-greeting" }}
       >
         <span className="text-neutral-400">{t("greeting")},</span>{" "}
-        <Link
-          href="/setup"
+        <button
+          onClick={openSetup}
           className="text-neutral-700 transition-colors hover:text-neutral-500"
           title="Modifier les informations du mariage"
         >
           {userName}
-        </Link>
+        </button>
       </h1>
 
       <div className="flex items-center gap-7">
