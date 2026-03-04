@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { redirect } from "@/i18n/routing";
 import { auth } from "@/lib/auth";
 import { getDatabase, findWeddingsByOrganizer } from "@junea/database";
+import { SetupPopoverProvider } from "@/components/setup-popover/setup-popover-provider";
 
 async function SetupGuard({
   locale,
@@ -26,7 +27,7 @@ async function SetupGuard({
     redirect({ href: "/setup", locale });
   }
 
-  return <>{children}</>;
+  return <SetupPopoverProvider>{children}</SetupPopoverProvider>;
 }
 
 function MainLayoutFallback() {
