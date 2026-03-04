@@ -15,12 +15,6 @@ const SLUG_MAP: Record<string, LegalPageSlug> = {
   "privacy-policy": "privacy_policy",
 };
 
-const ALL_SLUGS = ["mentions-legales", "cgu", "cgv", "privacy-policy"];
-
-export function generateStaticParams() {
-  return ALL_SLUGS.map((slug) => ({ slug }));
-}
-
 export async function generateMetadata({ params }: PageProps) {
   const { locale, slug } = await params;
   const dbSlug = SLUG_MAP[slug];

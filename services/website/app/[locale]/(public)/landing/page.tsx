@@ -1,4 +1,5 @@
 import { setRequestLocale } from "next-intl/server";
+import { getDatabase, findFaqItemsByLocale } from "@junea/database";
 import { LandingNavbar } from "./_components/landing-navbar";
 import { LandingHero } from "./_components/landing-hero";
 import { LandingFeatures } from "./_components/landing-features";
@@ -15,6 +16,9 @@ export default async function LandingPage({ params }: PageProps) {
   const { locale } = await params;
   setRequestLocale(locale);
 
+  const db = getDatabase();
+  const faqItems = await findFaqItemsByLocale(db, locale);
+
   return (
     <main className="min-h-screen bg-cream-50">
       <LandingNavbar />
@@ -22,7 +26,7 @@ export default async function LandingPage({ params }: PageProps) {
       <LandingFeatures />
       <LandingGallery />
       <LandingSteps />
-      <LandingFaq />
+      <LandingFaq items={faqItems.map((item) => ({ question: item.question, answer: item.answer }))} />
       <LandingFooter />
     </main>
   );

@@ -15,6 +15,7 @@ const navItems = [
   { href: '/users' as const, label: 'Utilisateurs', icon: 'group' },
   { href: '/payments' as const, label: 'Paiements', icon: 'payments' },
   { href: '/legal-pages' as const, label: 'Pages légales', icon: 'gavel' },
+  { href: '/faq' as const, label: 'FAQ', icon: 'quiz' },
 ];
 
 export function Sidebar({ isCollapsed, onToggle }: SidebarProps) {

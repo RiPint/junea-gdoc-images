@@ -1,0 +1,225 @@
+"use client";
+
+import { useState } from "react";
+import {
+  useFaqItems,
+  useCreateFaqItem,
+  useUpdateFaqItem,
+  useDeleteFaqItem,
+  useReorderFaqItems,
+} from "@/hooks/use-faq-items";
+
+const LOCALES = [
+  { value: "fr", label: "Français" },
+  { value: "en", label: "English" },
+] as const;
+
+interface FaqItemRow {
+  id: string;
+  question: string;
+  answer: string;
+  position: number;
+  dirty: boolean;
+}
+
+export function FaqEditor() {
+  const [activeLocale, setActiveLocale] = useState("fr");
+  const { data: items, isLoading } = useFaqItems(activeLocale);
+  const createMutation = useCreateFaqItem();
+  const updateMutation = useUpdateFaqItem();
+  const deleteMutation = useDeleteFaqItem();
+  const reorderMutation = useReorderFaqItems();
+
+  const [editState, setEditState] = useState<Record<string, { question: string; answer: string }>>({});
+
+  function getEditValue(item: { id: string; question: string; answer: string }) {
+    return editState[item.id] ?? { question: item.question, answer: item.answer };
+  }
+
+  function setFieldValue(id: string, field: "question" | "answer", value: string, original: { question: string; answer: string }) {
+    setEditState((prev) => ({
+      ...prev,
+      [id]: { ...original, ...prev[id], [field]: value },
+    }));
+  }
+
+  function isDirty(item: { id: string; question: string; answer: string }) {
+    const edit = editState[item.id];
+    if (!edit) return false;
+    return edit.question !== item.question || edit.answer !== item.answer;
+  }
+
+  function handleSave(item: { id: string; question: string; answer: string }) {
+    const edit = getEditValue(item);
+    updateMutation.mutate(
+      { id: item.id, question: edit.question, answer: edit.answer },
+      {
+        onSuccess: () => {
+          setEditState((prev) => {
+            const next = { ...prev };
+            delete next[item.id];
+            return next;
+          });
+        },
+      },
+    );
+  }
+
+  function handleAdd() {
+    createMutation.mutate({
+      locale: activeLocale,
+      question: "Nouvelle question",
+      answer: "Réponse...",
+    });
+  }
+
+  function handleDelete(id: string) {
+    if (!confirm("Supprimer cette question ?")) return;
+    deleteMutation.mutate(id);
+  }
+
+  function handleMove(index: number, direction: "up" | "down") {
+    if (!items) return;
+    const targetIndex = direction === "up" ? index - 1 : index + 1;
+    if (targetIndex < 0 || targetIndex >= items.length) return;
+
+    const reordered = [...items];
+    [reordered[index], reordered[targetIndex]] = [reordered[targetIndex], reordered[index]];
+
+    reorderMutation.mutate(
+      reordered.map((item, i) => ({ id: item.id, position: i })),
+    );
+  }
+
+  return (
+    <div className="flex flex-col gap-6">
+      {/* Locale tabs */}
+      <div className="flex gap-1 rounded-lg bg-slate-100 p-1 dark:bg-slate-800/50" style={{ width: "fit-content" }}>
+        {LOCALES.map((loc) => (
+          <button
+            key={loc.value}
+            onClick={() => {
+              setActiveLocale(loc.value);
+              setEditState({});
+            }}
+            className={`rounded-md px-4 py-1.5 text-sm font-medium transition-colors ${
+              activeLocale === loc.value
+                ? "bg-white text-slate-900 shadow-sm dark:bg-slate-700 dark:text-white"
+                : "text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200"
+            }`}
+          >
+            {loc.label}
+          </button>
+        ))}
+      </div>
+
+      {/* Items list */}
+      {isLoading ? (
+        <div className="flex items-center gap-2 text-sm text-slate-400">
+          <span className="material-symbols-outlined animate-spin text-[18px]">progress_activity</span>
+          Chargement...
+        </div>
+      ) : (
+        <div className="flex flex-col gap-4">
+          {items?.map((item, index) => {
+            const edit = getEditValue(item);
+            const dirty = isDirty(item);
+
+            return (
+              <div
+                key={item.id}
+                className="card-surface flex flex-col gap-4 p-5"
+              >
+                <div className="flex items-start gap-3">
+                  {/* Position controls */}
+                  <div className="flex flex-col gap-0.5 pt-1">
+                    <button
+                      onClick={() => handleMove(index, "up")}
+                      disabled={index === 0 || reorderMutation.isPending}
+                      title="Monter"
+                      className="flex h-6 w-6 items-center justify-center rounded text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-600 disabled:opacity-30 dark:hover:bg-slate-800 dark:hover:text-slate-300"
+                    >
+                      <span className="material-symbols-outlined text-[18px]">keyboard_arrow_up</span>
+                    </button>
+                    <button
+                      onClick={() => handleMove(index, "down")}
+                      disabled={index === (items?.length ?? 0) - 1 || reorderMutation.isPending}
+                      title="Descendre"
+                      className="flex h-6 w-6 items-center justify-center rounded text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-600 disabled:opacity-30 dark:hover:bg-slate-800 dark:hover:text-slate-300"
+                    >
+                      <span className="material-symbols-outlined text-[18px]">keyboard_arrow_down</span>
+                    </button>
+                  </div>
+
+                  {/* Fields */}
+                  <div className="flex flex-1 flex-col gap-3">
+                    <div>
+                      <label className="mb-1 block text-xs font-medium text-slate-500 dark:text-slate-400">
+                        Question
+                      </label>
+                      <input
+                        type="text"
+                        value={edit.question}
+                        onChange={(e) => setFieldValue(item.id, "question", e.target.value, item)}
+                        className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 outline-none transition-colors focus:border-slate-400 dark:border-slate-700 dark:bg-slate-900 dark:text-white dark:focus:border-slate-500"
+                      />
+                    </div>
+                    <div>
+                      <label className="mb-1 block text-xs font-medium text-slate-500 dark:text-slate-400">
+                        Réponse
+                      </label>
+                      <textarea
+                        value={edit.answer}
+                        onChange={(e) => setFieldValue(item.id, "answer", e.target.value, item)}
+                        rows={3}
+                        className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 outline-none transition-colors focus:border-slate-400 dark:border-slate-700 dark:bg-slate-900 dark:text-white dark:focus:border-slate-500"
+                      />
+                    </div>
+                  </div>
+
+                  {/* Actions */}
+                  <div className="flex flex-col gap-1 pt-1">
+                    {dirty && (
+                      <button
+                        onClick={() => handleSave(item)}
+                        disabled={updateMutation.isPending}
+                        title="Enregistrer"
+                        className="flex h-7 w-7 items-center justify-center rounded text-emerald-600 transition-colors hover:bg-emerald-50 dark:text-emerald-400 dark:hover:bg-emerald-950"
+                      >
+                        <span className="material-symbols-outlined text-[18px]">check</span>
+                      </button>
+                    )}
+                    <button
+                      onClick={() => handleDelete(item.id)}
+                      disabled={deleteMutation.isPending}
+                      title="Supprimer"
+                      className="flex h-7 w-7 items-center justify-center rounded text-slate-400 transition-colors hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-950 dark:hover:text-red-400"
+                    >
+                      <span className="material-symbols-outlined text-[18px]">delete</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+
+          {items?.length === 0 && (
+            <p className="text-sm text-slate-400 dark:text-slate-500">
+              Aucune question pour cette langue.
+            </p>
+          )}
+
+          {/* Add button */}
+          <button
+            onClick={handleAdd}
+            disabled={createMutation.isPending}
+            className="flex items-center gap-2 self-start rounded-lg border border-dashed border-slate-300 px-4 py-2.5 text-sm font-medium text-slate-500 transition-colors hover:border-slate-400 hover:text-slate-700 dark:border-slate-700 dark:text-slate-400 dark:hover:border-slate-600 dark:hover:text-slate-300"
+          >
+            <span className="material-symbols-outlined text-[18px]">add</span>
+            Ajouter une question
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}

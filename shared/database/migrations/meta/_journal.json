@@ -183,6 +183,13 @@
       "when": 1772595870241,
       "tag": "0025_add_legal_pages",
       "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "7",
+      "when": 1772600098731,
+      "tag": "0026_breezy_warhawk",
+      "breakpoints": true
     }
   ]
 }
