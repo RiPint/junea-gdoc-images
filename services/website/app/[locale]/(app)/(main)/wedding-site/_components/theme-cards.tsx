@@ -4,7 +4,7 @@ import { ThemeCards as SharedThemeCards, type ThemeCardConfig } from '@/componen
 import type { WeddingSiteTheme } from '@/hooks/use-wedding-site';
 
 type ThemeCardsProps = {
-  selectedTheme: WeddingSiteTheme;
+  selectedTheme: WeddingSiteTheme | string | null;
   onSelect: (theme: WeddingSiteTheme) => void;
 };
 

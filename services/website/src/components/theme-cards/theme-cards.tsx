@@ -10,7 +10,7 @@ export type ThemeCardConfig = {
 
 type ThemeCardsProps = {
   themes: ThemeCardConfig[];
-  selectedTheme: string;
+  selectedTheme: string | null;
   onSelect: (themeId: string) => void;
 };
 

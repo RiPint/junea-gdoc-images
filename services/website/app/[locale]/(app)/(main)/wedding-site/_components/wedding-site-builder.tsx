@@ -348,6 +348,7 @@ type CustomizePanelProps = {
 };
 
 type CustomizationState = {
+  theme: string | null;
   titleFont: string;
   backgroundColor: string;
   textColor: string;
@@ -393,6 +394,7 @@ function useAutoSaveCustomization(
 
       updateSite(
         {
+          ...(snapshot.theme !== null ? { theme: snapshot.theme as WeddingSiteTheme } : { theme: null }),
           titleFont: snapshot.titleFont,
           backgroundColor: snapshot.backgroundColor,
           textColor: snapshot.textColor,
@@ -430,12 +432,14 @@ function CustomizePanel({
   const { mutate: updateSite } = useUpdateWeddingSite();
 
   const serverState: CustomizationState = {
+    theme: weddingSite?.theme || null,
     titleFont: weddingSite?.titleFont || 'Instrument Serif',
     backgroundColor: weddingSite?.backgroundColor || '#FAF4E7',
     textColor: weddingSite?.textColor || '#2A2825',
-    accentColor: (weddingSite as Record<string, unknown> | null)?.accentColor as string || '#E2D3B2',
+    accentColor: weddingSite?.accentColor || '#E2D3B2',
   };
 
+  const [theme, setTheme] = useState<string | null>(serverState.theme);
   const [titleFont, setTitleFont] = useState(serverState.titleFont);
   const [backgroundColor, setBackgroundColor] = useState(serverState.backgroundColor);
   const [textColor, setTextColor] = useState(serverState.textColor);
@@ -446,13 +450,14 @@ function CustomizePanel({
   const serverKey = JSON.stringify(serverState);
   if (serverKey !== prevServerKey) {
     setPrevServerKey(serverKey);
+    setTheme(serverState.theme);
     setTitleFont(serverState.titleFont);
     setBackgroundColor(serverState.backgroundColor);
     setTextColor(serverState.textColor);
     setAccentColor(serverState.accentColor);
   }
 
-  const localState: CustomizationState = { titleFont, backgroundColor, textColor, accentColor };
+  const localState: CustomizationState = { theme, titleFont, backgroundColor, textColor, accentColor };
 
   useAutoSaveCustomization(siteExists, serverState, localState, updateSite);
 
@@ -464,7 +469,7 @@ function CustomizePanel({
           Thème
         </label>
         <ThemeCards
-          selectedTheme={currentTheme}
+          selectedTheme={theme}
           onSelect={onThemeChange}
         />
       </div>
@@ -476,7 +481,7 @@ function CustomizePanel({
         </label>
         <FontDropdown
           value={titleFont}
-          onChange={setTitleFont}
+          onChange={(font) => { setTitleFont(font); setTheme(null); }}
           fonts={['Instrument Serif', 'Anton', 'IM Fell French Canon', 'Just Another Hand', 'Playfair Display', 'Cormorant Garamond']}
         />
       </div>
@@ -490,17 +495,17 @@ function CustomizePanel({
           <ColorPicker
             label="Couleur de fond"
             value={backgroundColor}
-            onChange={setBackgroundColor}
+            onChange={(color) => { setBackgroundColor(color); setTheme(null); }}
           />
           <ColorPicker
             label="Couleur du texte"
             value={textColor}
-            onChange={setTextColor}
+            onChange={(color) => { setTextColor(color); setTheme(null); }}
           />
           <ColorPicker
             label="Couleur d'accent"
             value={accentColor}
-            onChange={setAccentColor}
+            onChange={(color) => { setAccentColor(color); setTheme(null); }}
           />
         </div>
       </div>

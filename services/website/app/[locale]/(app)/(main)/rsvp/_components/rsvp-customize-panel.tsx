@@ -201,7 +201,7 @@ function CustomizeTabContent({
         </label>
         <FontDropdown
           value={config.titleFont || 'Instrument Serif'}
-          onChange={(font) => onConfigChange({ ...config, titleFont: font })}
+          onChange={(font) => onConfigChange({ ...config, titleFont: font, theme: '' })}
           fonts={TITLE_FONTS}
         />
       </div>
@@ -215,17 +215,17 @@ function CustomizeTabContent({
           <ColorPicker
             label={t('background_color')}
             value={config.backgroundColor || '#F6F2E9'}
-            onChange={(color) => onConfigChange({ ...config, backgroundColor: color })}
+            onChange={(color) => onConfigChange({ ...config, backgroundColor: color, theme: '' })}
           />
           <ColorPicker
             label={t('text_color')}
             value={config.textColor || '#2A2825'}
-            onChange={(color) => onConfigChange({ ...config, textColor: color })}
+            onChange={(color) => onConfigChange({ ...config, textColor: color, theme: '' })}
           />
           <ColorPicker
             label={t('accent_color')}
             value={config.accentColor || '#E2D3B2'}
-            onChange={(color) => onConfigChange({ ...config, accentColor: color })}
+            onChange={(color) => onConfigChange({ ...config, accentColor: color, theme: '' })}
           />
         </div>
       </div>

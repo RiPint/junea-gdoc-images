@@ -118,7 +118,7 @@ export function CagnotteCustomizePanel({ config, onConfigChange }: CagnotteCusto
         </label>
         <FontDropdown
           value={config.titleFont || 'Instrument Serif'}
-          onChange={(font) => onConfigChange({ ...config, titleFont: font })}
+          onChange={(font) => onConfigChange({ ...config, titleFont: font, theme: '' })}
           fonts={TITLE_FONTS}
         />
       </div>
@@ -132,17 +132,17 @@ export function CagnotteCustomizePanel({ config, onConfigChange }: CagnotteCusto
           <ColorPicker
             label={t('panel.background_color')}
             value={config.backgroundColor || '#F6F2E9'}
-            onChange={(color) => onConfigChange({ ...config, backgroundColor: color })}
+            onChange={(color) => onConfigChange({ ...config, backgroundColor: color, theme: '' })}
           />
           <ColorPicker
             label={t('panel.text_color')}
             value={config.textColor || '#000000'}
-            onChange={(color) => onConfigChange({ ...config, textColor: color })}
+            onChange={(color) => onConfigChange({ ...config, textColor: color, theme: '' })}
           />
           <ColorPicker
             label={t('panel.accent_color')}
             value={config.accentColor || '#E2D3B2'}
-            onChange={(color) => onConfigChange({ ...config, accentColor: color })}
+            onChange={(color) => onConfigChange({ ...config, accentColor: color, theme: '' })}
           />
         </div>
       </div>

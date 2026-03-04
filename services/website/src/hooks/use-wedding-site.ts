@@ -7,7 +7,7 @@ export type CreateWeddingSiteRequest = {
   slug: string;
   private?: boolean;
   password?: string | null;
-  theme?: WeddingSiteTheme;
+  theme?: WeddingSiteTheme | null;
   titleFont?: string | null;
   textFont?: string | null;
   backgroundColor?: string | null;
