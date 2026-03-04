@@ -2,6 +2,7 @@ import { setRequestLocale } from "next-intl/server";
 import { getDatabase, findLegalPage } from "@junea/database";
 import type { LegalPageSlug } from "@junea/database";
 import { notFound } from "next/navigation";
+import { cacheLife } from "next/cache";
 
 type PageProps = {
   params: Promise<{ locale: string; slug: string }>;
@@ -15,8 +16,6 @@ const SLUG_MAP: Record<string, LegalPageSlug> = {
 };
 
 const ALL_SLUGS = ["mentions-legales", "cgu", "cgv", "privacy-policy"];
-
-export const revalidate = 60;
 
 export function generateStaticParams() {
   return ALL_SLUGS.map((slug) => ({ slug }));
@@ -32,6 +31,9 @@ export async function generateMetadata({ params }: PageProps) {
 }
 
 export default async function LegalPage({ params }: PageProps) {
+  "use cache";
+  cacheLife("minutes");
+
   const { locale, slug } = await params;
   setRequestLocale(locale);
 
