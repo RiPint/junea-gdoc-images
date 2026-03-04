@@ -27,6 +27,7 @@ export function FaqEditor() {
   const publishMutation = usePublishFaq();
 
   const [editState, setEditState] = useState<Record<string, { question: string; answer: string }>>({});
+  const [isSaving, setIsSaving] = useState(false);
 
   function getEditValue(item: { id: string; question: string; answer: string }) {
     return editState[item.id] ?? { question: item.question, answer: item.answer };
@@ -43,6 +44,28 @@ export function FaqEditor() {
     const edit = editState[item.id];
     if (!edit) return false;
     return edit.question !== item.question || edit.answer !== item.answer;
+  }
+
+  const hasUnsavedEdits = items?.some((item) => isDirty(item)) ?? false;
+
+  async function saveAllEdits(): Promise<boolean> {
+    if (!items) return true;
+    const dirtyItems = items.filter((item) => isDirty(item));
+    if (dirtyItems.length === 0) return true;
+
+    setIsSaving(true);
+    try {
+      for (const item of dirtyItems) {
+        const edit = getEditValue(item);
+        await updateMutation.mutateAsync({ id: item.id, question: edit.question, answer: edit.answer });
+      }
+      setEditState({});
+      return true;
+    } catch {
+      return false;
+    } finally {
+      setIsSaving(false);
+    }
   }
 
   function handleSave(item: { id: string; question: string; answer: string }) {
@@ -87,6 +110,12 @@ export function FaqEditor() {
     );
   }
 
+  async function handlePublish() {
+    const saved = await saveAllEdits();
+    if (!saved) return;
+    publishMutation.mutate();
+  }
+
   function formatPublishedAt(iso: string) {
     const date = new Date(iso);
     const now = new Date();
@@ -99,12 +128,22 @@ export function FaqEditor() {
     return date.toLocaleDateString("fr-FR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
   }
 
+  const isPublishable = hasUnsavedEdits || publishStatus?.hasUnpublishedChanges || !publishStatus?.publishedAt;
+  const isBusy = isSaving || publishMutation.isPending;
+
   return (
     <div className="flex flex-col gap-6">
       {/* Publish bar */}
       <div className="flex items-center gap-4 rounded-lg border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-900">
         <div className="flex flex-1 items-center gap-3">
-          {!publishStatus?.publishedAt ? (
+          {hasUnsavedEdits ? (
+            <>
+              <span className="inline-flex h-2 w-2 rounded-full bg-amber-400" />
+              <span className="text-sm font-medium text-amber-600 dark:text-amber-400">
+                Modifications non enregistrées
+              </span>
+            </>
+          ) : !publishStatus?.publishedAt ? (
             <>
               <span className="inline-flex h-2 w-2 rounded-full bg-slate-300 dark:bg-slate-600" />
               <span className="text-sm font-medium text-slate-500 dark:text-slate-400">
@@ -126,19 +165,19 @@ export function FaqEditor() {
               </span>
             </>
           )}
-          {publishStatus?.publishedAt && (
+          {publishStatus?.publishedAt && !hasUnsavedEdits && (
             <span className="text-xs text-slate-400 dark:text-slate-500">
               Dernière publication : {formatPublishedAt(publishStatus.publishedAt)}
             </span>
           )}
         </div>
         <button
-          onClick={() => publishMutation.mutate()}
-          disabled={publishMutation.isPending || (!!publishStatus?.publishedAt && !publishStatus?.hasUnpublishedChanges)}
+          onClick={handlePublish}
+          disabled={isBusy || !isPublishable}
           className="flex items-center gap-2 rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-slate-800 disabled:opacity-40 dark:bg-white dark:text-slate-900 dark:hover:bg-slate-100"
         >
           <span className="material-symbols-outlined text-[16px]">publish</span>
-          {publishMutation.isPending ? "Publication..." : "Publier les FAQ"}
+          {isBusy ? "Publication..." : hasUnsavedEdits ? "Enregistrer et publier" : "Publier les FAQ"}
         </button>
       </div>
 
@@ -177,7 +216,7 @@ export function FaqEditor() {
             return (
               <div
                 key={item.id}
-                className="card-surface flex flex-col gap-4 p-5"
+                className={`card-surface flex flex-col gap-4 p-5 ${dirty ? "ring-1 ring-amber-300 dark:ring-amber-700" : ""}`}
               >
                 <div className="flex items-start gap-3">
                   {/* Position controls */}
