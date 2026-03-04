@@ -53,6 +53,20 @@ export const updateGuestSchema = z.object({
   attendanceStatus: z.enum(attendanceStatuses).optional(),
 });
 
+// ── Todos ───────────────────────────────────────────────────────────
+
+const todoStatuses = ["todo", "in_progress", "completed"] as const;
+
+export const createTodoSchema = z.object({
+  title: z.string().min(1).max(255).trim(),
+});
+
+export const updateTodoSchema = z.object({
+  title: z.string().min(1).max(255).trim().optional(),
+  status: z.enum(todoStatuses).optional(),
+  dueDate: z.coerce.date().nullable().optional(),
+});
+
 // ── Budget ───────────────────────────────────────────────────────────
 
 const budgetItemStatuses = ["pending", "to_pay", "deposit_paid", "paid"] as const;

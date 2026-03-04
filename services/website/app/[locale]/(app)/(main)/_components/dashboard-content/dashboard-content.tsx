@@ -5,6 +5,7 @@ import { TableauDeBord } from "../tableau-de-bord/tableau-de-bord";
 import { CagnotteSection, type CagnotteSectionProps } from "../cagnotte-section/cagnotte-section";
 
 import { TodoSidebar } from "../todo-sidebar/todo-sidebar";
+import type { TodoSidebarData } from "../todo-sidebar/todo-data";
 
 export function DashboardSkeleton() {
   return (
@@ -20,9 +21,10 @@ export function DashboardSkeleton() {
 
 type DashboardContentProps = {
   cagnotteData?: CagnotteSectionProps;
+  todoData?: TodoSidebarData;
 };
 
-export function DashboardContent({ cagnotteData }: DashboardContentProps) {
+export function DashboardContent({ cagnotteData, todoData }: DashboardContentProps) {
   return (
     <div className="flex min-h-full flex-1 flex-col gap-4 p-6">
       <DashboardHeader />
@@ -33,7 +35,11 @@ export function DashboardContent({ cagnotteData }: DashboardContentProps) {
         </div>
         <div className="relative flex-[1]" style={{ viewTransitionName: "todo-sidebar" }}>
           <div className="absolute inset-0">
-            <TodoSidebar />
+            <TodoSidebar
+              items={todoData?.items ?? []}
+              completedCount={todoData?.completedCount ?? 0}
+              totalCount={todoData?.totalCount ?? 0}
+            />
           </div>
         </div>
       </div>

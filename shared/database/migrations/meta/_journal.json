@@ -169,6 +169,13 @@
       "when": 1772870400000,
       "tag": "0023_replace_category_with_info_text",
       "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1772870400001,
+      "tag": "0024_add_todos",
+      "breakpoints": true
     }
   ]
 }
