@@ -10,6 +10,7 @@ import {
   usePublishStatus,
   usePublishFaq,
 } from "@/hooks/use-faq-items";
+import { FaqItemCard } from "./faq-item-card";
 
 const LOCALES = [
   { value: "fr", label: "Français" },
@@ -209,87 +210,21 @@ export function FaqEditor() {
         </div>
       ) : (
         <div className="flex flex-col gap-4">
-          {items?.map((item, index) => {
-            const edit = getEditValue(item);
-            const dirty = isDirty(item);
-
-            return (
-              <div
-                key={item.id}
-                className={`card-surface flex flex-col gap-4 p-5 ${dirty ? "ring-1 ring-amber-300 dark:ring-amber-700" : ""}`}
-              >
-                <div className="flex items-start gap-3">
-                  {/* Position controls */}
-                  <div className="flex flex-col gap-0.5 pt-1">
-                    <button
-                      onClick={() => handleMove(index, "up")}
-                      disabled={index === 0 || reorderMutation.isPending}
-                      title="Monter"
-                      className="flex h-6 w-6 items-center justify-center rounded text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-600 disabled:opacity-30 dark:hover:bg-slate-800 dark:hover:text-slate-300"
-                    >
-                      <span className="material-symbols-outlined text-[18px]">keyboard_arrow_up</span>
-                    </button>
-                    <button
-                      onClick={() => handleMove(index, "down")}
-                      disabled={index === (items?.length ?? 0) - 1 || reorderMutation.isPending}
-                      title="Descendre"
-                      className="flex h-6 w-6 items-center justify-center rounded text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-600 disabled:opacity-30 dark:hover:bg-slate-800 dark:hover:text-slate-300"
-                    >
-                      <span className="material-symbols-outlined text-[18px]">keyboard_arrow_down</span>
-                    </button>
-                  </div>
-
-                  {/* Fields */}
-                  <div className="flex flex-1 flex-col gap-3">
-                    <div>
-                      <label className="mb-1 block text-xs font-medium text-slate-500 dark:text-slate-400">
-                        Question
-                      </label>
-                      <input
-                        type="text"
-                        value={edit.question}
-                        onChange={(e) => setFieldValue(item.id, "question", e.target.value, item)}
-                        className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 outline-none transition-colors focus:border-slate-400 dark:border-slate-700 dark:bg-slate-900 dark:text-white dark:focus:border-slate-500"
-                      />
-                    </div>
-                    <div>
-                      <label className="mb-1 block text-xs font-medium text-slate-500 dark:text-slate-400">
-                        Réponse
-                      </label>
-                      <textarea
-                        value={edit.answer}
-                        onChange={(e) => setFieldValue(item.id, "answer", e.target.value, item)}
-                        rows={3}
-                        className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 outline-none transition-colors focus:border-slate-400 dark:border-slate-700 dark:bg-slate-900 dark:text-white dark:focus:border-slate-500"
-                      />
-                    </div>
-                  </div>
-
-                  {/* Actions */}
-                  <div className="flex flex-col gap-1 pt-1">
-                    {dirty && (
-                      <button
-                        onClick={() => handleSave(item)}
-                        disabled={updateMutation.isPending}
-                        title="Enregistrer"
-                        className="flex h-7 w-7 items-center justify-center rounded text-emerald-600 transition-colors hover:bg-emerald-50 dark:text-emerald-400 dark:hover:bg-emerald-950"
-                      >
-                        <span className="material-symbols-outlined text-[18px]">check</span>
-                      </button>
-                    )}
-                    <button
-                      onClick={() => handleDelete(item.id)}
-                      disabled={deleteMutation.isPending}
-                      title="Supprimer"
-                      className="flex h-7 w-7 items-center justify-center rounded text-slate-400 transition-colors hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-950 dark:hover:text-red-400"
-                    >
-                      <span className="material-symbols-outlined text-[18px]">delete</span>
-                    </button>
-                  </div>
-                </div>
-              </div>
-            );
-          })}
+          {items?.map((item, index) => (
+            <FaqItemCard
+              key={`${item.id}-${activeLocale}`}
+              item={item}
+              onFieldChange={(id, field, value) => setFieldValue(id, field, value, item)}
+              onSave={() => handleSave(item)}
+              onDelete={() => handleDelete(item.id)}
+              onMoveUp={() => handleMove(index, "up")}
+              onMoveDown={() => handleMove(index, "down")}
+              dirty={isDirty(item)}
+              canMoveUp={index > 0}
+              canMoveDown={index < (items?.length ?? 0) - 1}
+              isBusy={updateMutation.isPending || reorderMutation.isPending || deleteMutation.isPending}
+            />
+          ))}
 
           {items?.length === 0 && (
             <p className="text-sm text-slate-400 dark:text-slate-500">

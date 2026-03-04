@@ -32,9 +32,10 @@ export function LandingFaq({ items }: LandingFaqProps) {
                   onClick={() => setOpenIndex(isOpen ? null : index)}
                   className="flex items-center gap-6 py-5 w-full border-t border-black text-left"
                 >
-                  <span className="flex-1 font-sans font-medium text-xl md:text-[28px] md:leading-[150%] tracking-[-0.04em] text-black">
-                    {faq.question}
-                  </span>
+                  <div
+                    className="flex-1 font-sans font-medium text-xl md:text-[28px] md:leading-[150%] tracking-[-0.04em] text-black [&>p]:m-0"
+                    dangerouslySetInnerHTML={{ __html: faq.question }}
+                  />
                   <span
                     className={`material-symbols-outlined shrink-0 text-[32px] text-black transition-transform duration-200 ${
                       isOpen ? "" : "rotate-180"
@@ -51,9 +52,10 @@ export function LandingFaq({ items }: LandingFaqProps) {
                   }`}
                 >
                   <div className="overflow-hidden">
-                    <p className="font-sans font-medium text-base md:text-[20px] md:leading-[150%] tracking-[-0.02em] text-neutral-500 pb-6">
-                      {faq.answer}
-                    </p>
+                    <div
+                      className="font-sans font-medium text-base md:text-[20px] md:leading-[150%] tracking-[-0.02em] text-neutral-500 pb-6 [&>p]:mb-2 [&>p:last-child]:mb-0 [&>ul]:list-disc [&>ul]:pl-6 [&>ol]:list-decimal [&>ol]:pl-6 [&>a]:underline"
+                      dangerouslySetInnerHTML={{ __html: faq.answer }}
+                    />
                   </div>
                 </div>
               </div>
