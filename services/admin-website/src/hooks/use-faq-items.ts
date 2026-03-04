@@ -8,9 +8,15 @@ interface FaqItem {
   position: number;
 }
 
+interface PublishStatus {
+  publishedAt: string | null;
+  hasUnpublishedChanges: boolean;
+}
+
 export const faqItemKeys = {
   all: ["faq-items"] as const,
   list: (locale: string) => [...faqItemKeys.all, "list", locale] as const,
+  publishStatus: () => [...faqItemKeys.all, "publish-status"] as const,
 };
 
 async function fetchFaqItems(locale: string): Promise<FaqItem[]> {
@@ -97,6 +103,34 @@ export function useReorderFaqItems() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: faqItemKeys.all });
+    },
+  });
+}
+
+export function usePublishStatus() {
+  return useQuery<PublishStatus>({
+    queryKey: faqItemKeys.publishStatus(),
+    queryFn: async () => {
+      const response = await fetch("/api/admin/faq-items/publish-status");
+      if (!response.ok) throw new Error("Failed to fetch publish status");
+      return response.json();
+    },
+  });
+}
+
+export function usePublishFaq() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async () => {
+      const response = await fetch("/api/admin/faq-items/publish", {
+        method: "POST",
+      });
+      if (!response.ok) throw new Error("Failed to publish FAQ");
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: faqItemKeys.publishStatus() });
     },
   });
 }

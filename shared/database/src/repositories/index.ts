@@ -14,6 +14,7 @@ import * as potContributionsRepository from "./pot-contributions";
 import * as todosRepository from "./todos";
 import * as legalPagesRepository from "./legal-pages";
 import * as faqItemsRepository from "./faq-items";
+import * as faqPublishedContentRepository from "./faq-published-content";
 
 export * from "./weddings";
 export * from "./pots";
@@ -31,6 +32,7 @@ export * from "./pot-contributions";
 export * from "./todos";
 export * from "./legal-pages";
 export * from "./faq-items";
+export * from "./faq-published-content";
 
 export const repositories = {
   ...weddingsRepository,
@@ -49,5 +51,6 @@ export const repositories = {
   ...todosRepository,
   ...legalPagesRepository,
   ...faqItemsRepository,
+  ...faqPublishedContentRepository,
 } as const;
 

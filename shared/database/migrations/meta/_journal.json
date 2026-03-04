@@ -190,6 +190,13 @@
       "when": 1772870400003,
       "tag": "0026_breezy_warhawk",
       "breakpoints": true
+    },
+    {
+      "idx": 27,
+      "version": "7",
+      "when": 1772870400004,
+      "tag": "0027_dizzy_golden_guardian",
+      "breakpoints": true
     }
   ]
 }

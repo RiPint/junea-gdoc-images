@@ -15,3 +15,4 @@ export * from "./pot-contributions";
 export * from "./todos";
 export * from "./legal-pages";
 export * from "./faq-items";
+export * from "./faq-published-content";
