@@ -8,12 +8,11 @@ type SetupPopoverContextType = {
   open: () => void;
 };
 
-const SetupPopoverContext = createContext<SetupPopoverContextType | null>(null);
+const noop: SetupPopoverContextType = { open: () => {} };
+const SetupPopoverContext = createContext<SetupPopoverContextType>(noop);
 
 export function useSetupPopover() {
-  const ctx = useContext(SetupPopoverContext);
-  if (!ctx) throw new Error('useSetupPopover must be used within SetupPopoverProvider');
-  return ctx;
+  return useContext(SetupPopoverContext);
 }
 
 function parseCoupleNames(weddingName: string) {
