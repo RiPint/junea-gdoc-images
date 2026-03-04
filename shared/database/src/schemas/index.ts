@@ -13,3 +13,4 @@ export * from "./wedding-sites";
 export * from "./pot-items";
 export * from "./pot-contributions";
 export * from "./todos";
+export * from "./legal-pages";

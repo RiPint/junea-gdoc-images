@@ -14,6 +14,7 @@ const navItems = [
   { href: '/dashboard' as const, label: 'Tableau de bord', icon: 'dashboard' },
   { href: '/users' as const, label: 'Utilisateurs', icon: 'group' },
   { href: '/payments' as const, label: 'Paiements', icon: 'payments' },
+  { href: '/legal-pages' as const, label: 'Pages légales', icon: 'gavel' },
 ];
 
 export function Sidebar({ isCollapsed, onToggle }: SidebarProps) {

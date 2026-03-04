@@ -176,6 +176,13 @@
       "when": 1772870400001,
       "tag": "0024_add_todos",
       "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1772595870241,
+      "tag": "0025_add_legal_pages",
+      "breakpoints": true
     }
   ]
 }

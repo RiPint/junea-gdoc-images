@@ -1,6 +1,9 @@
+"use client";
+
 import Image from "next/image";
 
 import { Link } from "@/i18n/routing";
+import { LegalPageDialog } from "@/components/legal-page-dialog/legal-page-dialog";
 
 const footerLinks = [
   { label: "FAQ", href: "#faq" },
@@ -9,11 +12,8 @@ const footerLinks = [
   { label: "Nous contacter", href: "#contact" },
 ];
 
-const legalLinks = [
-  { label: "Mentions légales", href: "#legal" },
-  { label: "CGU/CGV", href: "#terms" },
-  { label: "Politique de protection des données", href: "#privacy" },
-];
+const linkClass =
+  "text-xs text-black underline hover:text-neutral-700 transition-colors cursor-pointer";
 
 export function LandingFooter() {
   return (
@@ -67,15 +67,26 @@ export function LandingFooter() {
           </p>
 
           <div className="flex flex-wrap items-center gap-5">
-            {legalLinks.map((link) => (
-              <a
-                key={link.label}
-                href={link.href}
-                className="text-xs text-black underline hover:text-neutral-700 transition-colors"
-              >
-                {link.label}
-              </a>
-            ))}
+            <LegalPageDialog
+              slug="mentions-legales"
+              trigger={<span className={linkClass}>Mentions légales</span>}
+            />
+            <LegalPageDialog
+              slug="cgu"
+              trigger={<span className={linkClass}>CGU</span>}
+            />
+            <LegalPageDialog
+              slug="cgv"
+              trigger={<span className={linkClass}>CGV</span>}
+            />
+            <LegalPageDialog
+              slug="privacy-policy"
+              trigger={
+                <span className={linkClass}>
+                  Politique de protection des données
+                </span>
+              }
+            />
           </div>
         </div>
       </div>
