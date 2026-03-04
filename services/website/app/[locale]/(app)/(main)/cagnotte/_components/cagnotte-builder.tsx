@@ -223,7 +223,14 @@ export function CagnotteBuilder() {
       }
     >
       {activeTab === 'customize' && (
-        <>
+        <div
+          className="min-h-full"
+          style={{
+            backgroundColor: config.backgroundColor || '#F6F2E9',
+            fontFamily: config.titleFont ? `'${config.titleFont}', sans-serif` : undefined,
+            color: config.textColor || '#000000',
+          }}
+        >
           <CagnotteMainView
             config={config}
             items={items}
@@ -231,7 +238,7 @@ export function CagnotteBuilder() {
             onConfigChange={handleConfigChange}
             onItemsChange={setItems}
           />
-          <div className="max-w-[700px] mt-6 pb-8">
+          <div className="max-w-[700px] px-6 pb-8">
             <PaymentSetupSection
               kycStatus={paymentStatus.kycStatus}
               hasAccount={paymentStatus.hasAccount}
@@ -239,7 +246,7 @@ export function CagnotteBuilder() {
               hasBankAccount={paymentStatus.hasBankAccount}
             />
           </div>
-        </>
+        </div>
       )}
       {activeTab === 'share' && (
         <CagnotteShareView

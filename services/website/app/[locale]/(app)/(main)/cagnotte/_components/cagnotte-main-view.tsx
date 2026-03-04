@@ -17,25 +17,20 @@ export function CagnotteMainView({ config, items, stats, onConfigChange, onItems
 
   const accentColor = config.accentColor || '#FF696C';
   const progress = config.goal > 0 ? Math.min(100, (stats.totalAmount / config.goal) * 100) : 0;
+  const dividerColor = `${config.textColor || '#000000'}20`;
 
   return (
-    <div className="max-w-[700px] space-y-6 pb-8">
-      {/* Theme Preview */}
-      <div
-        className="rounded-2xl overflow-hidden"
-        style={{
-          backgroundColor: config.backgroundColor || '#F6F2E9',
-          fontFamily: config.titleFont ? `'${config.titleFont}', sans-serif` : undefined,
-          color: config.textColor || '#000000',
-        }}
-      >
-        {config.coverImage && (
-          <div
-            className="w-full h-[160px] bg-cover bg-center"
-            style={{ backgroundImage: `url(${config.coverImage})` }}
-          />
-        )}
-        <div className="p-6 space-y-3">
+    <>
+      {config.coverImage && (
+        <div
+          className="w-full h-[200px] bg-cover bg-center"
+          style={{ backgroundImage: `url(${config.coverImage})` }}
+        />
+      )}
+
+      <div className="max-w-[700px] space-y-6 p-6 pb-8">
+        {/* Live Preview: Title, Description, Progress */}
+        <div className="space-y-3">
           <h2 className="text-2xl font-bold tracking-[-0.03em]">
             {config.title || t('form.title_placeholder')}
           </h2>
@@ -51,7 +46,7 @@ export function CagnotteMainView({ config, items, stats, onConfigChange, onItems
                 / {config.goal.toLocaleString('fr-FR')} €
               </span>
             </div>
-            <div className="w-full h-2 rounded-full overflow-hidden" style={{ backgroundColor: `${config.textColor || '#000000'}20` }}>
+            <div className="w-full h-2 rounded-full overflow-hidden" style={{ backgroundColor: dividerColor }}>
               <div
                 className="h-full rounded-full transition-all duration-500"
                 style={{ width: `${progress}%`, backgroundColor: accentColor }}
@@ -59,69 +54,71 @@ export function CagnotteMainView({ config, items, stats, onConfigChange, onItems
             </div>
           </div>
         </div>
-      </div>
 
-      {/* Title & Description */}
-      <div className="space-y-3">
-        <div>
-          <label className="text-[10px] font-medium text-neutral-900 tracking-[-0.02em]">
-            {t('form.title_label')}
-          </label>
-          <input
-            type="text"
-            value={config.title}
-            onChange={(e) => onConfigChange({ ...config, title: e.target.value })}
-            placeholder={t('form.title_placeholder')}
-            className="w-full mt-1 px-3 py-2 bg-cream-50 border border-[#E5DFD1] rounded-xl text-sm text-neutral-900 placeholder:text-neutral-400 focus:outline-none focus:ring-1 focus:ring-neutral-300"
-          />
-        </div>
-        <div>
-          <label className="text-[10px] font-medium text-neutral-900 tracking-[-0.02em]">
-            {t('form.description_label')}
-          </label>
-          <textarea
-            value={config.description}
-            onChange={(e) => onConfigChange({ ...config, description: e.target.value })}
-            placeholder={t('form.description_placeholder')}
-            rows={3}
-            className="w-full mt-1 px-3 py-2 bg-cream-50 border border-[#E5DFD1] rounded-xl text-sm text-neutral-900 placeholder:text-neutral-400 focus:outline-none focus:ring-1 focus:ring-neutral-300 resize-none"
-          />
-        </div>
-        <div className="flex gap-3">
-          <div className="flex-1">
-            <label className="text-[10px] font-medium text-neutral-900 tracking-[-0.02em]">
-              {t('form.objective_label')}
+        <div className="w-full h-px" style={{ backgroundColor: dividerColor }} />
+
+        {/* Editing Controls */}
+        <div className="space-y-3">
+          <div>
+            <label className="text-[10px] font-medium tracking-[-0.02em] opacity-70">
+              {t('form.title_label')}
             </label>
             <input
               type="text"
-              value={config.objective || ''}
-              onChange={(e) => onConfigChange({ ...config, objective: e.target.value || null })}
-              placeholder={t('form.objective_placeholder')}
+              value={config.title}
+              onChange={(e) => onConfigChange({ ...config, title: e.target.value })}
+              placeholder={t('form.title_placeholder')}
               className="w-full mt-1 px-3 py-2 bg-cream-50 border border-[#E5DFD1] rounded-xl text-sm text-neutral-900 placeholder:text-neutral-400 focus:outline-none focus:ring-1 focus:ring-neutral-300"
             />
           </div>
-          <div className="w-[140px]">
-            <label className="text-[10px] font-medium text-neutral-900 tracking-[-0.02em]">
-              {t('form.goal_label')}
+          <div>
+            <label className="text-[10px] font-medium tracking-[-0.02em] opacity-70">
+              {t('form.description_label')}
             </label>
-            <input
-              type="number"
-              value={config.goal}
-              onChange={(e) => onConfigChange({ ...config, goal: Number(e.target.value) || 0 })}
-              placeholder={t('form.goal_placeholder')}
-              className="w-full mt-1 px-3 py-2 bg-cream-50 border border-[#E5DFD1] rounded-xl text-sm text-neutral-900 placeholder:text-neutral-400 focus:outline-none focus:ring-1 focus:ring-neutral-300"
+            <textarea
+              value={config.description}
+              onChange={(e) => onConfigChange({ ...config, description: e.target.value })}
+              placeholder={t('form.description_placeholder')}
+              rows={3}
+              className="w-full mt-1 px-3 py-2 bg-cream-50 border border-[#E5DFD1] rounded-xl text-sm text-neutral-900 placeholder:text-neutral-400 focus:outline-none focus:ring-1 focus:ring-neutral-300 resize-none"
             />
+          </div>
+          <div className="flex gap-3">
+            <div className="flex-1">
+              <label className="text-[10px] font-medium tracking-[-0.02em] opacity-70">
+                {t('form.objective_label')}
+              </label>
+              <input
+                type="text"
+                value={config.objective || ''}
+                onChange={(e) => onConfigChange({ ...config, objective: e.target.value || null })}
+                placeholder={t('form.objective_placeholder')}
+                className="w-full mt-1 px-3 py-2 bg-cream-50 border border-[#E5DFD1] rounded-xl text-sm text-neutral-900 placeholder:text-neutral-400 focus:outline-none focus:ring-1 focus:ring-neutral-300"
+              />
+            </div>
+            <div className="w-[140px]">
+              <label className="text-[10px] font-medium tracking-[-0.02em] opacity-70">
+                {t('form.goal_label')}
+              </label>
+              <input
+                type="number"
+                value={config.goal}
+                onChange={(e) => onConfigChange({ ...config, goal: Number(e.target.value) || 0 })}
+                placeholder={t('form.goal_placeholder')}
+                className="w-full mt-1 px-3 py-2 bg-cream-50 border border-[#E5DFD1] rounded-xl text-sm text-neutral-900 placeholder:text-neutral-400 focus:outline-none focus:ring-1 focus:ring-neutral-300"
+              />
+            </div>
           </div>
         </div>
-      </div>
 
-      {/* Gift List (only in gift_list or both modes) */}
-      {(config.mode === 'gift_list' || config.mode === 'both') && (
-        <>
-          <div className="w-full h-px bg-[#E5DFD1]" />
-          <GiftListEditor items={items} onItemsChange={onItemsChange} />
-        </>
-      )}
-    </div>
+        {/* Gift List */}
+        {(config.mode === 'gift_list' || config.mode === 'both') && (
+          <>
+            <div className="w-full h-px" style={{ backgroundColor: dividerColor }} />
+            <GiftListEditor items={items} onItemsChange={onItemsChange} />
+          </>
+        )}
+      </div>
+    </>
   );
 }
