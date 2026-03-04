@@ -15,29 +15,49 @@ type CagnotteMainViewProps = {
 export function CagnotteMainView({ config, items, stats, onConfigChange, onItemsChange }: CagnotteMainViewProps) {
   const t = useTranslations('cagnotte.builder');
 
+  const accentColor = config.accentColor || '#FF696C';
+  const progress = config.goal > 0 ? Math.min(100, (stats.totalAmount / config.goal) * 100) : 0;
+
   return (
-    <div
-      className="max-w-[700px] space-y-6 pb-8 rounded-2xl p-6"
-      style={{
-        backgroundColor: config.backgroundColor || undefined,
-        fontFamily: config.titleFont ? `'${config.titleFont}', sans-serif` : undefined,
-        color: config.textColor || undefined,
-      }}
-    >
-      {/* Stats Banner */}
-      <div className="relative overflow-hidden rounded-2xl border border-[#E5DFD1] bg-cream-100 py-4">
-        <div className="absolute -top-[7px] left-[205px] h-[109px] w-[174px] rounded-full bg-[#FFCE60] opacity-60 blur-[54px]" />
-        <div className="absolute -top-[55px] left-[97px] h-[109px] w-[174px] rounded-full bg-[#F5B261] opacity-60 blur-[54px]" />
-        <div className="relative flex flex-col items-center">
-          <span className="text-sm font-medium tracking-[-0.02em] text-neutral-700">
-            {t('stats.total_collected')}
-          </span>
-          <span className="text-[32px] font-bold leading-[130%] tracking-[-0.03em] text-neutral-700">
-            {stats.totalAmount.toLocaleString('fr-FR')} €
-          </span>
-          <span className="text-[11px] tracking-[-0.02em] text-neutral-500">
-            {t('stats.contributions_count', { count: stats.count })}
-          </span>
+    <div className="max-w-[700px] space-y-6 pb-8">
+      {/* Theme Preview */}
+      <div
+        className="rounded-2xl overflow-hidden"
+        style={{
+          backgroundColor: config.backgroundColor || '#F6F2E9',
+          fontFamily: config.titleFont ? `'${config.titleFont}', sans-serif` : undefined,
+          color: config.textColor || '#000000',
+        }}
+      >
+        {config.coverImage && (
+          <div
+            className="w-full h-[160px] bg-cover bg-center"
+            style={{ backgroundImage: `url(${config.coverImage})` }}
+          />
+        )}
+        <div className="p-6 space-y-3">
+          <h2 className="text-2xl font-bold tracking-[-0.03em]">
+            {config.title || t('form.title_placeholder')}
+          </h2>
+          {config.description && (
+            <p className="text-sm opacity-70 leading-[150%]">{config.description}</p>
+          )}
+          <div className="space-y-1.5">
+            <div className="flex items-end justify-between">
+              <span className="text-xl font-bold">
+                {stats.totalAmount.toLocaleString('fr-FR')} €
+              </span>
+              <span className="text-xs opacity-50">
+                / {config.goal.toLocaleString('fr-FR')} €
+              </span>
+            </div>
+            <div className="w-full h-2 rounded-full overflow-hidden" style={{ backgroundColor: `${config.textColor || '#000000'}20` }}>
+              <div
+                className="h-full rounded-full transition-all duration-500"
+                style={{ width: `${progress}%`, backgroundColor: accentColor }}
+              />
+            </div>
+          </div>
         </div>
       </div>
 
