@@ -58,6 +58,10 @@ function getInitialStructure(site: WeddingSite | null | undefined, coupleName?: 
   };
 }
 
+function structuresAreEqual(a: WeddingSiteStructure, b: WeddingSiteStructure): boolean {
+  return JSON.stringify(a) === JSON.stringify(b);
+}
+
 export function WeddingSiteForm({
   initialData,
   siteExists,
@@ -77,22 +81,49 @@ export function WeddingSiteForm({
   const [initialStructure, setInitialStructure] = useState<WeddingSiteStructure>(() => getInitialStructure(initialData, coupleName));
 
   // Sync baselines when server data changes (after save or refetch).
-  // Only update baselines for change detection — never reset form fields,
-  // as the form is the source of truth while the user is editing.
-  // The component remounts via key={formKey} when the site is first created.
+  // Rule:
+  // - If server changed a field, server wins (latest persisted change wins).
+  // - If server did not change that field, keep local in-progress edits.
+  // This prevents preview inline edits from being reverted by stale autosave
+  // while preserving unrelated unsaved sidebar edits.
   const serverUpdatedAt = initialData?.updatedAt?.toString() ?? '';
-  if (serverUpdatedAt !== lastSyncedAt) {
+  useEffect(() => {
+    if (serverUpdatedAt === lastSyncedAt) return;
+
+    const newSlug = initialData?.slug ?? '';
+    const newStructure = getInitialStructure(initialData, coupleName);
+
+    const serverSlugChanged = newSlug !== initialSlug;
+    const serverStructureChanged = !structuresAreEqual(newStructure, initialStructure);
+
+    if (serverSlugChanged || slug === initialSlug) {
+      setSlug(newSlug);
+    }
+
+    if (serverStructureChanged || structuresAreEqual(structure, initialStructure)) {
+      setStructure(newStructure);
+    }
+
     setLastSyncedAt(serverUpdatedAt);
-    setInitialSlug(initialData?.slug ?? '');
-    setInitialStructure(getInitialStructure(initialData, coupleName));
-  }
+    setInitialSlug(newSlug);
+    setInitialStructure(newStructure);
+  }, [
+    serverUpdatedAt,
+    lastSyncedAt,
+    initialData,
+    coupleName,
+    initialSlug,
+    initialStructure,
+    slug,
+    structure,
+  ]);
 
   // Detect changes and notify parent
   useEffect(() => {
     if (!onChangeDetected) return;
 
     const slugChanged = slug !== initialSlug;
-    const structureChanged = JSON.stringify(structure) !== JSON.stringify(initialStructure);
+    const structureChanged = !structuresAreEqual(structure, initialStructure);
 
     onChangeDetected(slugChanged || structureChanged);
   }, [slug, structure, onChangeDetected, initialSlug, initialStructure]);
@@ -117,7 +148,7 @@ export function WeddingSiteForm({
     if (!slug.trim()) return;
 
     const slugChanged = slug !== initialSlug;
-    const structureChanged = JSON.stringify(structure) !== JSON.stringify(initialStructure);
+    const structureChanged = !structuresAreEqual(structure, initialStructure);
     if (!slugChanged && !structureChanged) return;
 
     const timer = setTimeout(() => {
