@@ -313,7 +313,7 @@ export function WeddingSiteForm({
 
       {/* Gift Section */}
       <ExpandableSection
-        label="Cagnotte"
+        label="Liste de mariage"
         enabled={structure.gift.enabled}
         onToggle={(enabled) => updateStructure('gift', { enabled })}
         isExpanded={expandedSection === 'gift'}

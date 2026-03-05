@@ -176,10 +176,10 @@ export function getDefaultStructure(coupleName?: string): WeddingSiteStructure {
     },
     gift: {
       enabled: false,
-      tagline: 'Cagnotte',
+      tagline: 'Liste de mariage',
       title: 'Votre présence est déjà le plus beau cadeau',
       description: '',
-      buttonText: 'Découvrir la cagnotte',
+      buttonText: 'Découvrir la liste',
       imageUrl: null,
     },
     accommodation: {

@@ -26,7 +26,7 @@ type SidebarTab = 'customize' | 'security';
 
 function createDefaultConfig(): CagnotteConfig {
   return {
-    title: 'Notre cagnotte de mariage',
+    title: 'Notre liste de mariage',
     description: '',
     objective: null,
     goal: 5000,

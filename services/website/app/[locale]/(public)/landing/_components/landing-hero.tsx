@@ -34,11 +34,11 @@ const heroCards = [
   },
   {
     src: "/hero/hero-4.png",
-    alt: "Cagnotte feature",
+    alt: "Liste de mariage feature",
     left: 903.25,
     top: 28.35,
     rotate: -1.13,
-    subtitle: "Cagnotte intégrée",
+    subtitle: "Liste de mariage intégrée",
     title: "Centralisez les attentions de vos invités, avec l’une des commissions les plus basses du marché.",
     gradient: false,
   },

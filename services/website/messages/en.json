@@ -26,7 +26,7 @@
     "vendors": "Vendors",
     "rsvp": "RSVP",
     "wedding_site": "Wedding Site",
-    "registry": "Registry",
+    "registry": "Wedding Registry",
     "seating_plan": "Seating Plan",
     "coming_soon": "Soon",
     "support": "Support",
@@ -452,9 +452,9 @@
     "description": "The public website for Junea"
   },
   "cagnotte": {
-    "title": "Money Pot",
+    "title": "Wedding Registry",
     "builder": {
-      "description": "Create your online money pot and receive contributions from your guests",
+      "description": "Create your wedding registry online and receive contributions from your guests",
       "saving": "Saving...",
       "tabs": {
         "customize": "Customize",
@@ -462,7 +462,7 @@
         "contributions": "Contributions"
       },
       "mode": {
-        "label": "Pot type",
+        "label": "Registry type",
         "free": "Free contribution",
         "free_description": "Your guests contribute any amount they choose",
         "gift_list": "Gift list",
@@ -475,7 +475,7 @@
         "theme": "Theme",
         "cover": "Cover image",
         "cover_placeholder": "Click to choose an image",
-        "cover_help": "Choose a photo to illustrate your money pot.",
+        "cover_help": "Choose a photo to illustrate your wedding registry.",
         "typography": "Typography",
         "color_selection": "Color selection",
         "background_color": "Background color",
@@ -484,14 +484,14 @@
       },
       "settings": {
         "tab_title": "Security",
-        "visibility_title": "Money pot visibility",
-        "published": "Money pot published",
-        "unpublished": "Money pot unpublished",
-        "visibility_help": "Make your money pot visible to your guests by enabling it."
+        "visibility_title": "Registry visibility",
+        "published": "Registry published",
+        "unpublished": "Registry unpublished",
+        "visibility_help": "Make your wedding registry visible to your guests by enabling it."
       },
       "form": {
         "title_label": "Title",
-        "title_placeholder": "Our wedding money pot",
+        "title_placeholder": "Our wedding registry",
         "description_label": "Description",
         "description_placeholder": "A message for your guests...",
         "objective_label": "Goal message",
@@ -560,16 +560,16 @@
       }
     },
     "share": {
-      "title": "Share your money pot",
-      "description": "Your money pot is ready! Share this link with your guests.",
+      "title": "Share your wedding registry",
+      "description": "Your wedding registry is ready! Share this link with your guests.",
       "copy_link": "Copy link",
       "copied": "Copied!",
       "download": "Download",
       "share_via": "Share via:",
       "preview_title": "Link preview",
       "preview_description": "A preview of the link will be generated automatically when you share it.",
-      "not_published": "Your money pot is not published yet.",
-      "publish": "Publish money pot"
+      "not_published": "Your wedding registry is not published yet.",
+      "publish": "Publish registry"
     },
     "public": {
       "contribute": "Contribute",
@@ -597,22 +597,22 @@
     "thank_you": {
       "title": "Thank you for your contribution!",
       "description": "Your payment has been recorded. The couple thanks you!",
-      "back": "Back to money pot"
+      "back": "Back to registry"
     },
     "error": {
       "title": "Payment error",
       "description": "An error occurred during payment. Please try again.",
-      "back": "Back to money pot",
+      "back": "Back to registry",
       "retry": "Try again"
     },
     "dashboard": {
-      "title": "Money Pot",
+      "title": "Wedding Registry",
       "subtitle": "Guest contributions",
-      "manage": "Manage money pot",
+      "manage": "Manage registry",
       "total_collected": "Total collected",
       "contributions_count": "{count} contributions",
-      "empty": "You don't have a money pot yet",
-      "empty_cta": "Create money pot"
+      "empty": "You don't have a wedding registry yet",
+      "empty_cta": "Create registry"
     }
   },
   "about": {
