@@ -1,11 +1,12 @@
 'use server';
 
 import { signIn } from '@/lib/auth';
-import { createUser, initiatePasswordReset, activateUser, getUserByEmail, setUserPassword } from '@/lib/authentik-client';
+import { createUser, activateUser, getUserByEmail, setUserPassword } from '@/lib/authentik-client';
 import { redirect } from 'next/navigation';
 import { AuthError } from 'next-auth';
 import { authPasswordErrorMessage, authPasswordSchema, loginSchema, registerSchema } from '@/lib/validation';
 import { generateVerificationToken, verifyToken } from '@/lib/verification-token';
+import { generatePasswordResetToken, verifyPasswordResetToken } from '@/lib/password-reset-token';
 import { sendEmail } from '@/lib/email';
 
 export type AuthActionResult = {
@@ -56,6 +57,24 @@ function buildVerificationEmail(verifyUrl: string): string {
       </a>
       <p style="color: #a3a3a3; font-size: 13px; line-height: 1.5;">
         Ce lien expire dans 30 minutes. Si vous n'avez pas créé de compte, ignorez cet email.
+      </p>
+    </div>
+  `;
+}
+
+function buildPasswordResetEmail(resetUrl: string): string {
+  return `
+    <div style="font-family: sans-serif; max-width: 480px; margin: 0 auto; padding: 32px;">
+      <h2 style="color: #171717; margin-bottom: 16px;">Réinitialisation du mot de passe</h2>
+      <p style="color: #525252; line-height: 1.6;">
+        Cliquez sur le bouton ci-dessous pour choisir un nouveau mot de passe.
+      </p>
+      <a href="${resetUrl}"
+         style="display: inline-block; margin: 24px 0; padding: 12px 24px; background: #171717; color: #fff; text-decoration: none; border-radius: 8px; font-weight: 500;">
+        Réinitialiser mon mot de passe
+      </a>
+      <p style="color: #a3a3a3; font-size: 13px; line-height: 1.5;">
+        Ce lien expire dans 30 minutes. Si vous n'avez pas demandé cette réinitialisation, ignorez cet email.
       </p>
     </div>
   `;
@@ -173,6 +192,26 @@ async function sendVerificationEmailToUser(
   return { success: true };
 }
 
+async function sendPasswordResetEmailToUser(
+  userPk: number,
+  email: string
+): Promise<boolean> {
+  const token = generatePasswordResetToken(userPk);
+  const resetUrl = `${getAppUrl()}/reset-password?token=${token}`;
+
+  try {
+    await sendEmail({
+      to: email,
+      subject: 'Réinitialisez votre mot de passe — Junea',
+      html: buildPasswordResetEmail(resetUrl),
+    });
+    return true;
+  } catch (error) {
+    console.error('Failed to send password reset email:', error);
+    return false;
+  }
+}
+
 /**
  * Verify email with token and activate user
  */
@@ -221,9 +260,12 @@ export async function forgotPassword(
     return { success: false, error: 'Email is required' };
   }
 
-  // Always return success to prevent email enumeration
-  await initiatePasswordReset(email);
+  const user = await getUserByEmail(email);
+  if (user) {
+    await sendPasswordResetEmailToUser(user.pk, email);
+  }
 
+  // Always return success to prevent email enumeration
   return { success: true };
 }
 
@@ -251,10 +293,15 @@ export async function resetPassword(
     return { success: false, error: authPasswordErrorMessage };
   }
 
-  // TODO: Implement token validation and password reset
-  // This requires configuring Authentik's recovery flow
-  return {
-    success: false,
-    error: 'Password reset is handled via email link. Please check your inbox.',
-  };
+  const payload = verifyPasswordResetToken(token);
+  if (!payload) {
+    return { success: false, error: 'Invalid or expired reset link' };
+  }
+
+  const result = await setUserPassword(payload.pk, password);
+  if (!result.success) {
+    return { success: false, error: 'Failed to reset password' };
+  }
+
+  return { success: true };
 }

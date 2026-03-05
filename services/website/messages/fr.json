@@ -431,6 +431,8 @@
       "Failed to send verification email": "Échec de l'envoi de l'email de vérification",
       "Invalid or expired verification link": "Lien de vérification invalide ou expiré",
       "Failed to activate account": "Échec de l'activation du compte",
+      "Invalid or expired reset link": "Lien de réinitialisation invalide ou expiré",
+      "Failed to reset password": "Échec de la réinitialisation du mot de passe",
       "account_not_verified": "Veuillez vérifier votre email avant de vous connecter",
       "Email is required": "L'email est requis",
       "Token and password are required": "Token et mot de passe requis"
