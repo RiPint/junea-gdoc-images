@@ -4,7 +4,7 @@ import { signIn } from '@/lib/auth';
 import { createUser, initiatePasswordReset, activateUser, getUserByEmail, setUserPassword } from '@/lib/authentik-client';
 import { redirect } from 'next/navigation';
 import { AuthError } from 'next-auth';
-import { loginSchema, registerSchema } from '@/lib/validation';
+import { authPasswordErrorMessage, authPasswordSchema, loginSchema, registerSchema } from '@/lib/validation';
 import { generateVerificationToken, verifyToken } from '@/lib/verification-token';
 import { sendEmail } from '@/lib/email';
 
@@ -112,6 +112,7 @@ export async function register(
     email: formData.get('email'),
     password: formData.get('password'),
     confirmPassword: formData.get('confirmPassword'),
+    acceptCgu: formData.get('acceptCgu') === 'on',
   });
   if (!parsed.success) {
     const firstError = parsed.error.issues[0];
@@ -119,7 +120,10 @@ export async function register(
       return { success: false, error: 'Passwords do not match' };
     }
     if (firstError?.path.includes('password')) {
-      return { success: false, error: 'Password must be at least 8 characters' };
+      return { success: false, error: authPasswordErrorMessage };
+    }
+    if (firstError?.path.includes('acceptCgu')) {
+      return { success: false, error: 'CGU must be accepted' };
     }
     return { success: false, error: 'Email and password are required' };
   }
@@ -242,8 +246,9 @@ export async function resetPassword(
     return { success: false, error: 'Passwords do not match' };
   }
 
-  if (password.length < 8) {
-    return { success: false, error: 'Password must be at least 8 characters' };
+  const parsedPassword = authPasswordSchema.safeParse(password);
+  if (!parsedPassword.success) {
+    return { success: false, error: authPasswordErrorMessage };
   }
 
   // TODO: Implement token validation and password reset

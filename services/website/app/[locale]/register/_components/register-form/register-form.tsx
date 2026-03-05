@@ -3,6 +3,7 @@
 import { useActionState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/routing';
+import { LegalPageDialog } from '@/components/legal-page-dialog/legal-page-dialog';
 import { register, type AuthActionResult } from '@actions/authentik';
 
 export function RegisterForm() {
@@ -87,7 +88,9 @@ export function RegisterForm() {
             required
             autoComplete="new-password"
             placeholder="••••••••"
-            minLength={8}
+            minLength={10}
+            pattern="(?=.*[A-Z])(?=.*[^A-Za-z0-9\s]).{10,}"
+            title={t('passwordRequirements')}
             className="w-full rounded-lg border border-neutral-300 px-4 py-2.5 text-sm text-neutral-900 placeholder:text-neutral-400 focus:border-neutral-900 focus:outline-none focus:ring-1 focus:ring-neutral-900"
           />
           <p className="mt-1 text-xs text-neutral-400">
@@ -109,9 +112,30 @@ export function RegisterForm() {
             required
             autoComplete="new-password"
             placeholder="••••••••"
-            minLength={8}
+            minLength={10}
             className="w-full rounded-lg border border-neutral-300 px-4 py-2.5 text-sm text-neutral-900 placeholder:text-neutral-400 focus:border-neutral-900 focus:outline-none focus:ring-1 focus:ring-neutral-900"
           />
+        </div>
+
+        <div className="flex items-start gap-2">
+          <input
+            id="acceptCgu"
+            name="acceptCgu"
+            type="checkbox"
+            required
+            className="mt-0.5 h-4 w-4 rounded border-neutral-300 text-neutral-900 focus:ring-neutral-900"
+          />
+          <div className="text-sm text-neutral-600">
+            <label htmlFor="acceptCgu">{t('acceptCguPrefix')} </label>
+            <LegalPageDialog
+              slug="cgu"
+              trigger={
+                <span className="font-medium text-neutral-900 underline hover:text-neutral-700">
+                  {t('acceptCguLink')}
+                </span>
+              }
+            />
+          </div>
         </div>
 
         <button

@@ -386,12 +386,14 @@
     "loginSubtitle": "Sign in to access your account",
     "createAccount": "Create an account",
     "registerSubtitle": "Sign up to start planning your wedding",
+    "acceptCguPrefix": "I accept the",
+    "acceptCguLink": "CGU",
     "email": "Email",
     "emailPlaceholder": "your@email.com",
     "password": "Password",
     "confirmPassword": "Confirm password",
     "newPassword": "New password",
-    "passwordRequirements": "Minimum 8 characters",
+    "passwordRequirements": "Minimum 10 characters, 1 uppercase letter, and 1 symbol",
     "forgotPassword": "Forgot password?",
     "resetPassword": "Reset password",
     "resetPasswordSubtitle": "Enter your email to receive a reset link",
@@ -422,7 +424,8 @@
       "Invalid email or password": "Invalid email or password",
       "Email and password are required": "Email and password are required",
       "Passwords do not match": "Passwords do not match",
-      "Password must be at least 8 characters": "Password must be at least 8 characters",
+      "Password must be at least 10 characters and include at least 1 uppercase letter and 1 symbol": "Password must be at least 10 characters and include at least 1 uppercase letter and 1 symbol",
+      "CGU must be accepted": "You must accept the CGU",
       "Email already registered": "This email is already registered",
       "Registration failed": "Registration failed",
       "Failed to send verification email": "Failed to send verification email",
@@ -615,4 +618,3 @@
     }
   }
 }
-

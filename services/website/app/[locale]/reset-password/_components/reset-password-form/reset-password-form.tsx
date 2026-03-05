@@ -74,7 +74,9 @@ export function ResetPasswordForm({ token }: ResetPasswordFormProps) {
             required
             autoComplete="new-password"
             placeholder="••••••••"
-            minLength={8}
+            minLength={10}
+            pattern="(?=.*[A-Z])(?=.*[^A-Za-z0-9\s]).{10,}"
+            title={t('passwordRequirements')}
             className="w-full rounded-lg border border-neutral-300 px-4 py-2.5 text-sm text-neutral-900 placeholder:text-neutral-400 focus:border-neutral-900 focus:outline-none focus:ring-1 focus:ring-neutral-900"
           />
           <p className="mt-1 text-xs text-neutral-400">
@@ -96,7 +98,7 @@ export function ResetPasswordForm({ token }: ResetPasswordFormProps) {
             required
             autoComplete="new-password"
             placeholder="••••••••"
-            minLength={8}
+            minLength={10}
             className="w-full rounded-lg border border-neutral-300 px-4 py-2.5 text-sm text-neutral-900 placeholder:text-neutral-400 focus:border-neutral-900 focus:outline-none focus:ring-1 focus:ring-neutral-900"
           />
         </div>

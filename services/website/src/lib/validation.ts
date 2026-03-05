@@ -252,10 +252,21 @@ export const loginSchema = z.object({
   password: z.string().min(1).max(200),
 });
 
+export const authPasswordErrorMessage = "Password must be at least 10 characters and include at least 1 uppercase letter and 1 symbol";
+
+export const authPasswordSchema = z.string()
+  .min(10, authPasswordErrorMessage)
+  .max(200, authPasswordErrorMessage)
+  .regex(/[A-Z]/, authPasswordErrorMessage)
+  .regex(/[^A-Za-z0-9\s]/, authPasswordErrorMessage);
+
 export const registerSchema = z.object({
   email: z.string().email().max(254),
-  password: z.string().min(8).max(200),
+  password: authPasswordSchema,
   confirmPassword: z.string().min(1).max(200),
+  acceptCgu: z.boolean().refine((value) => value, {
+    message: "CGU must be accepted",
+  }),
 }).refine((data) => data.password === data.confirmPassword, {
   message: "Passwords do not match",
   path: ["confirmPassword"],
