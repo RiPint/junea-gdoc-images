@@ -349,7 +349,7 @@ type CustomizePanelProps = {
 };
 
 type CustomizationState = {
-  theme: string;
+  theme: WeddingSiteTheme | '' | null;
   titleFont: string;
   backgroundColor: string;
   textColor: string;
@@ -437,14 +437,14 @@ function CustomizePanel({
   const { mutate: updateSite } = useUpdateWeddingSite();
 
   const serverState: CustomizationState = {
-    theme: weddingSite?.theme ?? 'elegant',
+    theme: (weddingSite?.theme as WeddingSiteTheme) ?? 'elegant',
     titleFont: weddingSite?.titleFont || 'Instrument Serif',
     backgroundColor: weddingSite?.backgroundColor || '#FAF4E7',
     textColor: weddingSite?.textColor || '#2A2825',
     accentColor: weddingSite?.accentColor || '#E2D3B2',
   };
 
-  const [theme, setTheme] = useState<string>(serverState.theme);
+  const [theme, setTheme] = useState<WeddingSiteTheme | '' | null>(serverState.theme);
   const [titleFont, setTitleFont] = useState(serverState.titleFont);
   const [backgroundColor, setBackgroundColor] = useState(serverState.backgroundColor);
   const [textColor, setTextColor] = useState(serverState.textColor);
