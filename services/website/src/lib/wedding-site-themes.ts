@@ -115,15 +115,26 @@ export function getThemeConfig(theme: WeddingSiteTheme): ThemeConfig {
   return THEMES[theme] || THEMES.elegant;
 }
 
-export function getDefaultStructure(): WeddingSiteStructure {
+function getInitials(coupleName: string): string {
+  const names = coupleName.split('&').map(n => n.trim());
+  if (names.length === 2 && names[0] && names[1]) {
+    return `${names[0][0].toUpperCase()}&${names[1][0].toUpperCase()}`;
+  }
+  return coupleName.slice(0, 3).toUpperCase();
+}
+
+export function getDefaultStructure(coupleName?: string): WeddingSiteStructure {
+  const logoText = coupleName ? getInitials(coupleName) : 'Y&L';
+  const headerTitle = coupleName ? `${coupleName} se marient !` : '';
+
   return {
     navbar: {
       enabled: true,
-      logoText: 'Y&L',
+      logoText,
     },
     header: {
       enabled: true,
-      title: '',
+      title: headerTitle,
       subtitle: '',
       rsvpDeadline: '',
       rsvpButtonText: 'Je confirme ma venue',

@@ -10,10 +10,23 @@ type WeddingSiteFormProps = {
   siteExists: boolean;
   onSubmit: (data: { slug: string; structure: WeddingSiteStructure }) => void;
   onChangeDetected?: (hasChanges: boolean) => void;
+  coupleName?: string;
 };
 
-function getInitialStructure(site: WeddingSite | null | undefined): WeddingSiteStructure {
-  const defaults = getDefaultStructure();
+function generateSlugFromName(name: string): string {
+  const suffix = Math.random().toString(36).slice(2, 6);
+  const base = name
+    .toLowerCase()
+    .replace(/&/g, '-et-')
+    .replace(/\s+/g, '-')
+    .replace(/[^a-z0-9-]/g, '')
+    .replace(/-+/g, '-')
+    .replace(/^-|-$/g, '');
+  return `${base}-${suffix}`;
+}
+
+function getInitialStructure(site: WeddingSite | null | undefined, coupleName?: string): WeddingSiteStructure {
+  const defaults = getDefaultStructure(coupleName);
   if (!site?.siteStructure) {
     return defaults;
   }
@@ -45,21 +58,23 @@ function getInitialStructure(site: WeddingSite | null | undefined): WeddingSiteS
   };
 }
 
-export function WeddingSiteForm({ 
-  initialData, 
-  siteExists, 
-  onSubmit, 
+export function WeddingSiteForm({
+  initialData,
+  siteExists,
+  onSubmit,
   onChangeDetected,
+  coupleName,
 }: WeddingSiteFormProps) {
   const t = useTranslations('wedding_site');
-  const [slug, setSlug] = useState(initialData?.slug ?? '');
-  const [structure, setStructure] = useState<WeddingSiteStructure>(() => getInitialStructure(initialData));
+  const defaultSlug = initialData?.slug ?? (coupleName ? generateSlugFromName(coupleName) : '');
+  const [slug, setSlug] = useState(defaultSlug);
+  const [structure, setStructure] = useState<WeddingSiteStructure>(() => getInitialStructure(initialData, coupleName));
   const [expandedSection, setExpandedSection] = useState<string | null>('header');
-  
+
   // Track server data version for change detection and sync
   const [lastSyncedAt, setLastSyncedAt] = useState(initialData?.updatedAt?.toString() ?? '');
-  const [initialSlug, setInitialSlug] = useState(initialData?.slug ?? '');
-  const [initialStructure, setInitialStructure] = useState<WeddingSiteStructure>(() => getInitialStructure(initialData));
+  const [initialSlug, setInitialSlug] = useState(defaultSlug);
+  const [initialStructure, setInitialStructure] = useState<WeddingSiteStructure>(() => getInitialStructure(initialData, coupleName));
 
   // Sync baselines when server data changes (after save or refetch).
   // Only update baselines for change detection — never reset form fields,
@@ -69,7 +84,7 @@ export function WeddingSiteForm({
   if (serverUpdatedAt !== lastSyncedAt) {
     setLastSyncedAt(serverUpdatedAt);
     setInitialSlug(initialData?.slug ?? '');
-    setInitialStructure(getInitialStructure(initialData));
+    setInitialStructure(getInitialStructure(initialData, coupleName));
   }
 
   // Detect changes and notify parent

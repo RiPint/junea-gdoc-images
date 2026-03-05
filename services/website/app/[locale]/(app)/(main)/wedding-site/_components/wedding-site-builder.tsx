@@ -16,6 +16,7 @@ import {
   useUpdateWeddingSite,
   type WeddingSiteTheme
 } from '@/hooks/use-wedding-site';
+import { useWedding } from '@/hooks/use-wedding';
 import { weddingSiteThemePresets } from '@/lib/wedding-site-themes';
 import type { WeddingSiteStructure } from '@junea/database';
 
@@ -47,7 +48,16 @@ export function WeddingSiteBuilder() {
   const [hoveredSection, setHoveredSection] = useState<string | null>(null);
 
   const { data: weddingSite, isLoading } = useWeddingSite();
+  const { data: wedding, isLoading: isWeddingLoading } = useWedding();
   const { mutate: updateSite, isPending: isUpdating } = useUpdateWeddingSite();
+
+  if (isLoading || isWeddingLoading) {
+    return (
+      <div className="flex items-center justify-center h-64">
+        <span className="material-symbols-outlined text-neutral-400 animate-spin">sync</span>
+      </div>
+    );
+  }
 
   const currentTheme = (weddingSite?.theme as WeddingSiteTheme) || 'elegant';
   const siteExists = !!weddingSite;
@@ -155,6 +165,7 @@ export function WeddingSiteBuilder() {
           weddingSite={weddingSite}
           siteExists={siteExists}
           currentTheme={currentTheme}
+          coupleName={wedding?.name}
           onThemeChange={handleThemeChange}
           onSubmit={handleSubmit}
           onChangeDetected={setHasFormChanges}
@@ -330,6 +341,7 @@ type CustomizePanelProps = {
   weddingSite: ReturnType<typeof useWeddingSite>['data'];
   siteExists: boolean;
   currentTheme: WeddingSiteTheme;
+  coupleName?: string;
   onThemeChange: (theme: WeddingSiteTheme) => void;
   onSubmit: (data: FormSubmitData) => void;
   onChangeDetected: (hasChanges: boolean) => void;
@@ -416,6 +428,7 @@ function CustomizePanel({
   weddingSite,
   siteExists,
   currentTheme,
+  coupleName,
   onThemeChange,
   onSubmit,
   onChangeDetected,
@@ -512,6 +525,7 @@ function CustomizePanel({
         siteExists={siteExists}
         onSubmit={onSubmit}
         onChangeDetected={onChangeDetected}
+        coupleName={coupleName}
       />
     </div>
   );
