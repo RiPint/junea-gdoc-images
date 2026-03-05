@@ -51,14 +51,6 @@ export function WeddingSiteBuilder() {
   const { data: wedding, isLoading: isWeddingLoading } = useWedding();
   const { mutate: updateSite, isPending: isUpdating } = useUpdateWeddingSite();
 
-  if (isLoading || isWeddingLoading) {
-    return (
-      <div className="flex items-center justify-center h-64">
-        <span className="material-symbols-outlined text-neutral-400 animate-spin">sync</span>
-      </div>
-    );
-  }
-
   const currentTheme = (weddingSite?.theme as WeddingSiteTheme) || 'elegant';
   const siteExists = !!weddingSite;
   const isSaving = isUpdating;
@@ -150,6 +142,14 @@ export function WeddingSiteBuilder() {
       },
     });
   }, [siteExists, weddingSite, updateSite]);
+
+  if (isLoading || isWeddingLoading) {
+    return (
+      <div className="flex items-center justify-center h-64">
+        <span className="material-symbols-outlined text-neutral-400 animate-spin">sync</span>
+      </div>
+    );
+  }
 
   // Use site ID as key to reset form when site loads
   const formKey = weddingSite?.id ?? 'new';
