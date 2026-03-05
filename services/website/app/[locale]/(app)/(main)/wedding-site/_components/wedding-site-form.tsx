@@ -97,10 +97,22 @@ export function WeddingSiteForm({
     onChangeDetected(slugChanged || structureChanged);
   }, [slug, structure, onChangeDetected, initialSlug, initialStructure]);
 
-  // Auto-save (debounced 1.5s) — handles both create and update
+  // Auto-create: save immediately when arriving on the page with no existing site
+  const didAutoCreate = useRef(false);
   const onSubmitRef = useRef(onSubmit);
   useEffect(() => { onSubmitRef.current = onSubmit; });
 
+  useEffect(() => {
+    if (didAutoCreate.current) return;
+    if (initialData || !slug.trim()) return;
+    didAutoCreate.current = true;
+    const timer = setTimeout(() => {
+      onSubmitRef.current({ slug, structure });
+    }, 500);
+    return () => clearTimeout(timer);
+  }, [initialData, slug, structure]);
+
+  // Auto-save (debounced 1.5s) — handles both create and update
   useEffect(() => {
     if (!slug.trim()) return;
 
