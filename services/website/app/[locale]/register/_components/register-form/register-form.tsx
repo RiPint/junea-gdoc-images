@@ -66,31 +66,6 @@ export function RegisterForm() {
         </p>
       </div>
 
-      {/* Social auth buttons */}
-      <div className="flex gap-3">
-        <button
-          type="button"
-          className="flex flex-1 items-center justify-center gap-2 rounded-lg border border-[#E5DFD1] px-4 py-2 text-[13px] font-medium tracking-tight text-neutral-700 transition-colors hover:bg-cream-50"
-        >
-          <GoogleIcon />
-          {t('continueWithGoogle')}
-        </button>
-        <button
-          type="button"
-          className="flex flex-1 items-center justify-center gap-2 rounded-lg border border-[#E5DFD1] px-4 py-2 text-[13px] font-medium tracking-tight text-neutral-700 transition-colors hover:bg-cream-50"
-        >
-          <AppleIcon />
-          {t('continueWithApple')}
-        </button>
-      </div>
-
-      {/* Divider */}
-      <div className="my-6 flex items-center gap-4">
-        <div className="flex-1 border-t border-[#E5DFD1]" />
-        <span className="text-xs text-neutral-500">{t('or')}</span>
-        <div className="flex-1 border-t border-[#E5DFD1]" />
-      </div>
-
       {/* Error */}
       {state?.error && (
         <div className="mb-4 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">
