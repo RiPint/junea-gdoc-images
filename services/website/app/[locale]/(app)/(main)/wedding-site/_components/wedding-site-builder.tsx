@@ -349,7 +349,7 @@ type CustomizePanelProps = {
 };
 
 type CustomizationState = {
-  theme: string | null;
+  theme: string;
   titleFont: string;
   backgroundColor: string;
   textColor: string;
@@ -396,7 +396,7 @@ function useAutoSaveCustomization(
 
       updateSite(
         {
-          ...(snapshot.theme !== null ? { theme: snapshot.theme as WeddingSiteTheme } : { theme: null }),
+          theme: snapshot.theme,
           titleFont: snapshot.titleFont,
           backgroundColor: snapshot.backgroundColor,
           textColor: snapshot.textColor,
@@ -437,14 +437,14 @@ function CustomizePanel({
   const { mutate: updateSite } = useUpdateWeddingSite();
 
   const serverState: CustomizationState = {
-    theme: weddingSite?.theme || null,
+    theme: weddingSite?.theme ?? 'elegant',
     titleFont: weddingSite?.titleFont || 'Instrument Serif',
     backgroundColor: weddingSite?.backgroundColor || '#FAF4E7',
     textColor: weddingSite?.textColor || '#2A2825',
     accentColor: weddingSite?.accentColor || '#E2D3B2',
   };
 
-  const [theme, setTheme] = useState<string | null>(serverState.theme);
+  const [theme, setTheme] = useState<string>(serverState.theme);
   const [titleFont, setTitleFont] = useState(serverState.titleFont);
   const [backgroundColor, setBackgroundColor] = useState(serverState.backgroundColor);
   const [textColor, setTextColor] = useState(serverState.textColor);
@@ -486,7 +486,7 @@ function CustomizePanel({
         </label>
         <FontDropdown
           value={titleFont}
-          onChange={(font) => { setTitleFont(font); setTheme(null); }}
+          onChange={(font) => { setTitleFont(font); setTheme(''); }}
           fonts={['Instrument Serif', 'Anton', 'IM Fell French Canon', 'Just Another Hand', 'Playfair Display', 'Cormorant Garamond']}
         />
       </div>
@@ -500,17 +500,17 @@ function CustomizePanel({
           <ColorPicker
             label="Couleur de fond"
             value={backgroundColor}
-            onChange={(color) => { setBackgroundColor(color); setTheme(null); }}
+            onChange={(color) => { setBackgroundColor(color); setTheme(''); }}
           />
           <ColorPicker
             label="Couleur du texte"
             value={textColor}
-            onChange={(color) => { setTextColor(color); setTheme(null); }}
+            onChange={(color) => { setTextColor(color); setTheme(''); }}
           />
           <ColorPicker
             label="Couleur d'accent"
             value={accentColor}
-            onChange={(color) => { setAccentColor(color); setTheme(null); }}
+            onChange={(color) => { setAccentColor(color); setTheme(''); }}
           />
         </div>
       </div>
