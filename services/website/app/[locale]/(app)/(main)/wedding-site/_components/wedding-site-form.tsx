@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useTranslations } from 'next-intl';
 import type { WeddingSite, WeddingSiteStructure, TimelineEvent, FaqItem, AccommodationCard } from '@junea/database';
 import { getDefaultStructure } from '@/lib/wedding-site-themes';
@@ -61,35 +61,47 @@ export function WeddingSiteForm({
   const [initialSlug, setInitialSlug] = useState(initialData?.slug ?? '');
   const [initialStructure, setInitialStructure] = useState<WeddingSiteStructure>(() => getInitialStructure(initialData));
 
-  // Sync state when server data changes (after save or refetch)
-  // This pattern is recommended by React docs for resetting state when props change
+  // Sync baselines when server data changes (after save or refetch).
+  // Only update baselines for change detection — never reset form fields,
+  // as the form is the source of truth while the user is editing.
+  // The component remounts via key={formKey} when the site is first created.
   const serverUpdatedAt = initialData?.updatedAt?.toString() ?? '';
   if (serverUpdatedAt !== lastSyncedAt) {
-    const newSlug = initialData?.slug ?? '';
-    const newStructure = getInitialStructure(initialData);
-    
-    // Update baseline for change detection
     setLastSyncedAt(serverUpdatedAt);
-    setInitialSlug(newSlug);
-    setInitialStructure(newStructure);
-    
-    // Sync form state with server state
-    setSlug(newSlug);
-    setStructure(newStructure);
+    setInitialSlug(initialData?.slug ?? '');
+    setInitialStructure(getInitialStructure(initialData));
   }
 
   // Detect changes and notify parent
   useEffect(() => {
     if (!onChangeDetected) return;
-    
+
     const slugChanged = slug !== initialSlug;
     const structureChanged = JSON.stringify(structure) !== JSON.stringify(initialStructure);
-    
+
     onChangeDetected(slugChanged || structureChanged);
   }, [slug, structure, onChangeDetected, initialSlug, initialStructure]);
 
+  // Auto-save (debounced 1.5s) — handles both create and update
+  const onSubmitRef = useRef(onSubmit);
+  useEffect(() => { onSubmitRef.current = onSubmit; });
+
+  useEffect(() => {
+    if (!slug.trim()) return;
+
+    const slugChanged = slug !== initialSlug;
+    const structureChanged = JSON.stringify(structure) !== JSON.stringify(initialStructure);
+    if (!slugChanged && !structureChanged) return;
+
+    const timer = setTimeout(() => {
+      onSubmitRef.current({ slug, structure });
+    }, 1500);
+
+    return () => clearTimeout(timer);
+  }, [slug, structure, initialSlug, initialStructure]);
+
   function updateStructure<K extends keyof WeddingSiteStructure>(
-    section: K, 
+    section: K,
     data: Partial<WeddingSiteStructure[K]>
   ) {
     setStructure(prev => ({
@@ -311,6 +323,7 @@ export function WeddingSiteForm({
           onChange={(items) => updateStructure('faq', { items })}
         />
       </ExpandableSection>
+
     </form>
   );
 }

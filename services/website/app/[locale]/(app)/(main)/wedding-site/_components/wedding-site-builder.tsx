@@ -13,7 +13,6 @@ import { BuilderSidebar, type BuilderSidebarTab } from '@/components/builder/bui
 import { DeviceToggle } from '@/components/builder/device-toggle';
 import {
   useWeddingSite,
-  useCreateWeddingSite,
   useUpdateWeddingSite,
   type WeddingSiteTheme
 } from '@/hooks/use-wedding-site';
@@ -48,12 +47,11 @@ export function WeddingSiteBuilder() {
   const [hoveredSection, setHoveredSection] = useState<string | null>(null);
 
   const { data: weddingSite, isLoading } = useWeddingSite();
-  const { mutate: createSite, isPending: isCreating } = useCreateWeddingSite();
   const { mutate: updateSite, isPending: isUpdating } = useUpdateWeddingSite();
 
   const currentTheme = (weddingSite?.theme as WeddingSiteTheme) || 'elegant';
   const siteExists = !!weddingSite;
-  const isSaving = isCreating || isUpdating;
+  const isSaving = isUpdating;
 
   function handleThemeChange(theme: WeddingSiteTheme) {
     if (siteExists) {
@@ -77,25 +75,14 @@ export function WeddingSiteBuilder() {
   }
 
   function handleSubmit(formData: FormSubmitData) {
-    if (siteExists) {
-      updateSite({
-        slug: formData.slug,
-        siteStructure: formData.structure,
-      }, {
-        onSuccess: () => setPreviewRefreshKey(k => k + 1),
-      });
-    } else {
-      if (!formData.slug.trim()) {
-        alert('Please enter a URL slug');
-        return;
-      }
-      createSite({
-        slug: formData.slug,
-        siteStructure: formData.structure,
-      }, {
-        onSuccess: () => setPreviewRefreshKey(k => k + 1),
-      });
-    }
+    if (!formData.slug.trim()) return;
+
+    updateSite({
+      slug: formData.slug,
+      siteStructure: formData.structure,
+    }, {
+      onSuccess: () => setPreviewRefreshKey(k => k + 1),
+    });
   }
 
   // Callback for when the iframe reports a section hover
