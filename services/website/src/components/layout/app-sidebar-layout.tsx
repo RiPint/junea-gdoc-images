@@ -14,7 +14,7 @@ export function AppSidebarLayout({ children }: AppSidebarLayoutProps) {
   return (
     <div className="flex h-screen w-full overflow-hidden bg-cream-100">
       <Sidebar isCollapsed={isCollapsed} onToggle={() => setIsCollapsed(!isCollapsed)} />
-      <main className="flex flex-1 flex-col overflow-auto">
+      <main className="flex min-w-0 flex-1 flex-col overflow-auto">
         <SuspendedBanner />
         {children}
       </main>

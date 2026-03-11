@@ -28,7 +28,7 @@ export default async function BudgetPage({ params }: PageProps) {
           <BudgetHeader />
         </Suspense>
         <div className="flex gap-6">
-          <div className="flex-1">
+          <div className="min-w-0 flex-1">
             <Suspense fallback={<BudgetListSkeleton />}>
               <BudgetList />
             </Suspense>
