@@ -361,12 +361,14 @@ function useAutoSaveCustomization(
 ) {
   const lastSavedRef = useRef<string>(JSON.stringify(serverState));
   const localRef = useRef<CustomizationState>(localState);
+  const onSavedRef = useRef(onSaved);
   const isSavingRef = useRef(false);
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
-  // Keep localRef in sync
+  // Keep refs in sync
   useEffect(() => {
     localRef.current = localState;
+    onSavedRef.current = onSaved;
   });
 
   // Update lastSaved when server state changes (from GET response)
@@ -401,7 +403,7 @@ function useAutoSaveCustomization(
         {
           onSuccess: () => {
             lastSavedRef.current = JSON.stringify(snapshot);
-            onSaved?.();
+            onSavedRef.current?.();
           },
           onSettled: () => {
             isSavingRef.current = false;

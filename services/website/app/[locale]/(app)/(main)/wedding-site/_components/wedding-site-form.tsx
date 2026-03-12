@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useMemo } from 'react';
 import { useTranslations } from 'next-intl';
 import type { WeddingSite, WeddingSiteStructure, TimelineEvent, FaqItem, AccommodationCard } from '@junea/database';
 import { CoverImageEditor } from '@/components/cover-image-editor/cover-image-editor';
@@ -76,10 +76,16 @@ export function WeddingSiteForm({
   const [structure, setStructure] = useState<WeddingSiteStructure>(() => getInitialStructure(initialData, coupleName));
   const [expandedSection, setExpandedSection] = useState<string | null>('header');
 
-  // Track server data version for change detection and sync
-  const [lastSyncedAt, setLastSyncedAt] = useState(initialData?.updatedAt?.toString() ?? '');
+  // Track server data version for change detection and sync.
+  // Uses the "adjusting state from props during render" pattern:
+  // setState during render is safe when guarded by a changed-prop check.
+  const [prevServerUpdatedAt, setPrevServerUpdatedAt] = useState(
+    initialData?.updatedAt?.toString() ?? ''
+  );
   const [initialSlug, setInitialSlug] = useState(defaultSlug);
-  const [initialStructure, setInitialStructure] = useState<WeddingSiteStructure>(() => getInitialStructure(initialData, coupleName));
+  const [initialStructure, setInitialStructure] = useState<WeddingSiteStructure>(
+    () => getInitialStructure(initialData, coupleName)
+  );
 
   // Sync baselines when server data changes (after save or refetch).
   // Rule:
@@ -88,9 +94,7 @@ export function WeddingSiteForm({
   // This prevents preview inline edits from being reverted by stale autosave
   // while preserving unrelated unsaved sidebar edits.
   const serverUpdatedAt = initialData?.updatedAt?.toString() ?? '';
-  useEffect(() => {
-    if (serverUpdatedAt === lastSyncedAt) return;
-
+  if (serverUpdatedAt !== prevServerUpdatedAt) {
     const newSlug = initialData?.slug ?? '';
     const newStructure = getInitialStructure(initialData, coupleName);
 
@@ -105,29 +109,19 @@ export function WeddingSiteForm({
       setStructure(newStructure);
     }
 
-    setLastSyncedAt(serverUpdatedAt);
+    setPrevServerUpdatedAt(serverUpdatedAt);
     setInitialSlug(newSlug);
     setInitialStructure(newStructure);
-  }, [
-    serverUpdatedAt,
-    lastSyncedAt,
-    initialData,
-    coupleName,
-    initialSlug,
-    initialStructure,
-    slug,
-    structure,
-  ]);
+  }
 
   // Detect changes and notify parent
+  const hasChanges = useMemo(() => {
+    return slug !== initialSlug || !structuresAreEqual(structure, initialStructure);
+  }, [slug, structure, initialSlug, initialStructure]);
+
   useEffect(() => {
-    if (!onChangeDetected) return;
-
-    const slugChanged = slug !== initialSlug;
-    const structureChanged = !structuresAreEqual(structure, initialStructure);
-
-    onChangeDetected(slugChanged || structureChanged);
-  }, [slug, structure, onChangeDetected, initialSlug, initialStructure]);
+    onChangeDetected?.(hasChanges);
+  }, [hasChanges, onChangeDetected]);
 
   // Auto-create: save immediately when arriving on the page with no existing site
   const didAutoCreate = useRef(false);

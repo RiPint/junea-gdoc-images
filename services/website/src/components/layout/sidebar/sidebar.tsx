@@ -10,13 +10,15 @@ import { useGuestStats } from '@/hooks/use-guests';
 interface SidebarProps {
   isCollapsed: boolean;
   onToggle: () => void;
+  onNavigate?: () => void;
 }
 
-export function Sidebar({ isCollapsed, onToggle }: SidebarProps) {
+export function Sidebar({ isCollapsed, onToggle, onNavigate }: SidebarProps) {
   const t = useTranslations('navigation');
   const pathname = usePathname();
   const { data: stats } = useGuestStats();
   const guestCount = stats ? stats.confirmedAdults + stats.confirmedChildren : null;
+  const isMobile = !!onNavigate;
 
   const navItems = [
     { href: '/', label: t('home'), icon: 'home' },
@@ -36,35 +38,49 @@ export function Sidebar({ isCollapsed, onToggle }: SidebarProps) {
 
   return (
     <aside
-      className={`relative flex flex-col transition-[width] duration-300 ease-in-out bg-cream-50 shadow-medium ${
-        isCollapsed ? 'w-[88px]' : 'w-[300px]'
+      className={`relative flex flex-col bg-cream-50 ${
+        isMobile
+          ? 'h-full w-[300px] shadow-xlarge'
+          : `transition-[width] duration-300 ease-in-out shadow-medium ${isCollapsed ? 'w-[88px]' : 'w-[300px]'}`
       }`}
-      style={{
+      style={isMobile ? undefined : {
         height: 'calc(100vh - 48px)',
         margin: '24px 0 24px 16px',
         borderRadius: '16px',
       }}
     >
-      {/* Toggle Button */}
-      <button
-        onClick={onToggle}
-        title={isCollapsed ? "Expand sidebar" : "Collapse sidebar"}
-        className="absolute -right-3 top-[120px] z-20 flex h-6 w-6 items-center justify-center rounded-full border border-neutral-700 bg-cream-50 shadow-sm hover:bg-cream-100 focus:outline-none"
-      >
-        <span className="material-symbols-outlined text-sm text-neutral-700">
-          {isCollapsed ? 'chevron_right' : 'chevron_left'}
-        </span>
-      </button>
+      {/* Toggle / Close Button */}
+      {isMobile ? (
+        <button
+          onClick={onNavigate}
+          title="Close menu"
+          className="absolute right-3 top-4 z-20 flex h-8 w-8 items-center justify-center rounded-full hover:bg-cream-100"
+        >
+          <span className="material-symbols-outlined text-xl text-neutral-700">
+            close
+          </span>
+        </button>
+      ) : (
+        <button
+          onClick={onToggle}
+          title={isCollapsed ? "Expand sidebar" : "Collapse sidebar"}
+          className="absolute -right-3 top-[120px] z-20 flex h-6 w-6 items-center justify-center rounded-full border border-neutral-700 bg-cream-50 shadow-sm hover:bg-cream-100 focus:outline-none"
+        >
+          <span className="material-symbols-outlined text-sm text-neutral-700">
+            {isCollapsed ? 'chevron_right' : 'chevron_left'}
+          </span>
+        </button>
+      )}
 
       {/* Logo */}
-      <div className={`flex flex-col items-start justify-center pt-4 px-6 pb-0 gap-1 h-[64px] transition-all duration-300 ${isCollapsed ? 'items-center px-0' : ''}`}>
-        <Link href="/" className="flex items-center overflow-hidden w-full">
+      <div className={`flex flex-col items-start justify-center pt-4 px-6 pb-0 gap-1 h-[64px] transition-all duration-300 ${!isMobile && isCollapsed ? 'items-center px-0' : ''}`}>
+        <Link href="/" onClick={onNavigate} className="flex items-center overflow-hidden w-full">
            <Image
              src="/logos/full_logo_black.svg"
              alt="Junea"
              width={140}
              height={28}
-             className={`shrink-0 transition-all duration-300 ${isCollapsed ? 'h-[24px] w-auto pl-[6px]' : 'h-[28px] w-auto'}`}
+             className={`shrink-0 transition-all duration-300 ${!isMobile && isCollapsed ? 'h-[24px] w-auto pl-[6px]' : 'h-[28px] w-auto'}`}
            />
         </Link>
       </div>
@@ -74,20 +90,21 @@ export function Sidebar({ isCollapsed, onToggle }: SidebarProps) {
         <nav className="flex flex-col gap-3 w-full">
           {navItems.map((item) => {
             const active = !item.disabled && isActive(item.href);
+            const collapsed = !isMobile && isCollapsed;
 
             if (item.disabled) {
               return (
                 <div
                   key={item.href}
-                  className={`group relative flex items-center h-[40px] rounded-[100px] cursor-not-allowed opacity-50 ${isCollapsed ? 'pl-4 pr-0' : 'px-3'}`}
-                  title={isCollapsed ? item.label : undefined}
+                  className={`group relative flex items-center h-[40px] rounded-[100px] cursor-not-allowed opacity-50 ${collapsed ? 'pl-4 pr-0' : 'px-3'}`}
+                  title={collapsed ? item.label : undefined}
                 >
                   <span className="material-symbols-outlined shrink-0 text-[24px] text-neutral-500">
                     {item.icon}
                   </span>
                   <div
                     className={`grid transition-[grid-template-columns] duration-300 ease-in-out ${
-                      isCollapsed ? 'grid-cols-[0fr]' : 'grid-cols-[1fr]'
+                      collapsed ? 'grid-cols-[0fr]' : 'grid-cols-[1fr]'
                     }`}
                   >
                     <div className="flex items-center overflow-hidden pl-3">
@@ -96,7 +113,7 @@ export function Sidebar({ isCollapsed, onToggle }: SidebarProps) {
                       </span>
                     </div>
                   </div>
-                  {!isCollapsed && (
+                  {!collapsed && (
                     <span className="absolute -top-2 -right-1 rounded-full bg-neutral-700 px-2 py-0.5 text-[10px] font-bold leading-tight text-white">
                       {t('coming_soon')}
                     </span>
@@ -109,12 +126,13 @@ export function Sidebar({ isCollapsed, onToggle }: SidebarProps) {
               <Link
                 key={item.href}
                 href={item.href}
+                onClick={onNavigate}
                 className={`group flex items-center h-[40px] rounded-[100px] transition-all duration-300 ease-in-out ${
                   active
                     ? 'bg-[linear-gradient(89.26deg,#FFDC8E_5.71%,#FFFCF5_114.82%)]'
                     : 'hover:bg-cream-100'
-                } ${isCollapsed ? 'pl-4 pr-0' : 'px-3'}`}
-                title={isCollapsed ? item.label : undefined}
+                } ${collapsed ? 'pl-4 pr-0' : 'px-3'}`}
+                title={collapsed ? item.label : undefined}
               >
                 <span
                   className={`material-symbols-outlined shrink-0 text-[24px] transition-colors duration-200 ${
@@ -126,7 +144,7 @@ export function Sidebar({ isCollapsed, onToggle }: SidebarProps) {
 
                 <div
                   className={`grid transition-[grid-template-columns] duration-300 ease-in-out ${
-                    isCollapsed ? 'grid-cols-[0fr]' : 'grid-cols-[1fr]'
+                    collapsed ? 'grid-cols-[0fr]' : 'grid-cols-[1fr]'
                   }`}
                 >
                   <div className="flex items-center justify-between overflow-hidden pl-3">
