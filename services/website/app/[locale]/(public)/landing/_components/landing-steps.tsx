@@ -11,7 +11,7 @@ const steps = [
     number: "2",
     title: "Configurez votre mariage",
     description:
-      "Importez vos invités, créez votre site, activez votre liste de mariage et définissez votre budget. Tout est centralisé au même endroit.",
+      "Importez vos invités, créez votre site, activez votre cagnotte et définissez votre budget. Tout est centralisé au même endroit.",
   },
   {
     number: "3",

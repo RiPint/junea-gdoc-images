@@ -7,7 +7,7 @@ const features = [
   {
     title: "Vos invités, parfaitement organisés",
     description:
-      "Centralisez votre liste d'invités, suivez les réponses RSVP et gérez les tables en un seul endroit. Plus besoin de tableurs compliqués.",
+      "Retrouvez toute votre liste d’invités dans un espace clair et intelligent. Suivez facilement les confirmations, les accompagnants et les réponses, sans jamais perdre le fil.",
     cta: "Créer ma liste d'invités",
     image: "/landing-features.png",
     alt: "Junéa guest management interface",
@@ -15,7 +15,7 @@ const features = [
   {
     title: "Un budget clair, sans prise de tête",
     description:
-      "Suivez vos dépenses en temps réel, comparez les devis de vos prestataires et gardez le contrôle total de votre budget mariage.",
+      "Suivez vos dépenses, visualisez votre budget et gardez le contrôle à chaque étape",
     cta: "Suivre mon budget",
     image: "/landing-features-2.png",
     alt: "Junéa budget management interface",
@@ -23,7 +23,7 @@ const features = [
   {
     title: "Un site de mariage, prêt en quelques minutes",
     description:
-      "Créez un site élégant pour partager les détails de votre journée avec vos invités. Personnalisable et facile à utiliser.",
+      "Un site à votre image : couleurs, photos, textes, infos pratiques, liste de cadeaux. Tout est au même endroit. Et après le mariage ? Une galerie privée pour revivre les meilleurs moments avec vos invités.",
     cta: "Créer mon site de mariage",
     image: "/landing-features-3.png",
     alt: "Junéa wedding site builder",
@@ -31,7 +31,7 @@ const features = [
   {
     title: "Une liste de mariage avec une commission parmi les plus basses du marché",
     description:
-      "Recevez les contributions de vos proches avec des frais réduits. Simple, sécurisé et transparent.",
+      "1% et 30 centimes par transaction.Intégrez votre cagnotte directement à votre site de mariage ou utilisez-la de façon indépendante, selon vos besoins.",
     cta: "Créer ma liste",
     image: "/landing-features-4.png",
     alt: "Junéa liste de mariage interface",
