@@ -30,7 +30,7 @@ export function HeaderSection({ config, theme }: HeaderSectionProps) {
       {hasCover && (
         <div
           className="absolute inset-0"
-          style={{ backgroundColor: `${theme.colors.background}cc` }}
+          style={{ backgroundColor: `${theme.colors.background}4d` }}
         />
       )}
 
