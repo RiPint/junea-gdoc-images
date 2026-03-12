@@ -114,6 +114,7 @@ export function HeaderSection({ config, theme }: HeaderSectionProps) {
             label="Image de couverture (URL)"
             placeholder="https://example.com/image.jpg"
             inputType="url"
+            className="w-full"
           >
             <div
               className="w-full rounded-[16px] md:rounded-[20px] bg-cover"
