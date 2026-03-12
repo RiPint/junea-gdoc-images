@@ -33,6 +33,7 @@ export function EditGuestPopover({ guestId }: EditGuestPopoverProps) {
 
   async function handleSubmit(formData: {
     name: string;
+    email: string;
     telephone: string;
     address: string;
     table: string;
@@ -43,6 +44,7 @@ export function EditGuestPopover({ guestId }: EditGuestPopoverProps) {
     // Optimistic update - instantly update the UI
     optimisticUpdateGuest(guestId, {
       name: formData.name,
+      email: formData.email || null,
       telephone: formData.telephone || null,
       address: formData.address || null,
       table: formData.table || null,
@@ -94,6 +96,7 @@ export function EditGuestPopover({ guestId }: EditGuestPopoverProps) {
           <GuestForm
             initialData={{
               name: guest.name || "",
+              email: guest.email || "",
               telephone: guest.telephone || "",
               address: guest.address || "",
               table: guest.table || "",

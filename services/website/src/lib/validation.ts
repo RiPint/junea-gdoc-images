@@ -25,6 +25,7 @@ export const completeSetupSchema = z.object({
 
 export const createGuestSchema = z.object({
   name: z.string().min(1).max(255).trim(),
+  email: z.string().email().max(255).optional().or(z.literal("")),
   telephone: z.string().max(30).trim().optional(),
   address: z.string().max(255).trim().optional(),
   table: z.string().max(255).trim().optional(),
@@ -44,6 +45,7 @@ const attendanceStatuses = [
 
 export const updateGuestSchema = z.object({
   name: z.string().min(1).max(255).trim().optional(),
+  email: z.string().email().max(255).optional().or(z.literal("")),
   telephone: z.string().max(30).trim().optional(),
   contact: z.string().max(255).trim().optional(),
   address: z.string().max(255).trim().optional(),

@@ -101,6 +101,8 @@
       "edit_title": "Modifier l'invité",
       "name_label": "Nom",
       "name_placeholder": "Prénom Nom",
+      "email_label": "Email",
+      "email_placeholder": "prenom@exemple.com",
       "telephone_label": "Téléphone",
       "telephone_placeholder": "+33 6 12 34 56 78",
       "menu_label": "Menu",

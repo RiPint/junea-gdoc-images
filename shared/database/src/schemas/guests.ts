@@ -10,6 +10,7 @@ export const guests = pgTable("guests", {
   name: varchar("name", { length: 255 }).notNull(),
   infoText: varchar("info_text", { length: 255 }),
   contact: varchar("contact", { length: 255 }),
+  email: varchar("email", { length: 255 }),
   telephone: varchar("telephone", { length: 30 }),
   address: varchar("address", { length: 255 }),
   table: varchar("table", { length: 255 }),

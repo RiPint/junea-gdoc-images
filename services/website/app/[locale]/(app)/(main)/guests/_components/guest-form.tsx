@@ -10,6 +10,7 @@ type Menu = {
 
 type GuestFormData = {
   name: string;
+  email: string;
   telephone: string;
   address: string;
   table: string;
@@ -37,6 +38,7 @@ export function GuestForm({
   const [formData, setFormData] = useState<GuestFormData>(
     initialData || {
       name: '',
+      email: '',
       telephone: '',
       address: '',
       table: '',
@@ -121,6 +123,22 @@ export function GuestForm({
           value={formData.name}
           onChange={handleChange}
           placeholder={t('form.name_placeholder')}
+          className="w-full rounded-xl border border-[#E5DFD1] bg-cream-50 px-4 py-2.5 text-sm text-neutral-900 placeholder-neutral-400 transition-colors focus:border-neutral-400 focus:outline-none"
+        />
+      </div>
+
+      {/* Email */}
+      <div>
+        <label htmlFor="email" className="mb-1.5 block text-sm font-medium text-neutral-700">
+          {t('form.email_label')}
+        </label>
+        <input
+          type="email"
+          id="email"
+          name="email"
+          value={formData.email}
+          onChange={handleChange}
+          placeholder={t('form.email_placeholder')}
           className="w-full rounded-xl border border-[#E5DFD1] bg-cream-50 px-4 py-2.5 text-sm text-neutral-900 placeholder-neutral-400 transition-colors focus:border-neutral-400 focus:outline-none"
         />
       </div>

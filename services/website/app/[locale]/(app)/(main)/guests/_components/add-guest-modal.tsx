@@ -21,6 +21,7 @@ export function AddGuestModal({ isOpen, onClose, onSuccess }: AddGuestModalProps
 
   const handleSubmit = async (formData: {
     name: string;
+    email: string;
     telephone: string;
     address: string;
     table: string;
@@ -31,6 +32,7 @@ export function AddGuestModal({ isOpen, onClose, onSuccess }: AddGuestModalProps
     // Optimistic update - instantly add to UI
     optimisticAddGuest({
       name: formData.name,
+      email: formData.email || null,
       telephone: formData.telephone || null,
       address: formData.address || null,
       table: formData.table || null,
