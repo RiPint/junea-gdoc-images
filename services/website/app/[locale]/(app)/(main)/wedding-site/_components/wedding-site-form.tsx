@@ -3,6 +3,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { useTranslations } from 'next-intl';
 import type { WeddingSite, WeddingSiteStructure, TimelineEvent, FaqItem, AccommodationCard } from '@junea/database';
+import { CoverImageEditor } from '@/components/cover-image-editor/cover-image-editor';
 import { getDefaultStructure } from '@/lib/wedding-site-themes';
 
 type WeddingSiteFormProps = {
@@ -233,10 +234,18 @@ export function WeddingSiteForm({
           onChange={(rsvpButtonText) => updateStructure('header', { rsvpButtonText })}
           placeholder="Je confirme ma venue"
         />
-        <ImageField
-          label="Image de couverture"
-          value={structure.header.coverImage || ''}
-          onChange={(coverImage) => updateStructure('header', { coverImage: coverImage || null })}
+        <CoverImageEditor
+          coverImage={structure.header.coverImage}
+          height={structure.header.coverImageHeight}
+          position={structure.header.coverImagePosition}
+          onImageChange={(img) => updateStructure('header', { coverImage: img })}
+          onHeightChange={(h) => updateStructure('header', { coverImageHeight: h })}
+          onPositionChange={(p) => updateStructure('header', { coverImagePosition: p })}
+          labels={{
+            title: 'Image de couverture',
+            placeholder: 'Cliquez pour choisir une image',
+            help: 'Choisissez une photo pour illustrer l\u2019en-tête de votre site.',
+          }}
         />
       </ExpandableSection>
 

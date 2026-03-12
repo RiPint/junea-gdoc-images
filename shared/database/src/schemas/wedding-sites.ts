@@ -52,6 +52,8 @@ export type WeddingSiteStructure = {
     rsvpDeadline: string;
     rsvpButtonText: string;
     coverImage: string | null;
+    coverImageHeight: number;
+    coverImagePosition: string;
   };
   // Programme / Timeline section
   programme: {

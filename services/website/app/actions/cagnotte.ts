@@ -38,6 +38,8 @@ export type SaveCagnotteConfigInput = {
   mode: string;
   theme: string;
   coverImage: string | null;
+  coverImageHeight?: number;
+  coverImagePosition?: string;
   titleFont?: string | null;
   backgroundColor?: string | null;
   textColor?: string | null;
@@ -95,6 +97,13 @@ export async function saveCagnotteConfig(
   try {
     const existingPot = await findPotByWedding(db, weddingId);
 
+    const coverImageHeight = Number.isFinite(input.coverImageHeight) && input.coverImageHeight! >= 80 && input.coverImageHeight! <= 400
+      ? input.coverImageHeight!
+      : 200;
+    const coverImagePosition = ["top", "center", "bottom"].includes(input.coverImagePosition ?? "")
+      ? input.coverImagePosition!
+      : "center";
+
     const potData = {
       title,
       description,
@@ -103,6 +112,8 @@ export async function saveCagnotteConfig(
       mode,
       theme,
       coverImage: input.coverImage,
+      coverImageHeight,
+      coverImagePosition,
       titleFont: input.titleFont ?? null,
       backgroundColor: input.backgroundColor ?? null,
       textColor: input.textColor ?? null,

@@ -23,8 +23,12 @@ export function CagnotteMainView({ config, items, stats, onConfigChange, onItems
     <>
       {config.coverImage && (
         <div
-          className="w-full h-[200px] bg-cover bg-center"
-          style={{ backgroundImage: `url(${config.coverImage})` }}
+          className="w-full bg-cover"
+          style={{
+            backgroundImage: `url(${config.coverImage})`,
+            height: `${config.coverImageHeight}px`,
+            backgroundPosition: config.coverImagePosition,
+          }}
         />
       )}
 

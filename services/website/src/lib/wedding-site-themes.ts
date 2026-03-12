@@ -139,6 +139,8 @@ export function getDefaultStructure(coupleName?: string): WeddingSiteStructure {
       rsvpDeadline: '',
       rsvpButtonText: 'Je confirme ma venue',
       coverImage: null,
+      coverImageHeight: 200,
+      coverImagePosition: 'center',
     },
     programme: {
       enabled: false,

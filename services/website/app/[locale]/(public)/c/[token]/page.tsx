@@ -50,6 +50,8 @@ async function CagnotteContent({ token }: { token: string }) {
     mode: pot.mode as 'free' | 'gift_list' | 'both',
     theme: pot.theme,
     coverImage: pot.coverImage,
+    coverImageHeight: pot.coverImageHeight ?? 200,
+    coverImagePosition: pot.coverImagePosition ?? 'center',
     titleFont: pot.titleFont ?? null,
     backgroundColor: pot.backgroundColor ?? null,
     textColor: pot.textColor ?? null,

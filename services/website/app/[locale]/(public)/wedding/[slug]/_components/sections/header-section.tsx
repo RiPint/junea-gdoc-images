@@ -7,7 +7,11 @@ type HeaderSectionProps = {
   theme: ThemeConfig;
 };
 
+const VALID_POSITIONS = new Set(['top', 'center', 'bottom']);
+
 export function HeaderSection({ config, theme }: HeaderSectionProps) {
+  const coverHeight = Math.max(80, Math.min(400, config.coverImageHeight || 200));
+  const coverPosition = VALID_POSITIONS.has(config.coverImagePosition) ? config.coverImagePosition : 'center';
   return (
     <section
       className="w-full px-5 md:px-16 py-16 md:py-28 flex flex-col items-center gap-12 md:gap-20"
@@ -111,9 +115,13 @@ export function HeaderSection({ config, theme }: HeaderSectionProps) {
             placeholder="https://example.com/image.jpg"
             inputType="url"
           >
-            <div 
-              className="w-full h-[300px] md:h-[500px] lg:h-[720px] rounded-[16px] md:rounded-[20px] bg-cover bg-center"
-              style={{ backgroundImage: `url(${config.coverImage})` }}
+            <div
+              className="w-full rounded-[16px] md:rounded-[20px] bg-cover"
+              style={{
+                backgroundImage: `url(${config.coverImage})`,
+                height: `${coverHeight}px`,
+                backgroundPosition: coverPosition,
+              }}
             />
           </EditableField>
         )}
