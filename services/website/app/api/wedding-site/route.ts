@@ -21,7 +21,7 @@ export async function GET() {
     const db = getDatabase();
     const site = await findWeddingSiteByWeddingId(db, weddingId);
 
-    return NextResponse.json({ data: site });
+    return NextResponse.json({ data: site ?? null });
   } catch (error) {
     console.error('Error fetching wedding site:', error);
     return NextResponse.json({ error: 'Failed to fetch wedding site' }, { status: 500 });

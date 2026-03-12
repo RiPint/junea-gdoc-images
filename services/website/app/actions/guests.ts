@@ -42,6 +42,7 @@ export async function createGuest(input: {
     weddingId,
     name: data.name,
     email: data.email || null,
+    contact: data.email || null,
     telephone: data.telephone || null,
     address: data.address || null,
     table: data.table || null,
@@ -95,7 +96,10 @@ export async function updateGuest(id: string, input: {
   const updateData: Record<string, unknown> = {};
 
   if (data.name !== undefined) updateData.name = data.name;
-  if (data.email !== undefined) updateData.email = data.email || null;
+  if (data.email !== undefined) {
+    updateData.email = data.email || null;
+    updateData.contact = data.email || null;
+  }
   if (data.telephone !== undefined) updateData.telephone = data.telephone || null;
   if (data.contact !== undefined) updateData.contact = data.contact || null;
   if (data.address !== undefined) updateData.address = data.address || null;
