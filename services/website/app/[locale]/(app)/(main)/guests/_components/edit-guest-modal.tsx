@@ -22,6 +22,7 @@ export function EditGuestModal({ isOpen, guest, onClose, onSuccess }: EditGuestM
 
   const handleSubmit = async (formData: {
     name: string;
+    email: string;
     telephone: string;
     address: string;
     table: string;
@@ -32,6 +33,7 @@ export function EditGuestModal({ isOpen, guest, onClose, onSuccess }: EditGuestM
     // Optimistic update - instantly update the UI
     optimisticUpdateGuest(guest.id, {
       name: formData.name,
+      email: formData.email || null,
       telephone: formData.telephone || null,
       address: formData.address || null,
       table: formData.table || null,
@@ -80,6 +82,7 @@ export function EditGuestModal({ isOpen, guest, onClose, onSuccess }: EditGuestM
         <GuestForm
           initialData={{
             name: guest.name || '',
+            email: guest.email || '',
             telephone: guest.telephone || '',
             address: guest.address || '',
             table: guest.table || '',

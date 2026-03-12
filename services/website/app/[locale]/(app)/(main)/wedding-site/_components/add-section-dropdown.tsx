@@ -35,7 +35,7 @@ const SECTION_OPTIONS: SectionOption[] = [
   {
     id: 'gift',
     label: 'Cadeau',
-    description: 'Cagnotte et liste de mariage',
+    description: 'Liste de mariage et cadeaux',
     icon: 'card_giftcard',
   },
   {

@@ -29,8 +29,8 @@ async function WeddingSiteContent({ slug }: { slug: string }) {
   const session = await auth();
   const isOwner = !!(session?.user?.id && site.wedding?.organizerId === session.user.id);
 
-  // If site is private, only owner can view
-  if (site.private && !isOwner) {
+  // If site is not published, only owner can view
+  if (!site.isPublished && !isOwner) {
     notFound();
   }
 

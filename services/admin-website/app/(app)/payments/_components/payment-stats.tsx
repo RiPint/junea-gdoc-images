@@ -5,7 +5,7 @@ import { usePaymentsStats } from "@/hooks/use-payments";
 const stats = [
   { key: "totalCompleted", label: "Total collecté", icon: "payments", color: "text-green-600 dark:text-green-400", bg: "bg-green-50 dark:bg-green-950/30", isCurrency: true },
   { key: "totalPending", label: "En attente", icon: "schedule", color: "text-amber-600 dark:text-amber-400", bg: "bg-amber-50 dark:bg-amber-950/30", isCurrency: true },
-  { key: "potCount", label: "Nombre de cagnottes", icon: "volunteer_activism", color: "text-blue-600 dark:text-blue-400", bg: "bg-blue-50 dark:bg-blue-950/30", isCurrency: false },
+  { key: "potCount", label: "Nombre de listes", icon: "volunteer_activism", color: "text-blue-600 dark:text-blue-400", bg: "bg-blue-50 dark:bg-blue-950/30", isCurrency: false },
 ] as const;
 
 function formatValue(value: number, isCurrency?: boolean) {

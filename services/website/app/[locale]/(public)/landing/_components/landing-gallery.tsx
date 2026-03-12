@@ -9,7 +9,7 @@ const galleryCards = [
     src: "/second_carousel/second_carousel_1.png",
     title: "Sécurisé et fiable",
     description:
-      "Vos données et votre cagnotte sont protégées selon les standards les plus stricts. Hébergement sécurisé et conformité européenne.",
+      "Vos données et votre liste de mariage sont protégées selon les standards les plus stricts. Hébergement sécurisé et conformité européenne.",
     gradient:
       "linear-gradient(179.9deg, rgba(0,0,0,0) 3.15%, rgba(0,0,0,0.5) 102.59%)",
   },
@@ -27,7 +27,7 @@ const galleryCards = [
     src: "/second_carousel/second_carousel_3.png",
     title: "Sans frais cachés",
     description:
-      "Seulement 1% et 30 centimes de commission sur la cagnotte. Pas de frais cachés, pas de surprises.",
+      "Seulement 1% et 30 centimes de commission sur la liste de mariage. Pas de frais cachés, pas de surprises.",
     gradient:
       "linear-gradient(177.29deg, rgba(0,0,0,0) 40.92%, rgba(0,0,0,0.5) 93.09%)",
   },
@@ -36,7 +36,7 @@ const galleryCards = [
     src: "/second_carousel/second_carousel_4.png",
     title: "Pensé pour vous",
     description:
-      "Créez un site, une cagnotte ou gérez vos invités indépendamment, ou utilisez Junéa pour tout centraliser.",
+      "Créez un site, une liste de mariage ou gérez vos invités indépendamment, ou utilisez Junéa pour tout centraliser.",
     gradient:
       "linear-gradient(189.97deg, rgba(0,0,0,0) 41.17%, rgba(0,0,0,0.5) 85.42%)",
   },

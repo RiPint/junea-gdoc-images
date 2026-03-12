@@ -15,7 +15,7 @@ export function PageHeader() {
   const userName = wedding?.name || session?.user?.name || "Guest";
 
   return (
-    <div className="flex items-center justify-between">
+    <div className="relative z-10 flex items-center justify-between">
       <h1
         className="font-heading text-[40px] font-medium leading-[120%] tracking-[-0.03em]"
         style={{ viewTransitionName: "header-greeting" }}

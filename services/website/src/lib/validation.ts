@@ -25,6 +25,7 @@ export const completeSetupSchema = z.object({
 
 export const createGuestSchema = z.object({
   name: z.string().min(1).max(255).trim(),
+  email: z.string().email().max(255).optional().or(z.literal("")),
   telephone: z.string().max(30).trim().optional(),
   address: z.string().max(255).trim().optional(),
   table: z.string().max(255).trim().optional(),
@@ -44,6 +45,7 @@ const attendanceStatuses = [
 
 export const updateGuestSchema = z.object({
   name: z.string().min(1).max(255).trim().optional(),
+  email: z.string().email().max(255).optional().or(z.literal("")),
   telephone: z.string().max(30).trim().optional(),
   contact: z.string().max(255).trim().optional(),
   address: z.string().max(255).trim().optional(),
@@ -206,7 +208,7 @@ export const submitRsvpSchema = z.object({
 
 export const createWeddingSiteSchema = z.object({
   slug: z.string().min(1).max(100).trim().regex(/^[a-z0-9-]+$/, "Slug must be lowercase alphanumeric with hyphens"),
-  private: z.boolean().optional(),
+  isPublished: z.boolean().optional(),
   password: z.string().max(100).optional(),
   theme: z.string().max(50).optional(),
   titleFont: z.string().max(100).optional(),
@@ -220,7 +222,7 @@ export const createWeddingSiteSchema = z.object({
 
 export const updateWeddingSiteSchema = z.object({
   slug: z.string().min(1).max(100).trim().regex(/^[a-z0-9-]+$/, "Slug must be lowercase alphanumeric with hyphens").optional(),
-  private: z.boolean().optional(),
+  isPublished: z.boolean().optional(),
   password: z.string().max(100).nullable().optional(),
   theme: z.string().max(50).nullable().optional(),
   titleFont: z.string().max(100).nullable().optional(),

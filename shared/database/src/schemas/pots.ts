@@ -21,6 +21,8 @@ export const pots = pgTable("pots", {
   textColor: varchar("text_color", { length: 20 }),
   accentColor: varchar("accent_color", { length: 20 }),
   coverImage: text("cover_image"),
+  coverImageHeight: integer("cover_image_height").default(200),
+  coverImagePosition: varchar("cover_image_position", { length: 20 }).default("center"),
   isPublished: boolean("is_published").default(false).notNull(),
   whaAccountId: varchar("wha_account_id", { length: 255 }),
   whaWalletId: varchar("wha_wallet_id", { length: 255 }),

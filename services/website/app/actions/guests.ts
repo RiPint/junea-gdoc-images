@@ -15,6 +15,7 @@ import { createGuestSchema, updateGuestSchema } from "@/lib/validation";
 
 export async function createGuest(input: {
   name: string;
+  email?: string;
   telephone?: string;
   address?: string;
   table?: string;
@@ -40,6 +41,7 @@ export async function createGuest(input: {
   const guest = await dbCreateGuest(db, {
     weddingId,
     name: data.name,
+    email: data.email || null,
     telephone: data.telephone || null,
     address: data.address || null,
     table: data.table || null,
@@ -56,6 +58,7 @@ export async function createGuest(input: {
 
 export async function updateGuest(id: string, input: {
   name?: string;
+  email?: string;
   telephone?: string;
   contact?: string;
   address?: string;
@@ -92,6 +95,7 @@ export async function updateGuest(id: string, input: {
   const updateData: Record<string, unknown> = {};
 
   if (data.name !== undefined) updateData.name = data.name;
+  if (data.email !== undefined) updateData.email = data.email || null;
   if (data.telephone !== undefined) updateData.telephone = data.telephone || null;
   if (data.contact !== undefined) updateData.contact = data.contact || null;
   if (data.address !== undefined) updateData.address = data.address || null;

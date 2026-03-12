@@ -26,7 +26,7 @@
     "vendors": "Prestataires",
     "rsvp": "RSVP",
     "wedding_site": "Site de mariage",
-    "registry": "Cagnotte",
+    "registry": "Liste de mariage",
     "seating_plan": "Plan de table",
     "coming_soon": "Bientôt",
     "support": "Support",
@@ -101,6 +101,8 @@
       "edit_title": "Modifier l'invité",
       "name_label": "Nom",
       "name_placeholder": "Prénom Nom",
+      "email_label": "Email",
+      "email_placeholder": "prenom@exemple.com",
       "telephone_label": "Téléphone",
       "telephone_placeholder": "+33 6 12 34 56 78",
       "menu_label": "Menu",
@@ -134,6 +136,10 @@
     "tabs": {
       "customize": "Personnaliser",
       "preview": "Aperçu"
+    },
+    "controls": {
+      "publish": "Publier",
+      "unpublish": "Retirer"
     },
     "header": {
       "title": "En-tête du site",
@@ -452,17 +458,21 @@
     "description": "Le site public de Junea"
   },
   "cagnotte": {
-    "title": "Cagnotte",
+    "title": "Liste de mariage",
     "builder": {
-      "description": "Créez votre cagnotte en ligne et recevez les contributions de vos invités",
+      "description": "Créez votre liste de mariage en ligne et recevez les contributions de vos invités",
       "saving": "Sauvegarde...",
       "tabs": {
         "customize": "Personnaliser",
         "share": "Partager",
         "contributions": "Contributions"
       },
+      "controls": {
+        "publish": "Publier",
+        "unpublish": "Retirer"
+      },
       "mode": {
-        "label": "Type de cagnotte",
+        "label": "Type de liste",
         "free": "Participation libre",
         "free_description": "Vos invités contribuent le montant de leur choix",
         "gift_list": "Liste de cadeaux",
@@ -475,7 +485,7 @@
         "theme": "Thème",
         "cover": "Couverture",
         "cover_placeholder": "Cliquez pour choisir une image",
-        "cover_help": "Choisissez une photo pour illustrer votre cagnotte.",
+        "cover_help": "Choisissez une photo pour illustrer votre liste de mariage.",
         "typography": "Typography",
         "color_selection": "Selection couleurs",
         "background_color": "Couleur de fond",
@@ -484,14 +494,14 @@
       },
       "settings": {
         "tab_title": "Sécurité",
-        "visibility_title": "Visibilité de la cagnotte",
-        "published": "Cagnotte publiée",
-        "unpublished": "Cagnotte non publiée",
-        "visibility_help": "Rendez votre cagnotte visible pour vos invités en l'activant."
+        "visibility_title": "Visibilité de la liste",
+        "published": "Liste publiée",
+        "unpublished": "Liste non publiée",
+        "visibility_help": "Rendez votre liste de mariage visible pour vos invités en l'activant."
       },
       "form": {
         "title_label": "Titre",
-        "title_placeholder": "Notre cagnotte de mariage",
+        "title_placeholder": "Notre liste de mariage",
         "description_label": "Description",
         "description_placeholder": "Un petit mot pour vos invités...",
         "objective_label": "Message d'objectif",
@@ -560,16 +570,16 @@
       }
     },
     "share": {
-      "title": "Partager votre cagnotte",
-      "description": "Votre cagnotte est prête ! Partagez ce lien avec vos invités.",
+      "title": "Partager votre liste de mariage",
+      "description": "Votre liste de mariage est prête ! Partagez ce lien avec vos invités.",
       "copy_link": "Copier le lien",
       "copied": "Copié !",
       "download": "Télécharger",
       "share_via": "Partager via :",
       "preview_title": "Aperçu du lien",
       "preview_description": "Un aperçu du lien sera généré automatiquement lorsque vous le partagez.",
-      "not_published": "Votre cagnotte n'est pas encore publiée.",
-      "publish": "Publier la cagnotte"
+      "not_published": "Votre liste de mariage n'est pas encore publiée.",
+      "publish": "Publier la liste"
     },
     "public": {
       "contribute": "Contribuer",
@@ -597,22 +607,22 @@
     "thank_you": {
       "title": "Merci pour votre contribution !",
       "description": "Votre paiement a bien été enregistré. Les mariés vous remercient !",
-      "back": "Retour à la cagnotte"
+      "back": "Retour à la liste"
     },
     "error": {
       "title": "Erreur de paiement",
       "description": "Une erreur est survenue lors du paiement. Veuillez réessayer.",
-      "back": "Retour à la cagnotte",
+      "back": "Retour à la liste",
       "retry": "Réessayer"
     },
     "dashboard": {
-      "title": "Cagnotte",
+      "title": "Liste de mariage",
       "subtitle": "Contributions des invités",
-      "manage": "Gérer ma cagnotte",
+      "manage": "Gérer ma liste",
       "total_collected": "Total collecté",
       "contributions_count": "{count} contributions",
-      "empty": "Vous n'avez pas encore de cagnotte",
-      "empty_cta": "Créer ma cagnotte"
+      "empty": "Vous n'avez pas encore de liste de mariage",
+      "empty_cta": "Créer ma liste"
     }
   },
   "about": {

@@ -278,11 +278,12 @@ export function useOptimisticGuestUpdate() {
       );
     },
 
-    addGuest: (guestData: { name: string; telephone?: string | null; address?: string | null; table?: string | null; menuId?: string | null }) => {
+    addGuest: (guestData: { name: string; email?: string | null; telephone?: string | null; address?: string | null; table?: string | null; menuId?: string | null }) => {
       // Create a temporary guest object for optimistic update
       const tempGuest: ExtendedGuest = {
         id: `temp-${Date.now()}`,
         name: guestData.name,
+        email: guestData.email ?? null,
         telephone: guestData.telephone ?? null,
         address: guestData.address ?? null,
         table: guestData.table ?? null,

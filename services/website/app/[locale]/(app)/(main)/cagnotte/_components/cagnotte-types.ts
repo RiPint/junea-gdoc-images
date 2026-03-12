@@ -8,6 +8,8 @@ export type CagnotteConfig = {
   mode: CagnotteMode;
   theme: string;
   coverImage: string | null;
+  coverImageHeight: number;
+  coverImagePosition: string;
   isPublished: boolean;
   titleFont: string | null;
   backgroundColor: string | null;

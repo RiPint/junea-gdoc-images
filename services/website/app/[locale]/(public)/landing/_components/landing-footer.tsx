@@ -8,7 +8,7 @@ import { LegalPageDialog } from "@/components/legal-page-dialog/legal-page-dialo
 const footerLinks = [
   { label: "FAQ", href: "#faq" },
   { label: "Tarifs", href: "#pricing" },
-  { label: "Comparateur cagnotte", href: "#compare" },
+  { label: "Comparateur liste de mariage", href: "#compare" },
   { label: "Nous contacter", href: "#contact" },
 ];
 

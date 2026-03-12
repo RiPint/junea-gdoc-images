@@ -1,10 +1,10 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { useRef } from 'react';
 import { ThemeCards } from '@/components/theme-cards/theme-cards';
 import { FontDropdown } from '@/components/font-dropdown/font-dropdown';
 import { ColorPicker } from '@/components/color-picker/color-picker';
+import { CoverImageEditor } from '@/components/cover-image-editor/cover-image-editor';
 import { CAGNOTTE_THEMES, cagnotteThemePresets } from './cagnotte-themes';
 import type { CagnotteConfig, CagnotteMode } from './cagnotte-types';
 
@@ -23,67 +23,23 @@ const TITLE_FONTS = ['Instrument Serif', 'Anton', 'IM Fell French Canon', 'Just 
 
 export function CagnotteCustomizePanel({ config, onConfigChange }: CagnotteCustomizePanelProps) {
   const t = useTranslations('cagnotte.builder');
-  const fileInputRef = useRef<HTMLInputElement>(null);
-
-  function handleFileSelect(e: React.ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0];
-    if (file) {
-      const reader = new FileReader();
-      reader.onload = (event) => {
-        onConfigChange({ ...config, coverImage: event.target?.result as string });
-      };
-      reader.readAsDataURL(file);
-    }
-  }
-
-  function handleRemoveCover() {
-    onConfigChange({ ...config, coverImage: null });
-    if (fileInputRef.current) fileInputRef.current.value = '';
-  }
 
   return (
     <div className="px-5 py-4 space-y-5">
       {/* Cover Image */}
-      <div className="space-y-1">
-        <label className="text-[10px] font-medium text-neutral-900 tracking-[-0.02em]">
-          {t('panel.cover')}
-        </label>
-        <input ref={fileInputRef} type="file" accept="image/*" onChange={handleFileSelect} className="hidden" />
-        {config.coverImage ? (
-          <div className="flex items-end gap-3">
-            <div className="relative w-[145px] h-[79px] rounded-lg overflow-hidden border border-dashed border-[#E5DFD1] group">
-              <div className="w-full h-full bg-cover bg-center" style={{ backgroundImage: `url(${config.coverImage})` }} />
-              <button
-                onClick={handleRemoveCover}
-                className="absolute top-1 right-1 p-0.5 bg-black/50 rounded-full opacity-0 group-hover:opacity-100 transition-opacity"
-                title="Supprimer"
-              >
-                <span className="material-symbols-outlined text-white text-[14px]">close</span>
-              </button>
-            </div>
-            <button
-              type="button"
-              onClick={() => fileInputRef.current?.click()}
-              className="px-4 py-1 bg-[#FF696C] text-cream-50 text-xs font-normal rounded-full hover:bg-[#e85c5f] transition-colors"
-            >
-              Changer
-            </button>
-          </div>
-        ) : (
-          <div
-            onClick={() => fileInputRef.current?.click()}
-            className="w-[145px] h-[79px] border border-dashed border-[#E5DFD1] rounded-lg bg-cream-50 flex flex-col items-center justify-center gap-1 cursor-pointer hover:bg-cream-100/50 transition-colors"
-          >
-            <span className="material-symbols-outlined text-lg text-neutral-500 rotate-180">publish</span>
-            <p className="text-[10px] text-neutral-400 font-medium text-center px-2 leading-[150%]">
-              {t('panel.cover_placeholder')}
-            </p>
-          </div>
-        )}
-        <p className="text-[10px] text-neutral-400 leading-[150%] tracking-[-0.02em] pt-1">
-          {t('panel.cover_help')}
-        </p>
-      </div>
+      <CoverImageEditor
+        coverImage={config.coverImage}
+        height={config.coverImageHeight}
+        position={config.coverImagePosition}
+        onImageChange={(img) => onConfigChange({ ...config, coverImage: img })}
+        onHeightChange={(h) => onConfigChange({ ...config, coverImageHeight: h })}
+        onPositionChange={(p) => onConfigChange({ ...config, coverImagePosition: p })}
+        labels={{
+          title: t('panel.cover'),
+          placeholder: t('panel.cover_placeholder'),
+          help: t('panel.cover_help'),
+        }}
+      />
 
       {/* Theme */}
       <div className="space-y-1">

@@ -29,12 +29,12 @@ const features = [
     alt: "Junéa wedding site builder",
   },
   {
-    title: "Une cagnotte avec une commission parmi les plus basses du marché",
+    title: "Une liste de mariage avec une commission parmi les plus basses du marché",
     description:
       "Recevez les contributions de vos proches avec des frais réduits. Simple, sécurisé et transparent.",
-    cta: "Créer ma cagnotte",
+    cta: "Créer ma liste",
     image: "/landing-features-4.png",
-    alt: "Junéa cagnotte interface",
+    alt: "Junéa liste de mariage interface",
   },
 ];
 

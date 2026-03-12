@@ -10,7 +10,7 @@ export function BudgetContent() {
       <BudgetHeader />
 
       <div className="flex gap-6">
-        <div className="flex-1">
+        <div className="min-w-0 flex-1">
           <BudgetList />
         </div>
 

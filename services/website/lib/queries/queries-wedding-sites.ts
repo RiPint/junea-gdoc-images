@@ -6,7 +6,7 @@ export type { WeddingSite, NewWeddingSite, WeddingSiteStructure, WeddingSiteThem
 // API-specific request types
 export type CreateWeddingSiteRequest = {
   slug: string;
-  private?: boolean;
+  isPublished?: boolean;
   theme?: WeddingSiteTheme;
   coverImage?: string;
   siteStructure: WeddingSiteStructure;

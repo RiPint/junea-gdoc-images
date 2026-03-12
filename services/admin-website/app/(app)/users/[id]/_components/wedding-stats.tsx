@@ -32,7 +32,7 @@ export function WeddingStats({ guests, budget, pot }: {
       <MiniStat
         icon="volunteer_activism" iconColor="text-rose-500" iconBg="bg-rose-50 dark:bg-rose-950/40"
         label="Contributions" value={pot ? formatCurrency(pot.total_contributed) : "—"}
-        sub={pot ? `${pot.contributions_count} contributions` : "Pas de cagnotte"}
+        sub={pot ? `${pot.contributions_count} contributions` : "Pas de liste de mariage"}
       />
     </div>
   );

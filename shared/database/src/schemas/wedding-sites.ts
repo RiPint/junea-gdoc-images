@@ -52,6 +52,8 @@ export type WeddingSiteStructure = {
     rsvpDeadline: string;
     rsvpButtonText: string;
     coverImage: string | null;
+    coverImageHeight: number;
+    coverImagePosition: string;
   };
   // Programme / Timeline section
   programme: {
@@ -115,7 +117,7 @@ export const weddingSites = pgTable("wedding_sites", {
     .notNull()
     .unique(),
   slug: varchar("slug", { length: 255 }).notNull().unique(),
-  private: boolean("private").default(true).notNull(),
+  isPublished: boolean("is_published").default(false).notNull(),
   password: varchar("password", { length: 255 }),
   theme: varchar("theme", { length: 50 }).default("elegant").notNull(),
   titleFont: varchar("title_font", { length: 100 }),

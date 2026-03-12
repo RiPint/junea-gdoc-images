@@ -13,6 +13,8 @@ type PublicPotData = {
   mode: 'free' | 'gift_list' | 'both';
   theme: string;
   coverImage: string | null;
+  coverImageHeight: number;
+  coverImagePosition: string;
   titleFont: string | null;
   backgroundColor: string | null;
   textColor: string | null;
@@ -33,11 +35,15 @@ type CagnottePublicDisplayProps = {
   token: string;
 };
 
+const VALID_POSITIONS = new Set(['top', 'center', 'bottom']);
+
 export function CagnottePublicDisplay({ data, token }: CagnottePublicDisplayProps) {
   const t = useTranslations('cagnotte.public');
   const [selectedItemId, setSelectedItemId] = useState<string | null>(null);
   const progress = data.goal > 0 ? Math.min(100, (data.totalCollected / data.goal) * 100) : 0;
   const accentColor = data.accentColor || '#FF696C';
+  const coverHeight = Math.max(80, Math.min(400, data.coverImageHeight || 200));
+  const coverPosition = VALID_POSITIONS.has(data.coverImagePosition) ? data.coverImagePosition : 'center';
 
   return (
     <div
@@ -52,8 +58,12 @@ export function CagnottePublicDisplay({ data, token }: CagnottePublicDisplayProp
       <div className="relative w-full">
         {data.coverImage && (
           <div
-            className="w-full h-[300px] md:h-[400px] bg-cover bg-center"
-            style={{ backgroundImage: `url(${data.coverImage})` }}
+            className="w-full bg-cover"
+            style={{
+              backgroundImage: `url(${data.coverImage})`,
+              height: `${coverHeight}px`,
+              backgroundPosition: coverPosition,
+            }}
           />
         )}
         <div className={`w-full max-w-[800px] mx-auto px-4 ${data.coverImage ? '-mt-16 relative z-10' : 'pt-12'}`}>
