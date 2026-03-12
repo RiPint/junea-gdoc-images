@@ -20,9 +20,9 @@ export async function GET(request: NextRequest, { params }: RouteParams) {
       return NextResponse.json({ error: 'Wedding site not found' }, { status: 404 });
     }
 
-    // If site is private, don't return it publicly
-    if (site.private) {
-      return NextResponse.json({ error: 'This wedding site is private' }, { status: 403 });
+    // If site is not published, don't return it publicly
+    if (!site.isPublished) {
+      return NextResponse.json({ error: 'This wedding site is not published' }, { status: 403 });
     }
 
     // Block if wedding is suspended

@@ -135,6 +135,10 @@
       "customize": "Personnaliser",
       "preview": "Aperçu"
     },
+    "controls": {
+      "publish": "Publier",
+      "unpublish": "Retirer"
+    },
     "header": {
       "title": "En-tête du site",
       "description": "Présentez votre mariage avec une image, un titre et la date.",
@@ -460,6 +464,10 @@
         "customize": "Personnaliser",
         "share": "Partager",
         "contributions": "Contributions"
+      },
+      "controls": {
+        "publish": "Publier",
+        "unpublish": "Retirer"
       },
       "mode": {
         "label": "Type de liste",

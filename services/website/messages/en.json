@@ -135,6 +135,10 @@
       "customize": "Customize",
       "preview": "Preview"
     },
+    "controls": {
+      "publish": "Publish",
+      "unpublish": "Unpublish"
+    },
     "header": {
       "title": "Site Header",
       "description": "Present your wedding with an image, a title and the date.",
@@ -460,6 +464,10 @@
         "customize": "Customize",
         "share": "Share",
         "contributions": "Contributions"
+      },
+      "controls": {
+        "publish": "Publish",
+        "unpublish": "Unpublish"
       },
       "mode": {
         "label": "Registry type",

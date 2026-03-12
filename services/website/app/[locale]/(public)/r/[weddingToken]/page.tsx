@@ -103,7 +103,7 @@ async function RsvpContent({ weddingToken }: { weddingToken: string }) {
     );
   }
 
-  if (!rsvpConfig.isPublic) {
+  if (!rsvpConfig.isPublished) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-cream-50">
         <div className="text-center max-w-sm px-6">

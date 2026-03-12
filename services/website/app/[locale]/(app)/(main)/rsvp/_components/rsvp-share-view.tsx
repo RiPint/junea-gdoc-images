@@ -8,7 +8,7 @@ import type { FormConfig } from './rsvp-types';
 type RsvpSharePopoverProps = {
   weddingToken: string | null;
   formConfig: FormConfig;
-  isPublic: boolean;
+  isPublished: boolean;
   isOpen: boolean;
   onClose: () => void;
   anchorRef: React.RefObject<HTMLButtonElement | null>;
@@ -17,7 +17,7 @@ type RsvpSharePopoverProps = {
 export function RsvpSharePopover({
   weddingToken,
   formConfig,
-  isPublic,
+  isPublished,
   isOpen,
   onClose,
   anchorRef,
@@ -92,7 +92,7 @@ export function RsvpSharePopover({
       ref={popoverRef}
       className="absolute top-full right-0 mt-2 z-50 bg-cream-50 border border-[#E5DFD1] rounded-2xl shadow-xxlarge p-6 w-[420px]"
     >
-      {!isPublic ? (
+      {!isPublished ? (
         <div className="flex flex-col items-center gap-3 py-4">
           <span className="material-symbols-outlined text-[32px] text-neutral-300">
             lock

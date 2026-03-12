@@ -69,7 +69,7 @@ When hovering a section in the preview, a floating action bar appears with:
 - Mini preview for each section type
 
 ### Security & Visibility
-- Private/Public toggle for site visibility
+- Publish/Unpublish toggle for site visibility
 - Clear descriptions for each visibility option
 
 ## Using EditableField in Sections
@@ -122,7 +122,7 @@ The `wedding_sites` table stores website configuration:
 - `id` (uuid) - Primary key
 - `wedding_id` (integer) - Foreign key to weddings table (unique, one site per wedding)
 - `slug` (varchar) - URL slug for public access (unique)
-- `private` (boolean) - Whether the site is private (default: true)
+- `is_published` (boolean) - Whether the site is published (default: false)
 - `theme` (varchar) - Theme ID (elegant, dolce_vita, romantique, boheme)
 - `cover_image` (text) - Cover image URL (default: https://cataas.com/cat)
 - `site_structure` (jsonb) - Form configuration data
@@ -133,11 +133,11 @@ The `wedding_sites` table stores website configuration:
 - `GET /api/wedding-site` - Get current wedding's site
 - `POST /api/wedding-site` - Create new site
 - `PATCH /api/wedding-site` - Update existing site
-- `GET /api/wedding-site/[slug]` - Get site by slug (public, only if not private)
+- `GET /api/wedding-site/[slug]` - Get site by slug (public, only if published)
 
 ## Public Page
 
-- `/wedding/[slug]` - Public wedding site page (accessible if not private)
+- `/wedding/[slug]` - Public wedding site page (accessible if published)
 - `/wedding/[slug]?edit=true` - Public page with editing enabled (requires auth + ownership)
 
 ## TODO: Backend Implementation

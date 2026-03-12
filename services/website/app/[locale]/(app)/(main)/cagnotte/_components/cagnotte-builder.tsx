@@ -3,13 +3,12 @@
 import { useTranslations } from 'next-intl';
 import { useState, useEffect, useCallback } from 'react';
 import { CagnotteCustomizePanel } from './cagnotte-customize-panel';
-import { CagnotteSettingsPanel } from './cagnotte-settings-panel';
 import { CagnotteMainView } from './cagnotte-main-view';
 import { CagnotteShareView } from './cagnotte-share-view';
 import { CagnotteContributionsView } from './cagnotte-contributions-view';
 import { PaymentSetupSection } from './payment-setup-section';
 import { BuilderLayout } from '@/components/builder/builder-layout';
-import { BuilderSidebar, type BuilderSidebarTab } from '@/components/builder/builder-sidebar';
+import { PublishToggle } from '@/components/builder/publish-toggle';
 import type { CagnotteConfig, GiftItem, Contribution, CagnotteStats } from './cagnotte-types';
 import {
   getCagnotteConfig,
@@ -22,7 +21,6 @@ import {
 } from '@actions/cagnotte';
 
 type TabType = 'customize' | 'share' | 'contributions';
-type SidebarTab = 'customize' | 'security';
 
 function createDefaultConfig(): CagnotteConfig {
   return {
@@ -46,7 +44,6 @@ function createDefaultConfig(): CagnotteConfig {
 export function CagnotteBuilder() {
   const t = useTranslations('cagnotte');
   const [activeTab, setActiveTab] = useState<TabType>('customize');
-  const [sidebarTab, setSidebarTab] = useState<SidebarTab>('customize');
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
   const [isToggling, setIsToggling] = useState(false);
@@ -176,27 +173,6 @@ export function CagnotteBuilder() {
     { id: 'contributions', label: t('builder.tabs.contributions') },
   ];
 
-  const sidebarTabs: BuilderSidebarTab[] = [
-    {
-      id: 'customize',
-      label: t('builder.panel.title'),
-      icon: 'palette',
-      content: <CagnotteCustomizePanel config={config} onConfigChange={handleConfigChange} />,
-    },
-    {
-      id: 'security',
-      label: t('builder.settings.tab_title'),
-      icon: 'lock',
-      content: (
-        <CagnotteSettingsPanel
-          isPublished={config.isPublished}
-          isToggling={isToggling}
-          onTogglePublish={handleToggleVisibility}
-        />
-      ),
-    },
-  ];
-
   return (
     <BuilderLayout
       title={t('title')}
@@ -204,28 +180,35 @@ export function CagnotteBuilder() {
       isSaving={isSaving}
       savingLabel={t('builder.saving')}
       controls={
-        <div className="flex items-center gap-1">
-          {headerTabs.map((tab) => (
-            <button
-              key={tab.id}
-              onClick={() => setActiveTab(tab.id)}
-              className={`px-3 py-1 text-sm font-medium rounded-lg transition-colors ${
-                activeTab === tab.id
-                  ? 'bg-[#EBE6DB] text-neutral-900'
-                  : 'bg-[#F6F2E9] text-neutral-900 hover:bg-[#EBE6DB]/50'
-              }`}
-            >
-              {tab.label}
-            </button>
-          ))}
-        </div>
+        <>
+          <div className="flex items-center gap-1">
+            {headerTabs.map((tab) => (
+              <button
+                key={tab.id}
+                onClick={() => setActiveTab(tab.id)}
+                className={`px-3 py-1 text-sm font-medium rounded-lg transition-colors ${
+                  activeTab === tab.id
+                    ? 'bg-[#EBE6DB] text-neutral-900'
+                    : 'bg-[#F6F2E9] text-neutral-900 hover:bg-[#EBE6DB]/50'
+                }`}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
+
+          {/* Publish Toggle */}
+          <PublishToggle
+            isPublished={config.isPublished}
+            isToggling={isToggling}
+            onToggle={handleToggleVisibility}
+            publishLabel={t('builder.controls.publish')}
+            unpublishLabel={t('builder.controls.unpublish')}
+          />
+        </>
       }
       sidebar={
-        <BuilderSidebar
-          tabs={sidebarTabs}
-          activeTab={sidebarTab}
-          onTabChange={(id) => setSidebarTab(id as SidebarTab)}
-        />
+        <CagnotteCustomizePanel config={config} onConfigChange={handleConfigChange} />
       }
     >
       {activeTab === 'customize' && (
@@ -258,10 +241,7 @@ export function CagnotteBuilder() {
         <CagnotteShareView
           weddingToken={weddingToken}
           isPublished={config.isPublished}
-          onPublish={async () => {
-            const newConfig = { ...config, isPublished: true };
-            setConfig(newConfig);
-          }}
+          onPublish={() => setConfig({ ...config, isPublished: true })}
         />
       )}
       {activeTab === 'contributions' && (

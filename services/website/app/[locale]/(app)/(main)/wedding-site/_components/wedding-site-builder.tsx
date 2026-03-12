@@ -11,6 +11,7 @@ import { ColorPicker } from '@/components/color-picker/color-picker';
 import { BuilderLayout } from '@/components/builder/builder-layout';
 import { BuilderSidebar, type BuilderSidebarTab } from '@/components/builder/builder-sidebar';
 import { DeviceToggle } from '@/components/builder/device-toggle';
+import { PublishToggle } from '@/components/builder/publish-toggle';
 import {
   useWeddingSite,
   useUpdateWeddingSite,
@@ -70,7 +71,7 @@ export function WeddingSiteBuilder() {
     }
   }
 
-  function handleSecurityUpdate(data: { private?: boolean; password?: string | null }) {
+  function handleSecurityUpdate(data: { isPublished?: boolean; password?: string | null }) {
     if (siteExists) {
       updateSite(data);
     }
@@ -219,20 +220,15 @@ export function WeddingSiteBuilder() {
             {t('tabs.preview')}
           </button>
 
-          {/* Publish Button */}
-          <button
-            type="button"
-            onClick={() => siteExists && weddingSite?.private && handleSecurityUpdate({ private: false })}
-            disabled={!siteExists || !weddingSite?.private}
-            className={`px-4 py-1 text-[14px] font-medium leading-[150%] tracking-[-0.02em] rounded-[8px] transition-colors ${
-              !siteExists || !weddingSite?.private
-                ? 'bg-cream-100 text-neutral-400 cursor-not-allowed'
-                : 'bg-[#FFDC8E] text-neutral-900 hover:bg-[#FFD470]'
-            }`}
-            title={weddingSite?.private ? 'Publier le site' : 'Site déjà publié'}
-          >
-            {weddingSite?.private ? 'Publier' : 'Publié'}
-          </button>
+          {/* Publish Toggle */}
+          <PublishToggle
+            isPublished={!!weddingSite?.isPublished}
+            isToggling={isUpdating}
+            disabled={!siteExists}
+            onToggle={() => siteExists && handleSecurityUpdate({ isPublished: !weddingSite?.isPublished })}
+            publishLabel={t('controls.publish')}
+            unpublishLabel={t('controls.unpublish')}
+          />
 
           {/* Export Button */}
           <button
@@ -534,7 +530,7 @@ function CustomizePanel({
 type SecurityPanelProps = {
   weddingSite: ReturnType<typeof useWeddingSite>['data'];
   siteExists: boolean;
-  onSecurityUpdate: (data: { private?: boolean; password?: string | null }) => void;
+  onSecurityUpdate: (data: { password?: string | null }) => void;
   isSaving: boolean;
 };
 
@@ -544,34 +540,25 @@ function SecurityPanel({
   onSecurityUpdate,
   isSaving,
 }: SecurityPanelProps) {
-  // Initialize state from database values
-  const dbIsPrivate = weddingSite?.private ?? true;
   const dbPassword = weddingSite?.password ?? null;
 
-  // Use a key to reset local state when DB values change
-  const dbKey = `${dbIsPrivate}-${dbPassword}`;
+  const dbKey = `${dbPassword}`;
   const [prevDbKey, setPrevDbKey] = useState(dbKey);
-  const [isPrivate, setIsPrivate] = useState(dbIsPrivate);
   const [isPasswordProtected, setIsPasswordProtected] = useState(!!dbPassword);
   const [password, setPassword] = useState(dbPassword || '');
   const [passwordError, setPasswordError] = useState<string | null>(null);
 
-  // Sync state when database values change (without useEffect)
   if (dbKey !== prevDbKey) {
     setPrevDbKey(dbKey);
-    setIsPrivate(dbIsPrivate);
     setIsPasswordProtected(!!dbPassword);
     setPassword(dbPassword || '');
   }
 
-  // Check if there are unsaved changes
-  const visibilityChanged = isPrivate !== dbIsPrivate;
   const passwordChanged = isPasswordProtected
     ? password !== (dbPassword || '')
-    : !!dbPassword; // If disabling password protection, check if there was a password before
-  const hasChanges = visibilityChanged || passwordChanged;
+    : !!dbPassword;
+  const hasChanges = passwordChanged;
 
-  // Validate password
   function validatePassword(): boolean {
     if (isPasswordProtected && password.length < 4) {
       setPasswordError('Le mot de passe doit contenir au moins 4 caractères');
@@ -583,18 +570,7 @@ function SecurityPanel({
 
   function handleSave() {
     if (!validatePassword()) return;
-
-    const updateData: { private?: boolean; password?: string | null } = {};
-
-    if (visibilityChanged) {
-      updateData.private = isPrivate;
-    }
-
-    if (passwordChanged) {
-      updateData.password = isPasswordProtected ? password : null;
-    }
-
-    onSecurityUpdate(updateData);
+    onSecurityUpdate({ password: isPasswordProtected ? password : null });
   }
 
   function handlePasswordProtectionToggle() {
@@ -608,49 +584,8 @@ function SecurityPanel({
 
   return (
     <div className="px-5 py-6 space-y-8">
-      {/* Section 1: Accès au site de mariage */}
+      {/* Sécurité du site de mariage */}
       <div className="flex flex-col gap-[7px]">
-        {/* Section Title */}
-        <div className="flex flex-col gap-3">
-          <h3 className="text-sm font-medium text-black tracking-[-0.02em] leading-[150%]">
-            Accès au site de mariage
-          </h3>
-          <div className="w-full h-px bg-[#E5DFD1]" />
-        </div>
-
-        <div className="flex flex-col gap-[5px]">
-          <div className="flex items-center justify-between py-1">
-            <span className={`text-sm font-medium text-black leading-[150%] tracking-[-0.02em] ${!siteExists ? 'opacity-50' : ''}`}>
-              {isPrivate ? 'Site non publié' : 'Site publié'}
-            </span>
-            <button
-              type="button"
-              onClick={() => siteExists && setIsPrivate(!isPrivate)}
-              disabled={!siteExists}
-              className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
-                !siteExists
-                  ? 'bg-neutral-200 cursor-not-allowed'
-                  : !isPrivate
-                    ? 'bg-[#FF696C]'
-                    : 'bg-[#E5DFD1]'
-              }`}
-            >
-              <span
-                className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
-                  !isPrivate ? 'translate-x-6' : 'translate-x-1'
-                }`}
-              />
-            </button>
-          </div>
-          <p className="text-[10px] text-neutral-400 leading-[150%] tracking-[-0.02em]">
-            Rendez votre site visible pour vos invités en l&apos;activant.
-          </p>
-        </div>
-      </div>
-
-      {/* Section 2: Sécurité du site de mariage */}
-      <div className="flex flex-col gap-[7px]">
-        {/* Section Title */}
         <div className="flex flex-col gap-3">
           <h3 className="text-sm font-medium text-black tracking-[-0.02em] leading-[150%]">
             Sécurité du site de mariage
@@ -672,7 +607,7 @@ function SecurityPanel({
           </span>
         </label>
 
-        {/* Password Input - Only show when password protection is enabled */}
+        {/* Password Input */}
         {isPasswordProtected && (
           <div className="flex flex-col gap-1">
             <input
@@ -695,7 +630,7 @@ function SecurityPanel({
         )}
       </div>
 
-      {/* Save Button - Only show when there are changes */}
+      {/* Save Button */}
       {hasChanges && siteExists && (
         <button
           type="button"

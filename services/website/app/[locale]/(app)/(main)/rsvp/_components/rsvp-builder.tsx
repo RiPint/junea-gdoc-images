@@ -8,6 +8,7 @@ import { RsvpSharePopover } from './rsvp-share-view';
 import { FormConfig, createDefaultQuestions, migrateQuestions } from './rsvp-types';
 import { BuilderLayout } from '@/components/builder/builder-layout';
 import { DeviceToggle } from '@/components/builder/device-toggle';
+import { PublishToggle } from '@/components/builder/publish-toggle';
 import {
   getRsvpFormConfig,
   saveRsvpFormConfig,
@@ -45,7 +46,7 @@ export function RsvpBuilder() {
   const [isToggling, setIsToggling] = useState(false);
   const [formConfig, setFormConfig] = useState<FormConfig | null>(null);
   const [weddingToken, setWeddingToken] = useState<string | null>(null);
-  const [isPublic, setIsPublic] = useState(false);
+  const [isPublished, setIsPublished] = useState(false);
   const [deviceMode, setDeviceMode] = useState<DeviceMode>('desktop');
   const [showSharePopover, setShowSharePopover] = useState(false);
   const shareButtonRef = useRef<HTMLButtonElement>(null);
@@ -78,7 +79,7 @@ export function RsvpBuilder() {
             childrenAgeThreshold: savedConfig.childrenAgeThreshold ?? 12,
           };
           setFormConfig(loadedConfig);
-          setIsPublic(savedConfig.isPublic);
+          setIsPublished(savedConfig.isPublished);
 
           // Auto-persist migration so it only runs once
           if (migrated) {
@@ -161,8 +162,8 @@ export function RsvpBuilder() {
     setIsToggling(true);
     try {
       const result = await toggleRsvpFormVisibility();
-      if (result.success && result.isPublic !== undefined) {
-        setIsPublic(result.isPublic);
+      if (result.success && result.isPublished !== undefined) {
+        setIsPublished(result.isPublished);
       }
     } catch (error) {
       console.error('Failed to toggle visibility:', error);
@@ -215,28 +216,14 @@ export function RsvpBuilder() {
             {t('builder.controls.preview')}
           </button>
 
-          {/* Publish / Unpublish Button */}
-          <button
-            type="button"
-            onClick={handleToggleVisibility}
-            disabled={isToggling}
-            className={`px-4 py-1 text-[14px] font-medium leading-[150%] tracking-[-0.02em] rounded-[8px] transition-colors ${
-              isToggling
-                ? 'bg-cream-100 text-neutral-400 cursor-wait'
-                : isPublic
-                  ? 'bg-[#F6F2E9] text-neutral-900 hover:bg-[#EBE6DB]'
-                  : 'bg-[#FFDC8E] text-neutral-900 hover:bg-[#FFD470]'
-            }`}
-            title={isPublic ? t('builder.controls.unpublish_title') : t('builder.controls.publish_title')}
-          >
-            {isToggling ? (
-              <span className="material-symbols-outlined text-[14px] animate-spin">sync</span>
-            ) : isPublic ? (
-              t('builder.controls.unpublish')
-            ) : (
-              t('builder.controls.publish')
-            )}
-          </button>
+          {/* Publish Toggle */}
+          <PublishToggle
+            isPublished={isPublished}
+            isToggling={isToggling}
+            onToggle={handleToggleVisibility}
+            publishLabel={t('builder.controls.publish')}
+            unpublishLabel={t('builder.controls.unpublish')}
+          />
 
           {/* Share Button */}
           <button
@@ -253,7 +240,7 @@ export function RsvpBuilder() {
           <RsvpSharePopover
             weddingToken={weddingToken}
             formConfig={formConfig}
-            isPublic={isPublic}
+            isPublished={isPublished}
             isOpen={showSharePopover}
             onClose={() => setShowSharePopover(false)}
             anchorRef={shareButtonRef}

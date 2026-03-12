@@ -69,7 +69,7 @@ export async function PATCH(request: NextRequest) {
       const site = await createWeddingSite(db, {
         weddingId,
         slug: data.slug,
-        private: data.private ?? true,
+        isPublished: data.isPublished ?? false,
         password: data.password || null,
         theme: data.theme ?? 'elegant',
         coverImage: data.coverImage ?? 'https://cataas.com/cat',
@@ -87,7 +87,7 @@ export async function PATCH(request: NextRequest) {
     const updateData: Record<string, unknown> = {};
 
     if (data.slug !== undefined) updateData.slug = data.slug;
-    if (data.private !== undefined) updateData.private = data.private;
+    if (data.isPublished !== undefined) updateData.isPublished = data.isPublished;
     if (data.password !== undefined) updateData.password = data.password || null;
     if (data.theme !== undefined) updateData.theme = data.theme;
     if (data.titleFont !== undefined) updateData.titleFont = data.titleFont;

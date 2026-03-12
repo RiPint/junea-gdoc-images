@@ -5,7 +5,7 @@ export type WeddingSiteTheme = 'elegant' | 'dolce_vita' | 'romantique' | 'boheme
 
 export type UpdateWeddingSiteRequest = {
   slug?: string;
-  private?: boolean;
+  isPublished?: boolean;
   password?: string | null;
   theme?: WeddingSiteTheme | '' | null;
   titleFont?: string | null;

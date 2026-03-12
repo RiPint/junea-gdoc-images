@@ -5,7 +5,7 @@ import {
   findRsvpFormConfigByWeddingId,
   upsertRsvpFormConfig as dbUpsertRsvpFormConfig,
   updateChildrenAgeThreshold as dbUpdateChildrenAgeThreshold,
-  setRsvpFormPublic as dbSetRsvpFormPublic,
+  setRsvpFormPublished as dbSetRsvpFormPublished,
   encodeId,
   type RsvpQuestionConfig,
 } from "@junea/database";
@@ -49,7 +49,7 @@ export type RsvpFormConfigResult = {
   coverImageHeight: number;
   coverImagePosition: string;
   childrenAgeThreshold: number;
-  isPublic: boolean;
+  isPublished: boolean;
 } | null;
 
 export async function saveRsvpFormConfig(
@@ -129,7 +129,7 @@ export async function getRsvpFormConfig(): Promise<RsvpFormConfigResult> {
     coverImageHeight: config.coverImageHeight ?? 200,
     coverImagePosition: config.coverImagePosition ?? "center",
     childrenAgeThreshold: config.childrenAgeThreshold ?? 12,
-    isPublic: config.isPublic,
+    isPublished: config.isPublished,
   };
 }
 
@@ -152,7 +152,7 @@ export async function saveChildrenAgeThreshold(
 
 export async function toggleRsvpFormVisibility(): Promise<{
   success: boolean;
-  isPublic?: boolean;
+  isPublished?: boolean;
   error?: string;
 }> {
   const weddingId = await getWeddingId();
@@ -166,12 +166,12 @@ export async function toggleRsvpFormVisibility(): Promise<{
     return { success: false, error: "No RSVP form found" };
   }
 
-  const updated = await dbSetRsvpFormPublic(db, weddingId, !config.isPublic);
+  const updated = await dbSetRsvpFormPublished(db, weddingId, !config.isPublished);
   if (!updated) {
     return { success: false, error: "Failed to update visibility" };
   }
 
-  return { success: true, isPublic: updated.isPublic };
+  return { success: true, isPublished: updated.isPublished };
 }
 
 export async function getWeddingShareToken(): Promise<string | null> {

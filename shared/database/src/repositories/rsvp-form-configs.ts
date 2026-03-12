@@ -107,17 +107,17 @@ export async function updateChildrenAgeThreshold(
   return updated;
 }
 
-export async function setRsvpFormPublic(
+export async function setRsvpFormPublished(
   db: Database,
   weddingId: number,
-  isPublic: boolean
+  isPublished: boolean
 ) {
   const existing = await findRsvpFormConfigByWeddingId(db, weddingId);
   if (!existing) return null;
 
   const [updated] = await db
     .update(schema.rsvpFormConfigs)
-    .set({ isPublic })
+    .set({ isPublished })
     .where(eq(schema.rsvpFormConfigs.id, existing.id))
     .returning();
   return updated;
