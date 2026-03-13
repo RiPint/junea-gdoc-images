@@ -1,18 +1,16 @@
 'use client';
 
 import { Fragment, useRef } from 'react';
-import { useTranslations } from 'next-intl';
 import { GuestRowActions } from './guest-row-actions';
 import { GuestNameCell } from './guest-name-cell';
 import { InlineTextCell } from './inline-text-cell';
 import {
   StatusBadge,
   MenuBadge,
-  CompanionsBadge,
   RsvpSubmissionCell,
-  formatRsvpDateTime,
+  PreviousSubmissionsBadge,
 } from './guest-table-cells';
-import type { ExtendedGuest, CustomQuestion, ChildGuest } from '@/hooks/use-guests';
+import type { ExtendedGuest, CustomQuestion, RsvpSubmission } from '@/hooks/use-guests';
 
 type GuestTableRowProps = {
   guest: ExtendedGuest;
@@ -20,13 +18,13 @@ type GuestTableRowProps = {
   isExpanded: boolean;
   visibleQuestions: CustomQuestion[];
   statusDropdownGuestId: string | null;
-  companionsDropdownGuestId: string | null;
+  submissionsDropdownGuestId: string | null;
   editingCell: { guestId: string; field: string } | null;
   menuDropdownGuestId: string | null;
   onToggleSelection: (id: string) => void;
   onToggleExpand: (id: string) => void;
   onOpenStatusDropdown: (guestId: string, rect: DOMRect, status: string) => void;
-  onOpenCompanionsDropdown: (guestId: string, rect: DOMRect, children: ChildGuest[], plusOneName: string | null) => void;
+  onOpenSubmissionsDropdown: (guestId: string, rect: DOMRect, submissions: RsvpSubmission[]) => void;
   onRequestDelete: (id: string) => void;
   onStartEditing: (guestId: string, field: string) => void;
   onCancelEditing: () => void;
@@ -41,13 +39,13 @@ export function GuestTableRow({
   isExpanded,
   visibleQuestions,
   statusDropdownGuestId,
-  companionsDropdownGuestId,
+  submissionsDropdownGuestId,
   editingCell,
   menuDropdownGuestId,
   onToggleSelection,
   onToggleExpand,
   onOpenStatusDropdown,
-  onOpenCompanionsDropdown,
+  onOpenSubmissionsDropdown,
   onRequestDelete,
   onStartEditing,
   onCancelEditing,
@@ -55,27 +53,26 @@ export function GuestTableRow({
   onInlineTableEdit,
   onOpenMenuDropdown,
 }: GuestTableRowProps) {
-  const t = useTranslations('guests');
   const menuButtonRef = useRef<HTMLTableCellElement>(null);
-  const hasMultipleSubmissions = guest.rsvpSubmissions && guest.rsvpSubmissions.length > 1;
+  const hasCompanions = (guest.children && guest.children.length > 0) || !!guest.plusOneName?.trim();
   const editingFieldForGuest = editingCell?.guestId === guest.id ? editingCell.field : null;
 
   return (
     <Fragment>
       <tr
-        className={`group h-10 transition-colors ${hasMultipleSubmissions ? 'cursor-pointer' : ''} ${isSelected ? 'bg-black/[0.04] rounded-xl' : 'border-b border-black/[0.04] hover:bg-black/[0.04]'}`}
+        className={`group h-10 transition-colors ${hasCompanions ? 'cursor-pointer' : ''} ${isSelected ? 'bg-black/[0.04] rounded-xl' : 'border-b border-black/[0.04] hover:bg-black/[0.04]'}`}
         style={{ viewTransitionName: `guest-item-${guest.id}` }}
         onClick={(e) => {
           const target = e.target as HTMLElement;
           if (target.closest('button') || target.closest('a') || target.closest('input')) return;
-          if (hasMultipleSubmissions) onToggleExpand(guest.id);
+          if (hasCompanions) onToggleExpand(guest.id);
         }}
       >
         <td className={`px-2 py-2 sticky left-0 z-10 ${isSelected ? 'bg-[#F5F2EB]' : 'bg-[#FFFCF5] group-hover:bg-[#F5F2EB]'}`}>
           <button
             type="button"
             className={`flex h-4 w-4 items-center justify-center rounded ${isSelected ? 'bg-black' : 'border border-black/20'}`}
-            onClick={() => onToggleSelection(guest.id)}
+            onClick={(e) => { e.stopPropagation(); onToggleSelection(guest.id); }}
             aria-label={isSelected ? `Deselect ${guest.name}` : `Select ${guest.name}`}
           >
             {isSelected && <span className="material-symbols-outlined text-[12px] text-white">check</span>}
@@ -103,11 +100,7 @@ export function GuestTableRow({
           />
         </td>
         <td className="px-3 py-2 whitespace-nowrap">
-          <RsvpSubmissionCell
-            submissions={guest.rsvpSubmissions}
-            isExpanded={isExpanded}
-            hasMultiple={!!hasMultipleSubmissions}
-          />
+          <RsvpSubmissionCell submissions={guest.rsvpSubmissions} />
         </td>
         <td className="px-3 py-2">
           <InlineTextCell
@@ -133,28 +126,6 @@ export function GuestTableRow({
             }}
           />
         </td>
-        <td className="px-3 py-2">
-          <InlineTextCell
-            value={guest.infoText || ''}
-            guestId={guest.id}
-            field="infoText"
-            isEditing={editingFieldForGuest === 'infoText'}
-            onStartEditing={onStartEditing}
-            onSave={onInlineEdit}
-            onCancel={onCancelEditing}
-            placeholder={t('actions.add_info')}
-            className="whitespace-nowrap text-[11px] font-medium leading-[150%] tracking-[-0.02em] text-neutral-500"
-          />
-        </td>
-        <td className="px-3 py-2">
-          <CompanionsBadge
-            childGuests={guest.children || []}
-            plusOneName={guest.plusOneName}
-            guestId={guest.id}
-            isExpanded={companionsDropdownGuestId === guest.id}
-            onToggle={(guestId, rect) => onOpenCompanionsDropdown(guestId, rect, guest.children || [], guest.plusOneName)}
-          />
-        </td>
         {visibleQuestions.map((question) => {
           const raw = guest.customAnswers?.[question.id] || '';
           let display = raw;
@@ -172,6 +143,14 @@ export function GuestTableRow({
             </td>
           );
         })}
+        <td className="px-3 py-2">
+          <PreviousSubmissionsBadge
+            submissions={guest.rsvpSubmissions}
+            guestId={guest.id}
+            onOpen={onOpenSubmissionsDropdown}
+            isOpen={submissionsDropdownGuestId === guest.id}
+          />
+        </td>
         <td className="px-2 py-1" style={{ viewTransitionName: `guest-actions-${guest.id}` }}>
           <div className="opacity-0 group-hover:opacity-100 transition-opacity">
             <GuestRowActions
@@ -181,55 +160,56 @@ export function GuestTableRow({
           </div>
         </td>
       </tr>
-      {isExpanded && hasMultipleSubmissions && guest.rsvpSubmissions?.slice(1).map((submission, idx) => (
-        <tr
-          key={`${guest.id}-history-${submission.id}`}
-          className="bg-[#F6F2E9]/50 h-8"
-        >
-          <td className="px-2 py-1 sticky left-0 z-10 bg-[#FBF9F4]"></td>
-          <td className="px-3 py-1 sticky left-[36px] z-10 bg-[#FBF9F4]" style={{ boxShadow: '4px 0 8px -4px rgba(0,0,0,0.06)' }}>
-            <span className="text-xs text-neutral-400 whitespace-nowrap pl-6">
-              {idx === 0 ? t('table.previous_responses') : ''}
-            </span>
-          </td>
-          <td className="px-3 py-1 whitespace-nowrap">
-            <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-medium ${
-              submission.eventType === 'rsvp_accepted'
-                ? 'bg-[#FAE19E] text-[#BA8100]'
-                : 'bg-[#FFD7D8] text-[#CA390C]'
-            }`}>
-              {submission.eventType === 'rsvp_accepted' ? 'Oui' : 'Non'}
-            </span>
-          </td>
-          <td className="px-3 py-1 whitespace-nowrap">
-            <span className="text-xs text-neutral-500">
-              {formatRsvpDateTime(submission.createdAt)}
-            </span>
-          </td>
-          <td className="px-3 py-1"></td>
-          <td className="px-3 py-1"></td>
-          <td className="px-3 py-1"></td>
-          <td className="px-3 py-1"></td>
-          {visibleQuestions.map((question) => {
-            const raw = submission.answers?.[question.id] || '';
-            let display = raw;
-            if (raw.startsWith('[')) {
-              try {
-                const arr = JSON.parse(raw);
-                if (Array.isArray(arr)) display = arr.join(', ');
-              } catch { /* keep raw */ }
-            }
-            return (
-              <td key={question.id} className="px-3 py-1">
-                <span className="text-xs text-neutral-600 whitespace-nowrap" title={display}>
-                  {display || '—'}
+      {isExpanded && hasCompanions && (
+        <>
+          {guest.plusOneName?.trim() && (
+            <tr className="bg-[#F6F2E9]/50 h-8">
+              <td className="px-2 py-1 sticky left-0 z-10 bg-[#FBF9F4]"></td>
+              <td className="px-3 py-1 sticky left-[36px] z-10 bg-[#FBF9F4]" style={{ boxShadow: '4px 0 8px -4px rgba(0,0,0,0.06)' }}>
+                <span className="text-xs text-neutral-600 whitespace-nowrap pl-6 font-medium">
+                  {guest.plusOneName}
                 </span>
+                <span className="ml-2 text-[10px] text-neutral-400">+1</span>
               </td>
-            );
-          })}
-          <td className="px-2 py-1"></td>
-        </tr>
-      ))}
+              <td className="px-3 py-1"></td>
+              <td className="px-3 py-1"></td>
+              <td className="px-3 py-1"></td>
+              <td className="px-3 py-1"></td>
+              {visibleQuestions.map((q) => <td key={q.id} className="px-3 py-1"></td>)}
+              <td className="px-3 py-1"></td>
+              <td className="px-2 py-1"></td>
+            </tr>
+          )}
+          {(guest.children || []).map((child) => (
+            <tr key={`${guest.id}-child-${child.id}`} className="bg-[#F6F2E9]/50 h-8">
+              <td className="px-2 py-1 sticky left-0 z-10 bg-[#FBF9F4]"></td>
+              <td className="px-3 py-1 sticky left-[36px] z-10 bg-[#FBF9F4]" style={{ boxShadow: '4px 0 8px -4px rgba(0,0,0,0.06)' }}>
+                <span className="text-xs text-neutral-600 whitespace-nowrap pl-6 font-medium">
+                  {child.name}
+                </span>
+                {child.age != null && (
+                  <span className="ml-2 text-[10px] text-neutral-400">{child.age} ans</span>
+                )}
+              </td>
+              <td className="px-3 py-1"></td>
+              <td className="px-3 py-1"></td>
+              <td className="px-3 py-1"></td>
+              <td className="px-3 py-1 whitespace-nowrap">
+                {child.menuName ? (
+                  <span className="inline-flex items-center rounded-full bg-[#FAE19E] px-2.5 py-0.5 text-[10px] font-medium text-[#BA8100]">
+                    {child.menuName}
+                  </span>
+                ) : (
+                  <span className="text-[10px] text-neutral-400 italic">Pas de menu</span>
+                )}
+              </td>
+              {visibleQuestions.map((q) => <td key={q.id} className="px-3 py-1"></td>)}
+              <td className="px-3 py-1"></td>
+              <td className="px-2 py-1"></td>
+            </tr>
+          ))}
+        </>
+      )}
     </Fragment>
   );
 }
@@ -268,17 +248,14 @@ export function GuestTableSkeleton({ visibleQuestions }: GuestTableSkeletonProps
           <td className="px-3 py-2">
             <div className="h-5 w-20 rounded-full bg-black/[0.04] animate-pulse" />
           </td>
-          <td className="px-3 py-2">
-            <div className="h-5 w-12 rounded-full bg-black/[0.04] animate-pulse" />
-          </td>
-          <td className="px-3 py-2">
-            <div className="h-5 w-10 rounded-full bg-black/[0.04] animate-pulse" />
-          </td>
           {visibleQuestions.map((question) => (
             <td key={question.id} className="px-3 py-2">
               <div className="h-5 w-16 rounded bg-black/[0.04] animate-pulse" />
             </td>
           ))}
+          <td className="px-3 py-2">
+            <div className="h-5 w-12 rounded-full bg-black/[0.04] animate-pulse" />
+          </td>
           <td className="px-2 py-2"></td>
         </tr>
       ))}

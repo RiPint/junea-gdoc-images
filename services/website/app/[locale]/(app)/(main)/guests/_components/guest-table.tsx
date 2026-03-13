@@ -6,7 +6,7 @@ import { GuestTableToolbar } from './guest-table-toolbar';
 import { GuestFilterDropdown } from './guest-filter-dropdown';
 import { GuestColumnSelector } from './guest-column-selector';
 import { GuestStatusDropdown } from './guest-status-dropdown';
-import { GuestCompanionsDropdown } from './guest-companions-dropdown';
+import { GuestSubmissionsDropdown } from './guest-submissions-dropdown';
 import { GuestDeleteDialog } from './guest-delete-dialog';
 import { GuestBulkActionBar } from './guest-bulk-action-bar';
 import { InlineMenuSelect } from './inline-menu-select';
@@ -26,7 +26,6 @@ const STATIC_COLUMNS: { labelKey: string; className: string }[] = [
 const SORTABLE_COLUMNS_2: { key: GuestSortKey; labelKey: string; className: string }[] = [
   { key: 'table', labelKey: 'table.table', className: 'min-w-[110px]' },
   { key: 'menu', labelKey: 'table.menu', className: 'min-w-[120px]' },
-  { key: 'infoText', labelKey: 'table.infos', className: 'min-w-[130px]' },
 ];
 
 export function GuestTable() {
@@ -98,14 +97,14 @@ export function GuestTable() {
                   </th>
                 ))}
                 {SORTABLE_COLUMNS_2.map(col => renderSortableHeader(col.key, col.labelKey, col.className))}
-                <th className="min-w-[160px] font-normal text-xs text-black/40 px-3 py-2">
-                  {t('table.family')}
-                </th>
                 {table.visibleQuestions.map((question) => (
                   <th key={question.id} className="min-w-[140px] font-normal text-xs text-black/40 px-3 py-2">
                     <span className="truncate block" title={question.label}>{question.label}</span>
                   </th>
                 ))}
+                <th className="min-w-[120px] font-normal text-xs text-black/40 px-3 py-2">
+                  {t('table.history')}
+                </th>
                 <th className="min-w-[44px] w-[44px] px-2 py-2 font-normal"></th>
               </tr>
             </thead>
@@ -120,13 +119,13 @@ export function GuestTable() {
                   isExpanded={table.expandedGuestIds.has(guest.id)}
                   visibleQuestions={table.visibleQuestions}
                   statusDropdownGuestId={table.statusDropdown?.guestId ?? null}
-                  companionsDropdownGuestId={table.companionsDropdown?.guestId ?? null}
+                  submissionsDropdownGuestId={table.submissionsDropdown?.guestId ?? null}
                   editingCell={table.editingCell}
                   menuDropdownGuestId={table.menuDropdown?.guestId ?? null}
                   onToggleSelection={table.toggleSelection}
                   onToggleExpand={table.toggleGuestExpand}
                   onOpenStatusDropdown={table.toggleStatusDropdown}
-                  onOpenCompanionsDropdown={table.toggleCompanionsDropdown}
+                  onOpenSubmissionsDropdown={table.toggleSubmissionsDropdown}
                   onRequestDelete={table.setDeleteConfirmId}
                   onStartEditing={table.startEditing}
                   onCancelEditing={table.cancelEditing}
@@ -178,12 +177,12 @@ export function GuestTable() {
         />
       )}
 
-      {table.companionsDropdown && (
-        <GuestCompanionsDropdown
-          position={table.companionsDropdown.position}
-          plusOneName={table.companionsDropdown.plusOneName}
-          childGuests={table.companionsDropdown.children}
-          dropdownRef={table.companionsDropdownRef}
+      {table.submissionsDropdown && (
+        <GuestSubmissionsDropdown
+          position={table.submissionsDropdown.position}
+          submissions={table.submissionsDropdown.submissions}
+          dropdownRef={table.submissionsDropdownRef}
+          visibleQuestions={table.visibleQuestions}
         />
       )}
 

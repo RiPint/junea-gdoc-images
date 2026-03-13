@@ -11,7 +11,7 @@ import {
   parseGuestFiltersFromParams,
   sortGuests,
   type GuestSortKey,
-  type ChildGuest,
+  type RsvpSubmission,
 } from '@/hooks/use-guests';
 import { deleteGuest, updateGuest, dismissDuplicateAlerts } from '@actions/guests';
 
@@ -32,11 +32,10 @@ export function useGuestTable() {
   const [columnPosition, setColumnPosition] = useState({ top: 0, left: 0 });
   const [visibleQuestionIds, setVisibleQuestionIds] = useState<Set<string> | null>(null);
   const [expandedGuestIds, setExpandedGuestIds] = useState<Set<string>>(new Set());
-  const [companionsDropdown, setCompanionsDropdown] = useState<{
+  const [submissionsDropdown, setSubmissionsDropdown] = useState<{
     guestId: string;
     position: { top: number; left: number };
-    children: ChildGuest[];
-    plusOneName: string | null;
+    submissions: RsvpSubmission[];
   } | null>(null);
   const [statusDropdown, setStatusDropdown] = useState<{
     guestId: string;
@@ -60,7 +59,7 @@ export function useGuestTable() {
   } | null>(null);
 
   // Refs
-  const companionsDropdownRef = useRef<HTMLDivElement>(null);
+  const submissionsDropdownRef = useRef<HTMLDivElement>(null);
   const statusDropdownRef = useRef<HTMLDivElement>(null);
   const filterButtonRef = useRef<HTMLButtonElement>(null);
   const filterDropdownRef = useRef<HTMLDivElement>(null);
@@ -190,22 +189,22 @@ export function useGuestTable() {
   }, [showFilterModal, showColumnModal, deleteConfirmId, showBulkDeleteConfirm]);
 
   useEffect(() => {
-    if (!companionsDropdown) return;
+    if (!submissionsDropdown) return;
 
     function handleClickOutside(event: MouseEvent) {
       const target = event.target as HTMLElement;
       if (
-        companionsDropdownRef.current &&
-        !companionsDropdownRef.current.contains(target) &&
-        !target.closest('[data-companions-dropdown]')
+        submissionsDropdownRef.current &&
+        !submissionsDropdownRef.current.contains(target) &&
+        !target.closest('[data-submissions-dropdown]')
       ) {
-        setCompanionsDropdown(null);
+        setSubmissionsDropdown(null);
       }
     }
 
     document.addEventListener('mousedown', handleClickOutside);
     return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, [companionsDropdown]);
+  }, [submissionsDropdown]);
 
   useEffect(() => {
     if (!statusDropdown) return;
@@ -311,18 +310,17 @@ export function useGuestTable() {
     });
   }, []);
 
-  const toggleCompanionsDropdown = useCallback((guestId: string, buttonRect: DOMRect, children: ChildGuest[], plusOneName: string | null) => {
-    if (companionsDropdown?.guestId === guestId) {
-      setCompanionsDropdown(null);
+  const toggleSubmissionsDropdown = useCallback((guestId: string, buttonRect: DOMRect, submissions: RsvpSubmission[]) => {
+    if (submissionsDropdown?.guestId === guestId) {
+      setSubmissionsDropdown(null);
     } else {
-      setCompanionsDropdown({
+      setSubmissionsDropdown({
         guestId,
         position: { top: buttonRect.bottom + 8, left: buttonRect.left },
-        children,
-        plusOneName,
+        submissions,
       });
     }
-  }, [companionsDropdown]);
+  }, [submissionsDropdown]);
 
   const toggleStatusDropdown = useCallback((guestId: string, buttonRect: DOMRect, currentStatus: string) => {
     if (statusDropdown?.guestId === guestId) {
@@ -550,9 +548,9 @@ export function useGuestTable() {
     toggleStatusDropdown,
     handleStatusChange,
     isUpdatingStatus,
-    companionsDropdown,
-    companionsDropdownRef,
-    toggleCompanionsDropdown,
+    submissionsDropdown,
+    submissionsDropdownRef,
+    toggleSubmissionsDropdown,
     deleteConfirmId,
     setDeleteConfirmId,
     handleDelete,

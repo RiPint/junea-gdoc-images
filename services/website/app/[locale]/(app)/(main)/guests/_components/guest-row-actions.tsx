@@ -66,7 +66,7 @@ export function GuestRowActions({ guestId, onDelete }: GuestRowActionsProps) {
       <button
         ref={buttonRef}
         type="button"
-        onClick={() => setShowDropdown(!showDropdown)}
+        onClick={(e) => { e.stopPropagation(); setShowDropdown(!showDropdown); }}
         className="flex h-8 w-8 items-center justify-center rounded-full text-neutral-400 transition-colors hover:bg-cream-100 hover:text-neutral-600"
         title={t('actions.more_options')}
       >

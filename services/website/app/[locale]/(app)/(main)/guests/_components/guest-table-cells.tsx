@@ -1,7 +1,7 @@
 'use client';
 
 import { useRef } from 'react';
-import type { GuestSortKey, GuestSortConfig, RsvpSubmission, ChildGuest } from '@/hooks/use-guests';
+import type { GuestSortKey, GuestSortConfig, RsvpSubmission } from '@/hooks/use-guests';
 
 export const STATUS_OPTIONS = [
   { value: 'rsvp_accepted', label: 'Oui', style: 'bg-[#FAE19E] text-[#BA8100]' },
@@ -72,21 +72,18 @@ export function MenuBadge({ menuName, onClick }: MenuBadgeProps) {
   );
 }
 
-type CompanionsBadgeProps = {
-  childGuests: ChildGuest[];
-  plusOneName: string | null;
+type PreviousSubmissionsBadgeProps = {
+  submissions?: RsvpSubmission[];
   guestId: string;
-  onToggle: (guestId: string, buttonRect: DOMRect) => void;
-  isExpanded: boolean;
+  onOpen: (guestId: string, buttonRect: DOMRect, submissions: RsvpSubmission[]) => void;
+  isOpen: boolean;
 };
 
-export function CompanionsBadge({ childGuests, plusOneName, guestId, onToggle, isExpanded }: CompanionsBadgeProps) {
+export function PreviousSubmissionsBadge({ submissions, guestId, onOpen, isOpen }: PreviousSubmissionsBadgeProps) {
   const buttonRef = useRef<HTMLButtonElement>(null);
-  const hasChildren = childGuests && childGuests.length > 0;
-  const hasPlusOne = !!plusOneName?.trim();
-  const hasCompanions = hasChildren || hasPlusOne;
+  const previousSubmissions = submissions && submissions.length > 1 ? submissions.slice(1) : [];
 
-  if (!hasCompanions) {
+  if (previousSubmissions.length === 0) {
     return <span className="text-sm text-black/30">—</span>;
   }
 
@@ -94,29 +91,16 @@ export function CompanionsBadge({ childGuests, plusOneName, guestId, onToggle, i
     <button
       ref={buttonRef}
       type="button"
-      data-companions-dropdown
+      data-submissions-dropdown
       onClick={(e) => {
         e.stopPropagation();
-        if (buttonRef.current) {
-          onToggle(guestId, buttonRef.current.getBoundingClientRect());
-        }
+        onOpen(guestId, buttonRef.current!.getBoundingClientRect(), previousSubmissions);
       }}
-      className="inline-flex items-center gap-1.5 rounded-full bg-[#E8F4FF] px-2.5 py-0.5 text-[11px] font-medium text-[#428FE3] hover:bg-[#D0EAFF] transition-colors"
-      title="Voir la famille"
+      className="inline-flex items-center gap-1 rounded-full bg-[#F3EAFF] px-2.5 py-0.5 text-[11px] font-medium text-[#7C3AED] hover:bg-[#E8D5FF] transition-colors"
+      title="Voir les réponses précédentes"
     >
-      {hasPlusOne && (
-        <span className="flex items-center gap-0.5">
-          <span>💑</span>
-          <span className="text-[10px]">+1</span>
-        </span>
-      )}
-      {hasChildren && (
-        <span className="flex items-center gap-0.5">
-          <span>👶</span>
-          <span>{childGuests.length}</span>
-        </span>
-      )}
-      <span className={`material-symbols-outlined text-[12px] transition-transform ${isExpanded ? 'rotate-180' : ''}`}>
+      <span>{previousSubmissions.length} rép.</span>
+      <span className={`material-symbols-outlined text-[12px] transition-transform ${isOpen ? 'rotate-180' : ''}`}>
         expand_more
       </span>
     </button>
@@ -150,30 +134,14 @@ export function formatRsvpDateTime(dateStr: string) {
   }).format(new Date(dateStr));
 }
 
-type RsvpSubmissionCellProps = {
-  submissions?: RsvpSubmission[];
-  isExpanded: boolean;
-  hasMultiple: boolean;
-};
-
-export function RsvpSubmissionCell({ submissions, isExpanded, hasMultiple }: RsvpSubmissionCellProps) {
+export function RsvpSubmissionCell({ submissions }: { submissions?: RsvpSubmission[] }) {
   if (!submissions || submissions.length === 0) {
     return <span className="text-sm text-black/30">—</span>;
   }
 
-  const latestSubmission = submissions[0];
-
   return (
-    <span className="inline-flex items-center gap-1 text-sm text-black/70">
-      {hasMultiple && (
-        <span className={`material-symbols-outlined text-[14px] transition-transform ${isExpanded ? 'rotate-90' : ''}`}>
-          chevron_right
-        </span>
-      )}
-      <span>{formatRsvpDate(latestSubmission.createdAt)}</span>
-      {hasMultiple && (
-        <span className="text-[10px] text-black/40">({submissions.length})</span>
-      )}
+    <span className="text-sm text-black/70">
+      {formatRsvpDate(submissions[0].createdAt)}
     </span>
   );
 }
