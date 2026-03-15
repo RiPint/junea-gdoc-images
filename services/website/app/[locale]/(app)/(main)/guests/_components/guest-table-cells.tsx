@@ -59,8 +59,8 @@ export function MenuBadge({ menuName, onClick }: MenuBadgeProps) {
         onClick={onClick}
         className={`inline-flex items-center gap-1 rounded-full px-3 py-0.5 text-[11px] font-medium transition-opacity hover:opacity-80 ${menuName ? style : 'text-black/30'} cursor-pointer`}
       >
-        {menuName || '—'}
-        <span className="material-symbols-outlined text-[12px]">expand_more</span>
+        {menuName || ''}
+        <span className="material-symbols-outlined text-[12px]">{menuName ? 'expand_more' : 'add'}</span>
       </button>
     );
   }
@@ -84,7 +84,7 @@ export function PreviousSubmissionsBadge({ submissions, guestId, onOpen, isOpen 
   const previousSubmissions = submissions && submissions.length > 1 ? submissions.slice(1) : [];
 
   if (previousSubmissions.length === 0) {
-    return <span className="text-sm text-black/30">—</span>;
+    return null;
   }
 
   return (
@@ -136,7 +136,7 @@ export function formatRsvpDateTime(dateStr: string) {
 
 export function RsvpSubmissionCell({ submissions }: { submissions?: RsvpSubmission[] }) {
   if (!submissions || submissions.length === 0) {
-    return <span className="text-sm text-black/30">—</span>;
+    return null;
   }
 
   return (

@@ -146,7 +146,7 @@ export function GuestTableRow({
             <td key={question.id} className="px-3 py-2">
               {isArray ? (
                 <span className="text-sm leading-[150%] tracking-[-0.02em] text-black truncate block max-w-[180px]" title={display}>
-                  {display || '—'}
+                  {display || ''}
                 </span>
               ) : (
                 <InlineTextCell

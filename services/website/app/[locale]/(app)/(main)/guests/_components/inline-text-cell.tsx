@@ -77,7 +77,7 @@ export function InlineTextCell({
       }}
       className={`${className} truncate block w-full text-left cursor-text rounded-sm transition-colors hover:bg-black/[0.03] ${!value ? 'text-black/30' : ''}`}
     >
-      {value || placeholder}
+      {value || <span className="material-symbols-outlined text-[14px]">add</span>}
     </button>
   );
 }
