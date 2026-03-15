@@ -13,7 +13,7 @@ import {
   type GuestSortKey,
   type RsvpSubmission,
 } from '@/hooks/use-guests';
-import { deleteGuest, updateGuest, dismissDuplicateAlerts } from '@actions/guests';
+import { deleteGuest, updateGuest, updateCustomAnswer, dismissDuplicateAlerts } from '@actions/guests';
 
 export function useGuestTable() {
   const router = useRouter();
@@ -480,6 +480,23 @@ export function useGuestTable() {
     }
   }, [menuDropdown]);
 
+  const handleInlineCustomAnswerEdit = useCallback(async (guestId: string, fieldId: string, value: string) => {
+    setEditingCell(null);
+    optimisticUpdateGuest(guestId, {
+      customAnswers: {
+        ...data?.data.find(g => g.id === guestId)?.customAnswers,
+        [fieldId]: value,
+      },
+    });
+    try {
+      await updateCustomAnswer(guestId, fieldId, value);
+    } catch (error) {
+      console.error('Error updating custom answer:', error);
+    } finally {
+      invalidateAll();
+    }
+  }, [optimisticUpdateGuest, invalidateAll, data?.data]);
+
   const handleInlineTableEdit = useCallback(async (guestId: string, _field: string, value: string) => {
     setEditingCell(null);
     optimisticUpdateGuest(guestId, { table: value || null });
@@ -574,5 +591,6 @@ export function useGuestTable() {
     setMenuDropdown,
     openMenuDropdown,
     handleInlineTableEdit,
+    handleInlineCustomAnswerEdit,
   };
 }

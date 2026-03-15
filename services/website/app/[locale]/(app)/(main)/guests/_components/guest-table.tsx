@@ -131,6 +131,7 @@ export function GuestTable() {
                   onCancelEditing={table.cancelEditing}
                   onInlineEdit={table.handleInlineEdit}
                   onInlineTableEdit={table.handleInlineTableEdit}
+                  onInlineCustomAnswerEdit={table.handleInlineCustomAnswerEdit}
                   onOpenMenuDropdown={table.openMenuDropdown}
                 />
               ))}

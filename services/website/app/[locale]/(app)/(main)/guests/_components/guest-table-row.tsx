@@ -30,6 +30,7 @@ type GuestTableRowProps = {
   onCancelEditing: () => void;
   onInlineEdit: (guestId: string, field: string, value: string) => void;
   onInlineTableEdit: (guestId: string, field: string, value: string) => void;
+  onInlineCustomAnswerEdit: (guestId: string, fieldId: string, value: string) => void;
   onOpenMenuDropdown: (guestId: string, rect: DOMRect, menuId: string | null, menuName: string | undefined) => void;
 };
 
@@ -51,6 +52,7 @@ export function GuestTableRow({
   onCancelEditing,
   onInlineEdit,
   onInlineTableEdit,
+  onInlineCustomAnswerEdit,
   onOpenMenuDropdown,
 }: GuestTableRowProps) {
   const menuButtonRef = useRef<HTMLTableCellElement>(null);
@@ -128,18 +130,36 @@ export function GuestTableRow({
         </td>
         {visibleQuestions.map((question) => {
           const raw = guest.customAnswers?.[question.id] || '';
+          let isArray = false;
           let display = raw;
           if (raw.startsWith('[')) {
             try {
               const arr = JSON.parse(raw);
-              if (Array.isArray(arr)) display = arr.join(', ');
+              if (Array.isArray(arr)) {
+                display = arr.join(', ');
+                isArray = true;
+              }
             } catch { /* keep raw */ }
           }
+          const fieldKey = `custom_${question.id}`;
           return (
             <td key={question.id} className="px-3 py-2">
-              <span className="text-sm leading-[150%] tracking-[-0.02em] text-black truncate block max-w-[180px]" title={display}>
-                {display || '—'}
-              </span>
+              {isArray ? (
+                <span className="text-sm leading-[150%] tracking-[-0.02em] text-black truncate block max-w-[180px]" title={display}>
+                  {display || '—'}
+                </span>
+              ) : (
+                <InlineTextCell
+                  value={display}
+                  guestId={guest.id}
+                  field={fieldKey}
+                  isEditing={editingFieldForGuest === fieldKey}
+                  onStartEditing={onStartEditing}
+                  onSave={(guestId, _field, value) => onInlineCustomAnswerEdit(guestId, question.id, value)}
+                  onCancel={onCancelEditing}
+                  className="text-sm leading-[150%] tracking-[-0.02em] text-black max-w-[180px]"
+                />
+              )}
             </td>
           );
         })}

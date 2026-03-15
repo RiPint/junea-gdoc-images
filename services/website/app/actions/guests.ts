@@ -7,6 +7,7 @@ import {
   updateGuest as dbUpdateGuest,
   softDeleteGuest,
   dismissDuplicateAlertsByWedding,
+  updateRsvpResponseValue,
   decodeId,
   encodeId,
 } from "@junea/database";
@@ -139,6 +140,31 @@ export async function deleteGuest(id: string) {
   }
 
   await softDeleteGuest(db, numericId);
+
+  return { success: true };
+}
+
+export async function updateCustomAnswer(guestId: string, fieldId: string, value: string) {
+  const weddingId = await getWeddingId();
+
+  if (!weddingId) {
+    throw new Error("Unauthorized or no wedding found");
+  }
+
+  const numericId = decodeId(guestId);
+  if (numericId === null) {
+    throw new Error("Invalid guest ID");
+  }
+
+  const db = getDatabase();
+
+  const existingGuest = await findGuestById(db, numericId);
+
+  if (!existingGuest || existingGuest.weddingId !== weddingId) {
+    throw new Error("Guest not found");
+  }
+
+  await updateRsvpResponseValue(db, numericId, fieldId, value);
 
   return { success: true };
 }

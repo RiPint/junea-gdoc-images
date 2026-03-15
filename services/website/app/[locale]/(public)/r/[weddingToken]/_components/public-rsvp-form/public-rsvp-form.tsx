@@ -58,6 +58,8 @@ const DEFAULT_FIELD_IDS = {
   ATTENDANCE: "default-attendance",
 } as const;
 
+const COORDINATES_QUESTION_ID = "default-coordinates";
+
 export function PublicRsvpForm({ weddingToken, config, menus }: PublicRsvpFormProps) {
   const baseTheme = getTheme(config.theme);
   const [formState, setFormState] = useState<FormState>({});
@@ -401,79 +403,83 @@ export function PublicRsvpForm({ weddingToken, config, menus }: PublicRsvpFormPr
             </p>
           </div>
 
-          {/* Add +1 Section */}
-          {config.allowPlusOne && (
-            <div className="mb-6">
-              {!showPlusOneSection ? (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setShowPlusOneSection(true);
-                    if (!plusOne) {
-                      setPlusOne({ name: "", menuId: "" });
-                    }
-                  }}
-                  className={`w-full flex items-center justify-center gap-2 px-4 py-2.5 border border-dashed rounded-xl text-sm font-medium transition-colors ${theme.inputBackground} ${theme.inputBorder}`}
-                  style={{ color: theme.headingColor }}
-                >
-                  <span className="material-symbols-outlined text-[18px]">person_add</span>
-                  Ajouter un conjoint / +1
-                </button>
-              ) : (
-                <PlusOneSection
-                  theme={theme}
-                  plusOne={plusOne!}
-                  menus={menus}
-                  onUpdate={(field, value) => setPlusOne((prev) => prev ? { ...prev, [field]: value } : null)}
-                  onRemove={() => {
-                    setPlusOne(null);
-                    setShowPlusOneSection(false);
-                  }}
-                />
-              )}
-            </div>
-          )}
-
-          {/* Add Children Section */}
-          {config.allowChildren && (
-            <div className="mb-6">
-              {!showChildrenSection ? (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setShowChildrenSection(true);
-                    if (childGuests.length === 0) {
-                      addChild();
-                    }
-                  }}
-                  className={`w-full flex items-center justify-center gap-2 px-4 py-2.5 border border-dashed rounded-xl text-sm font-medium transition-colors ${theme.inputBackground} ${theme.inputBorder}`}
-                  style={{ color: theme.headingColor }}
-                >
-                  <span className="material-symbols-outlined text-[18px]">child_care</span>
-                  Ajouter des enfants
-                </button>
-              ) : (
-              <ChildrenSection
-                theme={theme}
-                childGuests={childGuests}
-                menus={menus}
-                onAddChild={addChild}
-                onRemoveChild={removeChild}
-                onUpdateChild={updateChild}
-              />
-              )}
-            </div>
-          )}
-
           <div className="flex flex-col gap-8">
             {config.questions.map((question) => (
-              <QuestionSection
-                key={question.id}
-                question={question}
-                theme={theme}
-                formState={formState}
-                onFieldChange={handleFieldChange}
-              />
+              <div key={question.id}>
+                <QuestionSection
+                  question={question}
+                  theme={theme}
+                  formState={formState}
+                  onFieldChange={handleFieldChange}
+                />
+
+                {/* Show +1 and children buttons after the coordinates question */}
+                {question.id === COORDINATES_QUESTION_ID && (
+                  <div className="mt-6 flex flex-col gap-3">
+                    {config.allowPlusOne && (
+                      <div>
+                        {!showPlusOneSection ? (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setShowPlusOneSection(true);
+                              if (!plusOne) {
+                                setPlusOne({ name: "", menuId: "" });
+                              }
+                            }}
+                            className={`w-full flex items-center justify-center gap-2 px-4 py-2.5 border border-dashed rounded-xl text-sm font-medium transition-colors ${theme.inputBackground} ${theme.inputBorder}`}
+                            style={{ color: theme.headingColor }}
+                          >
+                            <span className="material-symbols-outlined text-[18px]">person_add</span>
+                            Ajouter un conjoint / +1
+                          </button>
+                        ) : (
+                          <PlusOneSection
+                            theme={theme}
+                            plusOne={plusOne!}
+                            menus={menus}
+                            onUpdate={(field, value) => setPlusOne((prev) => prev ? { ...prev, [field]: value } : null)}
+                            onRemove={() => {
+                              setPlusOne(null);
+                              setShowPlusOneSection(false);
+                            }}
+                          />
+                        )}
+                      </div>
+                    )}
+
+                    {config.allowChildren && (
+                      <div>
+                        {!showChildrenSection ? (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setShowChildrenSection(true);
+                              if (childGuests.length === 0) {
+                                addChild();
+                              }
+                            }}
+                            className={`w-full flex items-center justify-center gap-2 px-4 py-2.5 border border-dashed rounded-xl text-sm font-medium transition-colors ${theme.inputBackground} ${theme.inputBorder}`}
+                            style={{ color: theme.headingColor }}
+                          >
+                            <span className="material-symbols-outlined text-[18px]">child_care</span>
+                            Ajouter des enfants
+                          </button>
+                        ) : (
+                          <ChildrenSection
+                            theme={theme}
+                            childGuests={childGuests}
+                            menus={menus}
+                            onAddChild={addChild}
+                            onRemoveChild={removeChild}
+                            onUpdateChild={updateChild}
+                          />
+                        )}
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
             ))}
           </div>
 

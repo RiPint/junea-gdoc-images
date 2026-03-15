@@ -37,6 +37,25 @@ export async function findAllRsvpResponsesByWedding(db: Database, weddingId: num
   });
 }
 
+export async function updateRsvpResponseValue(
+  db: Database,
+  guestId: number,
+  fieldId: string,
+  value: string
+) {
+  return db
+    .update(schema.rsvpResponses)
+    .set({ value })
+    .where(
+      and(
+        eq(schema.rsvpResponses.guestId, guestId),
+        eq(schema.rsvpResponses.fieldId, fieldId),
+        isNull(schema.rsvpResponses.deletedAt)
+      )
+    )
+    .returning();
+}
+
 export async function softDeleteRsvpResponsesByGuest(db: Database, guestId: number) {
   return db
     .update(schema.rsvpResponses)
