@@ -25,7 +25,6 @@ export function AddGuestModal({ isOpen, onClose, onSuccess }: AddGuestModalProps
     telephone: string;
     address: string;
     table: string;
-    menuId: string | null;
   }) => {
     setIsSubmitting(true);
 
@@ -36,7 +35,7 @@ export function AddGuestModal({ isOpen, onClose, onSuccess }: AddGuestModalProps
       telephone: formData.telephone || null,
       address: formData.address || null,
       table: formData.table || null,
-      menuId: formData.menuId,
+      menuId: null,
     });
 
     onClose();

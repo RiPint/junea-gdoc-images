@@ -37,7 +37,6 @@ export function EditGuestPopover({ guestId }: EditGuestPopoverProps) {
     telephone: string;
     address: string;
     table: string;
-    menuId: string | null;
   }) {
     setIsSubmitting(true);
 
@@ -48,7 +47,6 @@ export function EditGuestPopover({ guestId }: EditGuestPopoverProps) {
       telephone: formData.telephone || null,
       address: formData.address || null,
       table: formData.table || null,
-      menuId: formData.menuId,
     });
 
     // Navigate immediately (fire and forget pattern)
@@ -100,7 +98,6 @@ export function EditGuestPopover({ guestId }: EditGuestPopoverProps) {
               telephone: guest.telephone || "",
               address: guest.address || "",
               table: guest.table || "",
-              menuId: guest.menuId || null,
             }}
             onSubmit={handleSubmit}
             onCancel={handleClose}

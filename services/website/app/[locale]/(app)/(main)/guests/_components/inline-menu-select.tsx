@@ -3,7 +3,8 @@
 import { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslations } from 'next-intl';
-import { useMenus } from '@/hooks/use-menus';
+import { useMenus, menuKeys } from '@/hooks/use-menus';
+import { useQueryClient } from '@tanstack/react-query';
 import { MenuBadge } from './guest-table-cells';
 
 type InlineMenuSelectProps = {
@@ -23,13 +24,24 @@ export function InlineMenuSelect({
 }: InlineMenuSelectProps) {
   const t = useTranslations('guests');
   const [search, setSearch] = useState('');
+  const [showCreateInput, setShowCreateInput] = useState(false);
+  const [newMenuName, setNewMenuName] = useState('');
+  const [creating, setCreating] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const createInputRef = useRef<HTMLInputElement>(null);
   const { data: menus = [] } = useMenus();
+  const queryClient = useQueryClient();
 
   useEffect(() => {
     inputRef.current?.focus();
   }, []);
+
+  useEffect(() => {
+    if (showCreateInput) {
+      createInputRef.current?.focus();
+    }
+  }, [showCreateInput]);
 
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
@@ -45,6 +57,31 @@ export function InlineMenuSelect({
   const filtered = menus.filter((m) =>
     m.name.toLowerCase().includes(search.toLowerCase())
   );
+
+  const handleCreateMenu = async () => {
+    if (!newMenuName.trim() || creating) return;
+
+    setCreating(true);
+    try {
+      const response = await fetch('/api/menus', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name: newMenuName.trim() }),
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+        const created = data.data;
+        await queryClient.invalidateQueries({ queryKey: menuKeys.all });
+        onSelect(created.id, created.name);
+        onClose();
+      }
+    } catch (error) {
+      console.error('Error creating menu:', error);
+    } finally {
+      setCreating(false);
+    }
+  };
 
   return createPortal(
     <div
@@ -86,6 +123,50 @@ export function InlineMenuSelect({
             <MenuBadge menuName={menu.name} />
           </button>
         ))}
+      </div>
+      <div className="border-t border-[#E5DFD1] p-1">
+        {showCreateInput ? (
+          <div className="flex items-center gap-1 p-1">
+            <input
+              ref={createInputRef}
+              type="text"
+              value={newMenuName}
+              onChange={(e) => setNewMenuName(e.target.value)}
+              placeholder={t('form.new_menu_placeholder')}
+              className="min-w-0 flex-1 rounded-lg border border-[#E5DFD1] bg-cream-50 px-2 py-1 text-xs text-neutral-900 placeholder-neutral-400 outline-none focus:border-neutral-400"
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') {
+                  e.preventDefault();
+                  handleCreateMenu();
+                }
+                if (e.key === 'Escape') {
+                  setShowCreateInput(false);
+                  setNewMenuName('');
+                }
+              }}
+            />
+            <button
+              type="button"
+              onClick={handleCreateMenu}
+              disabled={creating || !newMenuName.trim()}
+              className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-neutral-900 text-white transition-colors hover:bg-neutral-800 disabled:cursor-not-allowed disabled:opacity-50"
+              title={t('form.create_menu')}
+            >
+              <span className="material-symbols-outlined text-[14px]">
+                {creating ? 'progress_activity' : 'check'}
+              </span>
+            </button>
+          </div>
+        ) : (
+          <button
+            type="button"
+            onClick={() => setShowCreateInput(true)}
+            className="flex w-full items-center gap-2 rounded-lg px-3 py-1.5 text-xs text-neutral-600 transition-colors hover:bg-black/[0.04]"
+          >
+            <span className="material-symbols-outlined text-[14px]">add</span>
+            {t('form.add_menu')}
+          </button>
+        )}
       </div>
     </div>,
     document.body

@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useGuestStats } from "@/hooks/use-guests";
 
 type GuestCardProps = {
@@ -8,8 +9,9 @@ type GuestCardProps = {
 };
 
 export function GuestCard({ isSelected = false, onClick }: GuestCardProps) {
-  const { data: guestStats, isLoading } = useGuestStats();
-  const totalGuests = guestStats?.totalPersons ?? 0;
+  const t = useTranslations("guests.stats");
+  const { data: stats, isLoading } = useGuestStats();
+  const totalPersons = stats?.totalPersons ?? 0;
 
   return (
     <button
@@ -33,7 +35,7 @@ export function GuestCard({ isSelected = false, onClick }: GuestCardProps) {
 
         <div className="flex flex-col gap-0.5">
           <span className="text-sm font-medium tracking-[-0.02em] text-neutral-700">
-            Invités total
+            {t("total_persons")}
           </span>
 
           <div className="flex items-center justify-between gap-1">
@@ -41,10 +43,21 @@ export function GuestCard({ isSelected = false, onClick }: GuestCardProps) {
               <div className="h-10 w-16 animate-pulse rounded bg-cream-50" />
             ) : (
               <span className="text-[32px] font-bold leading-[130%] tracking-[-0.03em] text-neutral-700">
-                {totalGuests}
+                {totalPersons}
               </span>
             )}
           </div>
+
+          {!isLoading && stats && (
+            <div className="flex flex-col gap-0.5 mt-1">
+              <span className="text-xs text-neutral-500">
+                <span className="font-semibold text-neutral-600">{stats.confirmed}</span> {t("confirmed").toLowerCase()} · <span className="font-semibold text-neutral-600">{stats.pending}</span> {t("pending").toLowerCase()} · <span className="font-semibold text-neutral-600">{stats.declined}</span> {t("declined").toLowerCase()}
+              </span>
+              <span className="text-xs text-neutral-500">
+                <span className="font-semibold text-neutral-600">{stats.adults}</span> {t("adults").toLowerCase()} · <span className="font-semibold text-neutral-600">{stats.children}</span> {t("children").toLowerCase()} ({"<"} {stats.childrenAgeThreshold} {t("years_old")})
+              </span>
+            </div>
+          )}
         </div>
       </div>
     </button>
