@@ -37,7 +37,7 @@ export function GuestSubmissionsDropdown({
             <div className="flex items-center justify-between gap-3">
               <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-medium ${
                 submission.eventType === 'rsvp_accepted'
-                  ? 'bg-[#FAE19E] text-[#BA8100]'
+                  ? 'bg-[#D4EDDA] text-[#276749]'
                   : 'bg-[#FFD7D8] text-[#CA390C]'
               }`}>
                 {submission.eventType === 'rsvp_accepted' ? 'Oui' : 'Non'}

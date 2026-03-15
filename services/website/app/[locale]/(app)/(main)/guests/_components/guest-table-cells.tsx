@@ -4,9 +4,9 @@ import { useRef } from 'react';
 import type { GuestSortKey, GuestSortConfig, RsvpSubmission } from '@/hooks/use-guests';
 
 export const STATUS_OPTIONS = [
-  { value: 'rsvp_accepted', label: 'Oui', style: 'bg-[#FAE19E] text-[#BA8100]' },
+  { value: 'rsvp_accepted', label: 'Oui', style: 'bg-[#D4EDDA] text-[#276749]' },
   { value: 'rsvp_declined', label: 'Non', style: 'bg-[#FFD7D8] text-[#CA390C]' },
-  { value: 'created', label: 'En attente', style: 'bg-[#CDEDFF] text-[#428FE3]' },
+  { value: 'created', label: 'En attente', style: 'bg-[#FAE19E] text-[#BA8100]' },
 ] as const;
 
 type StatusBadgeProps = {
