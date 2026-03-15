@@ -89,7 +89,10 @@
       "table": "Table",
       "family": "Famille",
       "history": "Historique",
-      "unknown_guest": "Invité inconnu"
+      "unknown_guest": "Invité inconnu",
+      "add_phone": "Téléphone",
+      "add_contact": "Email / contact",
+      "add_address": "Adresse postale"
     },
     "duplicates": {
       "title": "{count} doublon(s) potentiel(s) détecté(s)",

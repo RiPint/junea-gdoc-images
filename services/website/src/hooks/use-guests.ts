@@ -189,8 +189,33 @@ function getFiltersFromQueryKey(queryKey: readonly unknown[]): GuestFilters | un
 }
 
 // Sort comparison function
+function getLastName(name: string): string {
+  const parts = name.trim().split(/\s+/);
+  return parts.length > 1 ? parts.slice(1).join(" ") : parts[0] ?? "";
+}
+
+function getFirstName(name: string): string {
+  return name.trim().split(/\s+/)[0] ?? "";
+}
+
 function compareGuests(a: ExtendedGuest, b: ExtendedGuest, sortConfig: NonNullable<GuestSortConfig>): number {
   const { key, direction } = sortConfig;
+
+  // Sort by last name then first name to group families together
+  if (key === "name") {
+    const aName = a.name ?? "";
+    const bName = b.name ?? "";
+
+    if (!aName && !bName) return 0;
+    if (!aName) return direction === "asc" ? -1 : 1;
+    if (!bName) return direction === "asc" ? 1 : -1;
+
+    let comparison = getLastName(aName).localeCompare(getLastName(bName));
+    if (comparison === 0) {
+      comparison = getFirstName(aName).localeCompare(getFirstName(bName));
+    }
+    return direction === "asc" ? comparison : -comparison;
+  }
 
   let aValue: unknown = (a as Record<string, unknown>)[key];
   let bValue: unknown = (b as Record<string, unknown>)[key];

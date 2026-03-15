@@ -56,6 +56,7 @@ export function GuestNameCell({
           onSave={onSave}
           onCancel={onCancel}
           className="text-[11px] leading-[140%] text-neutral-400"
+          placeholder={t('table.add_phone')}
         />
         <InlineTextCell
           value={contact || ''}
@@ -66,6 +67,7 @@ export function GuestNameCell({
           onSave={onSave}
           onCancel={onCancel}
           className="text-[11px] leading-[140%] text-neutral-400"
+          placeholder={t('table.add_contact')}
         />
         <InlineTextCell
           value={address || ''}
@@ -76,6 +78,7 @@ export function GuestNameCell({
           onSave={onSave}
           onCancel={onCancel}
           className="text-[11px] leading-[140%] text-neutral-400"
+          placeholder={t('table.add_address')}
         />
       </div>
     </div>

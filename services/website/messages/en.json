@@ -89,7 +89,10 @@
       "table": "Table",
       "family": "Family",
       "history": "History",
-      "unknown_guest": "Unknown guest"
+      "unknown_guest": "Unknown guest",
+      "add_phone": "Phone number",
+      "add_contact": "Email / contact",
+      "add_address": "Postal address"
     },
     "duplicates": {
       "title": "{count} potential duplicate(s) detected",
