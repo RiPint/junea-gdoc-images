@@ -1,0 +1,10 @@
+{
+  "name": "@junea/ui",
+  "version": "0.0.1",
+  "type": "module",
+  "main": "src/index.ts",
+  "license": "MIT",
+  "dependencies": {
+    "react": "^19.0.0"
+  }
+}

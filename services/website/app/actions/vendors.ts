@@ -13,7 +13,7 @@ import {
   type NewVendor,
   type VendorCategory,
 } from "@junea/database";
-import { getWeddingId } from "@/lib/wedding";
+import { getAuthenticatedWeddingId, withValidation } from "@/lib/action-utils";
 import { createVendorSchema, updateVendorSchema } from "@/lib/validation";
 
 export async function createVendor(input: {
@@ -24,19 +24,7 @@ export async function createVendor(input: {
   phone?: string;
   notes?: string;
 }) {
-  const parsed = createVendorSchema.safeParse(input);
-  if (!parsed.success) {
-    throw new Error("Invalid input");
-  }
-  const data = parsed.data;
-
-  const weddingId = await getWeddingId();
-
-  if (!weddingId) {
-    throw new Error("Unauthorized or no wedding found");
-  }
-
-  const db = getDatabase();
+  const { data, weddingId, db } = await withValidation(input, createVendorSchema);
 
   const newVendor: NewVendor = {
     weddingId,
@@ -61,24 +49,12 @@ export async function updateVendor(id: string, input: {
   phone?: string;
   notes?: string;
 }) {
-  const parsed = updateVendorSchema.safeParse(input);
-  if (!parsed.success) {
-    throw new Error("Invalid input");
-  }
-  const data = parsed.data;
-
-  const weddingId = await getWeddingId();
-
-  if (!weddingId) {
-    throw new Error("Unauthorized or no wedding found");
-  }
+  const { data, weddingId, db } = await withValidation(input, updateVendorSchema);
 
   const numericId = decodeId(id);
   if (numericId === null) {
     throw new Error("Invalid vendor ID");
   }
-
-  const db = getDatabase();
 
   const existingVendor = await findVendorById(db, numericId);
 
@@ -99,11 +75,7 @@ export async function updateVendor(id: string, input: {
 }
 
 export async function deleteVendor(id: string) {
-  const weddingId = await getWeddingId();
-
-  if (!weddingId) {
-    throw new Error("Unauthorized or no wedding found");
-  }
+  const weddingId = await getAuthenticatedWeddingId();
 
   const numericId = decodeId(id);
   if (numericId === null) {

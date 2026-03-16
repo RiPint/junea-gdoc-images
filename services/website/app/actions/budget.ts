@@ -15,7 +15,7 @@ import {
   type NewPayment,
   type BudgetItemStatus,
 } from "@junea/database";
-import { getWeddingId } from "@/lib/wedding";
+import { getAuthenticatedWeddingId, withValidation } from "@/lib/action-utils";
 import { getDefaultStatus, calculateNewStatus } from "@/lib/budget-status";
 import {
   createBudgetItemSchema,
@@ -32,19 +32,7 @@ export async function createBudgetItem(input: {
   notes?: string;
   dueDate?: Date;
 }) {
-  const parsed = createBudgetItemSchema.safeParse(input);
-  if (!parsed.success) {
-    throw new Error("Invalid input");
-  }
-  const data = parsed.data;
-
-  const weddingId = await getWeddingId();
-
-  if (!weddingId) {
-    throw new Error("Unauthorized or no wedding found");
-  }
-
-  const db = getDatabase();
+  const { data, weddingId, db } = await withValidation(input, createBudgetItemSchema);
 
   const numericVendorId = data.vendorId ? decodeId(data.vendorId) : null;
 
@@ -70,19 +58,7 @@ export async function createBudgetItemWithDeposit(input: {
   status?: BudgetItemStatus;
   depositAmount?: number;
 }) {
-  const parsed = createBudgetItemWithDepositSchema.safeParse(input);
-  if (!parsed.success) {
-    throw new Error("Invalid input");
-  }
-  const data = parsed.data;
-
-  const weddingId = await getWeddingId();
-
-  if (!weddingId) {
-    throw new Error("Unauthorized or no wedding found");
-  }
-
-  const db = getDatabase();
+  const { data, weddingId, db } = await withValidation(input, createBudgetItemWithDepositSchema);
 
   const numericVendorId = data.vendorId ? decodeId(data.vendorId) : null;
 
@@ -109,24 +85,12 @@ export async function updateBudgetItem(id: string, input: {
   dueDate?: Date;
   depositAmount?: number;
 }) {
-  const parsed = updateBudgetItemSchema.safeParse(input);
-  if (!parsed.success) {
-    throw new Error("Invalid input");
-  }
-  const data = parsed.data;
-
-  const weddingId = await getWeddingId();
-
-  if (!weddingId) {
-    throw new Error("Unauthorized or no wedding found");
-  }
+  const { data, weddingId, db } = await withValidation(input, updateBudgetItemSchema);
 
   const numericId = decodeId(id);
   if (numericId === null) {
     throw new Error("Invalid budget item ID");
   }
-
-  const db = getDatabase();
 
   const existingItem = await findBudgetItemById(db, numericId);
 
@@ -152,11 +116,7 @@ export async function updateBudgetItem(id: string, input: {
 }
 
 export async function deleteBudgetItem(id: string) {
-  const weddingId = await getWeddingId();
-
-  if (!weddingId) {
-    throw new Error("Unauthorized or no wedding found");
-  }
+  const weddingId = await getAuthenticatedWeddingId();
 
   const numericId = decodeId(id);
   if (numericId === null) {
@@ -188,24 +148,12 @@ export async function addPayment(input: {
   reference?: string;
   notes?: string;
 }) {
-  const parsed = createPaymentSchema.safeParse(input);
-  if (!parsed.success) {
-    throw new Error("Invalid input");
-  }
-  const data = parsed.data;
-
-  const weddingId = await getWeddingId();
-
-  if (!weddingId) {
-    throw new Error("Unauthorized or no wedding found");
-  }
+  const { data, weddingId, db } = await withValidation(input, createPaymentSchema);
 
   const numericBudgetItemId = decodeId(data.budgetItemId);
   if (numericBudgetItemId === null) {
     throw new Error("Invalid budget item ID");
   }
-
-  const db = getDatabase();
 
   const budgetItem = await findBudgetItemById(db, numericBudgetItemId);
 
@@ -241,11 +189,7 @@ export async function addPayment(input: {
 }
 
 export async function deletePayment(id: string, budgetItemId: string) {
-  const weddingId = await getWeddingId();
-
-  if (!weddingId) {
-    throw new Error("Unauthorized or no wedding found");
-  }
+  const weddingId = await getAuthenticatedWeddingId();
 
   const numericId = decodeId(id);
   const numericBudgetItemId = decodeId(budgetItemId);

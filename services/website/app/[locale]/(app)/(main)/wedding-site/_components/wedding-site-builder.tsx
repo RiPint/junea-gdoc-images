@@ -19,7 +19,7 @@ import {
 } from '@/hooks/use-wedding-site';
 import { useWedding } from '@/hooks/use-wedding';
 import { weddingSiteThemePresets } from '@/lib/wedding-site-themes';
-import type { WeddingSiteStructure } from '@junea/database';
+import { DEFAULT_SECTION_ORDER, type WeddingSiteStructure, type OrderableSectionKey } from '@junea/database';
 
 type FormSubmitData = {
   slug: string;
@@ -84,6 +84,95 @@ export function WeddingSiteBuilder() {
       slug: formData.slug,
       siteStructure: formData.structure,
     }, {
+      onSuccess: () => setPreviewRefreshKey(k => k + 1),
+    });
+  }
+
+  // Map dropdown section IDs to structure keys (e.g. 'theme' -> 'themeSection')
+  const SECTION_ID_MAP: Record<string, OrderableSectionKey> = {
+    theme: 'themeSection',
+  };
+
+  function resolveSectionKey(id: string): OrderableSectionKey {
+    return SECTION_ID_MAP[id] ?? (id as OrderableSectionKey);
+  }
+
+  // -- Section management handlers --
+
+  function handleAddSection(sectionType: string) {
+    if (!siteExists || !weddingSite?.siteStructure) return;
+
+    const sectionKey = resolveSectionKey(sectionType);
+    const currentStructure = weddingSite.siteStructure as WeddingSiteStructure;
+
+    // Already enabled — nothing to do
+    if (currentStructure[sectionKey]?.enabled) return;
+
+    const updatedStructure = JSON.parse(JSON.stringify(currentStructure)) as WeddingSiteStructure;
+
+    // Enable the section
+    (updatedStructure[sectionKey] as { enabled: boolean }).enabled = true;
+
+    // Add to sectionOrder if not already present
+    const order = updatedStructure.sectionOrder ?? [...DEFAULT_SECTION_ORDER];
+    if (!order.includes(sectionKey)) {
+      // Insert before footer if footer exists, otherwise append
+      const footerIndex = order.indexOf('footer');
+      if (footerIndex !== -1) {
+        order.splice(footerIndex, 0, sectionKey);
+      } else {
+        order.push(sectionKey);
+      }
+    }
+    updatedStructure.sectionOrder = order;
+
+    updateSite({ siteStructure: updatedStructure }, {
+      onSuccess: () => setPreviewRefreshKey(k => k + 1),
+    });
+  }
+
+  function handleMoveSection(sectionId: string, direction: 'up' | 'down') {
+    if (!siteExists || !weddingSite?.siteStructure) return;
+
+    const currentStructure = weddingSite.siteStructure as WeddingSiteStructure;
+    const order = [...(currentStructure.sectionOrder ?? DEFAULT_SECTION_ORDER)];
+    const sectionKey = sectionId as OrderableSectionKey;
+    const index = order.indexOf(sectionKey);
+
+    if (index === -1) return;
+
+    const newIndex = direction === 'up' ? index - 1 : index + 1;
+    if (newIndex < 0 || newIndex >= order.length) return;
+
+    // Swap positions
+    [order[index], order[newIndex]] = [order[newIndex], order[index]];
+
+    const updatedStructure: WeddingSiteStructure = { ...currentStructure, sectionOrder: order };
+
+    updateSite({ siteStructure: updatedStructure }, {
+      onSuccess: () => setPreviewRefreshKey(k => k + 1),
+    });
+  }
+
+  function handleDeleteSection(sectionId: string) {
+    if (!siteExists || !weddingSite?.siteStructure) return;
+
+    const sectionKey = sectionId as OrderableSectionKey;
+    const currentStructure = weddingSite.siteStructure as WeddingSiteStructure;
+
+    // Already disabled — nothing to do
+    if (!currentStructure[sectionKey]?.enabled) return;
+
+    const updatedStructure = JSON.parse(JSON.stringify(currentStructure)) as WeddingSiteStructure;
+
+    // Disable the section
+    (updatedStructure[sectionKey] as { enabled: boolean }).enabled = false;
+
+    // Remove from sectionOrder
+    const order = updatedStructure.sectionOrder ?? [...DEFAULT_SECTION_ORDER];
+    updatedStructure.sectionOrder = order.filter(k => k !== sectionKey);
+
+    updateSite({ siteStructure: updatedStructure }, {
       onSuccess: () => setPreviewRefreshKey(k => k + 1),
     });
   }
@@ -265,6 +354,8 @@ export function WeddingSiteBuilder() {
             onSectionHover={handleSectionHover}
             hoveredSection={hoveredSection}
             onFieldUpdate={handleFieldUpdate}
+            onMoveSection={handleMoveSection}
+            onDeleteSection={handleDeleteSection}
             isReloading={isUpdating}
           />
         </div>
@@ -278,59 +369,6 @@ export function WeddingSiteBuilder() {
   );
 }
 
-/**
- * Handles adding a new section to the wedding site.
- *
- * IMPLEMENTATION GUIDE:
- * To implement the backend for this feature:
- *
- * 1. Create an API endpoint: POST /api/wedding-site/sections
- *    - Request body: { sectionType: string, position?: number }
- *    - Response: { success: boolean, section: WeddingSiteSection }
- *
- * 2. Update the wedding site schema to support dynamic sections:
- *    - Add a 'sections' array field to site_structure
- *    - Each section should have: id, type, enabled, position, config
- *
- * 3. Server action (app/actions/wedding-site.ts):
- *    export async function addWeddingSiteSection(sectionType: string, position?: number) {
- *      const session = await auth();
- *      if (!session?.user) throw new Error('Unauthorized');
- *
- *      const wedding = await findWeddingByUserId(db, session.user.id);
- *      const site = await findWeddingSiteByWeddingId(db, wedding.id);
- *
- *      const newSection = {
- *        id: generateId(),
- *        type: sectionType,
- *        enabled: true,
- *        position: position ?? site.sections.length,
- *        config: getDefaultSectionConfig(sectionType),
- *      };
- *
- *      await updateWeddingSite(db, site.id, {
- *        siteStructure: {
- *          ...site.siteStructure,
- *          sections: [...site.sections, newSection],
- *        },
- *      });
- *
- *      return newSection;
- *    }
- *
- * 4. Available section types:
- *    - 'header' - Site header with cover image
- *    - 'programme' - Wedding day timeline
- *    - 'locations' - Ceremony & reception locations
- *    - 'gift' - Gift registry / cagnotte section
- *    - 'theme' - Wedding theme & dress code
- *    - 'accommodation' - Nearby hotels & lodging
- *    - 'faq' - Frequently asked questions
- */
-function handleAddSection(sectionType: string) {
-  console.log('Add section:', sectionType);
-  // TODO: Implement backend call to add section
-}
 
 type CustomizePanelProps = {
   formKey: string;

@@ -1,4 +1,4 @@
-import type { WeddingSiteTheme, WeddingSiteStructure } from '@junea/database';
+import { DEFAULT_SECTION_ORDER, type WeddingSiteTheme, type WeddingSiteStructure } from '@junea/database';
 
 export type ThemeConfig = {
   id: WeddingSiteTheme;
@@ -128,6 +128,7 @@ export function getDefaultStructure(coupleName?: string): WeddingSiteStructure {
   const headerTitle = coupleName ? `${coupleName} se marient !` : '';
 
   return {
+    sectionOrder: [...DEFAULT_SECTION_ORDER],
     navbar: {
       enabled: true,
       logoText,

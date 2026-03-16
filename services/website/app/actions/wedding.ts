@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { auth } from "@/lib/auth";
 import { getDatabase, updateWedding, createWedding, findWeddingsByOrganizer, encodeId } from "@junea/database";
-import { getWeddingId } from "@/lib/wedding";
+import { withValidation } from "@/lib/action-utils";
 import { updateWeddingSchema, completeSetupSchema } from "@/lib/validation";
 
 export async function updateWeddingDetails(input: {
@@ -11,19 +11,7 @@ export async function updateWeddingDetails(input: {
   location?: string | null;
   name?: string;
 }) {
-  const parsed = updateWeddingSchema.safeParse(input);
-  if (!parsed.success) {
-    throw new Error("Invalid input");
-  }
-  const data = parsed.data;
-
-  const weddingId = await getWeddingId();
-
-  if (!weddingId) {
-    throw new Error("Unauthorized or no wedding found");
-  }
-
-  const db = getDatabase();
+  const { data, weddingId, db } = await withValidation(input, updateWeddingSchema);
 
   const updateData: { weddingDate?: Date | null; location?: string | null; name?: string } = {};
 

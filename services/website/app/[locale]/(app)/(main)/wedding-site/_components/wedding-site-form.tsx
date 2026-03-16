@@ -34,19 +34,20 @@ function getInitialStructure(site: WeddingSite | null | undefined, coupleName?: 
   // Merge existing structure with defaults to handle old/incomplete data
   const existing = site.siteStructure as Partial<WeddingSiteStructure>;
   return {
+    sectionOrder: existing.sectionOrder ?? defaults.sectionOrder,
     navbar: { ...defaults.navbar, ...existing.navbar },
     header: { ...defaults.header, ...existing.header },
     programme: { ...defaults.programme, ...existing.programme },
-    locations: { 
-      ...defaults.locations, 
+    locations: {
+      ...defaults.locations,
       ...existing.locations,
-      ceremony: { 
-        ...defaults.locations.ceremony, 
+      ceremony: {
+        ...defaults.locations.ceremony,
         ...existing.locations?.ceremony,
         city: existing.locations?.ceremony?.city ?? '',
       },
-      reception: { 
-        ...defaults.locations.reception, 
+      reception: {
+        ...defaults.locations.reception,
         ...existing.locations?.reception,
         city: existing.locations?.reception?.city ?? '',
       },

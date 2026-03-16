@@ -3,6 +3,9 @@
 import { useActionState, useState, useCallback } from 'react';
 import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/routing';
+import { AuthInput } from '@/components/auth/auth-input';
+import { AuthButton } from '@/components/auth/auth-button';
+import { AuthError } from '@/components/auth/auth-error';
 import { login, resendVerificationEmail, type AuthActionResult } from '@actions/authentik';
 
 function GoogleIcon() {
@@ -68,14 +71,16 @@ export function LoginForm({ callbackUrl, error }: LoginFormProps) {
           </p>
         )}
 
-        <button
-          type="button"
-          onClick={handleResend}
-          disabled={resendState === 'sending' || resendState === 'sent'}
-          className="mt-6 rounded-full bg-[#FF696C] px-8 py-2.5 text-[13px] font-medium tracking-tight text-cream-50 transition-colors hover:bg-[#ff5558] disabled:cursor-not-allowed disabled:opacity-50"
-        >
-          {resendState === 'sending' ? t('loading') : t('resendVerificationEmail')}
-        </button>
+        <div className="mt-6">
+          <AuthButton
+            type="button"
+            onClick={handleResend}
+            isPending={resendState === 'sending'}
+            disabled={resendState === 'sent'}
+          >
+            {resendState === 'sending' ? t('loading') : t('resendVerificationEmail')}
+          </AuthButton>
+        </div>
 
         <Link
           href="/login"
@@ -99,11 +104,7 @@ export function LoginForm({ callbackUrl, error }: LoginFormProps) {
       </div>
 
       {/* Error */}
-      {displayError && (
-        <div className="mb-4 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">
-          {t(`errors.${displayError}`) || displayError}
-        </div>
-      )}
+      <AuthError message={displayError ? (t(`errors.${displayError}`) || displayError) : null} />
 
       {/* Form */}
       <form action={formAction} className="flex flex-col gap-4">
@@ -113,7 +114,7 @@ export function LoginForm({ callbackUrl, error }: LoginFormProps) {
           <label htmlFor="email" className="mb-1 block text-xs text-neutral-500">
             {t('email')}
           </label>
-          <input
+          <AuthInput
             id="email"
             name="email"
             type="email"
@@ -121,7 +122,6 @@ export function LoginForm({ callbackUrl, error }: LoginFormProps) {
             autoComplete="email"
             placeholder={t('emailPlaceholder')}
             onChange={(e) => setEmail(e.target.value)}
-            className="w-full rounded-xl border border-[#E5DFD1] bg-white/60 px-3 py-2 text-xs text-neutral-700 placeholder:text-neutral-400 focus:border-neutral-700 focus:outline-none"
           />
         </div>
 
@@ -137,25 +137,22 @@ export function LoginForm({ callbackUrl, error }: LoginFormProps) {
               {t('forgotPassword')}
             </Link>
           </div>
-          <input
+          <AuthInput
             id="password"
             name="password"
             type="password"
             required
             autoComplete="current-password"
             placeholder="••••••••"
-            className="w-full rounded-xl border border-[#E5DFD1] bg-white/60 px-3 py-2 text-xs text-neutral-700 placeholder:text-neutral-400 focus:border-neutral-700 focus:outline-none"
           />
         </div>
 
         {/* Submit */}
-        <button
-          type="submit"
-          disabled={isPending}
-          className="mt-2 w-full rounded-full bg-[#FF696C] py-2.5 text-[13px] font-medium tracking-tight text-cream-50 transition-colors hover:bg-[#ff5558] disabled:cursor-not-allowed disabled:opacity-50"
-        >
-          {isPending ? t('loading') : `${t('signIn')} \u2192`}
-        </button>
+        <div className="mt-2">
+          <AuthButton isPending={isPending}>
+            {isPending ? t('loading') : `${t('signIn')} \u2192`}
+          </AuthButton>
+        </div>
       </form>
 
       {/* Register link */}

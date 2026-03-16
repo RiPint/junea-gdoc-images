@@ -4,6 +4,10 @@ import { useActionState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/routing';
 import { LegalPageDialog } from '@/components/legal-page-dialog/legal-page-dialog';
+import { AuthInput } from '@/components/auth/auth-input';
+import { AuthButton } from '@/components/auth/auth-button';
+import { AuthError } from '@/components/auth/auth-error';
+import { AuthSuccess } from '@/components/auth/auth-success';
 import { register, type AuthActionResult } from '@actions/authentik';
 
 function GoogleIcon() {
@@ -38,21 +42,12 @@ export function RegisterForm() {
 
   if (state?.success) {
     return (
-      <div className="flex flex-col items-center text-center">
-        <span className="material-symbols-outlined mb-4 text-5xl text-neutral-900">
-          mark_email_read
-        </span>
-        <h4 className="text-neutral-900">{t('checkEmail')}</h4>
-        <p className="mt-3 text-sm leading-relaxed text-neutral-500">
-          {t('verificationEmailSent')}
-        </p>
-        <Link
-          href="/login"
-          className="mt-6 text-sm font-medium text-neutral-900 hover:underline"
-        >
-          {t('backToLogin')}
-        </Link>
-      </div>
+      <AuthSuccess
+        title={t('checkEmail')}
+        description={t('verificationEmailSent')}
+        linkHref="/login"
+        linkLabel={t('backToLogin')}
+      />
     );
   }
 
@@ -67,11 +62,7 @@ export function RegisterForm() {
       </div>
 
       {/* Error */}
-      {state?.error && (
-        <div className="mb-4 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">
-          {t(`errors.${state.error}`) || state.error}
-        </div>
-      )}
+      <AuthError message={state?.error ? (t(`errors.${state.error}`) || state.error) : null} />
 
       {/* Form */}
       <form action={formAction} className="flex flex-col gap-4">
@@ -79,14 +70,13 @@ export function RegisterForm() {
           <label htmlFor="email" className="mb-1 block text-xs text-neutral-500">
             {t('email')}
           </label>
-          <input
+          <AuthInput
             id="email"
             name="email"
             type="email"
             required
             autoComplete="email"
             placeholder={t('emailPlaceholder')}
-            className="w-full rounded-xl border border-[#E5DFD1] bg-white/60 px-3 py-2 text-xs text-neutral-700 placeholder:text-neutral-400 focus:border-neutral-700 focus:outline-none"
           />
         </div>
 
@@ -94,7 +84,7 @@ export function RegisterForm() {
           <label htmlFor="password" className="mb-1 block text-xs text-neutral-500">
             {t('password')}
           </label>
-          <input
+          <AuthInput
             id="password"
             name="password"
             type="password"
@@ -104,7 +94,6 @@ export function RegisterForm() {
             minLength={10}
             pattern="(?=.*[A-Z])(?=.*[^A-Za-z0-9\s]).{10,}"
             title={t('passwordRequirements')}
-            className="w-full rounded-xl border border-[#E5DFD1] bg-white/60 px-3 py-2 text-xs text-neutral-700 placeholder:text-neutral-400 focus:border-neutral-700 focus:outline-none"
           />
         </div>
 
@@ -132,13 +121,11 @@ export function RegisterForm() {
         </div>
 
         {/* Submit */}
-        <button
-          type="submit"
-          disabled={isPending}
-          className="mt-2 w-full rounded-full bg-[#FF696C] py-2.5 text-[13px] font-medium tracking-tight text-cream-50 transition-colors hover:bg-[#ff5558] disabled:cursor-not-allowed disabled:opacity-50"
-        >
-          {isPending ? t('loading') : `${t('createMyAccount')} \u2192`}
-        </button>
+        <div className="mt-2">
+          <AuthButton isPending={isPending}>
+            {isPending ? t('loading') : `${t('createMyAccount')} \u2192`}
+          </AuthButton>
+        </div>
       </form>
 
       {/* Login link */}

@@ -1,7 +1,8 @@
 'use client';
 
-import type { WeddingSite, WeddingSiteStructure, WeddingSiteTheme } from '@junea/database';
-import { getThemeConfig } from '@/lib/wedding-site-themes';
+import type { ReactNode } from 'react';
+import { DEFAULT_SECTION_ORDER, type WeddingSite, type WeddingSiteStructure, type WeddingSiteTheme, type OrderableSectionKey } from '@junea/database';
+import { getThemeConfig, type ThemeConfig } from '@/lib/wedding-site-themes';
 import { NavbarSection } from './sections/navbar-section';
 import { HeaderSection } from './sections/header-section';
 import { ProgrammeSection } from './sections/programme-section';
@@ -63,73 +64,93 @@ export function WeddingSiteDisplay({
     );
   }
 
+  const order = structure.sectionOrder ?? DEFAULT_SECTION_ORDER;
+
   return (
     <EditModeProvider isEditMode={canEdit} isOwner={isOwner}>
-      <div 
+      <div
         className="min-h-screen flex flex-col"
-        style={{ 
+        style={{
           fontFamily: theme.fonts.body,
           backgroundColor: theme.colors.background,
         }}
       >
         {structure.navbar?.enabled && (
-          <NavbarSection 
-            config={structure.navbar} 
+          <NavbarSection
+            config={structure.navbar}
             theme={theme}
             navItems={getNavItems(structure)}
           />
         )}
 
-        {structure.header?.enabled && (
-          <EditorSectionWrapper sectionId="header" isEditorMode={isEditorMode}>
-            <HeaderSection config={structure.header} theme={theme} />
-          </EditorSectionWrapper>
-        )}
-
-        {structure.programme?.enabled && (
-          <EditorSectionWrapper sectionId="programme" isEditorMode={isEditorMode}>
-            <ProgrammeSection config={structure.programme} theme={theme} />
-          </EditorSectionWrapper>
-        )}
-
-        {structure.locations?.enabled && (
-          <EditorSectionWrapper sectionId="locations" isEditorMode={isEditorMode}>
-            <LocationsSection config={structure.locations} theme={theme} />
-          </EditorSectionWrapper>
-        )}
-
-        {structure.themeSection?.enabled && (
-          <EditorSectionWrapper sectionId="themeSection" isEditorMode={isEditorMode}>
-            <ThemeDisplaySection config={structure.themeSection} theme={theme} />
-          </EditorSectionWrapper>
-        )}
-
-        {structure.gift?.enabled && (
-          <EditorSectionWrapper sectionId="gift" isEditorMode={isEditorMode}>
-            <GiftSection config={structure.gift} theme={theme} cagnotteToken={cagnotteToken} />
-          </EditorSectionWrapper>
-        )}
-
-        {structure.accommodation?.enabled && (
-          <EditorSectionWrapper sectionId="accommodation" isEditorMode={isEditorMode}>
-            <AccommodationSection config={structure.accommodation} theme={theme} />
-          </EditorSectionWrapper>
-        )}
-
-        {structure.faq?.enabled && (
-          <EditorSectionWrapper sectionId="faq" isEditorMode={isEditorMode}>
-            <FaqSection config={structure.faq} theme={theme} />
-          </EditorSectionWrapper>
-        )}
-
-        {structure.footer?.enabled && (
-          <EditorSectionWrapper sectionId="footer" isEditorMode={isEditorMode}>
-            <FooterSection config={structure.footer} theme={theme} />
-          </EditorSectionWrapper>
-        )}
+        {order.map((key) => {
+          const node = renderSection(key, structure, theme, isEditorMode, cagnotteToken);
+          return node ? <span key={key}>{node}</span> : null;
+        })}
       </div>
     </EditModeProvider>
   );
+}
+
+function renderSection(
+  key: OrderableSectionKey,
+  structure: WeddingSiteStructure,
+  theme: ThemeConfig,
+  isEditorMode: boolean,
+  cagnotteToken?: string | null,
+): ReactNode {
+  switch (key) {
+    case 'header':
+      return structure.header?.enabled ? (
+        <EditorSectionWrapper sectionId="header" isEditorMode={isEditorMode}>
+          <HeaderSection config={structure.header} theme={theme} />
+        </EditorSectionWrapper>
+      ) : null;
+    case 'programme':
+      return structure.programme?.enabled ? (
+        <EditorSectionWrapper sectionId="programme" isEditorMode={isEditorMode}>
+          <ProgrammeSection config={structure.programme} theme={theme} />
+        </EditorSectionWrapper>
+      ) : null;
+    case 'locations':
+      return structure.locations?.enabled ? (
+        <EditorSectionWrapper sectionId="locations" isEditorMode={isEditorMode}>
+          <LocationsSection config={structure.locations} theme={theme} />
+        </EditorSectionWrapper>
+      ) : null;
+    case 'themeSection':
+      return structure.themeSection?.enabled ? (
+        <EditorSectionWrapper sectionId="themeSection" isEditorMode={isEditorMode}>
+          <ThemeDisplaySection config={structure.themeSection} theme={theme} />
+        </EditorSectionWrapper>
+      ) : null;
+    case 'gift':
+      return structure.gift?.enabled ? (
+        <EditorSectionWrapper sectionId="gift" isEditorMode={isEditorMode}>
+          <GiftSection config={structure.gift} theme={theme} cagnotteToken={cagnotteToken} />
+        </EditorSectionWrapper>
+      ) : null;
+    case 'accommodation':
+      return structure.accommodation?.enabled ? (
+        <EditorSectionWrapper sectionId="accommodation" isEditorMode={isEditorMode}>
+          <AccommodationSection config={structure.accommodation} theme={theme} />
+        </EditorSectionWrapper>
+      ) : null;
+    case 'faq':
+      return structure.faq?.enabled ? (
+        <EditorSectionWrapper sectionId="faq" isEditorMode={isEditorMode}>
+          <FaqSection config={structure.faq} theme={theme} />
+        </EditorSectionWrapper>
+      ) : null;
+    case 'footer':
+      return structure.footer?.enabled ? (
+        <EditorSectionWrapper sectionId="footer" isEditorMode={isEditorMode}>
+          <FooterSection config={structure.footer} theme={theme} />
+        </EditorSectionWrapper>
+      ) : null;
+    default:
+      return null;
+  }
 }
 
 function getNavItems(structure: WeddingSiteStructure): string[] {

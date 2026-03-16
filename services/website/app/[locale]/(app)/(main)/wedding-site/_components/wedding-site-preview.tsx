@@ -11,6 +11,8 @@ type WeddingSitePreviewProps = {
   onSectionHover?: (sectionId: string | null) => void;
   hoveredSection?: string | null;
   onFieldUpdate?: (sectionId: string, fieldPath: string, value: string) => void;
+  onMoveSection?: (sectionId: string, direction: 'up' | 'down') => void;
+  onDeleteSection?: (sectionId: string) => void;
   isReloading?: boolean;
 };
 
@@ -20,12 +22,14 @@ const VIEWPORT_SIZES = {
   mobile: { width: 375, height: 812 },
 };
 
-export function WeddingSitePreview({ 
-  deviceMode = 'desktop', 
-  slug, 
+export function WeddingSitePreview({
+  deviceMode = 'desktop',
+  slug,
   refreshKey,
   onSectionHover,
   onFieldUpdate,
+  onMoveSection,
+  onDeleteSection,
   isReloading = false,
 }: WeddingSitePreviewProps) {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -87,12 +91,12 @@ export function WeddingSitePreview({
         onSectionHover(data.sectionId);
       }
 
-      if (data?.type === 'SECTION_MOVE') {
-        handleMoveSection(data.sectionId, data.direction);
+      if (data?.type === 'SECTION_MOVE' && onMoveSection) {
+        onMoveSection(data.sectionId, data.direction);
       }
 
-      if (data?.type === 'SECTION_DELETE') {
-        handleDeleteSection(data.sectionId);
+      if (data?.type === 'SECTION_DELETE' && onDeleteSection) {
+        onDeleteSection(data.sectionId);
       }
 
       if (data?.type === 'FIELD_UPDATE' && onFieldUpdate) {
@@ -103,7 +107,7 @@ export function WeddingSitePreview({
 
     window.addEventListener('message', handleMessage);
     return () => window.removeEventListener('message', handleMessage);
-  }, [onSectionHover, onFieldUpdate]);
+  }, [onSectionHover, onFieldUpdate, onMoveSection, onDeleteSection]);
 
   // Initialize editor mode when iframe loads
   const handleIframeLoad = useCallback(() => {
@@ -198,77 +202,3 @@ export function WeddingSitePreview({
   );
 }
 
-/**
- * Handles moving a section up or down in the wedding site.
- * 
- * IMPLEMENTATION GUIDE:
- * To implement the backend for section reordering:
- * 
- * 1. Create an API endpoint: PATCH /api/wedding-site/sections/[id]/position
- *    - Request body: { direction: 'up' | 'down' }
- *    - Response: { success: boolean, sections: WeddingSiteSection[] }
- * 
- * 2. Server action (app/actions/wedding-site.ts):
- *    export async function moveWeddingSiteSection(sectionId: string, direction: 'up' | 'down') {
- *      const session = await auth();
- *      if (!session?.user) throw new Error('Unauthorized');
- *      
- *      const wedding = await findWeddingByUserId(db, session.user.id);
- *      const site = await findWeddingSiteByWeddingId(db, wedding.id);
- *      
- *      const sections = [...site.siteStructure.sections];
- *      const index = sections.findIndex(s => s.id === sectionId);
- *      
- *      if (index === -1) throw new Error('Section not found');
- *      
- *      const newIndex = direction === 'up' ? index - 1 : index + 1;
- *      if (newIndex < 0 || newIndex >= sections.length) return sections;
- *      
- *      // Swap positions
- *      [sections[index], sections[newIndex]] = [sections[newIndex], sections[index]];
- *      
- *      await updateWeddingSite(db, site.id, {
- *        siteStructure: { ...site.siteStructure, sections },
- *      });
- *      
- *      return sections;
- *    }
- */
-function handleMoveSection(sectionId: string, direction: 'up' | 'down') {
-  console.log('Move section:', sectionId, direction);
-  // TODO: Implement backend call
-}
-
-/**
- * Handles deleting a section from the wedding site.
- * 
- * IMPLEMENTATION GUIDE:
- * To implement the backend for section deletion:
- * 
- * 1. Create an API endpoint: DELETE /api/wedding-site/sections/[id]
- *    - Response: { success: boolean }
- * 
- * 2. Server action (app/actions/wedding-site.ts):
- *    export async function deleteWeddingSiteSection(sectionId: string) {
- *      const session = await auth();
- *      if (!session?.user) throw new Error('Unauthorized');
- *      
- *      const wedding = await findWeddingByUserId(db, session.user.id);
- *      const site = await findWeddingSiteByWeddingId(db, wedding.id);
- *      
- *      const sections = site.siteStructure.sections.filter(s => s.id !== sectionId);
- *      
- *      await updateWeddingSite(db, site.id, {
- *        siteStructure: { ...site.siteStructure, sections },
- *      });
- *      
- *      return { success: true };
- *    }
- * 
- * 3. Consider adding a confirmation dialog before deletion
- * 4. Consider soft-delete (setting enabled: false) vs hard delete
- */
-function handleDeleteSection(sectionId: string) {
-  console.log('Delete section:', sectionId);
-  // TODO: Implement backend call with confirmation
-}

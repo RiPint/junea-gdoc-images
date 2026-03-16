@@ -11,7 +11,7 @@ import {
   decodeId,
   encodeId,
 } from "@junea/database";
-import { getWeddingId } from "@/lib/wedding";
+import { getAuthenticatedWeddingId, withValidation } from "@/lib/action-utils";
 import { createGuestSchema, updateGuestSchema } from "@/lib/validation";
 
 export async function createGuest(input: {
@@ -22,19 +22,7 @@ export async function createGuest(input: {
   table?: string;
   menuId?: string | null;
 }) {
-  const parsed = createGuestSchema.safeParse(input);
-  if (!parsed.success) {
-    throw new Error("Invalid input");
-  }
-  const data = parsed.data;
-
-  const weddingId = await getWeddingId();
-
-  if (!weddingId) {
-    throw new Error("Unauthorized or no wedding found");
-  }
-
-  const db = getDatabase();
+  const { data, weddingId, db } = await withValidation(input, createGuestSchema);
 
   // Decode menuId if provided (it's encoded in the frontend)
   const numericMenuId = data.menuId ? decodeId(data.menuId) : null;
@@ -69,24 +57,12 @@ export async function updateGuest(id: string, input: {
   menuId?: string | null;
   attendanceStatus?: "created" | "rsvp_accepted" | "rsvp_declined";
 }) {
-  const parsed = updateGuestSchema.safeParse(input);
-  if (!parsed.success) {
-    throw new Error("Invalid input");
-  }
-  const data = parsed.data;
-
-  const weddingId = await getWeddingId();
-
-  if (!weddingId) {
-    throw new Error("Unauthorized or no wedding found");
-  }
+  const { data, weddingId, db } = await withValidation(input, updateGuestSchema);
 
   const numericId = decodeId(id);
   if (numericId === null) {
     throw new Error("Invalid guest ID");
   }
-
-  const db = getDatabase();
 
   const existingGuest = await findGuestById(db, numericId);
 
@@ -120,11 +96,7 @@ export async function updateGuest(id: string, input: {
 }
 
 export async function deleteGuest(id: string) {
-  const weddingId = await getWeddingId();
-
-  if (!weddingId) {
-    throw new Error("Unauthorized or no wedding found");
-  }
+  const weddingId = await getAuthenticatedWeddingId();
 
   const numericId = decodeId(id);
   if (numericId === null) {
@@ -145,11 +117,7 @@ export async function deleteGuest(id: string) {
 }
 
 export async function updateCustomAnswer(guestId: string, fieldId: string, value: string) {
-  const weddingId = await getWeddingId();
-
-  if (!weddingId) {
-    throw new Error("Unauthorized or no wedding found");
-  }
+  const weddingId = await getAuthenticatedWeddingId();
 
   const numericId = decodeId(guestId);
   if (numericId === null) {
@@ -170,11 +138,7 @@ export async function updateCustomAnswer(guestId: string, fieldId: string, value
 }
 
 export async function dismissDuplicateAlerts() {
-  const weddingId = await getWeddingId();
-
-  if (!weddingId) {
-    throw new Error("Unauthorized or no wedding found");
-  }
+  const weddingId = await getAuthenticatedWeddingId();
 
   const db = getDatabase();
   await dismissDuplicateAlertsByWedding(db, weddingId);

@@ -38,7 +38,17 @@ export type FaqItem = {
   answer: string;
 };
 
+/** Section keys that can be reordered (excludes navbar which is always first) */
+export type OrderableSectionKey = 'header' | 'programme' | 'locations' | 'themeSection' | 'gift' | 'accommodation' | 'faq' | 'footer';
+
+/** Default display order for sections */
+export const DEFAULT_SECTION_ORDER: OrderableSectionKey[] = [
+  'header', 'programme', 'locations', 'themeSection', 'gift', 'accommodation', 'faq', 'footer',
+];
+
 export type WeddingSiteStructure = {
+  /** Display order of sections (navbar is always first and not included here) */
+  sectionOrder?: OrderableSectionKey[];
   // Navbar
   navbar: {
     enabled: boolean;

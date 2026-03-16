@@ -10,22 +10,12 @@ import {
   decodeId,
   encodeId,
 } from "@junea/database";
-import { getWeddingId } from "@/lib/wedding";
+import { getAuthenticatedWeddingId, withValidation } from "@/lib/action-utils";
 import { createTodoSchema, updateTodoSchema } from "@/lib/validation";
 
 export async function createTodo(input: { title: string }) {
-  const parsed = createTodoSchema.safeParse(input);
-  if (!parsed.success) {
-    throw new Error("Invalid input");
-  }
-  const data = parsed.data;
+  const { data, weddingId, db } = await withValidation(input, createTodoSchema);
 
-  const weddingId = await getWeddingId();
-  if (!weddingId) {
-    throw new Error("Unauthorized or no wedding found");
-  }
-
-  const db = getDatabase();
   const position = await getNextTodoPosition(db, weddingId);
 
   const todo = await dbCreateTodo(db, {
@@ -45,23 +35,13 @@ export async function updateTodo(id: string, input: {
   status?: "todo" | "in_progress" | "completed";
   dueDate?: Date | null;
 }) {
-  const parsed = updateTodoSchema.safeParse(input);
-  if (!parsed.success) {
-    throw new Error("Invalid input");
-  }
-  const data = parsed.data;
-
-  const weddingId = await getWeddingId();
-  if (!weddingId) {
-    throw new Error("Unauthorized or no wedding found");
-  }
+  const { data, weddingId, db } = await withValidation(input, updateTodoSchema);
 
   const numericId = decodeId(id);
   if (numericId === null) {
     throw new Error("Invalid todo ID");
   }
 
-  const db = getDatabase();
   const existingTodo = await findTodoById(db, numericId);
 
   if (!existingTodo || existingTodo.weddingId !== weddingId) {
@@ -82,10 +62,7 @@ export async function updateTodo(id: string, input: {
 }
 
 export async function deleteTodo(id: string) {
-  const weddingId = await getWeddingId();
-  if (!weddingId) {
-    throw new Error("Unauthorized or no wedding found");
-  }
+  const weddingId = await getAuthenticatedWeddingId();
 
   const numericId = decodeId(id);
   if (numericId === null) {
