@@ -73,7 +73,7 @@ export async function GET(request: Request) {
     // Transaction still processing — redirect to a waiting state
     return NextResponse.redirect(new URL(`/c/${token}/merci`, request.url));
   } catch (error) {
-    console.error("Payment callback error:", error instanceof Error ? error.message : "Unknown error");
+    console.error("Payment callback error:", error);
     return NextResponse.redirect(new URL(`/c/${token}/erreur`, request.url));
   }
 }

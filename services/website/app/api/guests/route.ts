@@ -414,8 +414,8 @@ export async function GET(request: NextRequest) {
       duplicateGroups,
     });
   } catch (error) {
-    console.error('Error fetching guests:', error);
-    return NextResponse.json({ error: 'Failed to fetch guests' }, { status: 500 });
+    console.error("Error fetching guests:", error);
+    return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
 }
 

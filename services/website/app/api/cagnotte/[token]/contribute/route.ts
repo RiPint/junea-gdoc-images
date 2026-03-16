@@ -118,7 +118,7 @@ export async function POST(
 
     return NextResponse.json({ paymentPageUrl: cashIn.redirect_url });
   } catch (error) {
-    console.error("Failed to initiate payment:", error instanceof Error ? error.message : "Unknown error");
+    console.error("Failed to initiate payment:", error);
     await updateContributionStatus(db, contribution.id, "failed");
     return NextResponse.json(
       { error: "Payment initiation failed" },

@@ -25,8 +25,6 @@ export async function whaFetch<T>(
   const url = `${WHA_API_URL}${path}`;
   const authorization = buildAuthorization(timestamp, bodyString);
 
-  console.log(`[wha-client] ${method} ${url}`, bodyString ? `body: ${bodyString}` : "");
-
   const response = await fetch(url, {
     method: method.toUpperCase(),
     headers: {

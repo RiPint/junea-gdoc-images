@@ -8,14 +8,12 @@ type RouteParams = {
 export async function GET(request: NextRequest, { params }: RouteParams) {
   try {
     const { slug } = await params;
-    console.log('slug', slug);
     if (!slug || typeof slug !== 'string') {
       return NextResponse.json({ error: 'Invalid slug' }, { status: 400 });
     }
 
     const db = getDatabase();
     const site = await findWeddingSiteBySlug(db, slug.toLowerCase());
-    console.log('site', site);
     if (!site) {
       return NextResponse.json({ error: 'Wedding site not found' }, { status: 404 });
     }
@@ -32,7 +30,7 @@ export async function GET(request: NextRequest, { params }: RouteParams) {
 
     return NextResponse.json({ data: site });
   } catch (error) {
-    console.error('Error fetching wedding site by slug:', error);
-    return NextResponse.json({ error: 'Failed to fetch wedding site' }, { status: 500 });
+    console.error("Error fetching wedding site:", error);
+    return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
 }

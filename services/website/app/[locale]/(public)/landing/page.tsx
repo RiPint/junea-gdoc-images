@@ -1,5 +1,6 @@
 import { setRequestLocale } from "next-intl/server";
 import { getDatabase, findPublishedFaqByLocale } from "@junea/database";
+import { sanitizeHtml, sanitizeInlineHtml } from "@/lib/sanitize";
 import { LandingNavbar } from "./_components/landing-navbar";
 import { LandingHero } from "./_components/landing-hero";
 import { LandingFeatures } from "./_components/landing-features";
@@ -18,7 +19,12 @@ export default async function LandingPage({ params }: PageProps) {
 
   const db = getDatabase();
   const published = await findPublishedFaqByLocale(db, locale);
-  const faqItems = (published?.items ?? []) as { question: string; answer: string }[];
+  const faqItems = ((published?.items ?? []) as { question: string; answer: string }[]).map(
+    (item) => ({
+      question: sanitizeInlineHtml(item.question),
+      answer: sanitizeHtml(item.answer),
+    }),
+  );
 
   return (
     <main className="min-h-screen bg-cream-50">

@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { getDatabase, findLegalPage } from "@junea/database";
 import type { LegalPageSlug } from "@junea/database";
+import { sanitizeHtml } from "@/lib/sanitize";
 
 const SLUG_MAP: Record<string, LegalPageSlug> = {
   "mentions-legales": "mentions_legales",
@@ -32,7 +33,7 @@ export async function GET(
 
   return NextResponse.json({
     title: page.title,
-    content: page.content,
+    content: sanitizeHtml(page.content),
     updatedAt: page.updatedAt,
   });
 }

@@ -3,6 +3,7 @@ import { getDatabase, findLegalPage } from "@junea/database";
 import type { LegalPageSlug } from "@junea/database";
 import { notFound } from "next/navigation";
 import { cacheLife } from "next/cache";
+import { sanitizeHtml } from "@/lib/sanitize";
 
 type PageProps = {
   params: Promise<{ locale: string; slug: string }>;
@@ -43,7 +44,7 @@ export default async function LegalPage({ params }: PageProps) {
       <h1 className="mb-8">{page.title}</h1>
       <div
         className="legal-content"
-        dangerouslySetInnerHTML={{ __html: page.content }}
+        dangerouslySetInnerHTML={{ __html: sanitizeHtml(page.content) }}
       />
     </main>
   );

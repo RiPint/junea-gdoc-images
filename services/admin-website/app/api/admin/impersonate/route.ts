@@ -51,6 +51,8 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: 'Invalid organizerId' }, { status: 400 });
   }
 
+  // Any authenticated admin can impersonate any organizer — this is by design
+  // since all admin users are trusted internal staff.
   const token = generateImpersonateToken(pk);
   const url = `${websiteUrl.replace(/\/+$/, '')}/api/impersonate?token=${token}`;
 
