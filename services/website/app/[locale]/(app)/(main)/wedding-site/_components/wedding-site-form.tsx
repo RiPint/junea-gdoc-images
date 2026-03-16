@@ -169,12 +169,16 @@ export function WeddingSiteForm({
         const sectionKey = section as OrderableSectionKey;
         const order = [...(prev.sectionOrder ?? DEFAULT_SECTION_ORDER)];
         if (data.enabled && !order.includes(sectionKey)) {
-          // Re-add before footer
-          const footerIndex = order.indexOf('footer');
-          if (footerIndex !== -1) {
-            order.splice(footerIndex, 0, sectionKey);
+          if (sectionKey === 'header') {
+            order.unshift(sectionKey);
           } else {
-            order.push(sectionKey);
+            // Insert before footer
+            const footerIndex = order.indexOf('footer');
+            if (footerIndex !== -1) {
+              order.splice(footerIndex, 0, sectionKey);
+            } else {
+              order.push(sectionKey);
+            }
           }
         } else if (!data.enabled) {
           const idx = order.indexOf(sectionKey);
@@ -220,11 +224,11 @@ export function WeddingSiteForm({
         )}
       </div>
 
-      {/* Header Section */}
+      {/* Header Section — always enabled, cannot be toggled */}
       <ExpandableSection
         label={t('header.title')}
         enabled={structure.header.enabled}
-        onToggle={(enabled) => updateStructure('header', { enabled })}
+        locked
         isExpanded={expandedSection === 'header'}
         onExpand={() => toggleSection('header')}
       >
@@ -418,13 +422,14 @@ export function WeddingSiteForm({
 type ExpandableSectionProps = {
   label: string;
   enabled: boolean;
-  onToggle: (enabled: boolean) => void;
+  onToggle?: (enabled: boolean) => void;
+  locked?: boolean;
   isExpanded: boolean;
   onExpand: () => void;
   children: React.ReactNode;
 };
 
-function ExpandableSection({ label, enabled, onToggle, isExpanded, onExpand, children }: ExpandableSectionProps) {
+function ExpandableSection({ label, enabled, onToggle, locked, isExpanded, onExpand, children }: ExpandableSectionProps) {
   return (
     <div className="flex flex-col border border-[#E5DFD1] rounded-[12px] overflow-hidden">
       <div className="flex items-center justify-between p-2">
@@ -440,7 +445,7 @@ function ExpandableSection({ label, enabled, onToggle, isExpanded, onExpand, chi
             {label}
           </span>
         </button>
-        <SectionToggle enabled={enabled} onToggle={onToggle} />
+        {!locked && onToggle && <SectionToggle enabled={enabled} onToggle={onToggle} />}
       </div>
       {isExpanded && enabled && (
         <div className="flex flex-col gap-3 px-2 pb-2 border-t border-[#E5DFD1] pt-2">

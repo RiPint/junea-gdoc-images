@@ -116,12 +116,16 @@ export function WeddingSiteBuilder() {
     // Add to sectionOrder if not already present
     const order = updatedStructure.sectionOrder ?? [...DEFAULT_SECTION_ORDER];
     if (!order.includes(sectionKey)) {
-      // Insert before footer if footer exists, otherwise append
-      const footerIndex = order.indexOf('footer');
-      if (footerIndex !== -1) {
-        order.splice(footerIndex, 0, sectionKey);
+      if (sectionKey === 'header') {
+        order.unshift(sectionKey);
       } else {
-        order.push(sectionKey);
+        // Insert before footer if footer exists, otherwise append
+        const footerIndex = order.indexOf('footer');
+        if (footerIndex !== -1) {
+          order.splice(footerIndex, 0, sectionKey);
+        } else {
+          order.push(sectionKey);
+        }
       }
     }
     updatedStructure.sectionOrder = order;
