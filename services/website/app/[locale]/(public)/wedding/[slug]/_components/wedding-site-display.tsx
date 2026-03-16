@@ -102,7 +102,7 @@ function renderSection(
   switch (key) {
     case 'header':
       return structure.header?.enabled ? (
-        <EditorSectionWrapper sectionId="header" isEditorMode={isEditorMode}>
+        <EditorSectionWrapper sectionId="header" isEditorMode={isEditorMode} canDelete={false}>
           <HeaderSection config={structure.header} theme={theme} />
         </EditorSectionWrapper>
       ) : null;
@@ -144,7 +144,7 @@ function renderSection(
       ) : null;
     case 'footer':
       return structure.footer?.enabled ? (
-        <EditorSectionWrapper sectionId="footer" isEditorMode={isEditorMode}>
+        <EditorSectionWrapper sectionId="footer" isEditorMode={isEditorMode} canDelete={false}>
           <FooterSection config={structure.footer} theme={theme} />
         </EditorSectionWrapper>
       ) : null;

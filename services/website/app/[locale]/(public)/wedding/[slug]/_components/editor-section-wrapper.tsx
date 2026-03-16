@@ -6,6 +6,7 @@ type EditorSectionWrapperProps = {
   sectionId: string;
   children: ReactNode;
   isEditorMode: boolean;
+  canDelete?: boolean;
 };
 
 /**
@@ -15,10 +16,11 @@ type EditorSectionWrapperProps = {
  * - Shows a floating action bar with move/delete controls
  * - Communicates with the parent builder via postMessage
  */
-export function EditorSectionWrapper({ 
-  sectionId, 
-  children, 
-  isEditorMode 
+export function EditorSectionWrapper({
+  sectionId,
+  children,
+  isEditorMode,
+  canDelete = true,
 }: EditorSectionWrapperProps) {
   const [isHovered, setIsHovered] = useState(false);
 
@@ -93,7 +95,7 @@ export function EditorSectionWrapper({
         <SectionActionBar
           onMoveUp={handleMoveUp}
           onMoveDown={handleMoveDown}
-          onDelete={handleDelete}
+          onDelete={canDelete ? handleDelete : undefined}
         />
       )}
 
@@ -105,7 +107,7 @@ export function EditorSectionWrapper({
 type SectionActionBarProps = {
   onMoveUp: () => void;
   onMoveDown: () => void;
-  onDelete: () => void;
+  onDelete?: () => void;
 };
 
 function SectionActionBar({ onMoveUp, onMoveDown, onDelete }: SectionActionBarProps) {
@@ -140,19 +142,21 @@ function SectionActionBar({ onMoveUp, onMoveDown, onDelete }: SectionActionBarPr
           keyboard_arrow_down
         </span>
       </button>
-      <button
-        type="button"
-        onClick={onDelete}
-        className="p-2 hover:bg-red-50 transition-colors"
-        title="Supprimer la section"
-      >
-        <span 
-          className="material-symbols-outlined text-[18px] text-neutral-800 hover:text-red-500"
-          style={{ fontFamily: 'Material Symbols Outlined' }}
+      {onDelete && (
+        <button
+          type="button"
+          onClick={onDelete}
+          className="p-2 hover:bg-red-50 transition-colors"
+          title="Supprimer la section"
         >
-          delete
-        </span>
-      </button>
+          <span
+            className="material-symbols-outlined text-[18px] text-neutral-800 hover:text-red-500"
+            style={{ fontFamily: 'Material Symbols Outlined' }}
+          >
+            delete
+          </span>
+        </button>
+      )}
     </div>
   );
 }

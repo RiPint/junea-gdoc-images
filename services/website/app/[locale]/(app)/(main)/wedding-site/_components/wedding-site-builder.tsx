@@ -157,6 +157,9 @@ export function WeddingSiteBuilder() {
   function handleDeleteSection(sectionId: string) {
     if (!siteExists || !weddingSite?.siteStructure) return;
 
+    // Header and footer cannot be deleted
+    if (sectionId === 'header' || sectionId === 'footer') return;
+
     const sectionKey = sectionId as OrderableSectionKey;
     const currentStructure = weddingSite.siteStructure as WeddingSiteStructure;
 

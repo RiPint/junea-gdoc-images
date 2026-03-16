@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useRef, useMemo } from 'react';
 import { useTranslations } from 'next-intl';
-import type { WeddingSite, WeddingSiteStructure, TimelineEvent, FaqItem, AccommodationCard } from '@junea/database';
+import { DEFAULT_SECTION_ORDER, type WeddingSite, type WeddingSiteStructure, type TimelineEvent, type FaqItem, type AccommodationCard, type OrderableSectionKey } from '@junea/database';
 import { CoverImageEditor } from '@/components/cover-image-editor/cover-image-editor';
 import { getDefaultStructure } from '@/lib/wedding-site-themes';
 
@@ -158,10 +158,33 @@ export function WeddingSiteForm({
     section: K,
     data: Partial<WeddingSiteStructure[K]>
   ) {
-    setStructure(prev => ({
-      ...prev,
-      [section]: { ...prev[section], ...data },
-    }));
+    setStructure(prev => {
+      const updated = {
+        ...prev,
+        [section]: { ...prev[section], ...data },
+      };
+
+      // Sync sectionOrder when toggling enabled
+      if ('enabled' in data) {
+        const sectionKey = section as OrderableSectionKey;
+        const order = [...(prev.sectionOrder ?? DEFAULT_SECTION_ORDER)];
+        if (data.enabled && !order.includes(sectionKey)) {
+          // Re-add before footer
+          const footerIndex = order.indexOf('footer');
+          if (footerIndex !== -1) {
+            order.splice(footerIndex, 0, sectionKey);
+          } else {
+            order.push(sectionKey);
+          }
+        } else if (!data.enabled) {
+          const idx = order.indexOf(sectionKey);
+          if (idx !== -1) order.splice(idx, 1);
+        }
+        updated.sectionOrder = order;
+      }
+
+      return updated;
+    });
   }
 
   function handleSubmit(e: React.FormEvent) {

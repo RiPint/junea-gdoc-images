@@ -71,6 +71,9 @@ export function WeddingSitePreview({
   // Handle messages from the iframe
   useEffect(() => {
     function handleMessage(event: MessageEvent) {
+      // Only accept messages from our own iframe
+      if (iframeRef.current && event.source !== iframeRef.current.contentWindow) return;
+
       const { data } = event;
       
       if (data?.type === 'EDITOR_MODE_CHECK') {
